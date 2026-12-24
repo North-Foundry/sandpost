@@ -376,7 +376,7 @@ async function emptyTrash(): Promise<void> {
   emptyingTrash.value = true;
   emptyTrashError.value = '';
   try {
-    await client.trash.empty();
+    await workspace.emptyTrash();
     if (stopped) return;
     emptyTrashOpen.value = false;
     if (inTrash.value) {
@@ -385,7 +385,6 @@ async function emptyTrash(): Promise<void> {
       messages.value = [];
       hasOlder.value = false;
     }
-    workspace.refreshInboxUnread();
     await refreshMessages();
   } catch (failure) {
     emptyTrashError.value = describeError(failure, t('mail.error.emptyTrashFailed'));

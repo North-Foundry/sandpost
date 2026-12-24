@@ -305,6 +305,11 @@ function createWorkspaceDouble(role: SessionUser['role'] = 'member'): {
     refreshInboxUnread: vi.fn(),
 
     /**
+     * Empty the Trash through the client and recount unread mail, like the real workspace action.
+     */
+    emptyTrash: vi.fn(async () => { await harness.client.trash.empty(); harness.workspace.refreshInboxUnread(); }),
+
+    /**
      * Resolve a test folder identifier using the default Inbox for an empty selection.
      */
     findFolder: (id: string | null | undefined) => folderList.value.find((folder) => folder.id === (id || DEFAULT_ID)) ?? null,

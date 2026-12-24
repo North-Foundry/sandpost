@@ -121,6 +121,16 @@ export interface Workspace {
   deleteAllMail(onProgress: (deleted: number, total: number) => void): Promise<BulkDeleteResult & { total: number }>
 
   /**
+   * Permanently delete everything in Trash, then recount unread mail and resync mail listeners so open lists reload.
+   */
+  emptyTrash(): Promise<void>
+
+  /**
+   * Report whether Trash holds no message.
+   */
+  isTrashEmpty(): Promise<boolean>
+
+  /**
    * Return the folder with this identifier; unknown identifiers resolve to null.
    */
   findFolder(id: string | null | undefined): MailFolder | null
@@ -323,6 +333,23 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
         notify({ type: 'resync' })
       }
     }
+  }
+
+  /**
+   * Permanently delete the Trash and let open lists reload.
+   */
+  async function emptyTrash(): Promise<void> {
+    await client.trash.empty()
+    if (stopped) return
+    refreshInboxUnread()
+    notify({ type: 'resync' })
+  }
+
+  /**
+   * Ask for a single trashed message, which is enough to know.
+   */
+  async function isTrashEmpty(): Promise<boolean> {
+    return !(await client.trash.listMessages({ limit: 1 })).length
   }
 
   /**
@@ -547,6 +574,8 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     setSeen,
     refreshInboxUnread,
     deleteAllMail,
+    emptyTrash,
+    isTrashEmpty,
 
     /**
      * Resolve a folder identifier, using the virtual Inbox for an empty identifier.

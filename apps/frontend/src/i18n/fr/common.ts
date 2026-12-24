@@ -53,6 +53,7 @@ export default {
   "common.editFolder": "Modifier le dossier…",
   "common.editMenu": "Modifier…",
   "common.invalidTab": "Contient des erreurs",
+  "common.emptyTrashMenu": "Vider la corbeille…",
   "common.deleteMenu": "Supprimer…",
   "common.foldersUnavailable": "Dossiers indisponibles",
   "common.retryFolders": "Réessayer de charger les dossiers",

@@ -153,6 +153,41 @@ describe('workspace', () => {
     expect(received).toEqual(['disconnected', 'ready'])
   })
 
+  /**
+   * Emptying the Trash from any place resyncs open lists; a failure reaches the caller without a resync.
+   */
+  it('empties the Trash through the client and resyncs mail listeners', async () => {
+    const client = createClient(owner)
+    Object.assign(client, { trash: { empty: vi.fn(async () => 2) } })
+    const created = createWorkspace(client, { onSignedOut: vi.fn() })
+    stop = created.stop
+    created.start()
+    await flush()
+    const received: string[] = []
+    created.workspace.onMailEvent((event) => received.push(event.type))
+
+    await created.workspace.emptyTrash()
+    expect(client.trash.empty).toHaveBeenCalledOnce()
+    expect(received).toEqual(['resync'])
+
+    vi.mocked(client.trash.empty).mockRejectedValueOnce(new Error('Forbidden'))
+    await expect(created.workspace.emptyTrash()).rejects.toThrow('Forbidden')
+    expect(received).toEqual(['resync'])
+  })
+
+  it('tells an empty Trash from one that holds a message', async () => {
+    const client = createClient(owner)
+    const listMessages = vi.fn(async (): Promise<Partial<MessageSummary>[]> => [])
+    Object.assign(client, { trash: { listMessages } })
+    const created = createWorkspace(client, { onSignedOut: vi.fn() })
+    stop = created.stop
+
+    await expect(created.workspace.isTrashEmpty()).resolves.toBe(true)
+    listMessages.mockResolvedValueOnce([{ id: 'trashed' }])
+    await expect(created.workspace.isTrashEmpty()).resolves.toBe(false)
+    expect(listMessages).toHaveBeenLastCalledWith({ limit: 1 })
+  })
+
   it('counts unseen Inbox messages across pages, recounts after mail events, and updates when one is marked read', async () => {
     vi.useFakeTimers()
     try {

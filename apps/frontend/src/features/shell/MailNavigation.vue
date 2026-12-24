@@ -47,6 +47,10 @@ const deletingAll = ref(false)
 const deleteAllError = ref('')
 const exposedAccountNames = computed(() => workspace.imapAccounts.value.filter((account) => account.mode === 'mirror').map((account) => account.name))
 const deleteAllProgress = ref<{ deleted: number; total: number } | null>(null)
+const emptyTrashOpen = ref(false)
+const emptyingTrash = ref(false)
+const emptyTrashError = ref('')
+const trashEmpty = ref(false)
 
 /**
  * Viewers only read mail, so they are not offered deletion.
@@ -149,6 +153,38 @@ async function deleteAllMail(): Promise<void> {
 }
 
 /**
+ * Check Trash as its menu opens, so there is no offer to empty it when it holds nothing. If the check fails the offer stays.
+ */
+async function checkTrash(open: boolean): Promise<void> {
+  if (!open) return
+  try { trashEmpty.value = await workspace.isTrashEmpty() } catch { trashEmpty.value = false }
+}
+
+/**
+ * Open the confirmation for permanently deleting everything in Trash.
+ */
+function confirmEmptyTrash(): void {
+  emptyTrashError.value = ''
+  emptyTrashOpen.value = true
+}
+
+/**
+ * Empty the Trash through the shared workspace action; an open trashed message gives way to its list.
+ */
+async function emptyTrash(): Promise<void> {
+  if (!canDeleteMail.value || emptyingTrash.value) return
+  emptyingTrash.value = true
+  emptyTrashError.value = ''
+  try {
+    await workspace.emptyTrash()
+    emptyTrashOpen.value = false
+    if (route.name === 'mail-message' && activeFolderId.value === TRASH_FOLDER_ID) await router.push({ name: 'mail', query: route.query })
+  } catch (failure) {
+    emptyTrashError.value = describeError(failure, t('mail.error.emptyTrashFailed'))
+  } finally { emptyingTrash.value = false }
+}
+
+/**
  * Delete the confirmed folder definition, then leave it if it was open.
  */
 async function deleteFolder(): Promise<void> {
@@ -233,6 +269,16 @@ async function deleteFolder(): Promise<void> {
                 </DropdownMenuContent>
               </DropdownMenu>
             </template>
+            <template v-else-if="folder.kind === 'trash' && canDeleteMail" #action>
+              <DropdownMenu @update:open="checkTrash">
+                <DropdownMenuTrigger as-child data-slot="sidebar-menu-action">
+                  <SidebarMenuAction show-on-hover :aria-label="t('common.folderActions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="right" align="start" class="w-52">
+                  <DropdownMenuItem variant="destructive" :disabled="trashEmpty" @select="confirmEmptyTrash"><Trash2Icon />{{ t('common.emptyTrashMenu') }}</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </template>
             <template v-else-if="canDeleteMail && folder.kind !== 'inbox' && folder.kind !== 'trash'" #action>
               <DropdownMenu>
                 <DropdownMenuTrigger as-child data-slot="sidebar-menu-action">
@@ -282,6 +328,20 @@ async function deleteFolder(): Promise<void> {
       <Button variant="outline" :disabled="deletingAll" @click="deleteAllOpen = false">{{ t('common.cancel') }}</Button>
       <Button variant="destructive" :disabled="deletingAll" @click="deleteAllMail">
         <Spinner v-if="deletingAll" aria-hidden="true" />{{ deleteAllLabel }}
+      </Button>
+    </DialogFooter>
+  </BusyDialog>
+  <BusyDialog
+    v-model:open="emptyTrashOpen"
+    :title="t('mail.delete.emptyTitle')"
+    :description="t('mail.delete.emptyDescription', { subject: t('mail.delete.allEmails') })"
+    :busy="emptyingTrash"
+  >
+    <Alert v-if="emptyTrashError" variant="destructive" role="alert"><AlertDescription>{{ emptyTrashError }}</AlertDescription></Alert>
+    <DialogFooter>
+      <Button variant="outline" :disabled="emptyingTrash" @click="emptyTrashOpen = false">{{ t('common.cancel') }}</Button>
+      <Button variant="destructive" :disabled="emptyingTrash" @click="emptyTrash">
+        <Spinner v-if="emptyingTrash" aria-hidden="true" />{{ emptyingTrash ? t('mail.delete.emptying') : t('mail.delete.empty') }}
       </Button>
     </DialogFooter>
   </BusyDialog>

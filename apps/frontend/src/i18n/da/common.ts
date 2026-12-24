@@ -53,6 +53,7 @@ export default {
   "common.editFolder": "Rediger mappe…",
   "common.editMenu": "Rediger…",
   "common.invalidTab": "Indeholder fejl",
+  "common.emptyTrashMenu": "Tøm papirkurven…",
   "common.deleteMenu": "Slet…",
   "common.foldersUnavailable": "Mapper er ikke tilgængelige",
   "common.retryFolders": "Prøv at indlæse mapper igen",

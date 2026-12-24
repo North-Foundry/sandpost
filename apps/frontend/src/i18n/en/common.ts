@@ -53,6 +53,7 @@ export default {
   "common.editFolder": "Edit folder…",
   "common.editMenu": "Edit…",
   "common.invalidTab": "Contains errors",
+  "common.emptyTrashMenu": "Empty Trash…",
   "common.deleteMenu": "Delete…",
   "common.foldersUnavailable": "Folders unavailable",
   "common.retryFolders": "Retry loading folders",

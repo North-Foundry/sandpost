@@ -53,6 +53,7 @@ export default {
   "common.editFolder": "Ordner bearbeiten…",
   "common.editMenu": "Bearbeiten…",
   "common.invalidTab": "Enthält Fehler",
+  "common.emptyTrashMenu": "Papierkorb leeren…",
   "common.deleteMenu": "Löschen…",
   "common.foldersUnavailable": "Ordner nicht verfügbar",
   "common.retryFolders": "Ordner erneut laden",
