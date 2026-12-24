@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
-import { cn } from '@/lib/utils'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useI18n } from 'vue-i18n'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, type DialogContentVariants } from '@north-foundry/ui/dialog'
 
-defineProps<{ title: string; description: string; busy?: boolean; contentClass?: HTMLAttributes['class'] }>()
+defineProps<{ title: string; description: string; busy?: boolean; size?: DialogContentVariants['size'] }>()
+const { t } = useI18n()
 const open = defineModel<boolean>('open', { required: true })
 </script>
 
 <template>
   <Dialog :open="open" @update:open="!busy && (open = $event)">
     <DialogContent
-      :class="cn('max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md', contentClass)"
+      class="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+      :size="size"
+      :close-label="t('common.close')"
       :show-close-button="!busy"
       @escape-key-down="busy && $event.preventDefault()"
       @pointer-down-outside="busy && $event.preventDefault()"

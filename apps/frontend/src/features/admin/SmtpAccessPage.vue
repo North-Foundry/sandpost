@@ -14,7 +14,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from '@north-foundry
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { DialogFooter } from '@/components/ui/dialog'
+import { DialogFooter } from '@north-foundry/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'

@@ -5,7 +5,7 @@ import type { ImapAccountMode, IssuedImapCredentials } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Button } from '@/components/ui/button'
-import { DialogFooter } from '@/components/ui/dialog'
+import { DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -70,7 +70,6 @@ watch(open, (isOpen) => {
     :title="t('imap.create.title')"
     :description="t('imap.create.description')"
     :busy="creating"
-    content-class="sm:max-w-lg"
   >
     <form class="flex flex-col gap-4" @submit.prevent="create">
       <FieldGroup class="gap-4">

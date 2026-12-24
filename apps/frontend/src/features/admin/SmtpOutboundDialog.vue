@@ -10,7 +10,7 @@ import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { DialogFooter } from '@/components/ui/dialog'
+import { DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -154,7 +154,7 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
     :title="editing ? t('outbound.form.editTitle', { name: props.outbound?.name ?? '' }) : t('outbound.form.createTitle')"
     :description="t('outbound.form.description')"
     :busy="busy"
-    content-class="sm:max-w-2xl"
+    size="lg"
   >
     <form class="flex flex-col gap-5" novalidate @submit.prevent="save">
       <FieldGroup class="gap-4">

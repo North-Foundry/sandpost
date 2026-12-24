@@ -17,7 +17,7 @@ import {
   SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuAction, SidebarMenuButton, SidebarMenuItem,
 } from '@north-foundry/ui/sidebar'
 import { Spinner } from '@north-foundry/ui/spinner'
-import SharedBusyDialog from '@/components/SharedBusyDialog.vue'
+import BusyDialog from '@/components/BusyDialog.vue'
 import PersonaActivitySheet from '@/features/personas/PersonaActivitySheet.vue'
 import PersonaDialog from '@/features/personas/PersonaDialog.vue'
 import { folderIcon } from '@/features/mail/folderIcons'
@@ -155,7 +155,7 @@ function openMessage(persona: Persona | null, id: string): void {
 
   <PersonaDialog v-if="workspace.personasAvailable" v-model:open="dialogOpen" :persona="editing" @saved="(persona) => router.push({ name: 'mail', query: { folder: persona.id } })" />
   <PersonaActivitySheet v-if="workspace.personasAvailable" v-model:open="activityOpen" :persona="activityPersona" @open-message="(id) => openMessage(activityPersona, id)" />
-  <SharedBusyDialog
+  <BusyDialog
     :open="Boolean(deleteTarget)"
     :title="t('personas.deleteTitle', { name: deleteTarget?.name ?? '' })"
     :description="t('personas.deleteHint')"
@@ -169,5 +169,5 @@ function openMessage(persona: Persona | null, id: string): void {
         <Spinner v-if="deleting" data-icon="inline-start" aria-hidden="true" />{{ deleting ? t('common.deleting') : t('personas.deleteConfirm') }}
       </Button>
     </DialogFooter>
-  </SharedBusyDialog>
+  </BusyDialog>
 </template>

@@ -7,7 +7,7 @@ import { describeError } from '@/utils/errors'
 import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { DialogFooter } from '@/components/ui/dialog'
+import { DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -86,7 +86,7 @@ watch(open, (isOpen) => {
     :title="editing ? t('personas.dialog.editTitle') : t('personas.dialog.createTitle')"
     :description="t('personas.dialog.description')"
     :busy="saving"
-    content-class="sm:max-w-2xl"
+    size="lg"
   >
     <form class="flex flex-col gap-4" @submit.prevent="save">
       <FieldGroup class="gap-4">

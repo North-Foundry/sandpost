@@ -8,7 +8,7 @@ import { DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Textarea } from '@north-foundry/ui/textarea'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@north-foundry/ui/dropdown-menu'
-import SharedBusyDialog from '@/components/SharedBusyDialog.vue'
+import BusyDialog from '@/components/BusyDialog.vue'
 
 const props = withDefaults(defineProps<{ flags: MessageFlags[]; disabled?: boolean; collapseLabel?: boolean }>(), { disabled: false })
 const { t } = useI18n()
@@ -75,7 +75,7 @@ function saveKeywords(): void {
     </DropdownMenuContent>
   </DropdownMenu>
 
-  <SharedBusyDialog v-model:open="editingKeywords" :title="t('mail.flags.editKeywords')" :description="t('mail.flags.description')" :busy="props.disabled">
+  <BusyDialog v-model:open="editingKeywords" :title="t('mail.flags.editKeywords')" :description="t('mail.flags.description')" :busy="props.disabled">
     <FieldGroup>
       <Field :data-disabled="props.disabled">
         <FieldLabel for="message-keywords">{{ t('mail.flags.keywords') }}</FieldLabel>
@@ -87,5 +87,5 @@ function saveKeywords(): void {
       <Button variant="outline" :disabled="props.disabled" @click="editingKeywords = false">{{ t('mail.common.cancel') }}</Button>
       <Button :disabled="props.disabled" @click="saveKeywords">{{ t('mail.flags.saveKeywords') }}</Button>
     </DialogFooter>
-  </SharedBusyDialog>
+  </BusyDialog>
 </template>

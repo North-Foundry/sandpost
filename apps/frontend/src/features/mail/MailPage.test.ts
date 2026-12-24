@@ -82,7 +82,7 @@ vi.mock('@north-foundry/ui/alert', () => ({ Alert: passthrough('div'), AlertDesc
 vi.mock('@north-foundry/ui/button', () => ({ Button: passthrough('button') }));
 vi.mock('@north-foundry/ui/dialog', () => ({ DialogFooter: passthrough('div') }));
 vi.mock('@north-foundry/ui/spinner', () => ({ Spinner: passthrough('span') }));
-vi.mock('@/components/SharedBusyDialog.vue', () => ({
+vi.mock('@/components/BusyDialog.vue', () => ({
   default: defineComponent({
     props: ['open', 'title', 'description', 'busy'],
 

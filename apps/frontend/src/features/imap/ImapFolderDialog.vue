@@ -5,7 +5,7 @@ import type { ImapLocalFolder } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Button } from '@/components/ui/button'
-import { DialogFooter } from '@/components/ui/dialog'
+import { DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -74,7 +74,6 @@ watch(open, (isOpen) => {
     :title="editing ? t('imap.folder.editTitle') : t('imap.folder.newTitle')"
     :description="t('imap.folder.description')"
     :busy="saving"
-    content-class="sm:max-w-xl"
   >
     <form class="flex flex-col gap-4" @submit.prevent="save">
       <FieldGroup class="gap-4">

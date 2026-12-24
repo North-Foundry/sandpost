@@ -10,7 +10,7 @@ import { describeError } from '@/utils/errors'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DialogFooter } from '@/components/ui/dialog'
+import { DialogFooter } from '@north-foundry/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'
@@ -276,7 +276,6 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       :title="t('outbound.test.title', { name: testTarget?.name ?? '' })"
       :description="t('outbound.test.description')"
       :busy="testing"
-      content-class="sm:max-w-lg"
       @update:open="!$event && (testTarget = null)"
     >
       <div v-if="testing" class="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Spinner aria-hidden="true" />{{ t('outbound.test.testing') }}</div>

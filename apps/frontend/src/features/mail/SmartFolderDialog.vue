@@ -5,7 +5,7 @@ import type { SavedView } from '@/api/contracts'
 import { describeError } from '@/utils/errors'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { DialogFooter } from '@/components/ui/dialog'
+import { DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -78,7 +78,6 @@ watch(open, (isOpen) => {
     :title="addressInbox ? t('mail.address.edit') : editing ? t('mail.smart.edit') : t('mail.smart.new')"
     :description="addressInbox ? t('mail.address.editDescription') : t('mail.smart.description')"
     :busy="saving"
-    content-class="sm:max-w-xl"
   >
     <form class="flex flex-col gap-4" @submit.prevent="save">
       <FieldGroup class="gap-4">

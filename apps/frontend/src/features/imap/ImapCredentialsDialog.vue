@@ -6,7 +6,7 @@ import type { IssuedImapCredentials } from '@/api/contracts'
 import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@north-foundry/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { Separator } from '@north-foundry/ui/separator'
@@ -69,7 +69,8 @@ watch(() => props.credentials, () => {
 <template>
   <Dialog :open="Boolean(credentials)" @update:open="!$event && close()">
     <DialogContent
-      class="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl"
+      class="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+      :close-label="t('common.close')"
       :show-close-button="acknowledged"
       @escape-key-down="!acknowledged && $event.preventDefault()"
       @pointer-down-outside="$event.preventDefault()"

@@ -18,7 +18,7 @@ import {
   SidebarMenuSkeleton,
 } from '@north-foundry/ui/sidebar'
 import { Spinner } from '@north-foundry/ui/spinner'
-import SharedBusyDialog from '@/components/SharedBusyDialog.vue'
+import BusyDialog from '@/components/BusyDialog.vue'
 import AddressInboxDialog from '@/features/mail/AddressInboxDialog.vue'
 import SmartFolderDialog from '@/features/mail/SmartFolderDialog.vue'
 import WebFolderDialog from '@/features/mail/WebFolderDialog.vue'
@@ -271,7 +271,7 @@ async function deleteFolder(): Promise<void> {
   <AddressInboxDialog v-model:open="addressOpen" @created="(inbox) => router.push({ name: 'mail', query: { folder: inbox.id } })" />
   <SmartFolderDialog v-model:open="smartOpen" :view="editingView" :address="editingAddress" @saved="(view) => router.push({ name: 'mail', query: { folder: view.id } })" />
   <WebFolderDialog v-model:open="manualFolderOpen" :folder="editingManualFolder" @saved="(folder) => router.push({ name: 'mail', query: { folder: folder.id } })" />
-  <SharedBusyDialog
+  <BusyDialog
     v-model:open="deleteAllOpen"
     :title="t('common.deleteAllTitle')"
     :description="t('common.deleteAllHint')"
@@ -284,8 +284,8 @@ async function deleteFolder(): Promise<void> {
         <Spinner v-if="deletingAll" data-icon="inline-start" aria-hidden="true" />{{ deleteAllLabel }}
       </Button>
     </DialogFooter>
-  </SharedBusyDialog>
-  <SharedBusyDialog
+  </BusyDialog>
+  <BusyDialog
     :open="Boolean(deleteTarget)"
     :title="t('common.deleteFolderTitle', { name: deleteTarget?.name ?? t('common.folder') })"
     :description="deleteTarget?.kind === 'folder' ? t('common.deleteManualHint') : t('common.deleteViewHint')"
@@ -312,5 +312,5 @@ async function deleteFolder(): Promise<void> {
         <Spinner v-if="deleting" data-icon="inline-start" aria-hidden="true" />{{ deleting ? t('common.deleting') : t('common.deleteFolder') }}
       </Button>
     </DialogFooter>
-  </SharedBusyDialog>
+  </BusyDialog>
 </template>
