@@ -413,12 +413,7 @@ onBeforeUnmount(() => {
           <div v-if="!inspectorReady || !nativeReady" class="relative flex h-full items-center justify-center overflow-hidden" role="status" aria-live="polite" :aria-label="t('mail.preview.opening')">
             <div class="absolute inset-0 bg-radial from-primary/5 via-transparent to-transparent" aria-hidden="true" />
             <div class="relative flex flex-col items-center gap-3 px-4 py-3">
-              <div class="relative flex size-12 items-center justify-center" aria-hidden="true">
-                <Spinner class="absolute size-14 text-primary/50" aria-hidden="true" />
-                <div class="flex size-8 items-center justify-center rounded-lg border bg-background shadow-sm">
-                  <CodeXmlIcon class="size-4 text-foreground" />
-                </div>
-              </div>
+              <Spinner size="lg" aria-hidden="true" />
               <span class="text-xs font-medium text-foreground">{{ t('mail.preview.opening') }}</span>
               <div class="flex items-center gap-1.5" aria-hidden="true">
                 <Skeleton class="h-1 w-8 [animation-delay:-.4s]" />
