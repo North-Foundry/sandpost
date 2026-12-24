@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { CopyIcon, FolderInputIcon, Trash2Icon } from '@lucide/vue'
+import { CopyIcon, FolderInputIcon, InboxIcon, Trash2Icon } from '@lucide/vue'
 import { Button } from '@north-foundry/ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'
 import type { MailFolder } from '@/features/shell/workspace'
+import { folderIcon } from './folderIcons'
 
 /**
  * `trash` offers Trash as a destination too; it is left out inside Trash, where restoring is the only move.
@@ -59,9 +60,9 @@ const alreadyThere = (folderIdentifier: string | null) => Boolean(props.copy) &&
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-56">
       <DropdownMenuGroup>
-        <DropdownMenuItem :disabled="alreadyThere(null)" @select="props.copy ? emit('copy', null) : emit('move', null)">{{ t('common.inbox') }}</DropdownMenuItem>
+        <DropdownMenuItem :disabled="alreadyThere(null)" @select="props.copy ? emit('copy', null) : emit('move', null)"><InboxIcon />{{ t('common.inbox') }}</DropdownMenuItem>
         <DropdownMenuItem v-for="folder in destinations()" :key="folder.id" :disabled="alreadyThere(folder.id)" @select="props.copy ? emit('copy', folder.id) : emit('move', folder.id)">
-          {{ folder.name }}
+          <component :is="folderIcon(folder.manual?.icon, folder.kind)" />{{ folder.name }}
         </DropdownMenuItem>
       </DropdownMenuGroup>
       <template v-if="props.trash">
