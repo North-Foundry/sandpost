@@ -17,6 +17,8 @@
 @import "@north-foundry/ui/button.css";
 @import "@north-foundry/ui/spinner.css";
 @import "@north-foundry/ui/dialog.css";
+@import "@north-foundry/ui/field.css";
+@import "@north-foundry/ui/textarea.css";
 
 @theme inline {
   --color-background: var(--background);

@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { CopyIcon, FolderInputIcon, Trash2Icon } from '@lucide/vue'
-import { Button } from '@/components/ui/button'
+import { Button } from '@north-foundry/ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@north-foundry/ui/dropdown-menu'
 import type { MailFolder } from '@/features/shell/workspace'
 
 /**
  * `trash` offers Trash as a destination too; it is left out inside Trash, where restoring is the only move.
  */
-const props = defineProps<{ folders: MailFolder[]; disabled?: boolean; trash?: boolean; copy?: boolean }>()
+const props = defineProps<{ folders: MailFolder[]; disabled?: boolean; trash?: boolean; copy?: boolean; collapseLabel?: boolean }>()
 const { t } = useI18n()
 const emit = defineEmits<{
   /**
@@ -39,8 +39,8 @@ const destinations = () => props.folders.filter((folder) => folder.kind === 'fol
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
       <Button variant="outline" size="sm" :disabled="props.disabled">
-        <CopyIcon v-if="props.copy" data-icon="inline-start" />
-        <FolderInputIcon v-else data-icon="inline-start" />{{ props.copy ? t('mail.move.copyTo') : t('mail.move.moveTo') }}
+        <CopyIcon v-if="props.copy" />
+        <FolderInputIcon v-else /><span :class="{ 'max-sm:sr-only': props.collapseLabel }">{{ props.copy ? t('mail.move.copyTo') : t('mail.move.moveTo') }}</span>
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-56">

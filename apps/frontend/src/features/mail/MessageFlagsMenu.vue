@@ -3,14 +3,14 @@ import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import { FlagIcon, MessageCircleReplyIcon, PencilIcon } from '@lucide/vue'
 import type { MessageFlags, MessageFlagOperation } from '@/api/contracts'
-import { Button } from '@/components/ui/button'
-import { DialogFooter } from '@/components/ui/dialog'
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Textarea } from '@/components/ui/textarea'
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import BusyDialog from '@/components/BusyDialog.vue'
+import { Button } from '@north-foundry/ui/button'
+import { DialogFooter } from '@north-foundry/ui/dialog'
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
+import { Textarea } from '@north-foundry/ui/textarea'
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@north-foundry/ui/dropdown-menu'
+import SharedBusyDialog from '@/components/SharedBusyDialog.vue'
 
-const props = withDefaults(defineProps<{ flags: MessageFlags[]; disabled?: boolean }>(), { disabled: false })
+const props = withDefaults(defineProps<{ flags: MessageFlags[]; disabled?: boolean; collapseLabel?: boolean }>(), { disabled: false })
 const { t } = useI18n()
 const emit = defineEmits<{ (event: 'change', operation: MessageFlagOperation, flags: MessageFlags): void }>()
 const editingKeywords = ref(false)
@@ -59,7 +59,9 @@ function saveKeywords(): void {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button variant="outline" size="sm" :disabled="props.disabled" :aria-label="t('mail.flags.label')">{{ t('mail.flags.title') }}</Button>
+      <Button variant="outline" size="sm" :disabled="props.disabled" :aria-label="t('mail.flags.label')">
+        <FlagIcon v-if="props.collapseLabel" class="sm:hidden" /><span :class="{ 'max-sm:sr-only': props.collapseLabel }">{{ t('mail.flags.title') }}</span>
+      </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-56">
       <DropdownMenuGroup>
@@ -73,7 +75,7 @@ function saveKeywords(): void {
     </DropdownMenuContent>
   </DropdownMenu>
 
-  <BusyDialog v-model:open="editingKeywords" :title="t('mail.flags.editKeywords')" :description="t('mail.flags.description')" :busy="props.disabled">
+  <SharedBusyDialog v-model:open="editingKeywords" :title="t('mail.flags.editKeywords')" :description="t('mail.flags.description')" :busy="props.disabled">
     <FieldGroup>
       <Field :data-disabled="props.disabled">
         <FieldLabel for="message-keywords">{{ t('mail.flags.keywords') }}</FieldLabel>
@@ -85,5 +87,5 @@ function saveKeywords(): void {
       <Button variant="outline" :disabled="props.disabled" @click="editingKeywords = false">{{ t('mail.common.cancel') }}</Button>
       <Button :disabled="props.disabled" @click="saveKeywords">{{ t('mail.flags.saveKeywords') }}</Button>
     </DialogFooter>
-  </BusyDialog>
+  </SharedBusyDialog>
 </template>
