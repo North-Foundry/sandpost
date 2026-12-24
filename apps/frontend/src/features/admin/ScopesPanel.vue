@@ -16,7 +16,7 @@ import { DialogFooter } from '@north-foundry/ui/dialog'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { NativeSelect, NativeSelectOption } from '@north-foundry/ui/native-select'
 import { Separator } from '@north-foundry/ui/separator'
 import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
@@ -328,7 +328,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
               </Field>
               <Field :data-disabled="saving">
                 <FieldLabel for="scope-parent">{{ t('admin.scopes.parent') }}</FieldLabel>
-                <NativeSelect id="scope-parent" v-model="parentValue" class="w-full" :disabled="saving">
+                <NativeSelect id="scope-parent" v-model="parentValue" :disabled="saving">
                   <NativeSelectOption :value="ROOT">{{ t('admin.scopes.rootParent') }}</NativeSelectOption>
                   <NativeSelectOption v-for="{ scope, depth } in parentOptions" :key="scope.id" :value="scope.id">{{ ' '.repeat(depth) }}{{ scope.name }}</NativeSelectOption>
                 </NativeSelect>

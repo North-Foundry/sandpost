@@ -11,7 +11,7 @@ import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { NativeSelect, NativeSelectOption } from '@north-foundry/ui/native-select'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { Switch } from '@north-foundry/ui/switch'
@@ -253,14 +253,14 @@ watch(() => props.scopeId, () => {
           <FieldGroup>
             <Field :data-disabled="saving">
               <FieldLabel for="routing-action-type">{{ t('outbound.routing.type') }}</FieldLabel>
-              <NativeSelect id="routing-action-type" v-model="editor.actionType" class="w-full" :disabled="saving">
+              <NativeSelect id="routing-action-type" v-model="editor.actionType" :disabled="saving">
                 <NativeSelectOption value="relay">{{ t('outbound.action.relay') }}</NativeSelectOption>
                 <NativeSelectOption value="forward">{{ t('outbound.action.forward') }}</NativeSelectOption>
               </NativeSelect>
             </Field>
             <Field :data-disabled="saving">
               <FieldLabel for="routing-action-outbound">{{ t('outbound.routing.outbound') }}</FieldLabel>
-              <NativeSelect id="routing-action-outbound" v-model="editor.smtpOutboundId" class="w-full" :disabled="saving">
+              <NativeSelect id="routing-action-outbound" v-model="editor.smtpOutboundId" :disabled="saving">
                 <NativeSelectOption v-for="outbound in outbounds" :key="outbound.id" :value="outbound.id">
                   {{ outbound.enabled ? outbound.name : t('outbound.routing.disabledOption', { name: outbound.name }) }}
                 </NativeSelectOption>

@@ -12,7 +12,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foun
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { NativeSelect, NativeSelectOption } from '@north-foundry/ui/native-select'
 import { Separator } from '@north-foundry/ui/separator'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { Switch } from '@north-foundry/ui/switch'
@@ -187,7 +187,7 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
           <div class="grid gap-4 sm:grid-cols-2">
             <Field :data-disabled="busy">
               <FieldLabel for="outbound-security">{{ t('outbound.form.security') }}</FieldLabel>
-              <NativeSelect id="outbound-security" :model-value="form.security" class="w-full" :disabled="busy" @update:model-value="changeSecurity">
+              <NativeSelect id="outbound-security" :model-value="form.security" :disabled="busy" @update:model-value="changeSecurity">
                 <NativeSelectOption value="starttls">{{ t('outbound.security.starttls') }}</NativeSelectOption>
                 <NativeSelectOption value="tls">{{ t('outbound.security.tls') }}</NativeSelectOption>
                 <NativeSelectOption value="none">{{ t('outbound.security.none') }}</NativeSelectOption>
@@ -195,7 +195,7 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
             </Field>
             <Field :data-disabled="busy">
               <FieldLabel for="outbound-authentication">{{ t('outbound.form.authentication') }}</FieldLabel>
-              <NativeSelect id="outbound-authentication" v-model="form.authenticationType" class="w-full" :disabled="busy">
+              <NativeSelect id="outbound-authentication" v-model="form.authenticationType" :disabled="busy">
                 <NativeSelectOption value="plain">PLAIN</NativeSelectOption>
                 <NativeSelectOption value="login">LOGIN</NativeSelectOption>
                 <NativeSelectOption value="none">{{ t('outbound.authentication.none') }}</NativeSelectOption>

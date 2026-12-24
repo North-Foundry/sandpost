@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { NativeSelect, NativeSelectOption } from '@north-foundry/ui/native-select'
 import { LOCALE_NAMES, SUPPORTED_LOCALES, setLocale } from '@/i18n'
 
 const { t, locale } = useI18n()

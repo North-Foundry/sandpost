@@ -18,7 +18,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@n
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@north-foundry/ui/input-group'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { NativeSelect, NativeSelectOption } from '@north-foundry/ui/native-select'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@north-foundry/ui/table'
@@ -399,14 +399,14 @@ onMounted(load)
             </Field>
             <Field :data-disabled="saving">
               <FieldLabel for="user-role">{{ t('admin.users.roleLabel') }}</FieldLabel>
-              <NativeSelect id="user-role" v-model="role" class="w-full" :disabled="saving">
+              <NativeSelect id="user-role" v-model="role" :disabled="saving">
                 <NativeSelectOption v-for="option in grantableRoles" :key="option" :value="option">{{ t(`admin.users.role.${option}`) }}</NativeSelectOption>
               </NativeSelect>
               <FieldDescription>{{ roleDescription }}</FieldDescription>
             </Field>
             <Field :data-disabled="saving">
               <FieldLabel for="user-mail-access">{{ t('admin.users.mailAccess') }}</FieldLabel>
-              <NativeSelect id="user-mail-access" v-model="mailAccess" class="w-full" :disabled="saving">
+              <NativeSelect id="user-mail-access" v-model="mailAccess" :disabled="saving">
                 <NativeSelectOption v-for="option in MAIL_ACCESS" :key="option" :value="option">{{ t(`admin.users.${option === 'all' ? 'allMail' : 'scoped'}`) }}</NativeSelectOption>
               </NativeSelect>
               <FieldDescription>{{ mailAccessDescription }}</FieldDescription>
