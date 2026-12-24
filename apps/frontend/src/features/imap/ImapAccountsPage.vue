@@ -19,7 +19,7 @@ import {
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@north-foundry/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHeader } from '@north-foundry/ui/table'
 import ImapAccountCreateDialog from '@/features/imap/ImapAccountCreateDialog.vue'
 import ImapAccountDialogs from '@/features/imap/ImapAccountDialogs.vue'
 import ImapServerNotice from '@/features/imap/ImapServerNotice.vue'
@@ -158,71 +158,69 @@ onMounted(load)
           </EmptyHeader>
           <EmptyContent v-if="canMutate"><Button @click="createOpen = true"><PlusIcon />{{ t('imap.create.submit') }}</Button></EmptyContent>
         </Empty>
-        <div v-else class="overflow-hidden rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{{ t('imap.common.name') }}</TableHead>
-                <TableHead class="max-sm:hidden">{{ t('imap.connection.username') }}</TableHead>
-                <TableHead class="w-24">{{ t('imap.accounts.status') }}</TableHead>
-                <TableHead class="max-md:hidden">{{ t('imap.accounts.mailboxes') }}</TableHead>
-                <TableHead class="max-md:hidden">{{ t('imap.accounts.lastUsed') }}</TableHead>
-                <TableHead v-if="canMutate" class="w-12"><span class="sr-only">{{ t('imap.common.actions') }}</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="account in accounts" :key="account.id" class="cursor-pointer" @click="router.push({ name: 'imap-account', params: { id: account.id } })">
-                <TableCell class="max-w-48">
-                  <RouterLink
-                    :to="{ name: 'imap-account', params: { id: account.id } }"
-                    class="block truncate rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                    @click.stop
-                  >{{ account.name }}</RouterLink>
-                  <span class="block truncate text-xs text-muted-foreground">{{ account.mode === 'mirror' ? t('imap.account.mirrorMode') : t('imap.account.independentMode') }}</span>
-                </TableCell>
-                <TableCell class="max-w-56 max-sm:hidden"><span class="block truncate font-mono text-xs">{{ account.username }}</span></TableCell>
-                <TableCell v-if="canMutate">
-                  <Badge :variant="account.enabled ? 'secondary' : 'outline'">{{ account.enabled ? t('imap.accounts.active') : t('imap.accounts.disabled') }}</Badge>
-                </TableCell>
-                <TableCell class="text-muted-foreground max-md:hidden" :title="account.mailboxes.map((mailbox) => mailbox.name).join(', ')">
-                  {{ mailboxCountLabel(account) }}
-                </TableCell>
-                <TableCell class="text-muted-foreground max-md:hidden" :title="account.lastUsedAt ? formatFullDate(account.lastUsedAt) : undefined">
-                  {{ account.lastUsedAt ? formatListDate(account.lastUsedAt) : t('imap.common.never') }}
-                </TableCell>
-                <TableCell @click.stop>
-                  <div class="flex justify-end">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger as-child>
-                        <Button variant="ghost" size="icon-sm" :aria-label="t('imap.accounts.actionsFor', { account: account.name })" :disabled="toggling === account.id">
-                          <Spinner v-if="toggling === account.id" aria-hidden="true" />
-                          <EllipsisIcon v-else />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" class="w-60">
-                        <DropdownMenuGroup>
-                          <DropdownMenuItem @select="router.push({ name: 'imap-account', params: { id: account.id } })"><Settings2Icon />{{ t('imap.accounts.configure') }}…</DropdownMenuItem>
-                          <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copyUsername(account) }">
-                            <CheckIcon v-if="copiedUsername === account.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedUsername === account.id ? t('imap.common.copied') : t('imap.accounts.copyUsername') }}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem @select="actions.confirmRegenerate(account)"><RefreshCwIcon />{{ t('imap.dialogs.regenerate') }}…</DropdownMenuItem>
-                          <DropdownMenuItem @select="actions.confirmRestore(account)"><ArchiveRestoreIcon />{{ t('imap.dialogs.restore') }}…</DropdownMenuItem>
-                          <DropdownMenuItem @select="toggle(account)">
-                            <component :is="account.enabled ? PowerOffIcon : PowerIcon" />{{ account.enabled ? t('imap.accounts.disable') : t('imap.accounts.enable') }}
-                          </DropdownMenuItem>
-                        </DropdownMenuGroup>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuGroup>
-                          <DropdownMenuItem variant="destructive" @select="actions.confirmDelete(account)"><Trash2Icon />{{ t('imap.common.delete') }}…</DropdownMenuItem>
-                        </DropdownMenuGroup>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
+        <Table v-else striped :aria-label="t('imap.accounts.title')">
+          <TableHeader>
+            <TableRow>
+              <TableHead>{{ t('imap.common.name') }}</TableHead>
+              <TableHead class="max-sm:hidden">{{ t('imap.connection.username') }}</TableHead>
+              <TableHead class="w-24">{{ t('imap.accounts.status') }}</TableHead>
+              <TableHead class="max-md:hidden">{{ t('imap.accounts.mailboxes') }}</TableHead>
+              <TableHead class="max-md:hidden">{{ t('imap.accounts.lastUsed') }}</TableHead>
+              <TableHead v-if="canMutate" class="w-12"><span class="sr-only">{{ t('imap.common.actions') }}</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="account in accounts" :key="account.id" class="cursor-pointer" @click="router.push({ name: 'imap-account', params: { id: account.id } })">
+              <TableRowHeader class="max-w-48">
+                <RouterLink
+                  :to="{ name: 'imap-account', params: { id: account.id } }"
+                  class="block truncate rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                  @click.stop
+                >{{ account.name }}</RouterLink>
+                <span class="block truncate text-xs font-normal text-muted-foreground">{{ account.mode === 'mirror' ? t('imap.account.mirrorMode') : t('imap.account.independentMode') }}</span>
+              </TableRowHeader>
+              <TableCell class="max-w-56 max-sm:hidden"><span class="block truncate font-mono text-xs">{{ account.username }}</span></TableCell>
+              <TableCell v-if="canMutate">
+                <Badge :variant="account.enabled ? 'secondary' : 'outline'">{{ account.enabled ? t('imap.accounts.active') : t('imap.accounts.disabled') }}</Badge>
+              </TableCell>
+              <TableCell class="text-muted-foreground max-md:hidden" :title="account.mailboxes.map((mailbox) => mailbox.name).join(', ')">
+                {{ mailboxCountLabel(account) }}
+              </TableCell>
+              <TableCell class="text-muted-foreground max-md:hidden" :title="account.lastUsedAt ? formatFullDate(account.lastUsedAt) : undefined">
+                {{ account.lastUsedAt ? formatListDate(account.lastUsedAt) : t('imap.common.never') }}
+              </TableCell>
+              <TableCell @click.stop>
+                <div class="flex justify-end">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger as-child>
+                      <Button variant="ghost" size="icon-sm" :aria-label="t('imap.accounts.actionsFor', { account: account.name })" :disabled="toggling === account.id">
+                        <Spinner v-if="toggling === account.id" aria-hidden="true" />
+                        <EllipsisIcon v-else />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" class="w-60">
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem @select="router.push({ name: 'imap-account', params: { id: account.id } })"><Settings2Icon />{{ t('imap.accounts.configure') }}…</DropdownMenuItem>
+                        <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copyUsername(account) }">
+                          <CheckIcon v-if="copiedUsername === account.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedUsername === account.id ? t('imap.common.copied') : t('imap.accounts.copyUsername') }}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem @select="actions.confirmRegenerate(account)"><RefreshCwIcon />{{ t('imap.dialogs.regenerate') }}…</DropdownMenuItem>
+                        <DropdownMenuItem @select="actions.confirmRestore(account)"><ArchiveRestoreIcon />{{ t('imap.dialogs.restore') }}…</DropdownMenuItem>
+                        <DropdownMenuItem @select="toggle(account)">
+                          <component :is="account.enabled ? PowerOffIcon : PowerIcon" />{{ account.enabled ? t('imap.accounts.disable') : t('imap.accounts.enable') }}
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem variant="destructive" @select="actions.confirmDelete(account)"><Trash2Icon />{{ t('imap.common.delete') }}…</DropdownMenuItem>
+                      </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
       </template>
     </div>
 

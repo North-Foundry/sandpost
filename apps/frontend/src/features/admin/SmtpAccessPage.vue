@@ -23,7 +23,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@no
 import { Input } from '@north-foundry/ui/input'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@north-foundry/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHeader } from '@north-foundry/ui/table'
 import BusyDialog from '@/components/BusyDialog.vue'
 import ListenerBadge from '@/features/admin/ListenerBadge.vue'
 import SmtpAccessRulesFields from '@/features/admin/SmtpAccessRulesFields.vue'
@@ -340,69 +340,67 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
           </EmptyHeader>
           <EmptyContent><Button @click="openCreate"><PlusIcon />{{ t('admin.smtp.createAccess') }}</Button></EmptyContent>
         </Empty>
-        <div v-else class="overflow-hidden rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{{ t('admin.smtp.name') }}</TableHead>
-                <TableHead>{{ t('admin.smtp.username') }}</TableHead>
-                <TableHead class="max-lg:hidden">{{ t('admin.smtp.authentication') }}</TableHead>
-                <TableHead class="w-24">{{ t('admin.smtp.status') }}</TableHead>
-                <TableHead class="max-md:hidden">{{ t('admin.smtp.created') }}</TableHead>
-                <TableHead class="max-md:hidden">{{ t('admin.smtp.lastUsed') }}</TableHead>
-                <TableHead class="w-12"><span class="sr-only">{{ t('admin.users.actions') }}</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="access in accesses" :key="access.id">
-                <TableCell class="max-w-48">
-                  <span class="block truncate font-medium">{{ access.name }}</span>
-                </TableCell>
-                <TableCell class="max-w-56"><span class="block truncate font-mono text-xs">{{ access.username }}</span></TableCell>
-                <TableCell class="max-lg:hidden">
-                  <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <ShieldCheckIcon v-if="access.requiresEncryption" class="size-3.5 text-foreground" aria-hidden="true" />{{ rulesSummary(access) }}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <Badge :variant="access.enabled ? 'secondary' : 'outline'">{{ access.enabled ? t('admin.smtp.active') : t('admin.smtp.disabledStatus') }}</Badge>
-                </TableCell>
-                <TableCell class="text-muted-foreground max-md:hidden" :title="formatFullDate(access.createdAt)">{{ formatListDate(access.createdAt) }}</TableCell>
-                <TableCell class="text-muted-foreground max-md:hidden" :title="access.lastUsedAt ? formatFullDate(access.lastUsedAt) : undefined">
-                  {{ access.lastUsedAt ? formatListDate(access.lastUsedAt) : t('admin.smtp.never') }}
-                </TableCell>
-                <TableCell>
-                  <div class="flex justify-end">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger as-child>
-                        <Button variant="ghost" size="icon-sm" :aria-label="t('admin.smtp.nameActions', { name: access.name })" :disabled="toggling === access.id">
-                          <Spinner v-if="toggling === access.id" aria-hidden="true" />
-                          <MoreHorizontalIcon v-else />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" class="w-52">
-                        <DropdownMenuGroup>
-                          <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copyUsername(access) }">
-                            <CheckIcon v-if="copiedUsername === access.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedUsername === access.id ? t('admin.smtp.copied') : t('admin.smtp.copyUsername') }}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem @select="regenerateError = ''; regenerateTarget = access"><RefreshCwIcon />{{ t('admin.smtp.regenerate') }}</DropdownMenuItem>
-                          <DropdownMenuItem @select="openRules(access)"><ShieldCheckIcon />{{ t('admin.smtp.settings') }}</DropdownMenuItem>
-                          <DropdownMenuItem @select="toggle(access)">
-                            <component :is="access.enabled ? PowerOffIcon : PowerIcon" />{{ access.enabled ? t('admin.smtp.disable') : t('admin.smtp.enable') }}
-                          </DropdownMenuItem>
-                        </DropdownMenuGroup>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuGroup>
-                          <DropdownMenuItem variant="destructive" @select="deleteError = ''; deleteTarget = access"><Trash2Icon />{{ t('admin.smtp.delete') }}</DropdownMenuItem>
-                        </DropdownMenuGroup>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
+        <Table v-else striped :aria-label="t('admin.smtp.title')">
+          <TableHeader>
+            <TableRow>
+              <TableHead>{{ t('admin.smtp.name') }}</TableHead>
+              <TableHead>{{ t('admin.smtp.username') }}</TableHead>
+              <TableHead class="max-lg:hidden">{{ t('admin.smtp.authentication') }}</TableHead>
+              <TableHead class="w-24">{{ t('admin.smtp.status') }}</TableHead>
+              <TableHead class="max-md:hidden">{{ t('admin.smtp.created') }}</TableHead>
+              <TableHead class="max-md:hidden">{{ t('admin.smtp.lastUsed') }}</TableHead>
+              <TableHead class="w-12"><span class="sr-only">{{ t('admin.users.actions') }}</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="access in accesses" :key="access.id">
+              <TableRowHeader class="max-w-48">
+                <span class="block truncate">{{ access.name }}</span>
+              </TableRowHeader>
+              <TableCell class="max-w-56"><span class="block truncate font-mono text-xs">{{ access.username }}</span></TableCell>
+              <TableCell class="max-lg:hidden">
+                <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <ShieldCheckIcon v-if="access.requiresEncryption" class="size-3.5 text-foreground" aria-hidden="true" />{{ rulesSummary(access) }}
+                </span>
+              </TableCell>
+              <TableCell>
+                <Badge :variant="access.enabled ? 'secondary' : 'outline'">{{ access.enabled ? t('admin.smtp.active') : t('admin.smtp.disabledStatus') }}</Badge>
+              </TableCell>
+              <TableCell class="text-muted-foreground max-md:hidden" :title="formatFullDate(access.createdAt)">{{ formatListDate(access.createdAt) }}</TableCell>
+              <TableCell class="text-muted-foreground max-md:hidden" :title="access.lastUsedAt ? formatFullDate(access.lastUsedAt) : undefined">
+                {{ access.lastUsedAt ? formatListDate(access.lastUsedAt) : t('admin.smtp.never') }}
+              </TableCell>
+              <TableCell>
+                <div class="flex justify-end">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger as-child>
+                      <Button variant="ghost" size="icon-sm" :aria-label="t('admin.smtp.nameActions', { name: access.name })" :disabled="toggling === access.id">
+                        <Spinner v-if="toggling === access.id" aria-hidden="true" />
+                        <MoreHorizontalIcon v-else />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" class="w-52">
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copyUsername(access) }">
+                          <CheckIcon v-if="copiedUsername === access.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedUsername === access.id ? t('admin.smtp.copied') : t('admin.smtp.copyUsername') }}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem @select="regenerateError = ''; regenerateTarget = access"><RefreshCwIcon />{{ t('admin.smtp.regenerate') }}</DropdownMenuItem>
+                        <DropdownMenuItem @select="openRules(access)"><ShieldCheckIcon />{{ t('admin.smtp.settings') }}</DropdownMenuItem>
+                        <DropdownMenuItem @select="toggle(access)">
+                          <component :is="access.enabled ? PowerOffIcon : PowerIcon" />{{ access.enabled ? t('admin.smtp.disable') : t('admin.smtp.enable') }}
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem variant="destructive" @select="deleteError = ''; deleteTarget = access"><Trash2Icon />{{ t('admin.smtp.delete') }}</DropdownMenuItem>
+                      </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
       </template>
     </template>
 

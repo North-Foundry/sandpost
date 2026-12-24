@@ -19,7 +19,7 @@ import { FieldError } from '@north-foundry/ui/field'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { Switch } from '@north-foundry/ui/switch'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@north-foundry/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHeader } from '@north-foundry/ui/table'
 import BusyDialog from '@/components/BusyDialog.vue'
 import OutboundTestResult from '@/features/outbound/OutboundTestResult.vue'
 import { allowlistCoverage } from '@/features/outbound/recipients'
@@ -202,68 +202,66 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
           </EmptyHeader>
           <EmptyContent><Button @click="openDialog(null)"><PlusIcon />{{ t('outbound.page.create') }}</Button></EmptyContent>
         </Empty>
-        <div v-else class="overflow-hidden rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{{ t('outbound.form.name') }}</TableHead>
-                <TableHead class="max-md:hidden">{{ t('outbound.page.server') }}</TableHead>
-                <TableHead class="max-lg:hidden">{{ t('outbound.page.connection') }}</TableHead>
-                <TableHead class="max-sm:hidden">{{ t('outbound.form.allowedRecipients') }}</TableHead>
-                <TableHead class="max-lg:hidden">{{ t('outbound.page.routingActions') }}</TableHead>
-                <TableHead class="w-20">{{ t('outbound.form.enabled') }}</TableHead>
-                <TableHead class="w-12"><span class="sr-only">{{ t('outbound.page.actions') }}</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="outbound in outbounds" :key="outbound.id">
-                <TableCell class="max-w-48">
-                  <span class="block truncate font-medium">{{ outbound.name }}</span>
-                  <span class="block truncate font-mono text-xs text-muted-foreground md:hidden">{{ outbound.host }}:{{ outbound.port }}</span>
-                </TableCell>
-                <TableCell class="max-w-56 max-md:hidden"><span class="block truncate font-mono text-xs">{{ outbound.host }}:{{ outbound.port }}</span></TableCell>
-                <TableCell class="max-lg:hidden">
-                  <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <ShieldAlertIcon v-if="outbound.security === 'none' && outbound.authenticationType !== 'none'" class="size-3.5 text-warning" :aria-label="t('outbound.form.plaintextTitle')" />
-                    {{ t(`outbound.security.${outbound.security}`) }} · {{ outbound.authenticationType === 'none' ? t('outbound.authentication.none') : outbound.authenticationType.toUpperCase() }}
-                  </span>
-                </TableCell>
-                <TableCell class="max-sm:hidden" :title="outbound.allowedRecipients.join('\n') || undefined">
-                  <Badge v-if="!outbound.allowedRecipients.length" variant="outline" class="border-warning/50"><TriangleAlertIcon class="text-warning" />{{ recipientsSummary(outbound) }}</Badge>
-                  <span v-else class="text-xs text-muted-foreground">{{ recipientsSummary(outbound) }}</span>
-                </TableCell>
-                <TableCell class="text-xs text-muted-foreground tabular-nums max-lg:hidden">{{ outbound.routingActionCount }}</TableCell>
-                <TableCell>
-                  <Switch
-                    :model-value="outbound.enabled"
-                    :disabled="toggling === outbound.id"
-                    :aria-label="t('outbound.page.toggle', { name: outbound.name })"
-                    @update:model-value="toggle(outbound, $event)"
-                  />
-                </TableCell>
-                <TableCell>
-                  <div class="flex justify-end">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger as-child>
-                        <Button variant="ghost" size="icon-sm" :aria-label="t('outbound.page.nameActions', { name: outbound.name })"><MoreHorizontalIcon /></Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" class="w-48">
-                        <DropdownMenuGroup>
-                          <DropdownMenuItem @select="openDialog(outbound)"><PencilIcon />{{ t('outbound.page.edit') }}</DropdownMenuItem>
-                          <DropdownMenuItem @select="test(outbound)"><PlugZapIcon />{{ t('outbound.test.action') }}</DropdownMenuItem>
-                        </DropdownMenuGroup>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuGroup>
-                          <DropdownMenuItem variant="destructive" @select="deleteError = ''; deleteTarget = outbound"><Trash2Icon />{{ t('outbound.page.delete') }}</DropdownMenuItem>
-                        </DropdownMenuGroup>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </div>
+        <Table v-else striped :aria-label="t('outbound.page.title')">
+          <TableHeader>
+            <TableRow>
+              <TableHead>{{ t('outbound.form.name') }}</TableHead>
+              <TableHead class="max-md:hidden">{{ t('outbound.page.server') }}</TableHead>
+              <TableHead class="max-lg:hidden">{{ t('outbound.page.connection') }}</TableHead>
+              <TableHead class="max-sm:hidden">{{ t('outbound.form.allowedRecipients') }}</TableHead>
+              <TableHead class="max-lg:hidden">{{ t('outbound.page.routingActions') }}</TableHead>
+              <TableHead class="w-20">{{ t('outbound.form.enabled') }}</TableHead>
+              <TableHead class="w-12"><span class="sr-only">{{ t('outbound.page.actions') }}</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="outbound in outbounds" :key="outbound.id">
+              <TableRowHeader class="max-w-48">
+                <span class="block truncate">{{ outbound.name }}</span>
+                <span class="block truncate font-mono text-xs font-normal text-muted-foreground md:hidden">{{ outbound.host }}:{{ outbound.port }}</span>
+              </TableRowHeader>
+              <TableCell class="max-w-56 max-md:hidden"><span class="block truncate font-mono text-xs">{{ outbound.host }}:{{ outbound.port }}</span></TableCell>
+              <TableCell class="max-lg:hidden">
+                <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <ShieldAlertIcon v-if="outbound.security === 'none' && outbound.authenticationType !== 'none'" class="size-3.5 text-warning" :aria-label="t('outbound.form.plaintextTitle')" />
+                  {{ t(`outbound.security.${outbound.security}`) }} · {{ outbound.authenticationType === 'none' ? t('outbound.authentication.none') : outbound.authenticationType.toUpperCase() }}
+                </span>
+              </TableCell>
+              <TableCell class="max-sm:hidden" :title="outbound.allowedRecipients.join('\n') || undefined">
+                <Badge v-if="!outbound.allowedRecipients.length" variant="outline" class="border-warning/50"><TriangleAlertIcon class="text-warning" />{{ recipientsSummary(outbound) }}</Badge>
+                <span v-else class="text-xs text-muted-foreground">{{ recipientsSummary(outbound) }}</span>
+              </TableCell>
+              <TableCell class="text-xs text-muted-foreground tabular-nums max-lg:hidden">{{ outbound.routingActionCount }}</TableCell>
+              <TableCell>
+                <Switch
+                  :model-value="outbound.enabled"
+                  :disabled="toggling === outbound.id"
+                  :aria-label="t('outbound.page.toggle', { name: outbound.name })"
+                  @update:model-value="toggle(outbound, $event)"
+                />
+              </TableCell>
+              <TableCell>
+                <div class="flex justify-end">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger as-child>
+                      <Button variant="ghost" size="icon-sm" :aria-label="t('outbound.page.nameActions', { name: outbound.name })"><MoreHorizontalIcon /></Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" class="w-48">
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem @select="openDialog(outbound)"><PencilIcon />{{ t('outbound.page.edit') }}</DropdownMenuItem>
+                        <DropdownMenuItem @select="test(outbound)"><PlugZapIcon />{{ t('outbound.test.action') }}</DropdownMenuItem>
+                      </DropdownMenuGroup>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem variant="destructive" @select="deleteError = ''; deleteTarget = outbound"><Trash2Icon />{{ t('outbound.page.delete') }}</DropdownMenuItem>
+                      </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
 
         <OutboundDeliveries />
       </template>
