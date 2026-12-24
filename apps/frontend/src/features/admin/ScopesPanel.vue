@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@north-foundry/ui/card'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { DialogFooter } from '@north-foundry/ui/dialog'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
@@ -255,13 +255,13 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
 
 <template>
   <div class="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
-    <Card class="gap-3 py-3 lg:sticky lg:top-6">
-      <CardHeader class="px-3">
-        <CardTitle class="text-sm">{{ t('admin.scopes.tree') }}</CardTitle>
-        <CardDescription class="text-xs">{{ t('admin.scopes.children') }}</CardDescription>
+    <Card size="sm" class="lg:sticky lg:top-6">
+      <CardHeader>
+        <CardTitle as="h2">{{ t('admin.scopes.tree') }}</CardTitle>
+        <CardDescription>{{ t('admin.scopes.children') }}</CardDescription>
         <CardAction><Button variant="outline" size="sm" @click="request({ kind: 'new', parentId: null })"><PlusIcon data-icon="inline-start" />{{ t('admin.scopes.root') }}</Button></CardAction>
       </CardHeader>
-      <CardContent class="px-2">
+      <CardContent>
         <p v-if="!rows.length" class="px-2 py-4 text-center text-xs text-muted-foreground">{{ t('admin.scopes.none') }}</p>
         <ul v-else class="flex flex-col gap-0.5" :aria-label="t('admin.scopes.title')">
           <li v-for="{ scope, depth } in rows" :key="scope.id" class="group/scope relative">
@@ -309,7 +309,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
 
     <Card v-else>
       <CardHeader>
-        <CardTitle>{{ draft.isNew ? t('admin.scopes.newTitle') : original?.name }}</CardTitle>
+        <CardTitle as="h2">{{ draft.isNew ? t('admin.scopes.newTitle') : original?.name }}</CardTitle>
         <CardDescription>
           {{ inherited.length ? t('admin.scopes.inside', { path: inherited.map((scope) => scope.name).join(' › ') }) : t('admin.scopes.rootScope') }}
         </CardDescription>
@@ -392,7 +392,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
         </template>
         <Alert v-if="error" variant="destructive" class="mt-4" role="alert"><AlertDescription>{{ error }}</AlertDescription></Alert>
       </CardContent>
-      <CardFooter class="flex flex-wrap gap-2 border-t">
+      <CardFooter>
         <Button v-if="!draft.isNew" variant="outline" class="text-destructive" :disabled="saving || hasChildren" :title="hasChildren ? t('admin.scopes.deleteChildren') : undefined" @click="deleteError = ''; deleteOpen = true">
           <Trash2Icon data-icon="inline-start" />{{ t('admin.scopes.delete') }}
         </Button>

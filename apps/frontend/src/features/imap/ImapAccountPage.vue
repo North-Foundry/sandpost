@@ -13,7 +13,7 @@ import { formatFullDate } from '@/utils/format'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@north-foundry/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
 import { DialogFooter } from '@north-foundry/ui/dialog'
 import {
@@ -351,7 +351,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
 
         <Card>
           <CardHeader>
-            <CardTitle>{{ t('imap.account.detailsTitle') }}</CardTitle>
+            <CardTitle as="h2">{{ t('imap.account.detailsTitle') }}</CardTitle>
             <CardDescription>{{ t('imap.account.nameDescription') }}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -366,7 +366,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
               </FieldGroup>
             </form>
           </CardContent>
-          <CardFooter class="flex flex-wrap justify-end gap-2 border-t">
+          <CardFooter class="justify-end">
               <Button v-if="canMutate" variant="outline" type="button" :disabled="toggling" @click="toggle">
               <Spinner v-if="toggling" data-icon="inline-start" aria-hidden="true" />
               <component :is="account.enabled ? PowerOffIcon : PowerIcon" v-else data-icon="inline-start" />{{ account.enabled ? t('imap.account.disableAccount') : t('imap.account.enableAccount') }}
@@ -379,7 +379,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
 
         <Card>
           <CardHeader>
-            <CardTitle>{{ t('imap.account.connectionTitle') }}</CardTitle>
+            <CardTitle as="h2">{{ t('imap.account.connectionTitle') }}</CardTitle>
             <CardDescription>{{ server.enabled ? imapSecurityDescription(server.security) : t('imap.account.connectionDisabled') }}</CardDescription>
             <CardAction>
               <Button v-if="canMutate" variant="outline" size="sm" @click="actions.confirmRegenerate(account)"><RefreshCwIcon data-icon="inline-start" />{{ t('imap.dialogs.regenerate') }}</Button>
@@ -424,7 +424,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
 
         <Card>
           <CardHeader>
-            <CardTitle>{{ t('imap.account.mode') }}</CardTitle>
+            <CardTitle as="h2">{{ t('imap.account.mode') }}</CardTitle>
             <CardDescription>
               {{ t('imap.account.modeSecurityDescription') }}
             </CardDescription>
@@ -446,7 +446,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
               </FieldGroup>
             </form>
           </CardContent>
-          <CardFooter class="flex justify-end gap-2 border-t">
+          <CardFooter class="justify-end">
             <Button v-if="canMutate && mailboxesDirty" variant="ghost" type="button" :disabled="savingMailboxes" @click="resetMailboxes">{{ t('imap.common.discardChanges') }}</Button>
             <Button v-if="canMutate" type="submit" form="imap-mailboxes-form" :disabled="savingMailboxes || !mailboxesDirty">
               <Spinner v-if="savingMailboxes" data-icon="inline-start" aria-hidden="true" />{{ savingMailboxes ? t('imap.common.saving') : t('imap.account.saveMode') }}
@@ -456,7 +456,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
 
         <Card v-if="account.mode === 'mirror'">
           <CardHeader>
-              <CardTitle class="flex items-center gap-2"><LinkIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.linkedFolders') }}</CardTitle>
+              <CardTitle as="h2" class="flex items-center gap-2"><LinkIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.linkedFolders') }}</CardTitle>
             <CardDescription>{{ t('imap.account.linkedFoldersDescription') }}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -476,7 +476,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
 
         <Card v-if="account.mode === 'independent'">
           <CardHeader>
-            <CardTitle class="flex items-center gap-2"><MailboxIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.independentFolders') }}</CardTitle>
+            <CardTitle as="h2" class="flex items-center gap-2"><MailboxIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.independentFolders') }}</CardTitle>
             <CardDescription>{{ t('imap.account.independentFoldersDescription') }}</CardDescription>
             <CardAction>
               <Button v-if="canMutate" variant="outline" size="sm" @click="editFolder(null)"><PlusIcon data-icon="inline-start" />{{ t('imap.account.addSmartFolder') }}</Button>
@@ -503,7 +503,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
 
         <Card>
           <CardHeader>
-            <CardTitle class="flex items-center gap-2"><InboxIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.exposedMailboxes') }}</CardTitle>
+            <CardTitle as="h2" class="flex items-center gap-2"><InboxIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.exposedMailboxes') }}</CardTitle>
             <CardDescription>{{ t('imap.account.exposedMailboxesDescription') }}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -518,14 +518,14 @@ onBeforeUnmount(() => unsubscribeEvents?.())
 
         <Card>
           <CardHeader>
-            <CardTitle>{{ t('imap.account.deletingTitle') }}</CardTitle>
+            <CardTitle as="h2">{{ t('imap.account.deletingTitle') }}</CardTitle>
             <CardDescription>
               {{ account.mode === 'mirror'
                 ? t('imap.account.deletingMirrorDescription')
                 : t('imap.account.deletingIndependentDescription') }}
             </CardDescription>
           </CardHeader>
-          <CardFooter v-if="canMutate" class="flex flex-wrap justify-end gap-2 border-t">
+          <CardFooter v-if="canMutate" class="justify-end">
             <Button variant="outline" @click="actions.confirmRestore(account)"><ArchiveRestoreIcon data-icon="inline-start" />{{ t('imap.dialogs.restore') }}</Button>
             <Button variant="destructive" @click="actions.confirmDelete(account)"><Trash2Icon data-icon="inline-start" />{{ t('imap.dialogs.deleteAccount') }}</Button>
           </CardFooter>

@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 import { useSandpostClient } from '@/runtime/client'
 import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@north-foundry/ui/button'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@north-foundry/ui/card'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Input } from '@north-foundry/ui/input'
@@ -40,37 +40,35 @@ async function submitLogin(): Promise<void> {
 
 <template>
   <AuthLayout :label="t('auth.login.ariaLabel')">
-    <Card class="py-6">
-      <form class="flex flex-col gap-6" :aria-busy="submitting" @submit.prevent="submitLogin">
-        <CardHeader class="gap-2 px-6 text-center">
-          <CardTitle><h1 class="text-xl font-semibold tracking-tight">{{ t('auth.login.title') }}</h1></CardTitle>
-          <CardDescription>{{ t('auth.login.description') }}</CardDescription>
-        </CardHeader>
-        <CardContent class="flex flex-col gap-5 px-6">
-          <Alert v-if="error" variant="destructive" role="alert"><AlertDescription>{{ error }}</AlertDescription></Alert>
-          <FieldGroup>
-            <Field :data-disabled="submitting">
-              <FieldLabel for="login-email">{{ t('auth.common.email') }}</FieldLabel>
-              <Input id="login-email" v-model="email" name="email" type="email" autocomplete="username" :disabled="submitting" required />
-            </Field>
-            <Field :data-disabled="submitting">
-              <FieldLabel for="login-password">{{ t('auth.common.password') }}</FieldLabel>
-              <Input id="login-password" v-model="password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" aria-describedby="login-password-policy" :disabled="submitting" required />
-              <FieldDescription id="login-password-policy">{{ t('auth.common.passwordPolicy') }}</FieldDescription>
-            </Field>
-            <Field orientation="horizontal" :data-disabled="submitting">
-              <Checkbox id="login-remember-me" v-model="rememberMe" :disabled="submitting" />
-              <FieldLabel for="login-remember-me">{{ t('auth.login.rememberMe') }}</FieldLabel>
-            </Field>
-          </FieldGroup>
-        </CardContent>
-        <CardFooter class="px-6 py-5">
-          <Button class="w-full" size="lg" type="submit" :disabled="submitting">
-            <Spinner v-if="submitting" data-icon="inline-start" aria-hidden="true" />
-            {{ submitting ? t('auth.login.submitting') : t('auth.login.submit') }}
-          </Button>
-        </CardFooter>
-      </form>
+    <Card as="form" size="lg" :aria-busy="submitting" @submit.prevent="submitLogin">
+      <CardHeader class="text-center">
+        <CardTitle as="h1">{{ t('auth.login.title') }}</CardTitle>
+        <CardDescription>{{ t('auth.login.description') }}</CardDescription>
+      </CardHeader>
+      <CardContent class="flex flex-col gap-5">
+        <Alert v-if="error" variant="destructive" role="alert"><AlertDescription>{{ error }}</AlertDescription></Alert>
+        <FieldGroup>
+          <Field :data-disabled="submitting">
+            <FieldLabel for="login-email">{{ t('auth.common.email') }}</FieldLabel>
+            <Input id="login-email" v-model="email" name="email" type="email" autocomplete="username" :disabled="submitting" required />
+          </Field>
+          <Field :data-disabled="submitting">
+            <FieldLabel for="login-password">{{ t('auth.common.password') }}</FieldLabel>
+            <Input id="login-password" v-model="password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" aria-describedby="login-password-policy" :disabled="submitting" required />
+            <FieldDescription id="login-password-policy">{{ t('auth.common.passwordPolicy') }}</FieldDescription>
+          </Field>
+          <Field orientation="horizontal" :data-disabled="submitting">
+            <Checkbox id="login-remember-me" v-model="rememberMe" :disabled="submitting" />
+            <FieldLabel for="login-remember-me">{{ t('auth.login.rememberMe') }}</FieldLabel>
+          </Field>
+        </FieldGroup>
+      </CardContent>
+      <CardFooter>
+        <Button class="w-full" size="lg" type="submit" :disabled="submitting">
+          <Spinner v-if="submitting" data-icon="inline-start" aria-hidden="true" />
+          {{ submitting ? t('auth.login.submitting') : t('auth.login.submit') }}
+        </Button>
+      </CardFooter>
     </Card>
   </AuthLayout>
 </template>

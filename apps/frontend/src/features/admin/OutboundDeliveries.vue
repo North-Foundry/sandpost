@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@north-foundry/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@north-foundry/ui/skeleton'
@@ -91,7 +91,7 @@ defineExpose({ load })
 <template>
   <Card>
     <CardHeader>
-      <CardTitle>{{ t('outbound.deliveries.title') }}</CardTitle>
+      <CardTitle as="h2">{{ t('outbound.deliveries.title') }}</CardTitle>
       <CardDescription>{{ t('outbound.deliveries.description') }}</CardDescription>
       <CardAction class="flex items-center gap-2">
         <NativeSelect v-model="status" size="sm" :aria-label="t('outbound.deliveries.filter')">

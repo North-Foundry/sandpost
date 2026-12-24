@@ -13,7 +13,7 @@ import { formatFullDate, formatListDate } from '@/utils/format'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@north-foundry/ui/card'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -293,7 +293,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       <template v-else-if="server">
         <Card>
           <CardHeader>
-            <CardTitle>{{ t('admin.smtp.server') }}</CardTitle>
+            <CardTitle as="h2">{{ t('admin.smtp.server') }}</CardTitle>
             <CardDescription>
               <template v-if="connection">{{ t('admin.smtp.applicationConnect') }} <span class="font-mono text-foreground">{{ connection.host }}:{{ connection.port }}</span> {{ connectionProtection(listener?.encryption ?? 'none') }}</template>
               <template v-else>{{ t('admin.smtp.disabled') }}</template>

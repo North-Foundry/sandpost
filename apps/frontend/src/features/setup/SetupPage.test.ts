@@ -55,17 +55,19 @@ vi.mock('@north-foundry/ui/button', async () => {
     })
   }
 })
-vi.mock('@/components/ui/card', async () => {
+vi.mock('@north-foundry/ui/card', async () => {
   const { defineComponent, h } = await import('vue')
 
   /**
-   * Create a visual component stand-in that forwards attributes and slots to the requested host tag.
+   * Create a visual component stand-in that forwards attributes and slots to the requested host tag,
+   * or to the tag chosen with `as`.
    */
   const part = (tag: string) => defineComponent({
+    props: { as: { type: String, default: tag } },
     /**
      * Create the component stand-in render function used by the custom Vue test renderer.
      */
-    setup: (_, { attrs, slots }) => () => h(tag, attrs, slots.default?.())
+    setup: (props, { attrs, slots }) => () => h(props.as, attrs, slots.default?.())
   })
   return { Card: part('section'), CardContent: part('div'), CardDescription: part('p'), CardFooter: part('div'), CardHeader: part('header'), CardTitle: part('div') }
 })
