@@ -63,7 +63,7 @@ watch(open, (isOpen) => {
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="creating" @click="open = false">{{ t('mail.common.cancel') }}</Button>
         <Button type="submit" :disabled="creating || !name.trim() || !address.trim()">
-          <Spinner v-if="creating" data-icon="inline-start" aria-hidden="true" />{{ creating ? t('mail.address.creating') : t('mail.address.create') }}
+          <Spinner v-if="creating" aria-hidden="true" />{{ creating ? t('mail.address.creating') : t('mail.address.create') }}
         </Button>
       </DialogFooter>
     </form>

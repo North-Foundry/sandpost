@@ -187,7 +187,7 @@ function platformLabel(group: PlatformGroup): string {
 
     <Alert v-else-if="error" variant="destructive" role="alert">
       <AlertDescription>{{ error }}</AlertDescription>
-      <AlertAction><Button variant="outline" size="xs" @click="load"><RotateCwIcon data-icon="inline-start" />{{ t('mail.detail.retry') }}</Button></AlertAction>
+      <AlertAction><Button variant="outline" size="xs" @click="load"><RotateCwIcon />{{ t('mail.detail.retry') }}</Button></AlertAction>
     </Alert>
 
     <Empty v-else-if="report && !report.htmlPresent" size="sm">

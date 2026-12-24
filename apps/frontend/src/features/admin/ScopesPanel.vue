@@ -259,7 +259,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
       <CardHeader>
         <CardTitle as="h2">{{ t('admin.scopes.tree') }}</CardTitle>
         <CardDescription>{{ t('admin.scopes.children') }}</CardDescription>
-        <CardAction><Button variant="outline" size="sm" @click="request({ kind: 'new', parentId: null })"><PlusIcon data-icon="inline-start" />{{ t('admin.scopes.root') }}</Button></CardAction>
+        <CardAction><Button variant="outline" size="sm" @click="request({ kind: 'new', parentId: null })"><PlusIcon />{{ t('admin.scopes.root') }}</Button></CardAction>
       </CardHeader>
       <CardContent>
         <p v-if="!rows.length" class="px-2 py-4 text-center text-xs text-muted-foreground">{{ t('admin.scopes.none') }}</p>
@@ -279,7 +279,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
                 <span v-if="depth" class="text-muted-foreground/60" aria-hidden="true">└</span>
                 <span class="truncate text-sm font-medium">{{ scope.name }}</span>
                 <Badge v-if="(props.assignments[scope.id] ?? []).length" variant="secondary" class="ml-auto tabular-nums" :aria-label="t('admin.scopes.assignedCount', { count: props.assignments[scope.id]!.length })">
-                  <UsersIcon data-icon="inline-start" />{{ props.assignments[scope.id]!.length }}
+                  <UsersIcon />{{ props.assignments[scope.id]!.length }}
                 </Badge>
               </span>
               <span :class="cn('truncate font-mono text-[11px] text-muted-foreground', depth && 'pl-4')">{{ scope.filter.trim() || t('admin.scopes.allMail') }}</span>
@@ -304,7 +304,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
           {{ t('admin.scopes.emptyDescription') }}
         </EmptyDescription>
       </EmptyHeader>
-      <EmptyContent><Button @click="startNew(null)"><PlusIcon data-icon="inline-start" />{{ t('admin.scopes.createFirst') }}</Button></EmptyContent>
+      <EmptyContent><Button @click="startNew(null)"><PlusIcon />{{ t('admin.scopes.createFirst') }}</Button></EmptyContent>
     </Empty>
 
     <Card v-else>
@@ -394,13 +394,13 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
       </CardContent>
       <CardFooter>
         <Button v-if="!draft.isNew" variant="outline" class="text-destructive" :disabled="saving || hasChildren" :title="hasChildren ? t('admin.scopes.deleteChildren') : undefined" @click="deleteError = ''; deleteOpen = true">
-          <Trash2Icon data-icon="inline-start" />{{ t('admin.scopes.delete') }}
+          <Trash2Icon />{{ t('admin.scopes.delete') }}
         </Button>
         <span v-if="hasChildren" class="text-xs text-muted-foreground">{{ t('admin.scopes.hasChildren') }}</span>
         <div class="ml-auto flex gap-2">
           <Button v-if="dirty" variant="ghost" type="button" :disabled="saving" @click="revert">{{ draft.isNew ? t('admin.scopes.cancel') : t('admin.scopes.discardChanges') }}</Button>
           <Button type="submit" form="scope-form" :disabled="!canSave">
-            <Spinner v-if="saving" data-icon="inline-start" aria-hidden="true" />{{ saving ? t('admin.scopes.saving') : draft.isNew ? t('admin.scopes.create') : t('admin.scopes.save') }}
+            <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('admin.scopes.saving') : draft.isNew ? t('admin.scopes.create') : t('admin.scopes.save') }}
           </Button>
         </div>
       </CardFooter>
@@ -418,7 +418,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
       <DialogFooter>
         <Button variant="outline" :disabled="deleting" @click="deleteOpen = false">{{ t('admin.scopes.cancel') }}</Button>
         <Button variant="destructive" :disabled="deleting" @click="remove">
-          <Spinner v-if="deleting" data-icon="inline-start" aria-hidden="true" />{{ deleting ? t('admin.users.deleting') : t('admin.scopes.deleteScope') }}
+          <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('admin.users.deleting') : t('admin.scopes.deleteScope') }}
         </Button>
       </DialogFooter>
     </BusyDialog>

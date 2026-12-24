@@ -166,7 +166,7 @@ function openMessage(persona: Persona | null, id: string): void {
     <DialogFooter>
       <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('common.cancel') }}</Button>
       <Button variant="destructive" :disabled="deleting" @click="deletePersona">
-        <Spinner v-if="deleting" data-icon="inline-start" aria-hidden="true" />{{ deleting ? t('common.deleting') : t('personas.deleteConfirm') }}
+        <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('common.deleting') : t('personas.deleteConfirm') }}
       </Button>
     </DialogFooter>
   </BusyDialog>

@@ -331,13 +331,13 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
       </DialogBody>
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="busy" @click="test">
-          <Spinner v-if="testing" data-icon="inline-start" aria-hidden="true" /><PlugZapIcon v-else data-icon="inline-start" />
+          <Spinner v-if="testing" aria-hidden="true" /><PlugZapIcon v-else />
           {{ testing ? t('outbound.test.testing') : t('outbound.test.action') }}
         </Button>
         <div class="flex flex-col-reverse gap-2 sm:flex-row">
           <Button variant="outline" type="button" :disabled="busy" @click="open = false">{{ t('outbound.common.cancel') }}</Button>
           <Button type="submit" :disabled="busy || (submitted && !valid)">
-            <Spinner v-if="saving" data-icon="inline-start" aria-hidden="true" />
+            <Spinner v-if="saving" aria-hidden="true" />
             {{ saving ? t('outbound.common.saving') : editing ? t('outbound.common.save') : t('outbound.form.create') }}
           </Button>
         </div>

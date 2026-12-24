@@ -106,7 +106,7 @@ function countLabel(outcome: LinkOutcome, count: number): string {
       :title="t('mail.links.checkTitle')"
       @click="emit('check')"
     >
-      <LinkIcon data-icon="inline-start" />{{ t('mail.links.check') }}
+      <LinkIcon />{{ t('mail.links.check') }}
     </Button>
     <span v-else-if="!checked && props.error" class="truncate text-destructive" role="alert">{{ props.error }}</span>
 
@@ -130,7 +130,7 @@ function countLabel(outcome: LinkOutcome, count: number): string {
             </p>
           </div>
           <Button variant="outline" size="xs" :disabled="props.running" @click="emit('check')">
-            <Spinner v-if="props.running" data-icon="inline-start" aria-hidden="true" /><RotateCwIcon v-else data-icon="inline-start" />
+            <Spinner v-if="props.running" aria-hidden="true" /><RotateCwIcon v-else />
             {{ props.running ? t('mail.links.checking') : t('mail.links.recheck') }}
           </Button>
         </div>

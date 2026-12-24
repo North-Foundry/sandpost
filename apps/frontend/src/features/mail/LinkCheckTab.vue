@@ -75,9 +75,9 @@ const rows = computed(() => {
         <template v-else>{{ t('mail.links.notChecked') }}</template>
       </span>
       <Button variant="ghost" size="sm" :disabled="props.running" @click="emit('check')">
-        <Spinner v-if="props.running" data-icon="inline-start" aria-hidden="true" />
-        <RotateCwIcon v-else-if="checked" data-icon="inline-start" />
-        <LinkIcon v-else data-icon="inline-start" />
+        <Spinner v-if="props.running" aria-hidden="true" />
+        <RotateCwIcon v-else-if="checked" />
+        <LinkIcon v-else />
         {{ props.running ? t('mail.links.checking') : checked ? t('mail.links.recheck') : t('mail.links.check') }}
       </Button>
     </div>

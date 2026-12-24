@@ -281,7 +281,7 @@ async function deleteFolder(): Promise<void> {
     <DialogFooter>
       <Button variant="outline" :disabled="deletingAll" @click="deleteAllOpen = false">{{ t('common.cancel') }}</Button>
       <Button variant="destructive" :disabled="deletingAll" @click="deleteAllMail">
-        <Spinner v-if="deletingAll" data-icon="inline-start" aria-hidden="true" />{{ deleteAllLabel }}
+        <Spinner v-if="deletingAll" aria-hidden="true" />{{ deleteAllLabel }}
       </Button>
     </DialogFooter>
   </BusyDialog>
@@ -309,7 +309,7 @@ async function deleteFolder(): Promise<void> {
     <DialogFooter>
       <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('common.cancel') }}</Button>
       <Button variant="destructive" :disabled="deleting" @click="deleteFolder">
-        <Spinner v-if="deleting" data-icon="inline-start" aria-hidden="true" />{{ deleting ? t('common.deleting') : t('common.deleteFolder') }}
+        <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('common.deleting') : t('common.deleteFolder') }}
       </Button>
     </DialogFooter>
   </BusyDialog>

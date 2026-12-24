@@ -70,9 +70,9 @@ function errorText(failure: OutboundError): string {
           <Badge variant="secondary">{{ t(`outbound.action.${delivery.actionType}`) }}</Badge>
           <span class="min-w-0 truncate text-sm">{{ t('outbound.delivery.via', { name: delivery.smtpOutboundName }) }}</span>
           <span class="ml-auto flex shrink-0 gap-1">
-            <Button variant="ghost" size="sm" @click="openId = delivery.id"><HistoryIcon data-icon="inline-start" />{{ t('outbound.message.history') }}</Button>
+            <Button variant="ghost" size="sm" @click="openId = delivery.id"><HistoryIcon />{{ t('outbound.message.history') }}</Button>
             <Button v-if="canRetryDelivery(delivery)" variant="outline" size="sm" :disabled="Boolean(retrying)" @click="retry(delivery)">
-              <Spinner v-if="retrying === delivery.id" data-icon="inline-start" aria-hidden="true" /><RotateCwIcon v-else data-icon="inline-start" />{{ t('outbound.delivery.retry') }}
+              <Spinner v-if="retrying === delivery.id" aria-hidden="true" /><RotateCwIcon v-else />{{ t('outbound.delivery.retry') }}
             </Button>
           </span>
         </div>

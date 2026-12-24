@@ -131,8 +131,8 @@ watch(() => props.credentials, () => {
 
       <DialogFooter>
         <Button variant="outline" type="button" @click="copy('all')">
-          <CheckIcon v-if="copied === 'all'" data-icon="inline-start" class="text-success" />
-          <CopyIcon v-else data-icon="inline-start" />
+          <CheckIcon v-if="copied === 'all'" class="text-success" />
+          <CopyIcon v-else />
           {{ t('imap.credentials.copyDetails') }}
         </Button>
         <Button type="button" :disabled="!acknowledged" @click="close">{{ t('imap.common.done') }}</Button>

@@ -100,7 +100,7 @@ watch(open, (isOpen) => {
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="creating" @click="open = false">{{ t('imap.common.cancel') }}</Button>
         <Button type="submit" :disabled="creating || !name.trim()">
-          <Spinner v-if="creating" data-icon="inline-start" aria-hidden="true" />{{ creating ? t('imap.create.creating') : t('imap.create.submit') }}
+          <Spinner v-if="creating" aria-hidden="true" />{{ creating ? t('imap.create.creating') : t('imap.create.submit') }}
         </Button>
       </DialogFooter>
     </form>

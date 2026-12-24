@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
   <div>
     <div v-if="bridge" class="flex items-center justify-end gap-2 border-b bg-muted/40 px-2 py-1">
       <Button variant="ghost" size="sm" :disabled="!nativeReady || nativeFailed" :aria-pressed="inspectorOpen" :aria-label="t('mail.preview.inspectEmail')" @click="toggleInspector">
-        <CodeXmlIcon data-icon="inline-start" />{{ inspectorOpen ? t('mail.preview.closeInspector') : t('mail.preview.inspect') }}
+        <CodeXmlIcon />{{ inspectorOpen ? t('mail.preview.closeInspector') : t('mail.preview.inspect') }}
       </Button>
     </div>
     <div ref="region" class="flex h-[max(420px,calc(100dvh-340px))] flex-col overflow-hidden" :style="{ maxHeight: maximumNativeHeight === undefined ? undefined : `${maximumNativeHeight}px` }">

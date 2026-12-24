@@ -160,7 +160,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
         <h1 class="text-lg font-semibold tracking-tight">{{ t('outbound.page.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('outbound.page.description') }}</p>
       </div>
-      <Button v-if="isGlobalAdmin" class="loading-disabled" :disabled="loading || Boolean(error)" @click="openDialog(null)"><PlusIcon data-icon="inline-start" />{{ t('outbound.page.create') }}</Button>
+      <Button v-if="isGlobalAdmin" class="loading-disabled" :disabled="loading || Boolean(error)" @click="openDialog(null)"><PlusIcon />{{ t('outbound.page.create') }}</Button>
     </div>
 
     <Empty v-if="!isGlobalAdmin" variant="outline">
@@ -200,7 +200,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
             <EmptyTitle>{{ t('outbound.page.empty') }}</EmptyTitle>
             <EmptyDescription>{{ t('outbound.page.emptyDescription') }}</EmptyDescription>
           </EmptyHeader>
-          <EmptyContent><Button @click="openDialog(null)"><PlusIcon data-icon="inline-start" />{{ t('outbound.page.create') }}</Button></EmptyContent>
+          <EmptyContent><Button @click="openDialog(null)"><PlusIcon />{{ t('outbound.page.create') }}</Button></EmptyContent>
         </Empty>
         <div v-else class="overflow-hidden rounded-lg border">
           <Table>
@@ -229,7 +229,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
                   </span>
                 </TableCell>
                 <TableCell class="max-sm:hidden" :title="outbound.allowedRecipients.join('\n') || undefined">
-                  <Badge v-if="!outbound.allowedRecipients.length" variant="outline" class="border-warning/50"><TriangleAlertIcon data-icon="inline-start" class="text-warning" />{{ recipientsSummary(outbound) }}</Badge>
+                  <Badge v-if="!outbound.allowedRecipients.length" variant="outline" class="border-warning/50"><TriangleAlertIcon class="text-warning" />{{ recipientsSummary(outbound) }}</Badge>
                   <span v-else class="text-xs text-muted-foreground">{{ recipientsSummary(outbound) }}</span>
                 </TableCell>
                 <TableCell class="text-xs text-muted-foreground tabular-nums max-lg:hidden">{{ outbound.routingActionCount }}</TableCell>
@@ -284,7 +284,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       <DialogFooter>
         <Button variant="outline" :disabled="testing" @click="testTarget = null">{{ t('outbound.common.close') }}</Button>
         <Button :disabled="testing || !testTarget" @click="testTarget && test(testTarget)">
-          <PlugZapIcon data-icon="inline-start" />{{ t('outbound.test.again') }}
+          <PlugZapIcon />{{ t('outbound.test.again') }}
         </Button>
       </DialogFooter>
     </BusyDialog>
@@ -300,7 +300,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       <DialogFooter>
         <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('outbound.common.cancel') }}</Button>
         <Button variant="destructive" :disabled="deleting" @click="remove">
-          <Spinner v-if="deleting" data-icon="inline-start" aria-hidden="true" />{{ deleting ? t('outbound.common.deleting') : t('outbound.page.delete') }}
+          <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('outbound.common.deleting') : t('outbound.page.delete') }}
         </Button>
       </DialogFooter>
     </BusyDialog>

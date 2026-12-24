@@ -65,7 +65,7 @@ async function submitLogin(): Promise<void> {
       </CardContent>
       <CardFooter>
         <Button class="w-full" size="lg" type="submit" :disabled="submitting">
-          <Spinner v-if="submitting" data-icon="inline-start" aria-hidden="true" />
+          <Spinner v-if="submitting" aria-hidden="true" />
           {{ submitting ? t('auth.login.submitting') : t('auth.login.submit') }}
         </Button>
       </CardFooter>

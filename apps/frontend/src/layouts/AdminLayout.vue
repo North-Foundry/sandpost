@@ -28,7 +28,7 @@ const { canAdminister, capabilitiesLoaded } = useWorkspace()
         <EmptyTitle>{{ t('common.noAdminAccess') }}</EmptyTitle>
         <EmptyDescription>{{ t('common.adminAccessHint') }}</EmptyDescription>
       </EmptyHeader>
-      <EmptyContent><Button as-child variant="outline"><RouterLink :to="{ name: 'mail' }"><InboxIcon data-icon="inline-start" />{{ t('common.openInbox') }}</RouterLink></Button></EmptyContent>
+      <EmptyContent><Button as-child variant="outline"><RouterLink :to="{ name: 'mail' }"><InboxIcon />{{ t('common.openInbox') }}</RouterLink></Button></EmptyContent>
     </Empty>
     <RouterView v-else />
   </section>

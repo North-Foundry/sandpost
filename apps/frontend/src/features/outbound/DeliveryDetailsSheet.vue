@@ -144,7 +144,7 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
               <Badge variant="secondary">{{ t(`outbound.action.${detail.actionType}`) }}</Badge>
               <span class="truncate text-sm text-muted-foreground">{{ t('outbound.delivery.via', { name: detail.smtpOutboundName }) }}</span>
               <Button v-if="canRetryDelivery(detail)" variant="outline" size="sm" class="ml-auto" :disabled="retrying" @click="retry">
-                <Spinner v-if="retrying" data-icon="inline-start" aria-hidden="true" /><RotateCwIcon v-else data-icon="inline-start" />{{ t('outbound.delivery.retry') }}
+                <Spinner v-if="retrying" aria-hidden="true" /><RotateCwIcon v-else />{{ t('outbound.delivery.retry') }}
               </Button>
             </div>
             <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">

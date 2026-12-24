@@ -31,7 +31,7 @@ const {
     <DialogFooter>
       <Button variant="outline" :disabled="regenerating" @click="regenerateTarget = null">{{ t('imap.common.cancel') }}</Button>
       <Button :disabled="regenerating" @click="actions.regenerate()">
-        <Spinner v-if="regenerating" data-icon="inline-start" aria-hidden="true" />{{ regenerating ? t('imap.dialogs.regenerating') : t('imap.dialogs.regenerate') }}
+        <Spinner v-if="regenerating" aria-hidden="true" />{{ regenerating ? t('imap.dialogs.regenerating') : t('imap.dialogs.regenerate') }}
       </Button>
     </DialogFooter>
   </BusyDialog>
@@ -47,7 +47,7 @@ const {
     <DialogFooter>
       <Button variant="outline" :disabled="restoring" @click="restoreTarget = null">{{ t('imap.common.cancel') }}</Button>
       <Button :disabled="restoring" @click="actions.restore()">
-        <Spinner v-if="restoring" data-icon="inline-start" aria-hidden="true" />{{ restoring ? t('imap.dialogs.restoring') : t('imap.dialogs.restore') }}
+        <Spinner v-if="restoring" aria-hidden="true" />{{ restoring ? t('imap.dialogs.restoring') : t('imap.dialogs.restore') }}
       </Button>
     </DialogFooter>
   </BusyDialog>
@@ -63,7 +63,7 @@ const {
     <DialogFooter>
       <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('imap.common.cancel') }}</Button>
       <Button variant="destructive" :disabled="deleting" @click="actions.remove()">
-        <Spinner v-if="deleting" data-icon="inline-start" aria-hidden="true" />{{ deleting ? t('imap.common.deleting') : t('imap.dialogs.deleteAccount') }}
+        <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('imap.common.deleting') : t('imap.dialogs.deleteAccount') }}
       </Button>
     </DialogFooter>
   </BusyDialog>

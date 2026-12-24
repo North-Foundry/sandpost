@@ -736,7 +736,7 @@ onBeforeUnmount(() => {
       <DialogFooter>
         <Button variant="outline" :disabled="deleting" @click="deleteOpen = false">{{ t('mail.common.cancel') }}</Button>
         <Button variant="destructive" :disabled="deleting" @click="deleteMessages">
-          <Spinner v-if="deleting" data-icon="inline-start" aria-hidden="true" />
+          <Spinner v-if="deleting" aria-hidden="true" />
           {{ deleting ? (deleteIds.length > 1 ? t('mail.delete.deletingMany', { deleted: deletedCount, count: deleteIds.length }) : t('mail.delete.deletingOne')) : deleteIds.length > 1 ? t('mail.delete.deleteMany', { count: deleteIds.length }) : t('mail.list.deletePermanently') }}
         </Button>
       </DialogFooter>
@@ -746,7 +746,7 @@ onBeforeUnmount(() => {
       <DialogFooter>
         <Button variant="outline" :disabled="emptyingTrash" @click="emptyTrashOpen = false">{{ t('mail.common.cancel') }}</Button>
         <Button variant="destructive" :disabled="emptyingTrash" @click="emptyTrash">
-          <Spinner v-if="emptyingTrash" data-icon="inline-start" aria-hidden="true" />{{ emptyingTrash ? t('mail.delete.emptying') : t('mail.delete.empty') }}
+          <Spinner v-if="emptyingTrash" aria-hidden="true" />{{ emptyingTrash ? t('mail.delete.emptying') : t('mail.delete.empty') }}
         </Button>
       </DialogFooter>
     </BusyDialog>

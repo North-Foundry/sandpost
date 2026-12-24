@@ -98,7 +98,7 @@ watch(open, (isOpen) => {
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('imap.common.cancel') }}</Button>
         <Button type="submit" :disabled="saving || !name.trim() || filterValid !== true">
-          <Spinner v-if="saving" data-icon="inline-start" aria-hidden="true" />{{ saving ? t('imap.common.saving') : editing ? t('imap.common.saveChanges') : t('imap.folder.create') }}
+          <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('imap.common.saving') : editing ? t('imap.common.saveChanges') : t('imap.folder.create') }}
         </Button>
       </DialogFooter>
     </form>

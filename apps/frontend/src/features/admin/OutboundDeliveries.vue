@@ -138,7 +138,7 @@ defineExpose({ load })
         </li>
       </ul>
       <Button v-if="hasOlder && deliveries.length" variant="outline" size="sm" class="self-center" :disabled="loadingOlder" @click="loadOlder">
-        <Spinner v-if="loadingOlder" data-icon="inline-start" aria-hidden="true" />{{ loadingOlder ? t('outbound.deliveries.loadingOlder') : t('outbound.deliveries.loadOlder') }}
+        <Spinner v-if="loadingOlder" aria-hidden="true" />{{ loadingOlder ? t('outbound.deliveries.loadingOlder') : t('outbound.deliveries.loadOlder') }}
       </Button>
     </CardContent>
     <DeliveryDetailsSheet :delivery-id="openId" @close="openId = null" @changed="load" />

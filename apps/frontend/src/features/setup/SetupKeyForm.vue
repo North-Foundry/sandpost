@@ -50,14 +50,14 @@ const emit = defineEmits<{
     </CardContent>
     <CardFooter class="flex-col gap-4">
       <Button class="w-full" size="lg" type="submit" :disabled="busy">
-        <Spinner v-if="busy" data-icon="inline-start" aria-hidden="true" />
+        <Spinner v-if="busy" aria-hidden="true" />
         {{ busy ? t('auth.common.checking') : t('auth.common.continue') }}
       </Button>
       <Collapsible>
         <CollapsibleTrigger as-child>
           <Button class="group w-full" variant="ghost" size="sm" type="button">
             {{ t('auth.setup.keyHelp') }}
-            <ChevronDownIcon data-icon="inline-end" class="transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+            <ChevronDownIcon class="transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent class="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">

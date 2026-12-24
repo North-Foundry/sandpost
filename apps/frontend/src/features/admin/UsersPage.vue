@@ -323,7 +323,7 @@ onMounted(load)
     <h1 class="text-lg font-semibold tracking-tight">{{ t('admin.users.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('admin.users.description') }}</p>
       </div>
-      <Button v-if="isGlobalAdmin" @click="openForm('new')"><PlusIcon data-icon="inline-start" />{{ t('admin.users.new') }}</Button>
+      <Button v-if="isGlobalAdmin" @click="openForm('new')"><PlusIcon />{{ t('admin.users.new') }}</Button>
     </div>
 
     <Empty v-if="!isGlobalAdmin" variant="outline">
@@ -489,7 +489,7 @@ onMounted(load)
         <DialogFooter>
           <Button variant="outline" type="button" :disabled="saving" @click="editing = null">{{ t('admin.users.cancel') }}</Button>
           <Button type="submit" :disabled="saving || !formValid">
-            <Spinner v-if="saving" data-icon="inline-start" aria-hidden="true" />{{ saving ? t('admin.users.saving') : editing === 'new' ? t('admin.users.new') : t('admin.users.save') }}
+            <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('admin.users.saving') : editing === 'new' ? t('admin.users.new') : t('admin.users.save') }}
           </Button>
         </DialogFooter>
       </form>
@@ -500,7 +500,7 @@ onMounted(load)
       <DialogFooter>
           <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('admin.users.cancel') }}</Button>
         <Button variant="destructive" :disabled="deleting" @click="remove">
-          <Spinner v-if="deleting" data-icon="inline-start" aria-hidden="true" />{{ deleting ? t('admin.users.deleting') : t('admin.users.deleteUser') }}
+          <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('admin.users.deleting') : t('admin.users.deleteUser') }}
         </Button>
       </DialogFooter>
     </BusyDialog>

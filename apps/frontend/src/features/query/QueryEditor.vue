@@ -197,7 +197,7 @@ onBeforeUnmount(() => {
     <Collapsible v-model:open="referenceOpen">
       <CollapsibleTrigger as-child>
         <Button variant="ghost" size="sm" class="-ml-2 w-fit text-muted-foreground">
-          <BookOpenIcon data-icon="inline-start" />{{ t('query.reference.title') }}<ChevronDownIcon data-icon="inline-end" :class="referenceOpen && 'rotate-180'" />
+          <BookOpenIcon />{{ t('query.reference.title') }}<ChevronDownIcon :class="referenceOpen && 'rotate-180'" />
         </Button>
       </CollapsibleTrigger>
       <CollapsibleContent>

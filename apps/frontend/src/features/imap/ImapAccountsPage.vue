@@ -123,7 +123,7 @@ onMounted(load)
             {{ t('imap.accounts.description') }}
           </p>
         </div>
-        <Button v-if="canMutate" class="loading-disabled" :disabled="loading || Boolean(error)" @click="createOpen = true"><PlusIcon data-icon="inline-start" />{{ t('imap.create.submit') }}</Button>
+        <Button v-if="canMutate" class="loading-disabled" :disabled="loading || Boolean(error)" @click="createOpen = true"><PlusIcon />{{ t('imap.create.submit') }}</Button>
       </div>
 
       <Alert v-if="error" variant="destructive" role="alert">
@@ -156,7 +156,7 @@ onMounted(load)
             <EmptyTitle>{{ t('imap.accounts.emptyTitle') }}</EmptyTitle>
             <EmptyDescription>{{ t('imap.accounts.emptyDescription') }}</EmptyDescription>
           </EmptyHeader>
-          <EmptyContent v-if="canMutate"><Button @click="createOpen = true"><PlusIcon data-icon="inline-start" />{{ t('imap.create.submit') }}</Button></EmptyContent>
+          <EmptyContent v-if="canMutate"><Button @click="createOpen = true"><PlusIcon />{{ t('imap.create.submit') }}</Button></EmptyContent>
         </Empty>
         <div v-else class="overflow-hidden rounded-lg border">
           <Table>

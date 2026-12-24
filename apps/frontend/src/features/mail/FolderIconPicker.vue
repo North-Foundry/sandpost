@@ -96,9 +96,9 @@ function resetIcon(): void {
           </p>
         </div>
         <Button type="button" variant="outline" class="w-full" :disabled="disabled" @click="resetIcon">
-          <component :is="defaultIcon" data-icon="inline-start" aria-hidden="true" />
+          <component :is="defaultIcon" aria-hidden="true" />
           {{ t('mail.icon.default') }}
-          <CheckIcon v-if="icon === null" data-icon="inline-end" aria-hidden="true" />
+          <CheckIcon v-if="icon === null" aria-hidden="true" />
         </Button>
       </PopoverContent>
     </Popover>

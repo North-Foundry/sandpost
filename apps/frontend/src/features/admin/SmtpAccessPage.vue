@@ -270,7 +270,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
     <h1 class="text-lg font-semibold tracking-tight">{{ t('admin.smtp.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('admin.smtp.description') }}</p>
       </div>
-      <Button v-if="isGlobalAdmin" class="loading-disabled" :disabled="loading || Boolean(error)" @click="openCreate"><PlusIcon data-icon="inline-start" />{{ t('admin.smtp.createAccess') }}</Button>
+      <Button v-if="isGlobalAdmin" class="loading-disabled" :disabled="loading || Boolean(error)" @click="openCreate"><PlusIcon />{{ t('admin.smtp.createAccess') }}</Button>
     </div>
 
     <Empty v-if="!isGlobalAdmin" variant="outline">
@@ -338,7 +338,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
             <EmptyTitle>{{ t('admin.smtp.noAccesses') }}</EmptyTitle>
             <EmptyDescription>{{ t('admin.smtp.noAccessDescription') }}</EmptyDescription>
           </EmptyHeader>
-          <EmptyContent><Button @click="openCreate"><PlusIcon data-icon="inline-start" />{{ t('admin.smtp.createAccess') }}</Button></EmptyContent>
+          <EmptyContent><Button @click="openCreate"><PlusIcon />{{ t('admin.smtp.createAccess') }}</Button></EmptyContent>
         </Empty>
         <div v-else class="overflow-hidden rounded-lg border">
           <Table>
@@ -433,7 +433,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
         <DialogFooter>
           <Button variant="outline" type="button" :disabled="creating" @click="createOpen = false">{{ t('admin.smtp.cancel') }}</Button>
           <Button type="submit" :disabled="creating || !name.trim() || !createMechanisms.length">
-            <Spinner v-if="creating" data-icon="inline-start" aria-hidden="true" />{{ creating ? t('admin.smtp.creating') : t('admin.smtp.createAccess') }}
+            <Spinner v-if="creating" aria-hidden="true" />{{ creating ? t('admin.smtp.creating') : t('admin.smtp.createAccess') }}
           </Button>
         </DialogFooter>
       </form>
@@ -450,7 +450,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       <DialogFooter>
         <Button variant="outline" :disabled="regenerating" @click="regenerateTarget = null">{{ t('admin.smtp.cancel') }}</Button>
         <Button :disabled="regenerating" @click="regenerate">
-          <Spinner v-if="regenerating" data-icon="inline-start" aria-hidden="true" />{{ regenerating ? t('admin.smtp.regenerating') : t('admin.smtp.regenerate') }}
+          <Spinner v-if="regenerating" aria-hidden="true" />{{ regenerating ? t('admin.smtp.regenerating') : t('admin.smtp.regenerate') }}
         </Button>
       </DialogFooter>
     </BusyDialog>
@@ -466,7 +466,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       <DialogFooter>
         <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('admin.smtp.cancel') }}</Button>
         <Button variant="destructive" :disabled="deleting" @click="remove">
-          <Spinner v-if="deleting" data-icon="inline-start" aria-hidden="true" />{{ deleting ? t('admin.users.deleting') : t('admin.smtp.deleteAccess') }}
+          <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('admin.users.deleting') : t('admin.smtp.deleteAccess') }}
         </Button>
       </DialogFooter>
     </BusyDialog>
@@ -492,7 +492,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
         <DialogFooter>
           <Button variant="outline" type="button" :disabled="savingRules" @click="rulesTarget = null">{{ t('admin.smtp.cancel') }}</Button>
           <Button type="submit" :disabled="savingRules || !rulesChanged || !rulesMechanisms.length">
-            <Spinner v-if="savingRules" data-icon="inline-start" aria-hidden="true" />{{ savingRules ? t('admin.users.saving') : t('admin.scopes.save') }}
+            <Spinner v-if="savingRules" aria-hidden="true" />{{ savingRules ? t('admin.users.saving') : t('admin.scopes.save') }}
           </Button>
         </DialogFooter>
       </form>

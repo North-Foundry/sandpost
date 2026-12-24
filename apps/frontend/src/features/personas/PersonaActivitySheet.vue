@@ -200,7 +200,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
 
         <template v-if="details">
           <div class="flex flex-col gap-3 border-b pb-3">
-            <Button variant="ghost" size="sm" class="-ml-2 w-fit" @click="showList"><ArrowLeftIcon data-icon="inline-start" />{{ t('personas.activity.back') }}</Button>
+            <Button variant="ghost" size="sm" class="-ml-2 w-fit" @click="showList"><ArrowLeftIcon />{{ t('personas.activity.back') }}</Button>
             <div class="flex min-w-0 items-start gap-2">
               <span :class="cn('mt-1.5 size-2 shrink-0 rounded-full', TONE_DOT[executionTone(details.status)])" aria-hidden="true" />
               <div class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -299,7 +299,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
           </ul>
           <div v-if="hasOlder" class="flex justify-center">
             <Button variant="outline" size="sm" :disabled="loadingOlder" @click="loadOlder">
-              <Spinner v-if="loadingOlder" data-icon="inline-start" aria-hidden="true" />{{ t('personas.activity.loadOlder') }}
+              <Spinner v-if="loadingOlder" aria-hidden="true" />{{ t('personas.activity.loadOlder') }}
             </Button>
           </div>
         </template>

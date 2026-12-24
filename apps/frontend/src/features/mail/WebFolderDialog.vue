@@ -72,7 +72,7 @@ watch(open, (isOpen) => {
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('mail.common.cancel') }}</Button>
         <Button type="submit" :disabled="saving || !name.trim()">
-          <Spinner v-if="saving" data-icon="inline-start" aria-hidden="true" />{{ saving ? t('mail.common.saving') : props.folder ? t('mail.folder.save') : t('mail.folder.create') }}
+          <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('mail.common.saving') : props.folder ? t('mail.folder.save') : t('mail.folder.create') }}
         </Button>
       </DialogFooter>
     </form>

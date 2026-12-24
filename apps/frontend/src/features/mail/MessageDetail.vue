@@ -217,7 +217,7 @@ async function copyAllHeaders(): Promise<void> {
           <MailOpenIcon v-if="props.seen" /><MailIcon v-else />
         </Button>
         <Button variant="ghost" size="sm" class="text-muted-foreground" :aria-label="t('mail.detail.downloadOriginal')" :title="t('mail.common.downloadEml')" @click="emit('download')">
-          <DownloadIcon data-icon="inline-start" /><span class="max-sm:sr-only">.eml</span>
+          <DownloadIcon /><span class="max-sm:sr-only">.eml</span>
         </Button>
         <MessageFlagsMenu v-if="props.canMutate && props.flags" collapse-label :flags="[props.flags]" :disabled="props.deleting" @change="(operation, flags) => emit('set-flags', operation, flags)" />
         <MoveToMenu v-if="props.canMutate && renderedMessage" collapse-label :folders="props.folders" :disabled="props.deleting" :trash="!props.trash" @move="emit('move', $event)" @trash="emit('delete')" />
@@ -238,7 +238,7 @@ async function copyAllHeaders(): Promise<void> {
 
       <Alert v-if="props.error" variant="destructive" class="mx-4 mt-3 w-auto" role="alert">
         <AlertDescription>{{ props.error }}</AlertDescription>
-        <AlertAction><Button variant="outline" size="xs" @click="emit('retry')"><RotateCwIcon data-icon="inline-start" />{{ t('mail.detail.retry') }}</Button></AlertAction>
+        <AlertAction><Button variant="outline" size="xs" @click="emit('retry')"><RotateCwIcon />{{ t('mail.detail.retry') }}</Button></AlertAction>
       </Alert>
 
       <article v-show="props.message" class="min-h-0 flex-1 overflow-y-auto">
@@ -324,9 +324,9 @@ async function copyAllHeaders(): Promise<void> {
                 <span class="text-xs text-muted-foreground">{{ t('mail.detail.headerCount', { count: headerEntries.length }) }}</span>
                 <div class="flex items-center gap-1">
                   <Button variant="ghost" size="sm" :disabled="!copiedHeaders" @click="copyAllHeaders">
-                    <CheckIcon v-if="copied === 'headers'" data-icon="inline-start" class="text-success" /><CopyIcon v-else data-icon="inline-start" />{{ copied === 'headers' ? t('mail.common.copied') : t('mail.common.copyAll') }}
+                    <CheckIcon v-if="copied === 'headers'" class="text-success" /><CopyIcon v-else />{{ copied === 'headers' ? t('mail.common.copied') : t('mail.common.copyAll') }}
                   </Button>
-                  <Button variant="ghost" size="sm" @click="emit('download')"><DownloadIcon data-icon="inline-start" />{{ t('mail.common.downloadEml') }}</Button>
+                  <Button variant="ghost" size="sm" @click="emit('download')"><DownloadIcon />{{ t('mail.common.downloadEml') }}</Button>
                 </div>
               </div>
               <Alert v-if="copyError" variant="destructive" role="alert"><AlertDescription>{{ copyError }}</AlertDescription></Alert>
@@ -342,7 +342,7 @@ async function copyAllHeaders(): Promise<void> {
                   <ItemTitle>{{ t('mail.detail.originalSource') }}</ItemTitle>
                   <ItemDescription>{{ t('mail.detail.rawDescription') }}</ItemDescription>
                 </ItemContent>
-                <ItemActions><Button variant="outline" size="sm" @click="emit('download')"><DownloadIcon data-icon="inline-start" />{{ t('mail.common.downloadEml') }}</Button></ItemActions>
+                <ItemActions><Button variant="outline" size="sm" @click="emit('download')"><DownloadIcon />{{ t('mail.common.downloadEml') }}</Button></ItemActions>
               </Item>
             </TabsContent>
 
@@ -366,8 +366,8 @@ async function copyAllHeaders(): Promise<void> {
                   </ItemContent>
                   <ItemActions>
                     <Button variant="outline" size="sm" :disabled="props.downloadingAttachment !== null" @click="emit('attachment', index)">
-                      <Spinner v-if="props.downloadingAttachment === index" data-icon="inline-start" aria-hidden="true" />
-                      <DownloadIcon v-else data-icon="inline-start" />
+                      <Spinner v-if="props.downloadingAttachment === index" aria-hidden="true" />
+                      <DownloadIcon v-else />
                       {{ props.downloadingAttachment === index ? t('mail.detail.downloading') : t('mail.common.download') }}
                     </Button>
                   </ItemActions>

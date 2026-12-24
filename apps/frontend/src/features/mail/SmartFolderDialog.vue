@@ -117,7 +117,7 @@ watch(open, (isOpen) => {
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('mail.common.cancel') }}</Button>
         <Button type="submit" :disabled="saving || !name.trim() || (!addressInbox && filterValid !== true)">
-          <Spinner v-if="saving" data-icon="inline-start" aria-hidden="true" />{{ saving ? t('mail.common.saving') : editing ? t('mail.smart.saveChanges') : t('mail.smart.create') }}
+          <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('mail.common.saving') : editing ? t('mail.smart.saveChanges') : t('mail.smart.create') }}
         </Button>
       </DialogFooter>
     </form>

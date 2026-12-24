@@ -236,8 +236,8 @@ watch(() => props.scopeId, () => {
       </ul>
       <Alert v-if="rowError" variant="destructive" role="alert"><AlertDescription>{{ rowError }}</AlertDescription></Alert>
       <div v-if="outbounds.length" class="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" type="button" :disabled="props.disabled" @click="startNew('relay')"><PlusIcon data-icon="inline-start" />{{ t('outbound.routing.addRelay') }}</Button>
-        <Button variant="outline" size="sm" type="button" :disabled="props.disabled" @click="startNew('forward')"><PlusIcon data-icon="inline-start" />{{ t('outbound.routing.addForward') }}</Button>
+        <Button variant="outline" size="sm" type="button" :disabled="props.disabled" @click="startNew('relay')"><PlusIcon />{{ t('outbound.routing.addRelay') }}</Button>
+        <Button variant="outline" size="sm" type="button" :disabled="props.disabled" @click="startNew('forward')"><PlusIcon />{{ t('outbound.routing.addForward') }}</Button>
       </div>
     </template>
 
@@ -293,7 +293,7 @@ watch(() => props.scopeId, () => {
         <DialogFooter>
           <Button variant="outline" type="button" :disabled="saving" @click="editor = null">{{ t('outbound.common.cancel') }}</Button>
           <Button type="submit" :disabled="saving || !editorOutbound || (submitted && !editorValid)">
-            <Spinner v-if="saving" data-icon="inline-start" aria-hidden="true" />{{ saving ? t('outbound.common.saving') : t('outbound.common.save') }}
+            <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('outbound.common.saving') : t('outbound.common.save') }}
           </Button>
         </DialogFooter>
       </form>
@@ -310,7 +310,7 @@ watch(() => props.scopeId, () => {
       <DialogFooter>
         <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('outbound.common.cancel') }}</Button>
         <Button variant="destructive" :disabled="deleting" @click="remove">
-          <Spinner v-if="deleting" data-icon="inline-start" aria-hidden="true" />{{ deleting ? t('outbound.common.deleting') : t('outbound.routing.delete') }}
+          <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('outbound.common.deleting') : t('outbound.routing.delete') }}
         </Button>
       </DialogFooter>
     </BusyDialog>

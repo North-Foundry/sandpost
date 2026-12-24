@@ -127,7 +127,7 @@ watch(open, (isOpen) => {
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('common.cancel') }}</Button>
         <Button type="submit" :disabled="saving || !name.trim() || !address.trim() || scriptValid !== true">
-          <Spinner v-if="saving" data-icon="inline-start" aria-hidden="true" />{{ saving ? t('personas.saving') : editing ? t('personas.save') : t('personas.create') }}
+          <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('personas.saving') : editing ? t('personas.save') : t('personas.create') }}
         </Button>
       </DialogFooter>
     </form>

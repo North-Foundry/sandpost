@@ -57,7 +57,7 @@ const emit = defineEmits<{
     </CardContent>
     <CardFooter>
       <Button class="w-full" size="lg" type="submit" :disabled="busy">
-        <Spinner v-if="busy" data-icon="inline-start" aria-hidden="true" />
+        <Spinner v-if="busy" aria-hidden="true" />
         {{ busy ? t('auth.setup.creatingAccount') : t('auth.setup.createAccount') }}
       </Button>
     </CardFooter>
