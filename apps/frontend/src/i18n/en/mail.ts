@@ -39,7 +39,6 @@ export default {
   'mail.smart.create': 'Create smart folder',
   'mail.move.copyTo': 'Copy to',
   'mail.move.moveTo': 'Move to',
-  'mail.move.inboxFolders': 'Inbox / matching folders',
   'mail.move.trash': 'Trash',
   'mail.flags.label': 'Message flags',
   'mail.flags.title': 'Flags',
