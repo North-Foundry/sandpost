@@ -17,7 +17,7 @@ const router = useRouter()
 const { t } = useI18n()
 const email = ref('')
 const password = ref('')
-const rememberMe = ref(false)
+const rememberMe = ref(typeof window !== 'undefined' && window.sandpost?.runtime === 'electron')
 const error = ref('')
 const submitting = ref(false)
 
