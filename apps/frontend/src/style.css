@@ -114,7 +114,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: calc(var(--nf-radius-md) + 2px);
   /*
    * Query-language highlighting: low-chroma hues that stay legible on muted surfaces.
    */
@@ -164,7 +164,6 @@
  * wear the North Foundry theme; the pages keep the palette above until they move too.
  */
 body :is(.paper, .dark) {
-  --radius: calc(var(--nf-radius-md) + 2px);
   font-family: 'Instrument Sans Variable', var(--nf-font-sans);
 }
 
