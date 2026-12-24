@@ -168,8 +168,4 @@ export default {
   'imap.serverNotice.enableBody': 'To enable IMAP, set imap.enabled to true in the configuration file or SANDPOST_IMAP_ENABLED=true, then restart Sandpost. The default listener is {defaultAddress}.',
   'imap.serverNotice.unencryptedBody': 'This IMAP service has no TLS. Mail clients send the password in clear text, which is only appropriate on this machine (a loopback address such as 127.0.0.1).',
   'imap.serverNotice.unencryptedTitle': 'Passwords travel unencrypted',
-  'imap.smartPicker.aliasLabel': 'IMAP mailbox name for {name}',
-  'imap.smartPicker.aliasPlaceholder': 'IMAP name (default: {name})',
-  'imap.smartPicker.empty': 'You have no Smart Folders yet. Create one from the sidebar’s Mail “+” menu, or add an IMAP-local folder later.',
-  'imap.smartPicker.legend': 'Smart Folders to expose',
 } as const

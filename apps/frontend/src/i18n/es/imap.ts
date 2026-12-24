@@ -168,8 +168,4 @@ export default {
   'imap.serverNotice.enableBody': 'Para activar IMAP, establece imap.enabled en true en el archivo de configuración o SANDPOST_IMAP_ENABLED=true y reinicia Sandpost. El servidor predeterminado es {defaultAddress}.',
   'imap.serverNotice.unencryptedBody': 'Este servicio IMAP no tiene TLS. Los clientes de correo envían la contraseña sin cifrar, algo apropiado solo en esta máquina (una dirección de bucle local como 127.0.0.1).',
   'imap.serverNotice.unencryptedTitle': 'Las contraseñas se transmiten sin cifrar',
-  'imap.smartPicker.aliasLabel': 'Nombre del buzón IMAP para {name}',
-  'imap.smartPicker.aliasPlaceholder': 'Nombre IMAP (predeterminado: {name})',
-  'imap.smartPicker.empty': 'Aún no tienes carpetas inteligentes. Crea una desde el menú Correo “+” de la barra lateral o añade más tarde una carpeta IMAP local.',
-  'imap.smartPicker.legend': 'Carpetas inteligentes para mostrar',
 } as const

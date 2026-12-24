@@ -168,8 +168,4 @@ export default {
   'imap.serverNotice.enableBody': 'Aktivér IMAP ved at sætte imap.enabled til true i konfigurationsfilen eller SANDPOST_IMAP_ENABLED=true, og genstart derefter Sandpost. Standardlytteren er {defaultAddress}.',
   'imap.serverNotice.unencryptedBody': 'Denne IMAP-tjeneste bruger ikke TLS. Mailprogrammer sender adgangskoden i klartekst, hvilket kun er passende på denne maskine (en loopback-adresse som 127.0.0.1).',
   'imap.serverNotice.unencryptedTitle': 'Adgangskoder sendes ukrypteret',
-  'imap.smartPicker.aliasLabel': 'IMAP-postkassens navn for {name}',
-  'imap.smartPicker.aliasPlaceholder': 'IMAP-navn (standard: {name})',
-  'imap.smartPicker.empty': 'Du har ingen smartmapper endnu. Opret en fra menuen Mail “+” i sidepanelet, eller tilføj en lokal IMAP-mappe senere.',
-  'imap.smartPicker.legend': 'Smartmapper, der skal vises',
 } as const

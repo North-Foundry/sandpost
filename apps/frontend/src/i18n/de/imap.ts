@@ -168,8 +168,4 @@ export default {
   'imap.serverNotice.enableBody': 'Setze zum Aktivieren von IMAP im Konfigurationsfile imap.enabled auf true oder SANDPOST_IMAP_ENABLED=true und starte Sandpost neu. Der Standardlistener ist {defaultAddress}.',
   'imap.serverNotice.unencryptedBody': 'Dieser IMAP-Dienst verwendet kein TLS. E-Mail-Programme senden das Passwort im Klartext. Das ist nur auf diesem Rechner geeignet, etwa über eine Loopback-Adresse wie 127.0.0.1.',
   'imap.serverNotice.unencryptedTitle': 'Passwörter werden unverschlüsselt übertragen',
-  'imap.smartPicker.aliasLabel': 'IMAP-Postfachname für {name}',
-  'imap.smartPicker.aliasPlaceholder': 'IMAP-Name (Standard: {name})',
-  'imap.smartPicker.empty': 'Du hast noch keine intelligenten Ordner. Erstelle einen über das Menü „E-Mail +“ in der Seitenleiste oder später einen lokalen IMAP-Ordner.',
-  'imap.smartPicker.legend': 'Freizugebende intelligente Ordner',
 } as const
