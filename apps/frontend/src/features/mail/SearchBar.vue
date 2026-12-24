@@ -10,7 +10,7 @@ import { asSentence, describeError } from '@/utils/errors'
 import { formatListDate, sendersLabel } from '@/utils/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { InputGroup, InputGroupAddon, InputGroupButton } from '@/components/ui/input-group'
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { Kbd } from '@north-foundry/ui/kbd'
 import { Spinner } from '@/components/ui/spinner'
 import QueryHighlight from '@/features/query/QueryHighlight.vue'
@@ -37,7 +37,8 @@ const emit = defineEmits<{
   (event: 'clear'): void
 }>()
 const client = useSandpostClient()
-const input = useTemplateRef<HTMLInputElement>('input')
+const field = useTemplateRef<InstanceType<typeof InputGroupInput>>('field')
+const input = computed<HTMLInputElement | null>(() => field.value?.$el ?? null)
 const container = useTemplateRef<HTMLElement>('container')
 const open = ref(false)
 const active = ref(-1)
@@ -211,13 +212,12 @@ defineExpose({ focus: focusSearch })
 
 <template>
   <div ref="container" class="relative w-full max-w-2xl">
-    <InputGroup class="h-8 bg-muted/60 shadow-none transition-colors has-[input:focus]:bg-background dark:bg-input/30">
+    <InputGroup>
       <InputGroupAddon><SearchIcon /></InputGroupAddon>
-      <input
-        ref="input"
+      <InputGroupInput
+        ref="field"
         v-model="query"
-        data-slot="input-group-control"
-        class="h-full min-w-0 flex-1 bg-transparent px-1.5 text-sm outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+        class="[&::-webkit-search-cancel-button]:hidden"
         role="combobox"
         type="search"
         maxlength="1024"
@@ -235,7 +235,7 @@ defineExpose({ focus: focusSearch })
         @keyup="syncCaret"
         @focus="open = true"
         @keydown="onKeydown"
-      >
+      />
       <InputGroupAddon align="inline-end">
         <Spinner v-if="loading" class="text-muted-foreground" aria-hidden="true" />
         <InputGroupButton v-if="query" size="icon-xs" :aria-label="t('mail.search.clear')" @click="clear"><XIcon /></InputGroupButton>

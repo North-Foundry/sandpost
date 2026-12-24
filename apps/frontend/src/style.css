@@ -31,6 +31,7 @@
 @import "@north-foundry/ui/switch.css";
 @import "@north-foundry/ui/table.css";
 @import "@north-foundry/ui/separator.css";
+@import "@north-foundry/ui/input-group.css";
 
 @theme inline {
   --color-background: var(--background);
