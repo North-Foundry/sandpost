@@ -84,7 +84,7 @@ vi.mock('@north-foundry/ui/spinner', () => ({
     setup: (_, { attrs }) => () => h('span', attrs)
   }),
 }))
-vi.mock('@/components/ui/skeleton', () => ({
+vi.mock('@north-foundry/ui/skeleton', () => ({
   Skeleton: defineComponent({
     /**
      * Create the component stand-in render function used by the custom Vue test renderer.

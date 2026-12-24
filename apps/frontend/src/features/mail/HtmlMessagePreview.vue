@@ -4,7 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import { CodeXmlIcon, GripHorizontalIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@north-foundry/ui/spinner'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton } from '@north-foundry/ui/skeleton'
 import type { LinkCheckResult } from '@/api/contracts'
 import type { SandpostEmailPreviewBridge } from '@/api/desktop'
 import { useTheme } from '@/composables/useTheme'
@@ -416,8 +416,8 @@ onBeforeUnmount(() => {
               <Spinner size="lg" aria-hidden="true" />
               <span class="text-xs font-medium text-foreground">{{ t('mail.preview.opening') }}</span>
               <div class="flex items-center gap-1.5" aria-hidden="true">
-                <Skeleton class="h-1 w-8 [animation-delay:-.4s]" />
-                <Skeleton class="h-1 w-5 [animation-delay:-.2s]" />
+                <Skeleton class="h-1 w-8" />
+                <Skeleton class="h-1 w-5" />
                 <Skeleton class="h-1 w-3" />
               </div>
             </div>

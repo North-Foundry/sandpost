@@ -10,7 +10,7 @@ import { formatListDate, sendersLabel } from '@/utils/format'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { FieldError } from '@/components/ui/field'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 
 const props = defineProps<{

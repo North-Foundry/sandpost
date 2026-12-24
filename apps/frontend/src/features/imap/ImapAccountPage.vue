@@ -24,7 +24,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/c
 import { Input } from '@north-foundry/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
 import ImapAccountDialogs from '@/features/imap/ImapAccountDialogs.vue'

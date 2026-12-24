@@ -6,7 +6,7 @@ import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton } from '@north-foundry/ui/skeleton'
 import ScopesPanel from '@/features/admin/ScopesPanel.vue'
 
 const client = useSandpostClient()

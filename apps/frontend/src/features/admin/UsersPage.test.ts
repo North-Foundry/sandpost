@@ -152,7 +152,7 @@ vi.mock('reka-ui', async () => {
 
   return { TreeRoot, TreeItem }
 })
-vi.mock('@/components/ui/skeleton', () => ({ Skeleton: primitive('div') }))
+vi.mock('@north-foundry/ui/skeleton', () => ({ Skeleton: primitive('div') }))
 vi.mock('@north-foundry/ui/spinner', () => ({ Spinner: primitive('span') }))
 vi.mock('@north-foundry/ui/table', () => primitives('Table TableBody TableCell TableHead TableHeader TableRow'))
 vi.mock('@/components/BusyDialog.vue', () => ({

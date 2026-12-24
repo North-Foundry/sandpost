@@ -4,7 +4,7 @@ import { RouterLink, RouterView } from 'vue-router'
 import { InboxIcon, ShieldOffIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton } from '@north-foundry/ui/skeleton'
 import { useWorkspace } from '@/features/shell/workspace'
 
 const { t } = useI18n()
