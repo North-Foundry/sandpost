@@ -11,7 +11,7 @@ import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -111,7 +111,7 @@ defineExpose({ load })
       <div v-if="loading && !deliveries.length" class="flex flex-col gap-2">
         <Skeleton v-for="index in 3" :key="index" class="h-10 w-full" />
       </div>
-      <Empty v-else-if="!deliveries.length && !error" class="border py-8">
+      <Empty v-else-if="!deliveries.length && !error" variant="outline" size="sm">
         <EmptyHeader>
           <EmptyMedia variant="icon"><SendIcon /></EmptyMedia>
           <EmptyTitle>{{ t('outbound.deliveries.empty') }}</EmptyTitle>

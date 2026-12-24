@@ -14,7 +14,7 @@ import { Checkbox } from '@north-foundry/ui/checkbox'
 import { ancestors, branchContinuations, flattenScopes, siblings, subtreeIds } from './scopeTree'
 import { TreeItem, TreeRoot } from 'reka-ui'
 import { DialogFooter } from '@/components/ui/dialog'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@north-foundry/ui/input-group'
@@ -326,7 +326,7 @@ onMounted(load)
       <Button v-if="isGlobalAdmin" @click="openForm('new')"><PlusIcon data-icon="inline-start" />{{ t('admin.users.new') }}</Button>
     </div>
 
-    <Empty v-if="!isGlobalAdmin" class="border">
+    <Empty v-if="!isGlobalAdmin" variant="outline">
       <EmptyHeader>
         <EmptyMedia variant="icon"><UsersIcon /></EmptyMedia>
         <EmptyTitle>{{ t('admin.users.onlyAdmins') }}</EmptyTitle>

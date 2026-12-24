@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@north-foundry/ui/empty'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -271,7 +271,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
           <div v-if="loading" class="flex flex-col" role="status">
             <div v-for="index in 5" :key="index" class="flex flex-col gap-2 border-b px-4 py-3"><Skeleton class="h-3.5 w-2/3" /><Skeleton class="h-3 w-1/3" /></div>
           </div>
-          <Empty v-else-if="!executions.length && !error" class="border-0">
+          <Empty v-else-if="!executions.length && !error">
             <EmptyHeader>
               <EmptyTitle>{{ t('personas.activity.title', { name: props.persona?.name ?? '' }) }}</EmptyTitle>
               <EmptyDescription>{{ t('personas.activity.empty', { address: props.persona?.address ?? '' }) }}</EmptyDescription>

@@ -21,7 +21,7 @@ import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@north-foundry/ui/toggle-group'
 import HtmlCompatibilityFeature from './HtmlCompatibilityFeature.vue'
@@ -179,7 +179,7 @@ function platformLabel(group: PlatformGroup): string {
 
 <template>
   <div class="flex flex-col gap-4" :aria-busy="loading">
-    <Empty v-if="loading" role="status">
+    <Empty v-if="loading" size="sm" role="status">
       <EmptyHeader>
         <EmptyMedia variant="icon"><Spinner aria-hidden="true" /></EmptyMedia>
         <EmptyTitle>{{ t('mail.compatibility.checking') }}</EmptyTitle>
@@ -191,7 +191,7 @@ function platformLabel(group: PlatformGroup): string {
       <AlertAction><Button variant="outline" size="xs" @click="load"><RotateCwIcon data-icon="inline-start" />{{ t('mail.detail.retry') }}</Button></AlertAction>
     </Alert>
 
-    <Empty v-else-if="report && !report.htmlPresent">
+    <Empty v-else-if="report && !report.htmlPresent" size="sm">
       <EmptyHeader>
         <EmptyTitle>{{ t('mail.compatibility.noHtmlTitle') }}</EmptyTitle>
         <EmptyDescription>{{ t('mail.compatibility.noHtmlDescription') }}</EmptyDescription>

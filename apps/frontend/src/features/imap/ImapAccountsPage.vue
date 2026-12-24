@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@north-foundry/ui/table'
@@ -150,7 +150,7 @@ onMounted(load)
         </Alert>
         <Alert v-if="rowError" variant="destructive" role="alert"><AlertDescription>{{ rowError }}</AlertDescription></Alert>
 
-        <Empty v-if="!accounts.length" class="border">
+        <Empty v-if="!accounts.length" variant="outline">
           <EmptyHeader>
             <EmptyMedia variant="icon"><MailboxIcon /></EmptyMedia>
             <EmptyTitle>{{ t('imap.accounts.emptyTitle') }}</EmptyTitle>

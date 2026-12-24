@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { DialogFooter } from '@/components/ui/dialog'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -296,7 +296,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
       </CardContent>
     </Card>
 
-    <Empty v-if="!draft" class="border">
+    <Empty v-if="!draft" variant="outline">
       <EmptyHeader>
         <EmptyMedia variant="icon"><LayersIcon /></EmptyMedia>
         <EmptyTitle>{{ t('admin.scopes.none') }}</EmptyTitle>

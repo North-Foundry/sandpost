@@ -14,7 +14,7 @@ import { DialogFooter } from '@/components/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { FieldError } from '@/components/ui/field'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -163,7 +163,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       <Button v-if="isGlobalAdmin" class="loading-disabled" :disabled="loading || Boolean(error)" @click="openDialog(null)"><PlusIcon data-icon="inline-start" />{{ t('outbound.page.create') }}</Button>
     </div>
 
-    <Empty v-if="!isGlobalAdmin" class="border">
+    <Empty v-if="!isGlobalAdmin" variant="outline">
       <EmptyHeader>
         <EmptyMedia variant="icon"><SendIcon /></EmptyMedia>
         <EmptyTitle>{{ t('outbound.page.onlyOwners') }}</EmptyTitle>
@@ -194,7 +194,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
         </p>
 
         <Alert v-if="rowError" variant="destructive" role="alert"><AlertDescription>{{ rowError }}</AlertDescription></Alert>
-        <Empty v-if="!outbounds.length" class="border">
+        <Empty v-if="!outbounds.length" variant="outline">
           <EmptyHeader>
             <EmptyMedia variant="icon"><SendIcon /></EmptyMedia>
             <EmptyTitle>{{ t('outbound.page.empty') }}</EmptyTitle>

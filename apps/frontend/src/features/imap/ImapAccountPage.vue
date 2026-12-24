@@ -19,7 +19,7 @@ import { DialogFooter } from '@/components/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
@@ -295,7 +295,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
         <Skeleton class="h-40 w-full" />
         <Skeleton class="h-56 w-full" />
       </div>
-      <Empty v-else-if="notFound" class="border">
+      <Empty v-else-if="notFound" variant="outline">
         <EmptyHeader>
           <EmptyMedia variant="icon"><MailboxIcon /></EmptyMedia>
           <EmptyTitle>{{ t('imap.account.notFoundTitle') }}</EmptyTitle>

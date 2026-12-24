@@ -18,7 +18,7 @@ import { DialogFooter } from '@/components/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Skeleton } from '@north-foundry/ui/skeleton'
@@ -273,7 +273,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       <Button v-if="isGlobalAdmin" class="loading-disabled" :disabled="loading || Boolean(error)" @click="openCreate"><PlusIcon data-icon="inline-start" />{{ t('admin.smtp.createAccess') }}</Button>
     </div>
 
-    <Empty v-if="!isGlobalAdmin" class="border">
+    <Empty v-if="!isGlobalAdmin" variant="outline">
       <EmptyHeader>
         <EmptyMedia variant="icon"><KeyRoundIcon /></EmptyMedia>
         <EmptyTitle>{{ t('admin.smtp.onlyAdmins') }}</EmptyTitle>
@@ -332,7 +332,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
         </Card>
 
         <Alert v-if="rowError" variant="destructive" role="alert"><AlertDescription>{{ rowError }}</AlertDescription></Alert>
-        <Empty v-if="!accesses.length" class="border">
+        <Empty v-if="!accesses.length" variant="outline">
           <EmptyHeader>
             <EmptyMedia variant="icon"><KeyRoundIcon /></EmptyMedia>
             <EmptyTitle>{{ t('admin.smtp.noAccesses') }}</EmptyTitle>

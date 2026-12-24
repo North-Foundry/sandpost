@@ -8,7 +8,7 @@ import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { formatListDate, sendersLabel } from '@/utils/format'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { FieldError } from '@/components/ui/field'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -83,11 +83,11 @@ onBeforeUnmount(() => { request += 1; if (timer) clearTimeout(timer) })
     <div v-else-if="!matches && loading" class="flex flex-col gap-1.5">
       <Skeleton v-for="index in 3" :key="index" class="h-10 w-full" />
     </div>
-    <Empty v-else-if="matches && !matches.length" class="border py-6">
+    <Empty v-else-if="matches && !matches.length" variant="outline" size="sm">
       <EmptyHeader>
         <EmptyMedia variant="icon"><MailIcon /></EmptyMedia>
-        <EmptyTitle class="text-sm">{{ t('admin.preview.emptyTitle') }}</EmptyTitle>
-        <EmptyDescription class="text-xs">{{ t('admin.preview.emptyDescription') }}</EmptyDescription>
+        <EmptyTitle>{{ t('admin.preview.emptyTitle') }}</EmptyTitle>
+        <EmptyDescription>{{ t('admin.preview.emptyDescription') }}</EmptyDescription>
       </EmptyHeader>
     </Empty>
     <ul v-else-if="matches" :class="['flex max-h-80 flex-col divide-y overflow-y-auto rounded-lg border', loading && 'opacity-60']">
