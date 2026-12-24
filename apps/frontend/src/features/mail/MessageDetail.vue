@@ -5,13 +5,13 @@ import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, CopyIcon, DownloadIcon, File
 import type { MessageDetail, MessageFlags, MessageFlagOperation } from '@/api/contracts'
 import { formatBytes, formatFullDate, mailboxName, senderInitial } from '@/utils/format'
 import { cn } from '@/lib/utils'
-import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
+import { Badge } from '@north-foundry/ui/badge'
+import { Button } from '@north-foundry/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
-import { Spinner } from '@/components/ui/spinner'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Spinner } from '@north-foundry/ui/spinner'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@north-foundry/ui/tabs'
 import type { MailFolder } from '@/features/shell/workspace'
 import MoveToMenu from './MoveToMenu.vue'
 import MessageFlagsMenu from './MessageFlagsMenu.vue'
@@ -214,9 +214,9 @@ async function copyAllHeaders(): Promise<void> {
         <Button variant="ghost" size="sm" class="text-muted-foreground" :aria-label="t('mail.detail.downloadOriginal')" :title="t('mail.common.downloadEml')" @click="emit('download')">
           <DownloadIcon data-icon="inline-start" /><span class="max-sm:sr-only">.eml</span>
         </Button>
-        <MessageFlagsMenu v-if="props.canMutate && props.flags" :flags="[props.flags]" :disabled="props.deleting" @change="(operation, flags) => emit('set-flags', operation, flags)" />
-        <MoveToMenu v-if="props.canMutate && renderedMessage" :folders="props.folders" :disabled="props.deleting" :trash="!props.trash" @move="emit('move', $event)" @trash="emit('delete')" />
-        <MoveToMenu v-if="props.canMutate && renderedMessage" :folders="props.folders" :disabled="props.deleting" copy @copy="emit('copy', $event)" />
+        <MessageFlagsMenu v-if="props.canMutate && props.flags" collapse-label :flags="[props.flags]" :disabled="props.deleting" @change="(operation, flags) => emit('set-flags', operation, flags)" />
+        <MoveToMenu v-if="props.canMutate && renderedMessage" collapse-label :folders="props.folders" :disabled="props.deleting" :trash="!props.trash" @move="emit('move', $event)" @trash="emit('delete')" />
+        <MoveToMenu v-if="props.canMutate && renderedMessage" collapse-label :folders="props.folders" :disabled="props.deleting" copy @copy="emit('copy', $event)" />
         <Button v-if="props.canMutate"
           variant="ghost"
           size="icon-sm"
@@ -231,7 +231,7 @@ async function copyAllHeaders(): Promise<void> {
         </Button>
       </header>
 
-      <Alert v-if="props.error" variant="destructive" class="mx-4 mt-3 w-auto pr-24" role="alert">
+      <Alert v-if="props.error" variant="destructive" class="mx-4 mt-3 w-auto" role="alert">
         <AlertDescription>{{ props.error }}</AlertDescription>
         <AlertAction><Button variant="outline" size="xs" @click="emit('retry')"><RotateCwIcon data-icon="inline-start" />{{ t('mail.detail.retry') }}</Button></AlertAction>
       </Alert>
@@ -270,21 +270,21 @@ async function copyAllHeaders(): Promise<void> {
             </div>
           </div>
 
-          <Tabs v-model="activeTab" class="gap-3">
-            <TabsList variant="line" class="w-full justify-start overflow-x-auto overflow-y-hidden border-b [scrollbar-width:none]" :aria-label="t('mail.detail.inspection')">
-              <TabsTrigger v-if="hasHtml" value="html" class="flex-none">HTML</TabsTrigger>
-              <TabsTrigger value="text" class="flex-none">{{ t('mail.detail.plainText') }}</TabsTrigger>
-              <TabsTrigger value="headers" class="flex-none">{{ t('mail.detail.headers') }}</TabsTrigger>
-              <TabsTrigger v-if="linkCheck.report.value?.urls.length" value="links" class="flex-none">
+          <Tabs v-model="activeTab" variant="border" class="gap-3">
+            <TabsList class="overflow-x-auto overflow-y-hidden [scrollbar-width:none]" :aria-label="t('mail.detail.inspection')">
+              <TabsTrigger v-if="hasHtml" value="html">HTML</TabsTrigger>
+              <TabsTrigger value="text">{{ t('mail.detail.plainText') }}</TabsTrigger>
+              <TabsTrigger value="headers">{{ t('mail.detail.headers') }}</TabsTrigger>
+              <TabsTrigger v-if="linkCheck.report.value?.urls.length" value="links">
                 <LinkIcon aria-hidden="true" />{{ t('mail.links.tab') }}
                 <Badge variant="secondary" class="tabular-nums">{{ linkCheck.report.value.urls.length }}</Badge>
               </TabsTrigger>
-              <TabsTrigger v-if="renderedMessage.attachments.length" value="attachments" class="flex-none">
+              <TabsTrigger v-if="renderedMessage.attachments.length" value="attachments">
                 <PaperclipIcon aria-hidden="true" />{{ t('mail.detail.attachments') }}
                 <Badge variant="secondary" class="tabular-nums">{{ renderedMessage.attachments.length }}</Badge>
               </TabsTrigger>
-              <TabsTrigger v-if="hasOriginalHtml" value="compatibility" class="flex-none">{{ t('mail.compatibility.tab') }}</TabsTrigger>
-              <TabsTrigger v-if="deliveryStatus" value="deliveries" class="flex-none">
+              <TabsTrigger v-if="hasOriginalHtml" value="compatibility">{{ t('mail.compatibility.tab') }}</TabsTrigger>
+              <TabsTrigger v-if="deliveryStatus" value="deliveries">
                 <SendIcon aria-hidden="true" />{{ t('outbound.message.tab') }}
                 <span :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(deliveryStatus)])" :title="t(`outbound.status.${deliveryStatus}`)" aria-hidden="true" />
               </TabsTrigger>
