@@ -275,7 +275,7 @@ async function copyAllHeaders(): Promise<void> {
             </div>
           </div>
 
-          <Tabs v-model="activeTab" variant="border" class="gap-3">
+          <Tabs v-model="activeTab" variant="border">
             <TabsList class="overflow-x-auto overflow-y-hidden [scrollbar-width:none]" :aria-label="t('mail.detail.inspection')">
               <TabsTrigger v-if="hasHtml" value="html">HTML</TabsTrigger>
               <TabsTrigger value="text">{{ t('mail.detail.plainText') }}</TabsTrigger>

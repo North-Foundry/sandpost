@@ -353,7 +353,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
 
         <Card class="lg:min-h-0 lg:flex-1">
           <CardContent class="flex min-h-0 flex-1 flex-col">
-            <Tabs variant="border" v-model="activeTab" class="min-h-0 flex-1 gap-0">
+            <Tabs v-model="activeTab" variant="border" class="min-h-0 flex-1">
               <TabsList class="shrink-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" :aria-label="t('imap.account.sections')">
                 <TabsTrigger value="general">
                   <Settings2Icon aria-hidden="true" />{{ t('imap.account.tab.general') }}
@@ -368,7 +368,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
                 </TabsTrigger>
               </TabsList>
 
-              <div class="-mx-4 min-h-0 flex-1 px-4 pt-6 pb-1 lg:overflow-y-auto">
+              <div class="-mx-4 -mt-1 min-h-0 flex-1 px-4 py-1 lg:overflow-y-auto">
                 <TabsContent value="general">
                   <form id="imap-account-general-form" class="flex flex-col gap-6" @submit.prevent="saveGeneral">
                     <FieldGroup>

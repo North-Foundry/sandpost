@@ -414,7 +414,7 @@ onMounted(load)
     >
       <form class="contents" @submit.prevent="save">
         <DialogBody class="flex flex-col gap-4">
-          <Tabs variant="border" v-model="activeTab" class="gap-4">
+          <Tabs v-model="activeTab" variant="border">
             <TabsList :aria-label="t('admin.users.sections')">
               <TabsTrigger value="account">
                 <UserIcon aria-hidden="true" />{{ t('admin.users.tab.account') }}

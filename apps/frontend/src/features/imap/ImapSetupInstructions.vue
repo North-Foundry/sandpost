@@ -17,7 +17,7 @@ const security = computed(() => { locale.value; return imapSecurityLabel(props.s
 </script>
 
 <template>
-  <Tabs default-value="apple-mail" class="gap-3">
+  <Tabs default-value="apple-mail">
     <TabsList>
       <TabsTrigger value="apple-mail">Apple Mail</TabsTrigger>
       <TabsTrigger value="thunderbird">Thunderbird</TabsTrigger>
