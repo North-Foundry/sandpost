@@ -134,18 +134,21 @@ watch(() => props.credentials, () => {
         </FieldGroup>
       </DialogBody>
 
-      <Field orientation="horizontal" class="mt-2">
-        <Checkbox id="smtp-credentials-saved" v-model="acknowledged" />
-        <FieldLabel for="smtp-credentials-saved">{{ t('admin.smtp.savedCredentials') }}</FieldLabel>
-      </Field>
-
       <DialogFooter>
-        <Button variant="outline" type="button" @click="copy('all')">
-          <CheckIcon v-if="copied === 'all'" class="text-success" />
-          <CopyIcon v-else />
-          {{ t('admin.smtp.copyDetails') }}
-        </Button>
-        <Button type="button" :disabled="!acknowledged" @click="close">{{ t('admin.smtp.done') }}</Button>
+        <div class="flex w-full flex-col gap-4">
+          <Field orientation="horizontal">
+            <Checkbox id="smtp-credentials-saved" v-model="acknowledged" />
+            <FieldLabel for="smtp-credentials-saved">{{ t('admin.smtp.savedCredentials') }}</FieldLabel>
+          </Field>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+            <Button variant="outline" type="button" @click="copy('all')">
+              <CheckIcon v-if="copied === 'all'" class="text-success" />
+              <CopyIcon v-else />
+              {{ t('admin.smtp.copyDetails') }}
+            </Button>
+            <Button type="button" :disabled="!acknowledged" @click="close">{{ t('admin.smtp.done') }}</Button>
+          </div>
+        </div>
       </DialogFooter>
     </DialogContent>
   </Dialog>
