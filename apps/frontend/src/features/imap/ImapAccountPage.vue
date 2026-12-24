@@ -23,7 +23,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/ui/item'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
@@ -463,11 +463,11 @@ onBeforeUnmount(() => unsubscribeEvents?.())
             <p v-if="!linkedMailboxes.length" class="text-sm text-muted-foreground">
               {{ t('imap.account.noLinkedFolders') }}
             </p>
-            <ItemGroup v-else class="gap-1">
+            <ItemGroup v-else>
               <Item v-for="mailbox in linkedMailboxes" :key="mailbox.viewId ?? mailbox.name" size="xs" variant="muted">
-                <ItemMedia variant="icon"><FolderSearchIcon /></ItemMedia>
-                <ItemContent class="min-w-0">
-                  <ItemTitle class="truncate font-mono">{{ mailbox.name }}</ItemTitle>
+                <ItemMedia><FolderSearchIcon /></ItemMedia>
+                <ItemContent>
+                  <ItemTitle class="font-mono">{{ mailbox.name }}</ItemTitle>
                 </ItemContent>
               </Item>
             </ItemGroup>
@@ -484,12 +484,10 @@ onBeforeUnmount(() => unsubscribeEvents?.())
           </CardHeader>
           <CardContent>
             <p v-if="!sortedFolders.length" class="text-sm text-muted-foreground">{{ t('imap.account.noIndependentFolders') }}</p>
-            <ItemGroup v-else class="gap-1">
-              <Item v-for="folder in sortedFolders" :key="folder.id" size="xs" variant="muted">
-                <ItemContent class="min-w-0">
-                  <ItemTitle class="flex min-w-0 items-center gap-2">
-                    <span class="truncate font-mono">{{ folderMailboxNames.get(folder.id) ?? folder.name }}</span>
-                  </ItemTitle>
+            <ItemGroup v-else>
+              <Item v-for="folder in sortedFolders" :key="folder.id" size="sm" variant="muted">
+                <ItemContent>
+                  <ItemTitle class="font-mono">{{ folderMailboxNames.get(folder.id) ?? folder.name }}</ItemTitle>
                   <ItemDescription class="truncate font-mono" :title="folder.filter">{{ folder.filter || t('imap.mailboxSource.allReadable') }}</ItemDescription>
                 </ItemContent>
                 <ItemActions v-if="canMutate">
