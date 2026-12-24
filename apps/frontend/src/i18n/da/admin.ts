@@ -48,6 +48,7 @@ export default {
   'admin.users.password': 'Adgangskode',
   'admin.users.newPassword': 'Ny adgangskode',
   'admin.users.emailImmutable': 'E-mailadresser kan ikke ændres.',
+  'admin.users.invalidEmail': 'Angiv en fuldstændig e-mailadresse.',
   'admin.users.selfEdit': 'Du redigerer din egen konto; ændringer af kontooplysninger logger dig ud.',
   'admin.users.deleting': 'Sletter…',
   'admin.users.editTitle': 'Rediger bruger',
@@ -232,6 +233,8 @@ export default {
   'admin.smtp.laravelPlaceholder': 'Laravel-udvikling',
   'admin.smtp.nameActions': 'Handlinger for {name}',
   'admin.users.actionsName': 'Handlinger for {name}',
+  'admin.users.sections': 'Brugerens sektioner',
+  'admin.users.tab.account': 'Konto',
   'admin.scopes.nameExample': 'Kunder · Acme',
   'admin.scopes.unsavedTab': 'Ikke-gemte ændringer',
 } as const

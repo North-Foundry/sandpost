@@ -34,7 +34,7 @@ const { primitive, primitives } = vi.hoisted(() => {
     /**
      * Build named visual component stand-ins for the page's UI imports.
      */
-    primitives: (names: string) => Object.fromEntries(names.split(' ').map((name) => [name, primitive(name === 'NativeSelect' ? 'select' : name === 'Checkbox' ? 'input' : 'div')])),
+    primitives: (names: string) => Object.fromEntries(names.split(' ').map((name) => [name, primitive(name === 'Checkbox' ? 'input' : 'div')])),
   }
 })
 
@@ -58,20 +58,20 @@ vi.mock('@/features/admin/context', () => ({
 }))
 
 vi.mock('@lucide/vue', () => ({
-  ChevronRightIcon: primitive('svg'), PencilIcon: primitive('svg'), PlusIcon: primitive('svg'), SearchIcon: primitive('svg'), Trash2Icon: primitive('svg'), UsersIcon: primitive('svg'),
+  ChevronRightIcon: primitive('svg'), EllipsisIcon: primitive('svg'), MailIcon: primitive('svg'), PencilIcon: primitive('svg'), PlusIcon: primitive('svg'),
+  SearchIcon: primitive('svg'), Trash2Icon: primitive('svg'), UserIcon: primitive('svg'), UsersIcon: primitive('svg'),
 }))
 vi.mock('@north-foundry/ui/alert', () => primitives('Alert AlertAction AlertDescription'))
 vi.mock('@north-foundry/ui/badge', () => primitives('Badge'))
 vi.mock('@north-foundry/ui/button', () => ({ Button: primitive('button') }))
 vi.mock('@north-foundry/ui/checkbox', () => ({ Checkbox: primitive('input') }))
-vi.mock('@/components/ui/command', () => primitives('Command CommandEmpty CommandGroup CommandInput CommandItem CommandList'))
 vi.mock('@north-foundry/ui/dialog', () => ({ DialogBody: primitive('div'), DialogFooter: primitive('div') }))
-vi.mock('@north-foundry/ui/dropdown-menu', () => primitives('DropdownMenu DropdownMenuContent DropdownMenuItem DropdownMenuTrigger'))
+vi.mock('@north-foundry/ui/dropdown-menu', () => primitives('DropdownMenu DropdownMenuContent DropdownMenuGroup DropdownMenuItem DropdownMenuSeparator DropdownMenuTrigger'))
 vi.mock('@north-foundry/ui/empty', () => primitives('Empty EmptyDescription EmptyHeader EmptyMedia EmptyTitle'))
 vi.mock('@north-foundry/ui/field', () => primitives('Field FieldContent FieldDescription FieldError FieldGroup FieldLabel FieldLegend FieldSet'))
 vi.mock('@north-foundry/ui/input', () => ({ Input: primitive('input') }))
 vi.mock('@north-foundry/ui/input-group', () => ({ InputGroup: primitive('div'), InputGroupAddon: primitive('div'), InputGroupInput: primitive('input') }))
-vi.mock('@north-foundry/ui/native-select', () => ({ NativeSelect: primitive('select'), NativeSelectOption: primitive('option') }))
+vi.mock('@/components/SelectField.vue', () => ({ default: primitive('select') }))
 vi.mock('reka-ui', async () => {
   const { computed, defineComponent, h, inject, provide } = await import('vue')
   const treeContextKey = Symbol('test-tree-context')
@@ -154,7 +154,9 @@ vi.mock('reka-ui', async () => {
 })
 vi.mock('@north-foundry/ui/skeleton', () => ({ Skeleton: primitive('div') }))
 vi.mock('@north-foundry/ui/spinner', () => ({ Spinner: primitive('span') }))
-vi.mock('@north-foundry/ui/table', () => primitives('Table TableBody TableCell TableHead TableHeader TableRow'))
+vi.mock('@north-foundry/ui/table', () => primitives('Table TableBody TableCell TableHead TableHeader TableRow TableRowHeader'))
+// Render every tab panel so assertions can reach fields on both dialog tabs.
+vi.mock('@north-foundry/ui/tabs', () => primitives('Tabs TabsContent TabsList TabsTrigger'))
 vi.mock('@/components/BusyDialog.vue', () => ({
   default: defineComponent({
     props: ['open', 'title', 'description', 'busy'],
@@ -365,9 +367,20 @@ beforeEach(() => {
 afterEach(() => { app?.unmount(); app = undefined })
 
 describe('UsersPage scoped access editing', () => {
+  it('does not save a wrong email from the other tab', async () => {
+    mount(); await flush(); button('New user')!.props.onClick(); await flush()
+    const enter = (id: string, value: string) => find((item) => item.props.id === id)!.props.onInput({ target: { value } })
+    enter('user-name', 'Tim'); enter('user-email', 'tim'); enter('user-password', 'long-enough-password'); await flush()
+    expect(textOf()).toContain('Enter a complete email address.')
+    submitForm(); await flush()
+    expect(harness.client.admin.users.create).not.toHaveBeenCalled()
+    enter('user-email', 'tim@example.test'); await flush(); submitForm(); await flush()
+    expect(harness.client.admin.users.create).toHaveBeenCalledOnce()
+  })
+
   it('loads scopes on open, preselects memberships, and keeps multiple toggles through search', async () => {
     mount(); await flush()
-    editButton('Member')!.props.onClick(); await flush()
+    editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
 
     expect(harness.client.admin.scopes.list).toHaveBeenCalledOnce()
     expect(harness.client.admin.scopes.assignments).toHaveBeenCalledTimes(scopes.length)
@@ -392,7 +405,7 @@ describe('UsersPage scoped access editing', () => {
 
   it('collapses a branch without clearing a selected child', async () => {
     assignments.get('scope-two')!.add(existingUser.id)
-    mount(); await flush(); editButton('Member')!.props.onClick(); await flush()
+    mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
     expect(scopeCheckbox('scope-two')!.props.checked).toBe(true)
     find((item) => item.type === 'button' && item.props['aria-label'] === 'Collapse Alpha Team')!.props.onClick({ stopPropagation() {} })
     await flush()
@@ -405,7 +418,7 @@ describe('UsersPage scoped access editing', () => {
   })
 
   it('keeps parent and child memberships independent', async () => {
-    mount(); await flush(); editButton('Member')!.props.onClick(); await flush()
+    mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
     expect(scopeCheckbox('scope-one')!.props.checked).toBe(true)
     expect(scopeCheckbox('scope-two')!.props.checked).toBe(false)
     scopeCheckbox('scope-two')!.props.onChange({ target: { checked: true } })
@@ -419,7 +432,7 @@ describe('UsersPage scoped access editing', () => {
   })
 
   it('cancels without changing memberships or account fields', async () => {
-    mount(); await flush(); editButton('Member')!.props.onClick(); await flush()
+    mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
     button('Cancel')!.props.onClick(); await flush()
     expect([...assignments.get('scope-one')!]).toEqual([existingUser.id])
     expect(harness.client.admin.scopes.assign).not.toHaveBeenCalled()
@@ -428,7 +441,7 @@ describe('UsersPage scoped access editing', () => {
   })
 
   it('preserves assignments when mail access changes to All', async () => {
-    mount(); await flush(); editButton('Member')!.props.onClick(); await flush()
+    mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
     const access = find((item) => item.type === 'select' && item.props.id === 'user-mail-access')!
     access.props.onChange({ target: { value: 'all' } })
     await flush(); submitForm(); await flush()
@@ -441,7 +454,7 @@ describe('UsersPage scoped access editing', () => {
 
   it('does not save when assignments fail to load', async () => {
     vi.mocked(harness.client.admin.scopes.assignments).mockRejectedValueOnce(new Error('offline'))
-    mount(); await flush(); editButton('Member')!.props.onClick(); await flush()
+    mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
     submitForm(); await flush()
     expect(harness.client.admin.users.update).not.toHaveBeenCalled()
     expect(harness.client.admin.scopes.assign).not.toHaveBeenCalled()
@@ -450,7 +463,7 @@ describe('UsersPage scoped access editing', () => {
 
   it('does not save when scope definitions fail to load', async () => {
     vi.mocked(harness.client.admin.scopes.list).mockRejectedValueOnce(new Error('offline'))
-    mount(); await flush(); editButton('Member')!.props.onClick(); await flush()
+    mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
     submitForm(); await flush()
     expect(harness.client.admin.users.update).not.toHaveBeenCalled()
     expect(harness.client.admin.scopes.assign).not.toHaveBeenCalled()
@@ -464,7 +477,7 @@ describe('UsersPage scoped access editing', () => {
     vi.mocked(harness.client.admin.scopes.assign).mockImplementation(async () => { order.push('assign') })
     vi.mocked(harness.client.admin.users.update).mockImplementation(async () => { order.push('update'); return existingUser })
     harness.router.replace.mockImplementation(async () => { order.push('logout') })
-    mount(); await flush(); editButton('Member')!.props.onClick(); await flush()
+    mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
     find((item) => item.props.id === 'user-name')!.props.onInput({ target: { value: 'Member updated' } })
     scopeCheckbox('scope-two')!.props.onChange({ target: { checked: true } })
     submitForm(); await flush()
@@ -507,7 +520,7 @@ describe('UsersPage scoped access editing', () => {
   })
 
   it('does not update account fields when only memberships change', async () => {
-    mount(); await flush(); editButton('Member')!.props.onClick(); await flush()
+    mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
     scopeCheckbox('scope-two')!.props.onChange({ target: { checked: true } })
     scopeCheckbox('scope-one')!.props.onChange({ target: { checked: false } })
     submitForm(); await flush()
@@ -537,8 +550,8 @@ describe('UsersPage scoped access editing', () => {
       .mockImplementationOnce(() => pendingAssignments[1]!.promise)
       .mockImplementationOnce(() => pendingAssignments[2]!.promise)
     mount(); await flush()
-    editButton('Member')!.props.onClick()
-    editButton('Second member')!.props.onClick()
+    editButton('Member')!.props.onClick({ stopPropagation() {} })
+    editButton('Second member')!.props.onClick({ stopPropagation() {} })
     await flush()
     expect(textOf()).toContain('Beta Projects')
     expect(textOf()).toContain('Alpha Team')

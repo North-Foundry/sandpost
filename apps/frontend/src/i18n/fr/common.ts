@@ -52,6 +52,7 @@ export default {
   "common.editQuery": "Modifier la requête…",
   "common.editFolder": "Modifier le dossier…",
   "common.editMenu": "Modifier…",
+  "common.invalidTab": "Contient des erreurs",
   "common.deleteMenu": "Supprimer…",
   "common.foldersUnavailable": "Dossiers indisponibles",
   "common.retryFolders": "Réessayer de charger les dossiers",

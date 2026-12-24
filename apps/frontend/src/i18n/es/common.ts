@@ -52,6 +52,7 @@ export default {
   "common.editQuery": "Editar consulta…",
   "common.editFolder": "Editar carpeta…",
   "common.editMenu": "Editar…",
+  "common.invalidTab": "Contiene errores",
   "common.deleteMenu": "Eliminar…",
   "common.foldersUnavailable": "Carpetas no disponibles",
   "common.retryFolders": "Reintentar cargar las carpetas",

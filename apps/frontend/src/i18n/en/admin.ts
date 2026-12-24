@@ -48,6 +48,7 @@ export default {
   'admin.users.password': 'Password',
   'admin.users.newPassword': 'New password',
   'admin.users.emailImmutable': 'Email addresses cannot be changed.',
+  'admin.users.invalidEmail': 'Enter a complete email address.',
   'admin.users.selfEdit': 'You are editing your own account; changing account details signs you out.',
   'admin.users.deleting': 'Deleting…',
   'admin.users.editTitle': 'Edit user',
@@ -232,6 +233,8 @@ export default {
   'admin.smtp.laravelPlaceholder': 'Laravel Development',
   'admin.smtp.nameActions': 'Actions for {name}',
   'admin.users.actionsName': 'Actions for {name}',
+  'admin.users.sections': 'User sections',
+  'admin.users.tab.account': 'Account',
   'admin.scopes.nameExample': 'Clients · Acme',
   'admin.scopes.unsavedTab': 'Unsaved changes',
 } as const

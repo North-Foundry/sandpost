@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { ChevronRightIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
+import { ChevronRightIcon, EllipsisIcon, MailIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon, UserIcon, UsersIcon } from '@lucide/vue'
 import type { GlobalRole, MailAccess, Scope, UserAccount, UserUpdate } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
@@ -14,20 +14,26 @@ import { Checkbox } from '@north-foundry/ui/checkbox'
 import { ancestors, branchContinuations, flattenScopes, siblings, subtreeIds } from './scopeTree'
 import { TreeItem, TreeRoot } from 'reka-ui'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@north-foundry/ui/dropdown-menu'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@north-foundry/ui/input-group'
-import { NativeSelect, NativeSelectOption } from '@north-foundry/ui/native-select'
+import SelectField from '@/components/SelectField.vue'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@north-foundry/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHeader } from '@north-foundry/ui/table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@north-foundry/ui/tabs'
 import BusyDialog from '@/components/BusyDialog.vue'
 import { useAdminContext } from '@/features/admin/context'
 
 const ROLES: GlobalRole[] = ['owner', 'member', 'viewer']
 const MAIL_ACCESS: MailAccess[] = ['all', 'scoped']
 const MINIMUM_PASSWORD_BYTES = 12
+/** The least an email address needs, as the browser asks of an email field. */
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+$/
 /** Horizontal indentation added by each scope tree level, in pixels. */
 const SCOPE_INDENT = 24
 /** Space between a scope row's edge and its checkbox, in pixels. */
@@ -49,6 +55,11 @@ const error = ref('')
  * The account being edited, or `'new'` while creating one.
  */
 const editing = ref<UserAccount | 'new' | null>(null)
+
+/**
+ * Dialog tab: account identity and role, or mail access and scope memberships.
+ */
+const activeTab = ref<'account' | 'access'>('account')
 const name = ref('')
 const email = ref('')
 const password = ref('')
@@ -70,12 +81,17 @@ const deleting = ref(false)
 const deleteError = ref('')
 
 const editingSelf = computed(() => editing.value !== 'new' && editing.value?.id === user.value?.id)
+/**
+ * Whether a new account's email cannot be an address; checked here because the browser skips the fields of a closed tab.
+ */
+const emailInvalid = computed(() => editing.value === 'new' && Boolean(email.value.trim()) && !EMAIL_SHAPE.test(email.value.trim()))
 const passwordTooShort = computed(() => password.value.length > 0 && new TextEncoder().encode(password.value).length < MINIMUM_PASSWORD_BYTES)
 const grantableRoles = ROLES
 const roleDescription = computed(() => t(`admin.users.role.${role.value}Description`))
 const mailAccessDescription = computed(() => t(`admin.users.access.${mailAccess.value}Description`))
 
-const formValid = computed(() => name.value.trim() && (editing.value !== 'new' || (email.value.trim() && password.value)) && !passwordTooShort.value && (mailAccess.value !== 'scoped' || scopesLoaded.value))
+const accessInvalid = computed(() => mailAccess.value === 'scoped' && Boolean(scopesError.value))
+const formValid = computed(() => name.value.trim() && (editing.value !== 'new' || (email.value.trim() && password.value)) && !emailInvalid.value && !passwordTooShort.value && (mailAccess.value !== 'scoped' || scopesLoaded.value))
 
 const filteredScopes = computed(() => {
   const query = scopeSearch.value.trim().toLocaleLowerCase()
@@ -231,6 +247,7 @@ async function load(): Promise<void> {
  */
 function openForm(account: UserAccount | 'new'): void {
   editing.value = account
+  activeTab.value = 'account'
   name.value = account === 'new' ? '' : account.name
   email.value = account === 'new' ? '' : account.email
   role.value = account === 'new' ? 'member' : account.role
@@ -318,7 +335,7 @@ onMounted(load)
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
-    <div class="flex flex-wrap items-end justify-between gap-3">
+    <div class="flex flex-wrap items-end justify-between gap-3 sm:flex-nowrap">
       <div class="flex flex-col gap-1">
     <h1 class="text-lg font-semibold tracking-tight">{{ t('admin.users.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('admin.users.description') }}</p>
@@ -339,38 +356,53 @@ onMounted(load)
         <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('admin.users.retry') }}</Button></AlertAction>
       </Alert>
       <div v-if="loading" class="flex flex-col gap-2"><Skeleton v-for="index in 4" :key="index" class="h-12 w-full" /></div>
-      <div v-else class="overflow-hidden rounded-lg border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{{ t('admin.users.name') }}</TableHead>
-              <TableHead class="max-sm:hidden">{{ t('admin.users.email') }}</TableHead>
-              <TableHead class="w-28">{{ t('admin.users.roleLabel') }}</TableHead>
-              <TableHead class="w-28 max-sm:hidden">{{ t('admin.users.mailAccess') }}</TableHead>
-              <TableHead class="w-24"><span class="sr-only">{{ t('admin.users.actions') }}</span></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-for="account in users" :key="account.id">
-              <TableCell class="max-w-48">
-                <div class="flex min-w-0 flex-col">
-                  <span class="truncate font-medium">{{ account.name }}<span v-if="account.id === user?.id" class="font-normal text-muted-foreground">{{ ' ' + t('admin.users.you') }}</span></span>
-                  <span class="truncate text-xs text-muted-foreground sm:hidden">{{ account.email }}</span>
-                </div>
-              </TableCell>
-              <TableCell class="text-muted-foreground max-sm:hidden">{{ account.email }}</TableCell>
-              <TableCell><Badge :variant="account.role === 'member' || account.role === 'viewer' ? 'outline' : 'secondary'">{{ t(`admin.users.role.${account.role}`) }}</Badge></TableCell>
-              <TableCell class="text-muted-foreground max-sm:hidden">{{ t(`admin.users.${account.mailAccess === 'all' ? 'allMail' : 'scoped'}`) }}</TableCell>
-              <TableCell>
-                <div class="flex justify-end gap-1">
-                  <Button variant="ghost" size="icon-sm" :aria-label="t('admin.users.editName', { name: account.name })" @click="openForm(account)"><PencilIcon /></Button>
-                  <Button variant="ghost" size="icon-sm" :aria-label="t('admin.users.deleteName', { name: account.name })" :disabled="account.id === user?.id" @click="deleteError = ''; deleteTarget = account"><Trash2Icon /></Button>
-                </div>
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </div>
+      <Table v-else striped :aria-label="t('admin.users.title')">
+        <TableHeader>
+          <TableRow>
+            <TableHead>{{ t('admin.users.name') }}</TableHead>
+            <TableHead class="max-sm:hidden">{{ t('admin.users.email') }}</TableHead>
+            <TableHead class="w-28">{{ t('admin.users.roleLabel') }}</TableHead>
+            <TableHead class="w-28 max-sm:hidden">{{ t('admin.users.mailAccess') }}</TableHead>
+            <TableHead class="w-12"><span class="sr-only">{{ t('admin.users.actions') }}</span></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow v-for="account in users" :key="account.id" class="cursor-pointer" @click="openForm(account)">
+            <TableRowHeader class="max-w-48">
+              <button
+                type="button"
+                class="flex w-full min-w-0 flex-col rounded-sm text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                :aria-label="t('admin.users.editName', { name: account.name })"
+                @click.stop="openForm(account)"
+              >
+                <span class="truncate">{{ account.name }}<span v-if="account.id === user?.id" class="font-normal text-muted-foreground">{{ ' ' + t('admin.users.you') }}</span></span>
+                <span class="truncate text-xs font-normal text-muted-foreground sm:hidden">{{ account.email }}</span>
+              </button>
+            </TableRowHeader>
+            <TableCell class="text-muted-foreground max-sm:hidden">{{ account.email }}</TableCell>
+            <TableCell><Badge :variant="account.role === 'member' || account.role === 'viewer' ? 'outline' : 'secondary'">{{ t(`admin.users.role.${account.role}`) }}</Badge></TableCell>
+            <TableCell class="text-muted-foreground max-sm:hidden">{{ t(`admin.users.${account.mailAccess === 'all' ? 'allMail' : 'scoped'}`) }}</TableCell>
+            <TableCell @click.stop>
+              <div class="flex justify-end">
+                <DropdownMenu>
+                  <DropdownMenuTrigger as-child>
+                    <Button variant="ghost" size="icon-sm" :aria-label="t('admin.users.actionsName', { name: account.name })"><EllipsisIcon /></Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" class="w-48">
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem @select="openForm(account)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem variant="destructive" :disabled="account.id === user?.id" @select="deleteError = ''; deleteTarget = account"><Trash2Icon />{{ t('common.deleteMenu') }}</DropdownMenuItem>
+                    </DropdownMenuGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </template>
 
     <BusyDialog
@@ -382,109 +414,124 @@ onMounted(load)
     >
       <form class="contents" @submit.prevent="save">
         <DialogBody class="flex flex-col gap-4">
-          <FieldGroup>
-            <Field :data-disabled="saving">
-            <FieldLabel for="user-name">{{ t('admin.users.name') }}</FieldLabel>
-              <Input id="user-name" v-model="name" required maxlength="100" autocomplete="off" :disabled="saving" />
-            </Field>
-            <Field :data-disabled="saving || editing !== 'new'">
-            <FieldLabel for="user-email">{{ t('admin.users.email') }}</FieldLabel>
-              <Input id="user-email" v-model="email" type="email" required autocomplete="off" :disabled="saving || editing !== 'new'" />
-              <FieldDescription v-if="editing !== 'new'">{{ t('admin.users.emailImmutable') }}</FieldDescription>
-            </Field>
-            <Field :data-disabled="saving" :data-invalid="passwordTooShort">
-              <FieldLabel for="user-password">{{ t(editing === 'new' ? 'admin.users.password' : 'admin.users.newPassword') }}</FieldLabel>
-              <Input id="user-password" v-model="password" type="password" autocomplete="new-password" :required="editing === 'new'" :placeholder="editing === 'new' ? '' : t('admin.users.leavePassword')" :disabled="saving" :aria-invalid="passwordTooShort" />
-              <FieldError v-if="passwordTooShort">{{ t('admin.users.minPassword', { count: MINIMUM_PASSWORD_BYTES }) }}</FieldError>
-            </Field>
-            <Field :data-disabled="saving">
-              <FieldLabel for="user-role">{{ t('admin.users.roleLabel') }}</FieldLabel>
-              <NativeSelect id="user-role" v-model="role" :disabled="saving">
-                <NativeSelectOption v-for="option in grantableRoles" :key="option" :value="option">{{ t(`admin.users.role.${option}`) }}</NativeSelectOption>
-              </NativeSelect>
-              <FieldDescription>{{ roleDescription }}</FieldDescription>
-            </Field>
-            <Field :data-disabled="saving">
-              <FieldLabel for="user-mail-access">{{ t('admin.users.mailAccess') }}</FieldLabel>
-              <NativeSelect id="user-mail-access" v-model="mailAccess" :disabled="saving">
-                <NativeSelectOption v-for="option in MAIL_ACCESS" :key="option" :value="option">{{ t(`admin.users.${option === 'all' ? 'allMail' : 'scoped'}`) }}</NativeSelectOption>
-              </NativeSelect>
-              <FieldDescription>{{ mailAccessDescription }}</FieldDescription>
-            </Field>
-            <Field v-if="mailAccess === 'scoped'" :data-disabled="saving || loadingScopes">
-              <div class="flex items-baseline justify-between gap-2">
-                <FieldLabel for="user-scopes">{{ t('admin.users.scopes') }}</FieldLabel>
-                <span v-if="scopesLoaded && selectedScopes.length" class="text-xs text-muted-foreground" aria-live="polite">{{ t('admin.users.selectedScopes', { count: selectedScopes.length }) }}</span>
-              </div>
-              <p v-if="loadingScopes" class="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Spinner aria-hidden="true" />{{ t('admin.users.loadingScopes') }}</p>
-              <FieldError v-else-if="scopesError" role="alert">
-                {{ scopesError }}
-                <Button type="button" variant="outline" size="sm" :disabled="saving" @click="editing && loadUserScopes(editing)">{{ t('admin.users.retry') }}</Button>
-              </FieldError>
-              <template v-else-if="scopesLoaded">
-                <InputGroup>
-                  <InputGroupAddon><SearchIcon aria-hidden="true" /></InputGroupAddon>
-                  <InputGroupInput id="user-scopes" v-model="scopeSearch" type="search" :placeholder="t('admin.users.searchScopes')" :disabled="saving" aria-describedby="user-scopes-hint" />
-                </InputGroup>
-                <div class="rounded-md border bg-background/40">
-                  <TreeRoot
-                    v-slot="{ flattenItems }"
-                    v-model:expanded="expandedScopeIdentifiers"
-                    :items="scopeRoots"
-                    :model-value="selectedScopes"
-                    :get-key="scopeIdentifier"
-                    :get-children="scopeChildren"
-                    :disabled="saving"
-                    multiple
-                    selection-behavior="toggle"
-                    class="flex max-h-72 flex-col overflow-y-auto p-1"
-                    :aria-label="t('admin.users.scopes')"
-                    @update:model-value="updateScopeSelection"
-                  >
-                    <TransitionGroup
-                      enter-active-class="overflow-hidden"
-                      enter-from-class="h-0! opacity-0"
-                      leave-active-class="overflow-hidden"
-                      leave-to-class="h-0! opacity-0"
-                    >
-                      <TreeItem
-                        v-for="item in flattenItems"
-                        :key="item._id"
-                        v-slot="{ isExpanded, isSelected, handleToggle }"
-                        v-bind="item.bind"
-                        :aria-label="item.value.name"
-                        class="group/scope relative flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-md pr-1 text-sm text-muted-foreground outline-none transition-[color,height,opacity] duration-200 ease-out motion-reduce:transition-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[selected]:text-foreground"
-                        :style="{ paddingInlineStart: `${(item.level - 1) * SCOPE_INDENT + SCOPE_ROW_INSET}px` }"
-                        @toggle="preventScopeClickToggle"
+          <Tabs variant="border" v-model="activeTab" class="gap-4">
+            <TabsList :aria-label="t('admin.users.sections')">
+              <TabsTrigger value="account">
+                <UserIcon aria-hidden="true" />{{ t('admin.users.tab.account') }}
+                <span v-if="emailInvalid || passwordTooShort" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+              </TabsTrigger>
+              <TabsTrigger value="access">
+                <MailIcon aria-hidden="true" />{{ t('admin.users.mailAccess') }}
+                <span v-if="accessInvalid" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="account">
+              <FieldGroup>
+                <Field :data-disabled="saving">
+                  <FieldLabel for="user-name">{{ t('admin.users.name') }}</FieldLabel>
+                  <Input id="user-name" v-model="name" required maxlength="100" autocomplete="off" :disabled="saving" />
+                </Field>
+                <Field :data-disabled="saving || editing !== 'new'" :data-invalid="emailInvalid">
+                  <FieldLabel for="user-email">{{ t('admin.users.email') }}</FieldLabel>
+                  <Input id="user-email" v-model="email" type="email" required autocomplete="off" :disabled="saving || editing !== 'new'" :aria-invalid="emailInvalid" />
+                  <FieldError v-if="emailInvalid">{{ t('admin.users.invalidEmail') }}</FieldError>
+                  <FieldDescription v-if="editing !== 'new'">{{ t('admin.users.emailImmutable') }}</FieldDescription>
+                </Field>
+                <Field :data-disabled="saving" :data-invalid="passwordTooShort">
+                  <FieldLabel for="user-password">{{ t(editing === 'new' ? 'admin.users.password' : 'admin.users.newPassword') }}</FieldLabel>
+                  <Input id="user-password" v-model="password" type="password" autocomplete="new-password" :required="editing === 'new'" :placeholder="editing === 'new' ? '' : t('admin.users.leavePassword')" :disabled="saving" :aria-invalid="passwordTooShort" />
+                  <FieldError v-if="passwordTooShort">{{ t('admin.users.minPassword', { count: MINIMUM_PASSWORD_BYTES }) }}</FieldError>
+                </Field>
+                <Field :data-disabled="saving">
+                  <FieldLabel for="user-role">{{ t('admin.users.roleLabel') }}</FieldLabel>
+                  <SelectField id="user-role" v-model="role" :options="grantableRoles.map((option) => ({ value: option, label: t(`admin.users.role.${option}`) }))" :disabled="saving" />
+                  <FieldDescription>{{ roleDescription }}</FieldDescription>
+                </Field>
+              </FieldGroup>
+            </TabsContent>
+            <TabsContent value="access">
+              <FieldGroup>
+                <Field :data-disabled="saving">
+                  <FieldLabel for="user-mail-access">{{ t('admin.users.mailAccess') }}</FieldLabel>
+                  <SelectField id="user-mail-access" v-model="mailAccess" :options="MAIL_ACCESS.map((option) => ({ value: option, label: t(`admin.users.${option === 'all' ? 'allMail' : 'scoped'}`) }))" :disabled="saving" />
+                  <FieldDescription>{{ mailAccessDescription }}</FieldDescription>
+                </Field>
+                <Field v-if="mailAccess === 'scoped'" :data-disabled="saving || loadingScopes">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <FieldLabel for="user-scopes">{{ t('admin.users.scopes') }}</FieldLabel>
+                    <span v-if="scopesLoaded && selectedScopes.length" class="text-xs text-muted-foreground" aria-live="polite">{{ t('admin.users.selectedScopes', { count: selectedScopes.length }) }}</span>
+                  </div>
+                  <p v-if="loadingScopes" class="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Spinner aria-hidden="true" />{{ t('admin.users.loadingScopes') }}</p>
+                  <FieldError v-else-if="scopesError" role="alert">
+                    {{ scopesError }}
+                    <Button type="button" variant="outline" size="sm" :disabled="saving" @click="editing && loadUserScopes(editing)">{{ t('admin.users.retry') }}</Button>
+                  </FieldError>
+                  <template v-else-if="scopesLoaded">
+                    <InputGroup>
+                      <InputGroupAddon><SearchIcon aria-hidden="true" /></InputGroupAddon>
+                      <InputGroupInput id="user-scopes" v-model="scopeSearch" type="search" :placeholder="t('admin.users.searchScopes')" :disabled="saving" aria-describedby="user-scopes-hint" />
+                    </InputGroup>
+                    <div class="rounded-md border bg-background/40">
+                      <TreeRoot
+                        v-slot="{ flattenItems }"
+                        v-model:expanded="expandedScopeIdentifiers"
+                        :items="scopeRoots"
+                        :model-value="selectedScopes"
+                        :get-key="scopeIdentifier"
+                        :get-children="scopeChildren"
+                        :disabled="saving"
+                        multiple
+                        selection-behavior="toggle"
+                        class="flex max-h-72 flex-col overflow-y-auto p-1"
+                        :aria-label="t('admin.users.scopes')"
+                        @update:model-value="updateScopeSelection"
                       >
-                        <template v-if="item.level > 1">
-                          <template v-for="(continues, column) in scopeContinuations.get(item.value.id)?.slice(1, -1)" :key="column">
-                            <span v-if="continues" class="pointer-events-none absolute inset-y-0 w-px bg-muted-foreground/30" :style="{ left: scopeGuideLeft(column + 1) }" aria-hidden="true" />
-                          </template>
-                          <span class="pointer-events-none absolute top-0 h-1/2 rounded-bl-[5px] border-b border-l border-muted-foreground/30" :style="{ left: scopeGuideLeft(item.level - 1), width: `${SCOPE_ELBOW_WIDTH}px` }" aria-hidden="true" />
-                          <span v-if="scopeContinuations.get(item.value.id)?.at(-1)" class="pointer-events-none absolute top-1/2 bottom-0 w-px bg-muted-foreground/30" :style="{ left: scopeGuideLeft(item.level - 1) }" aria-hidden="true" />
-                        </template>
-                        <span v-if="item.hasChildren" :class="cn('pointer-events-none absolute bottom-0 top-[calc(50%+11px)] w-px bg-muted-foreground/30 transition-opacity duration-150', !isExpanded && 'opacity-0')" :style="{ left: scopeGuideLeft(item.level) }" aria-hidden="true" />
-                        <Checkbox :id="`user-scope-${item.value.id}`" :model-value="isSelected" :disabled="saving" :tabindex="-1" aria-hidden="true" class="pointer-events-none" @update:model-value="toggleScope(item.value.id, $event)" />
-                        <span :class="cn('min-w-0 flex-1 truncate', item.hasChildren && 'font-medium')" :title="scopeParentPath(item.value)">{{ item.value.name }}</span>
-                        <span v-if="item.hasChildren && !isExpanded" class="flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground" aria-hidden="true">
-                          <span v-if="hasSelectedDescendant(item.value)" class="size-1.5 rounded-full bg-primary" data-selected-descendant />
-                          {{ scopeChildren(item.value)?.length }}
-                        </span>
-                        <Button v-if="item.hasChildren" type="button" variant="ghost" size="icon-xs" class="shrink-0" :tabindex="-1" :disabled="saving" :aria-label="t(isExpanded ? 'admin.users.collapseScope' : 'admin.users.expandScope', { name: item.value.name })" @click.stop="handleToggle">
-                          <ChevronRightIcon :class="cn('transition-transform duration-150', isExpanded && 'rotate-90')" aria-hidden="true" />
-                        </Button>
-                      </TreeItem>
-                    </TransitionGroup>
-                  </TreeRoot>
-                  <p v-if="!filteredScopes.length" class="px-3 py-4 text-center text-sm text-muted-foreground" role="status">{{ t(scopes.length ? 'admin.users.noMatchingScopes' : 'admin.users.noScopes') }}</p>
-                </div>
-              </template>
-              <FieldDescription id="user-scopes-hint">{{ t('admin.users.scopesHint') }}</FieldDescription>
-            </Field>
-            <Alert v-if="editingSelf"><AlertDescription>{{ t('admin.users.selfEdit') }}</AlertDescription></Alert>
-            <FieldError v-if="formError" role="alert">{{ formError }}</FieldError>
-          </FieldGroup>
+                        <TransitionGroup
+                          enter-active-class="overflow-hidden"
+                          enter-from-class="h-0! opacity-0"
+                          leave-active-class="overflow-hidden"
+                          leave-to-class="h-0! opacity-0"
+                        >
+                          <TreeItem
+                            v-for="item in flattenItems"
+                            :key="item._id"
+                            v-slot="{ isExpanded, isSelected, handleToggle }"
+                            v-bind="item.bind"
+                            :aria-label="item.value.name"
+                            class="group/scope relative flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-md pr-1 text-sm text-muted-foreground outline-none transition-[color,height,opacity] duration-200 ease-out motion-reduce:transition-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[selected]:text-foreground"
+                            :style="{ paddingInlineStart: `${(item.level - 1) * SCOPE_INDENT + SCOPE_ROW_INSET}px` }"
+                            @toggle="preventScopeClickToggle"
+                          >
+                            <template v-if="item.level > 1">
+                              <template v-for="(continues, column) in scopeContinuations.get(item.value.id)?.slice(1, -1)" :key="column">
+                                <span v-if="continues" class="pointer-events-none absolute inset-y-0 w-px bg-muted-foreground/30" :style="{ left: scopeGuideLeft(column + 1) }" aria-hidden="true" />
+                              </template>
+                              <span class="pointer-events-none absolute top-0 h-1/2 rounded-bl-[5px] border-b border-l border-muted-foreground/30" :style="{ left: scopeGuideLeft(item.level - 1), width: `${SCOPE_ELBOW_WIDTH}px` }" aria-hidden="true" />
+                              <span v-if="scopeContinuations.get(item.value.id)?.at(-1)" class="pointer-events-none absolute top-1/2 bottom-0 w-px bg-muted-foreground/30" :style="{ left: scopeGuideLeft(item.level - 1) }" aria-hidden="true" />
+                            </template>
+                            <span v-if="item.hasChildren" :class="cn('pointer-events-none absolute bottom-0 top-[calc(50%+11px)] w-px bg-muted-foreground/30 transition-opacity duration-150', !isExpanded && 'opacity-0')" :style="{ left: scopeGuideLeft(item.level) }" aria-hidden="true" />
+                            <Checkbox :id="`user-scope-${item.value.id}`" :model-value="isSelected" :disabled="saving" :tabindex="-1" aria-hidden="true" class="pointer-events-none" @update:model-value="toggleScope(item.value.id, $event)" />
+                            <span :class="cn('min-w-0 flex-1 truncate', item.hasChildren && 'font-medium')" :title="scopeParentPath(item.value)">{{ item.value.name }}</span>
+                            <span v-if="item.hasChildren && !isExpanded" class="flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground" aria-hidden="true">
+                              <span v-if="hasSelectedDescendant(item.value)" class="size-1.5 rounded-full bg-primary" data-selected-descendant />
+                              {{ scopeChildren(item.value)?.length }}
+                            </span>
+                            <Button v-if="item.hasChildren" type="button" variant="ghost" size="icon-xs" class="shrink-0" :tabindex="-1" :disabled="saving" :aria-label="t(isExpanded ? 'admin.users.collapseScope' : 'admin.users.expandScope', { name: item.value.name })" @click.stop="handleToggle">
+                              <ChevronRightIcon :class="cn('transition-transform duration-150', isExpanded && 'rotate-90')" aria-hidden="true" />
+                            </Button>
+                          </TreeItem>
+                        </TransitionGroup>
+                      </TreeRoot>
+                      <p v-if="!filteredScopes.length" class="px-3 py-4 text-center text-sm text-muted-foreground" role="status">{{ t(scopes.length ? 'admin.users.noMatchingScopes' : 'admin.users.noScopes') }}</p>
+                    </div>
+                  </template>
+                  <FieldDescription id="user-scopes-hint">{{ t('admin.users.scopesHint') }}</FieldDescription>
+                </Field>
+              </FieldGroup>
+            </TabsContent>
+          </Tabs>
+          <Alert v-if="editingSelf"><AlertDescription>{{ t('admin.users.selfEdit') }}</AlertDescription></Alert>
+          <FieldError v-if="formError" role="alert">{{ formError }}</FieldError>
         </DialogBody>
         <DialogFooter>
           <Button variant="outline" type="button" :disabled="saving" @click="editing = null">{{ t('admin.users.cancel') }}</Button>

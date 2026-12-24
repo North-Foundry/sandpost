@@ -48,6 +48,7 @@ export default {
   'admin.users.password': 'Password',
   'admin.users.newPassword': 'Nuova password',
   'admin.users.emailImmutable': 'Gli indirizzi email non possono essere modificati.',
+  'admin.users.invalidEmail': 'Inserisci un indirizzo email completo.',
   'admin.users.selfEdit': 'Stai modificando il tuo account; la modifica dei dati dell’account ti disconnette.',
   'admin.users.deleting': 'Eliminazione…',
   'admin.users.editTitle': 'Modifica utente',
@@ -232,6 +233,8 @@ export default {
   'admin.smtp.laravelPlaceholder': 'Sviluppo Laravel',
   'admin.smtp.nameActions': 'Azioni per {name}',
   'admin.users.actionsName': 'Azioni per {name}',
+  'admin.users.sections': 'Sezioni dell’utente',
+  'admin.users.tab.account': 'Account',
   'admin.scopes.nameExample': 'Clienti · Acme',
   'admin.scopes.unsavedTab': 'Modifiche non salvate',
 } as const

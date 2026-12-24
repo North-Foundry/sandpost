@@ -48,6 +48,7 @@ export default {
   'admin.users.password': 'Passwort',
   'admin.users.newPassword': 'Neues Passwort',
   'admin.users.emailImmutable': 'E-Mail-Adressen können nicht geändert werden.',
+  'admin.users.invalidEmail': 'Gib eine vollständige E-Mail-Adresse ein.',
   'admin.users.selfEdit': 'Sie bearbeiten Ihr eigenes Konto; Änderungen an den Kontodaten melden Sie ab.',
   'admin.users.deleting': 'Wird gelöscht …',
   'admin.users.editTitle': 'Benutzer bearbeiten',
@@ -232,6 +233,8 @@ export default {
   'admin.smtp.laravelPlaceholder': 'Laravel-Entwicklung',
   'admin.smtp.nameActions': 'Aktionen für {name}',
   'admin.users.actionsName': 'Aktionen für {name}',
+  'admin.users.sections': 'Benutzerabschnitte',
+  'admin.users.tab.account': 'Konto',
   'admin.scopes.nameExample': 'Kunden · Acme',
   'admin.scopes.unsavedTab': 'Nicht gespeicherte Änderungen',
 } as const
