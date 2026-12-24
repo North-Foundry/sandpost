@@ -17,7 +17,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { DialogFooter } from '@/components/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@north-foundry/ui/dropdown-menu'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
@@ -379,7 +379,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
                           <MoreHorizontalIcon v-else />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" class="w-48">
+                      <DropdownMenuContent align="end" class="w-52">
                         <DropdownMenuGroup>
                           <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copyUsername(access) }">
                             <CheckIcon v-if="copiedUsername === access.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedUsername === access.id ? t('admin.smtp.copied') : t('admin.smtp.copyUsername') }}

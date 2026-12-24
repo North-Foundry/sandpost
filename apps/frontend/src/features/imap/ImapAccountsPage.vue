@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@north-foundry/ui/dropdown-menu'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
@@ -197,7 +197,7 @@ onMounted(load)
                           <MoreHorizontalIcon v-else />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" class="w-56">
+                      <DropdownMenuContent align="end" class="w-60">
                         <DropdownMenuGroup>
                           <DropdownMenuItem @select="router.push({ name: 'imap-account', params: { id: account.id } })"><Settings2Icon />{{ t('imap.accounts.configure') }}…</DropdownMenuItem>
                           <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copyUsername(account) }">
