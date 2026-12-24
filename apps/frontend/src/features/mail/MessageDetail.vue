@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, ref, shallowRef, watch } from 'vue'
-import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, CopyIcon, DownloadIcon, FileTextIcon, LinkIcon, MailIcon, MailOpenIcon, PaperclipIcon, RotateCwIcon, SendIcon, ShieldCheckIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, CopyIcon, DownloadIcon, FileTextIcon, LinkIcon, MailIcon, MailOpenIcon, MonitorSmartphoneIcon, PaperclipIcon, RotateCwIcon, Rows3Icon, SendIcon, ShieldCheckIcon, Trash2Icon } from '@lucide/vue'
 import type { MessageDetail, MessageFlags, MessageFlagOperation } from '@/api/contracts'
 import { formatBytes, formatFullDate, mailboxName, senderInitial } from '@/utils/format'
 import { cn } from '@/lib/utils'
@@ -242,7 +242,10 @@ async function copyAllHeaders(): Promise<void> {
       </Alert>
 
       <article v-show="props.message" class="min-h-0 flex-1 overflow-y-auto">
-        <div class="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6">
+        <!--
+          Fills the scroll area, so the closing note sits at the bottom of short messages and after long ones.
+        -->
+        <div class="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6">
           <div class="flex flex-col gap-4">
             <h2 class="text-lg/snug font-semibold tracking-tight break-words">{{ renderedMessage.subject || t('mail.detail.noSubject') }}</h2>
 
@@ -279,7 +282,7 @@ async function copyAllHeaders(): Promise<void> {
             <TabsList class="overflow-x-auto overflow-y-hidden [scrollbar-width:none]" :aria-label="t('mail.detail.inspection')">
               <TabsTrigger v-if="hasHtml" value="html">HTML</TabsTrigger>
               <TabsTrigger value="text">{{ t('mail.detail.plainText') }}</TabsTrigger>
-              <TabsTrigger value="headers">{{ t('mail.detail.headers') }}</TabsTrigger>
+              <TabsTrigger value="headers"><Rows3Icon aria-hidden="true" />{{ t('mail.detail.headers') }}</TabsTrigger>
               <TabsTrigger v-if="linkCheck.report.value?.urls.length" value="links">
                 <LinkIcon aria-hidden="true" />{{ t('mail.links.tab') }}
                 <Badge variant="secondary" class="tabular-nums">{{ linkCheck.report.value.urls.length }}</Badge>
@@ -288,7 +291,7 @@ async function copyAllHeaders(): Promise<void> {
                 <PaperclipIcon aria-hidden="true" />{{ t('mail.detail.attachments') }}
                 <Badge variant="secondary" class="tabular-nums">{{ renderedMessage.attachments.length }}</Badge>
               </TabsTrigger>
-              <TabsTrigger v-if="hasOriginalHtml" value="compatibility">{{ t('mail.compatibility.tab') }}</TabsTrigger>
+              <TabsTrigger v-if="hasOriginalHtml" value="compatibility"><MonitorSmartphoneIcon aria-hidden="true" />{{ t('mail.compatibility.tab') }}</TabsTrigger>
               <TabsTrigger v-if="deliveryStatus" value="deliveries">
                 <SendIcon aria-hidden="true" />{{ t('outbound.message.tab') }}
                 <span :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(deliveryStatus)])" :title="t(`outbound.status.${deliveryStatus}`)" aria-hidden="true" />
@@ -384,7 +387,7 @@ async function copyAllHeaders(): Promise<void> {
             </TabsContent>
           </Tabs>
 
-          <p class="flex items-center gap-1.5 text-xs text-muted-foreground/70"><MailOpenIcon class="size-3.5" aria-hidden="true" />{{ t('mail.detail.capturedBy') }}</p>
+          <p class="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground/70"><MailOpenIcon class="size-3.5" aria-hidden="true" />{{ t('mail.detail.capturedBy') }}</p>
         </div>
       </article>
     </template>
