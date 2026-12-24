@@ -5,11 +5,11 @@ import { useRoute, useRouter } from 'vue-router';
 import type { MessageDetail, MessageFlagOperation, MessageFlags, MessageSummary } from '@/api/contracts';
 import { useSandpostClient } from '@/runtime/client';
 import { cn } from '@/lib/utils';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { DialogFooter } from '@/components/ui/dialog';
-import { Spinner } from '@/components/ui/spinner';
-import BusyDialog from '@/components/BusyDialog.vue';
+import { Alert, AlertDescription } from '@north-foundry/ui/alert';
+import { Button } from '@north-foundry/ui/button';
+import { DialogFooter } from '@north-foundry/ui/dialog';
+import { Spinner } from '@north-foundry/ui/spinner';
+import SharedBusyDialog from '@/components/SharedBusyDialog.vue';
 import MessageList from '@/features/mail/MessageList.vue';
 import MessageDetailPane from '@/features/mail/MessageDetail.vue';
 import MessageSelectionPanel from '@/features/mail/MessageSelectionPanel.vue';
@@ -710,7 +710,7 @@ onBeforeUnmount(() => {
       @set-seen="detail && updateSeen([detail.id], $event)"
     />
 
-    <BusyDialog v-model:open="deleteOpen" :title="deleteTitle" :description="deleteDescription" :busy="deleting">
+    <SharedBusyDialog v-model:open="deleteOpen" :title="deleteTitle" :description="deleteDescription" :busy="deleting">
       <ul class="flex flex-col gap-1 rounded-lg border bg-muted/40 px-3 py-2">
         <li v-for="(subject, index) in deleteSubjects" :key="index" :class="deleteIds.length === 1 ? 'break-words' : 'truncate'">{{ subject }}</li>
         <li v-if="deleteIds.length > DELETE_SUBJECT_PREVIEW" class="text-muted-foreground">{{ t('mail.delete.andMore', { count: deleteIds.length - DELETE_SUBJECT_PREVIEW }) }}</li>
@@ -723,8 +723,8 @@ onBeforeUnmount(() => {
           {{ deleting ? (deleteIds.length > 1 ? t('mail.delete.deletingMany', { deleted: deletedCount, count: deleteIds.length }) : t('mail.delete.deletingOne')) : deleteIds.length > 1 ? t('mail.delete.deleteMany', { count: deleteIds.length }) : t('mail.list.deletePermanently') }}
         </Button>
       </DialogFooter>
-    </BusyDialog>
-    <BusyDialog v-model:open="emptyTrashOpen" :title="t('mail.delete.emptyTitle')" :description="emptyTrashDescription" :busy="emptyingTrash">
+    </SharedBusyDialog>
+    <SharedBusyDialog v-model:open="emptyTrashOpen" :title="t('mail.delete.emptyTitle')" :description="emptyTrashDescription" :busy="emptyingTrash">
       <Alert v-if="emptyTrashError" variant="destructive" role="alert"><AlertDescription>{{ emptyTrashError }}</AlertDescription></Alert>
       <DialogFooter>
         <Button variant="outline" :disabled="emptyingTrash" @click="emptyTrashOpen = false">{{ t('mail.common.cancel') }}</Button>
@@ -732,7 +732,7 @@ onBeforeUnmount(() => {
           <Spinner v-if="emptyingTrash" data-icon="inline-start" aria-hidden="true" />{{ emptyingTrash ? t('mail.delete.emptying') : t('mail.delete.empty') }}
         </Button>
       </DialogFooter>
-    </BusyDialog>
+    </SharedBusyDialog>
     <template v-if="workspace.personasAvailable">
       <PersonaActivitySheet v-model:open="personaActivityOpen" :persona="openPersona" @open-message="(id) => router.push({ name: 'mail-message', params: { id }, query: listQuery() })" />
       <PersonaDialog v-model:open="personaEditOpen" :persona="openPersona" />

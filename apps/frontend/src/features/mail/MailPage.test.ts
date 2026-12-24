@@ -78,11 +78,11 @@ const { passthrough } = vi.hoisted(() => ({
     setup: (_, { attrs, slots }) => () => h(tag, attrs, slots.default?.())
   }),
 }));
-vi.mock('@/components/ui/alert', () => ({ Alert: passthrough('div'), AlertDescription: passthrough('div') }));
-vi.mock('@/components/ui/button', () => ({ Button: passthrough('button') }));
-vi.mock('@/components/ui/dialog', () => ({ DialogFooter: passthrough('div') }));
-vi.mock('@/components/ui/spinner', () => ({ Spinner: passthrough('span') }));
-vi.mock('@/components/BusyDialog.vue', () => ({
+vi.mock('@north-foundry/ui/alert', () => ({ Alert: passthrough('div'), AlertDescription: passthrough('div') }));
+vi.mock('@north-foundry/ui/button', () => ({ Button: passthrough('button') }));
+vi.mock('@north-foundry/ui/dialog', () => ({ DialogFooter: passthrough('div') }));
+vi.mock('@north-foundry/ui/spinner', () => ({ Spinner: passthrough('span') }));
+vi.mock('@/components/SharedBusyDialog.vue', () => ({
   default: defineComponent({
     props: ['open', 'title', 'description', 'busy'],
 

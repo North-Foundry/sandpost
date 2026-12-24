@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * `BusyDialog` on the shared library's dialog, for the sidebar alone. It goes away once `BusyDialog`
- * moves to the library with the pages that use it.
+ * `BusyDialog` on the shared library's dialog, for the views that moved to it. It takes the place
+ * of `BusyDialog` once the last page has moved.
  */
 import { useI18n } from 'vue-i18n'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@north-foundry/ui/dialog'
