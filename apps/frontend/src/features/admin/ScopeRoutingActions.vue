@@ -14,7 +14,7 @@ import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLab
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
-import { Switch } from '@/components/ui/switch'
+import { Switch } from '@north-foundry/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import BusyDialog from '@/components/BusyDialog.vue'
 import {

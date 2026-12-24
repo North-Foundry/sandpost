@@ -28,6 +28,7 @@
 @import "@north-foundry/ui/skeleton.css";
 @import "@north-foundry/ui/label.css";
 @import "@north-foundry/ui/popover.css";
+@import "@north-foundry/ui/switch.css";
 
 @theme inline {
   --color-background: var(--background);
