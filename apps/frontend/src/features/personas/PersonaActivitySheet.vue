@@ -13,7 +13,7 @@ import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@north-foundry/ui/empty'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@north-foundry/ui/sheet'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { displayUrl } from '@/features/mail/linkCheck'
@@ -189,17 +189,17 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
 
 <template>
   <Sheet v-model:open="open">
-    <SheetContent side="right" class="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
-      <SheetHeader class="border-b px-4 py-3">
+    <SheetContent :close-label="t('common.close')">
+      <SheetHeader>
         <SheetTitle>{{ t('personas.activity.title', { name: props.persona?.name ?? '' }) }}</SheetTitle>
         <SheetDescription>{{ t('personas.activity.description') }}</SheetDescription>
       </SheetHeader>
 
-      <div class="min-h-0 flex-1 overflow-y-auto">
-        <Alert v-if="error" variant="destructive" class="m-4 w-auto" role="alert"><AlertDescription>{{ error }}</AlertDescription></Alert>
+      <SheetBody class="flex flex-col gap-3">
+        <Alert v-if="error" variant="destructive" role="alert"><AlertDescription>{{ error }}</AlertDescription></Alert>
 
         <template v-if="details">
-          <div class="flex flex-col gap-3 border-b px-4 py-3">
+          <div class="flex flex-col gap-3 border-b pb-3">
             <Button variant="ghost" size="sm" class="-ml-2 w-fit" @click="showList"><ArrowLeftIcon data-icon="inline-start" />{{ t('personas.activity.back') }}</Button>
             <div class="flex min-w-0 items-start gap-2">
               <span :class="cn('mt-1.5 size-2 shrink-0 rounded-full', TONE_DOT[executionTone(details.status)])" aria-hidden="true" />
@@ -214,7 +214,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
             </div>
             <p v-if="details.error" class="text-xs break-words text-destructive">{{ details.error }}</p>
           </div>
-          <section class="flex flex-col px-4 py-3" :aria-label="t('personas.activity.steps')">
+          <section class="flex flex-col" :aria-label="t('personas.activity.steps')">
             <p v-if="!details.actions.length" class="text-xs text-muted-foreground">{{ t('personas.activity.noSteps') }}</p>
             <ol class="flex flex-col">
               <li v-for="action in details.actions" :key="action.step" class="flex gap-3 border-b border-border/60 py-2.5 last:border-b-0">
@@ -269,7 +269,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
 
         <template v-else>
           <div v-if="loading" class="flex flex-col" role="status">
-            <div v-for="index in 5" :key="index" class="flex flex-col gap-2 border-b px-4 py-3"><Skeleton class="h-3.5 w-2/3" /><Skeleton class="h-3 w-1/3" /></div>
+            <div v-for="index in 5" :key="index" class="flex flex-col gap-2 border-b py-3"><Skeleton class="h-3.5 w-2/3" /><Skeleton class="h-3 w-1/3" /></div>
           </div>
           <Empty v-else-if="!executions.length && !error">
             <EmptyHeader>
@@ -281,7 +281,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
             <li v-for="execution in executions" :key="execution.id">
               <button
                 type="button"
-                class="flex w-full min-w-0 items-start gap-3 border-b px-4 py-3 text-left transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:outline-none disabled:opacity-60"
+                class="flex w-full min-w-0 items-start gap-3 border-b px-2 py-3 text-left transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:outline-none disabled:opacity-60"
                 :disabled="detailsLoading"
                 @click="showDetails(execution)"
               >
@@ -297,16 +297,16 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
               </button>
             </li>
           </ul>
-          <div v-if="hasOlder" class="flex justify-center p-3">
+          <div v-if="hasOlder" class="flex justify-center">
             <Button variant="outline" size="sm" :disabled="loadingOlder" @click="loadOlder">
               <Spinner v-if="loadingOlder" data-icon="inline-start" aria-hidden="true" />{{ t('personas.activity.loadOlder') }}
             </Button>
           </div>
         </template>
-      </div>
-      <div v-if="unfinished" class="flex items-center gap-2 border-t px-4 py-2 text-xs text-muted-foreground" role="status">
-        <RefreshCwIcon class="size-3.5 animate-spin" aria-hidden="true" />{{ t('personas.status.running') }}
-      </div>
+      </SheetBody>
+      <SheetFooter v-if="unfinished" role="status">
+        <span class="flex items-center gap-2 text-xs text-muted-foreground"><RefreshCwIcon class="size-3.5 animate-spin" aria-hidden="true" />{{ t('personas.status.running') }}</span>
+      </SheetFooter>
     </SheetContent>
   </Sheet>
 </template>

@@ -11,7 +11,7 @@ import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
 import { Separator } from '@north-foundry/ui/separator'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@north-foundry/ui/sheet'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { TONE_DOT } from '@/features/personas/format'
@@ -120,23 +120,23 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
 
 <template>
   <Sheet :open="Boolean(props.deliveryId)" @update:open="!$event && emit('close')">
-    <SheetContent side="right" class="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
-      <SheetHeader class="border-b px-4 py-3">
+    <SheetContent :close-label="t('common.close')">
+      <SheetHeader>
         <SheetTitle class="truncate">{{ detail?.subject || t('outbound.delivery.noSubject') }}</SheetTitle>
         <SheetDescription>{{ t('outbound.delivery.description') }}</SheetDescription>
       </SheetHeader>
 
-      <div class="min-h-0 flex-1 overflow-y-auto">
-        <Alert v-if="error" variant="destructive" class="m-4 w-auto" role="alert">
+      <SheetBody class="flex flex-col gap-4">
+        <Alert v-if="error" variant="destructive" role="alert">
           <AlertDescription>{{ error }}</AlertDescription>
           <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('outbound.common.retry') }}</Button></AlertAction>
         </Alert>
-        <div v-if="loading && !detail" class="flex flex-col gap-3 p-4">
+        <div v-if="loading && !detail" class="flex flex-col gap-3">
           <Skeleton class="h-16 w-full" />
           <Skeleton v-for="index in 3" :key="index" class="h-10 w-full" />
         </div>
         <template v-else-if="detail">
-          <section class="flex flex-col gap-3 px-4 py-3">
+          <section class="flex flex-col gap-3">
             <div class="flex flex-wrap items-center gap-2">
               <Badge variant="outline">
                 <span :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(detail.status)])" aria-hidden="true" />{{ t(`outbound.status.${detail.status}`) }}
@@ -169,7 +169,7 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
             <Alert v-if="retryError" variant="destructive" role="alert"><AlertDescription>{{ retryError }}</AlertDescription></Alert>
           </section>
           <Separator />
-          <section class="flex flex-col gap-2 px-4 py-3" :aria-label="t('outbound.delivery.recipients')">
+          <section class="flex flex-col gap-2" :aria-label="t('outbound.delivery.recipients')">
             <h3 class="text-xs font-medium text-muted-foreground">{{ t('outbound.delivery.recipients') }}</h3>
             <ul class="flex flex-col">
               <li v-for="recipient in detail.recipients" :key="recipient.address" class="flex min-w-0 items-start gap-2 border-b border-border/60 py-2 text-xs last:border-b-0">
@@ -186,7 +186,7 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
             </ul>
           </section>
           <Separator />
-          <section class="flex flex-col gap-2 px-4 py-3" :aria-label="t('outbound.delivery.history')">
+          <section class="flex flex-col gap-2" :aria-label="t('outbound.delivery.history')">
             <h3 class="text-xs font-medium text-muted-foreground">{{ t('outbound.delivery.history') }}</h3>
             <p v-if="!detail.attempts.length" class="text-xs text-muted-foreground">{{ t('outbound.delivery.noAttempts') }}</p>
             <ol class="flex flex-col">
@@ -207,7 +207,7 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
             </ol>
           </section>
         </template>
-      </div>
+      </SheetBody>
     </SheetContent>
   </Sheet>
 </template>
