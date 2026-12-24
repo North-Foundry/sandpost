@@ -2,10 +2,10 @@
 import { useI18n } from 'vue-i18n'
 import { LinkIcon, MailsIcon, Trash2Icon } from '@lucide/vue'
 import type { MessageFlags, MessageFlagOperation } from '@/api/contracts'
-import { Button } from '@/components/ui/button'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Kbd } from '@/components/ui/kbd'
-import { Spinner } from '@/components/ui/spinner'
+import { Button } from '@north-foundry/ui/button'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
+import { Kbd } from '@north-foundry/ui/kbd'
+import { Spinner } from '@north-foundry/ui/spinner'
 import type { MailFolder } from '@/features/shell/workspace'
 import MoveToMenu from './MoveToMenu.vue'
 import MessageFlagsMenu from './MessageFlagsMenu.vue'
@@ -92,17 +92,17 @@ const { t } = useI18n()
           <template v-if="props.canMutate"><Kbd>Delete</Kbd> {{ props.trash ? t('mail.selection.deleteHelp') : t('mail.selection.trashHelp') }}</template>
         </EmptyDescription>
       </EmptyHeader>
-      <EmptyContent class="flex-row flex-wrap justify-center">
+      <EmptyContent>
         <template v-if="props.canMutate">
           <Button variant="destructive" size="sm" :disabled="props.deleting" @click="emit('delete')">
-            <Trash2Icon data-icon="inline-start" />{{ props.trash ? t('mail.selection.deleteCount', { count: props.count }) : t('mail.selection.trashCount', { count: props.count }) }}
+            <Trash2Icon />{{ props.trash ? t('mail.selection.deleteCount', { count: props.count }) : t('mail.selection.trashCount', { count: props.count }) }}
           </Button>
           <MoveToMenu :folders="props.folders" :disabled="props.deleting" @move="emit('move', $event)" />
           <MoveToMenu :folders="props.folders" :disabled="props.deleting" copy @copy="emit('copy', $event)" />
           <MessageFlagsMenu :flags="props.flags" :disabled="props.deleting" @change="(operation, flags) => emit('set-flags', operation, flags)" />
         </template>
         <Button variant="outline" size="sm" :disabled="props.deleting || props.checkingLinks" @click="emit('check-links')">
-          <Spinner v-if="props.checkingLinks" data-icon="inline-start" aria-hidden="true" /><LinkIcon v-else data-icon="inline-start" />{{ t('mail.links.bulk') }}
+          <Spinner v-if="props.checkingLinks" aria-hidden="true" /><LinkIcon v-else />{{ t('mail.links.bulk') }}
         </Button>
         <Button variant="outline" size="sm" :disabled="props.deleting" @click="emit('clear')">{{ t('mail.list.clearSelection') }}</Button>
       </EmptyContent>
