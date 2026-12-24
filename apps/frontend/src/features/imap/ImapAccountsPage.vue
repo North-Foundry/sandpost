@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 import {
-  ArchiveRestoreIcon, CheckIcon, CopyIcon, MailboxIcon, MoreHorizontalIcon, PlusIcon, PowerIcon, PowerOffIcon, RefreshCwIcon, Settings2Icon,
+  ArchiveRestoreIcon, CheckIcon, CopyIcon, EllipsisIcon, MailboxIcon, PlusIcon, PowerIcon, PowerOffIcon, RefreshCwIcon, Settings2Icon,
   Trash2Icon, XIcon,
 } from '@lucide/vue'
 import type { ImapAccount, ImapServer, IssuedImapCredentials } from '@/api/contracts'
@@ -116,7 +116,7 @@ onMounted(load)
 <template>
   <section class="h-full overflow-y-auto" aria-labelledby="imap-accounts-title">
     <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
-      <div class="flex flex-wrap items-end justify-between gap-3">
+      <div class="flex flex-wrap items-end justify-between gap-3 sm:flex-nowrap">
         <div class="flex flex-col gap-1">
           <h1 id="imap-accounts-title" class="text-lg font-semibold tracking-tight">{{ t('imap.accounts.title') }}</h1>
           <p class="text-sm text-muted-foreground">
@@ -171,11 +171,12 @@ onMounted(load)
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow v-for="account in accounts" :key="account.id">
+              <TableRow v-for="account in accounts" :key="account.id" class="cursor-pointer" @click="router.push({ name: 'imap-account', params: { id: account.id } })">
                 <TableCell class="max-w-48">
                   <RouterLink
                     :to="{ name: 'imap-account', params: { id: account.id } }"
                     class="block truncate rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                    @click.stop
                   >{{ account.name }}</RouterLink>
                   <span class="block truncate text-xs text-muted-foreground">{{ account.mode === 'mirror' ? t('imap.account.mirrorMode') : t('imap.account.independentMode') }}</span>
                 </TableCell>
@@ -189,13 +190,13 @@ onMounted(load)
                 <TableCell class="text-muted-foreground max-md:hidden" :title="account.lastUsedAt ? formatFullDate(account.lastUsedAt) : undefined">
                   {{ account.lastUsedAt ? formatListDate(account.lastUsedAt) : t('imap.common.never') }}
                 </TableCell>
-                <TableCell>
+                <TableCell @click.stop>
                   <div class="flex justify-end">
                     <DropdownMenu>
                       <DropdownMenuTrigger as-child>
                         <Button variant="ghost" size="icon-sm" :aria-label="t('imap.accounts.actionsFor', { account: account.name })" :disabled="toggling === account.id">
                           <Spinner v-if="toggling === account.id" aria-hidden="true" />
-                          <MoreHorizontalIcon v-else />
+                          <EllipsisIcon v-else />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" class="w-60">
