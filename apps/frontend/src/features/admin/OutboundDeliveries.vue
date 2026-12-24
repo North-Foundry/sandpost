@@ -7,7 +7,7 @@ import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { formatFullDate, formatListDate } from '@/utils/format'
 import { cn } from '@/lib/utils'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -105,7 +105,8 @@ defineExpose({ load })
     </CardHeader>
     <CardContent class="flex flex-col gap-3">
       <Alert v-if="error" variant="destructive" role="alert">
-        <AlertDescription class="flex items-center gap-3"><span class="flex-1">{{ error }}</span><Button variant="outline" size="sm" @click="load">{{ t('outbound.common.retry') }}</Button></AlertDescription>
+        <AlertDescription>{{ error }}</AlertDescription>
+        <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('outbound.common.retry') }}</Button></AlertAction>
       </Alert>
       <div v-if="loading && !deliveries.length" class="flex flex-col gap-2">
         <Skeleton v-for="index in 3" :key="index" class="h-10 w-full" />

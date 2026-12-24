@@ -6,7 +6,7 @@ import type { OutboundConnectionTest, OutboundPolicy, OutboundSecurity, SmtpOutb
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -226,8 +226,8 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
           <TriangleAlertIcon />
           <AlertDescription>{{ t('outbound.policy.credentialsUnavailable') }}</AlertDescription>
         </Alert>
-        <Alert v-if="warnings.plaintextCredentials" class="border-warning/40">
-          <TriangleAlertIcon class="text-warning!" />
+        <Alert v-if="warnings.plaintextCredentials" variant="warning">
+          <TriangleAlertIcon />
           <AlertTitle>{{ t('outbound.form.plaintextTitle') }}</AlertTitle>
           <AlertDescription>{{ t('outbound.form.plaintextDescription') }}</AlertDescription>
         </Alert>
@@ -251,13 +251,13 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
           />
           <FieldError v-if="problem('allowedRecipients')">{{ problem('allowedRecipients') }}</FieldError>
         </Field>
-        <Alert v-if="warnings.nobodyAllowed" class="border-warning/40">
-          <TriangleAlertIcon class="text-warning!" />
+        <Alert v-if="warnings.nobodyAllowed" variant="warning">
+          <TriangleAlertIcon />
           <AlertTitle>{{ t('outbound.form.nobodyTitle') }}</AlertTitle>
           <AlertDescription>{{ t('outbound.form.nobodyDescription') }}</AlertDescription>
         </Alert>
-        <Alert v-else-if="warnings.everyoneAllowed" class="border-warning/40">
-          <TriangleAlertIcon class="text-warning!" />
+        <Alert v-else-if="warnings.everyoneAllowed" variant="warning">
+          <TriangleAlertIcon />
           <AlertDescription>{{ t('outbound.form.everyoneDescription') }}</AlertDescription>
         </Alert>
       </FieldSet>
@@ -318,8 +318,8 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
                 <FieldDescription class="text-xs">{{ t('outbound.form.tlsVerifyDescription') }}</FieldDescription>
               </FieldContent>
             </Field>
-            <Alert v-if="warnings.certificateUnverified" class="border-warning/40">
-              <TriangleAlertIcon class="text-warning!" />
+            <Alert v-if="warnings.certificateUnverified" variant="warning">
+              <TriangleAlertIcon />
               <AlertDescription>{{ t('outbound.form.tlsVerifyOff') }}</AlertDescription>
             </Alert>
           </FieldGroup>

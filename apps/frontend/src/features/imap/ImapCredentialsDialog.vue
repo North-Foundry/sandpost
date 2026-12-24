@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CheckIcon, CopyIcon, TriangleAlertIcon } from '@lucide/vue'
 import type { IssuedImapCredentials } from '@/api/contracts'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -80,8 +80,8 @@ watch(() => props.credentials, () => {
         <DialogDescription>{{ t('imap.credentials.detailsFor') }} <span class="font-medium text-foreground">{{ credentials?.account.name }}</span>.</DialogDescription>
       </DialogHeader>
 
-      <Alert class="border-warning/40">
-        <TriangleAlertIcon class="text-warning!" />
+      <Alert variant="warning">
+        <TriangleAlertIcon />
         <AlertTitle>{{ t('imap.credentials.savePassword') }}</AlertTitle>
         <AlertDescription>{{ t('imap.credentials.passwordShownOnce') }}</AlertDescription>
       </Alert>

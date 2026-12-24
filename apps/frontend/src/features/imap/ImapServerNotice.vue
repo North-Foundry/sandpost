@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CircleOffIcon, ShieldAlertIcon, TriangleAlertIcon } from '@lucide/vue'
 import type { ImapServer } from '@/api/contracts'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { DEFAULT_IMAP_LISTEN, usesTls } from './security'
 
 /**
@@ -29,8 +29,8 @@ const tls = computed(() => props.server.enabled && usesTls(props.server.security
       </span>
     </AlertDescription>
   </Alert>
-  <Alert v-else-if="!tls" class="border-warning/40">
-    <TriangleAlertIcon class="text-warning!" />
+  <Alert v-else-if="!tls" variant="warning">
+    <TriangleAlertIcon />
     <AlertTitle>{{ t('imap.serverNotice.unencryptedTitle') }}</AlertTitle>
     <AlertDescription>
       {{ t('imap.serverNotice.unencryptedBody') }}

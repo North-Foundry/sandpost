@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CircleCheckIcon, CircleXIcon } from '@lucide/vue'
 import type { OutboundConnectionTest } from '@/api/contracts'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { formatDuration } from '@/features/personas/format'
 
 /**

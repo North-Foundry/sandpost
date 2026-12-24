@@ -10,7 +10,7 @@ import type { ImapAccount, ImapAccountMode, ImapLocalFolder, ImapMailbox, ImapSe
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { formatFullDate } from '@/utils/format'
-import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
@@ -304,7 +304,8 @@ onBeforeUnmount(() => unsubscribeEvents?.())
         <EmptyContent><Button as-child variant="outline"><RouterLink :to="{ name: 'imap' }">{{ t('imap.account.backToAccounts') }}</RouterLink></Button></EmptyContent>
       </Empty>
       <Alert v-else-if="error" variant="destructive" role="alert">
-        <AlertDescription class="flex items-center gap-3"><span class="flex-1">{{ error }}</span><Button variant="outline" size="sm" @click="load">{{ t('imap.common.retry') }}</Button></AlertDescription>
+        <AlertDescription>{{ error }}</AlertDescription>
+        <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('imap.common.retry') }}</Button></AlertAction>
       </Alert>
       <template v-else-if="account && server">
         <div class="flex flex-wrap items-start justify-between gap-3">

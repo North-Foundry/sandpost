@@ -7,7 +7,7 @@ import {
 import type { OutboundConnectionTest, OutboundPolicy, SmtpOutbound } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
@@ -172,15 +172,16 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
     </Empty>
     <template v-else>
       <Alert v-if="error" variant="destructive" role="alert">
-        <AlertDescription class="flex items-center gap-3"><span class="flex-1">{{ error }}</span><Button variant="outline" size="sm" @click="load">{{ t('outbound.common.retry') }}</Button></AlertDescription>
+        <AlertDescription>{{ error }}</AlertDescription>
+        <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('outbound.common.retry') }}</Button></AlertAction>
       </Alert>
 
       <div v-if="loading" class="flex flex-col gap-3">
         <Skeleton v-for="index in 3" :key="index" class="h-12 w-full" />
       </div>
       <template v-else-if="!error">
-        <Alert v-if="policy && !policy.credentialsAvailable" class="border-warning/40">
-          <TriangleAlertIcon class="text-warning!" />
+        <Alert v-if="policy && !policy.credentialsAvailable" variant="warning">
+          <TriangleAlertIcon />
           <AlertTitle>{{ t('outbound.policy.credentialsTitle') }}</AlertTitle>
           <AlertDescription>{{ t('outbound.policy.credentialsUnavailable') }}</AlertDescription>
         </Alert>

@@ -7,7 +7,7 @@ import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { formatFullDate, formatStamp } from '@/utils/format'
 import { cn } from '@/lib/utils'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@north-foundry/ui/separator'
@@ -128,7 +128,8 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
 
       <div class="min-h-0 flex-1 overflow-y-auto">
         <Alert v-if="error" variant="destructive" class="m-4 w-auto" role="alert">
-          <AlertDescription class="flex items-center gap-3"><span class="flex-1">{{ error }}</span><Button variant="outline" size="sm" @click="load">{{ t('outbound.common.retry') }}</Button></AlertDescription>
+          <AlertDescription>{{ error }}</AlertDescription>
+          <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('outbound.common.retry') }}</Button></AlertAction>
         </Alert>
         <div v-if="loading && !detail" class="flex flex-col gap-3 p-4">
           <Skeleton class="h-16 w-full" />

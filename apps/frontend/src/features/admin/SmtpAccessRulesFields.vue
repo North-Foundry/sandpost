@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import type { SmtpMechanism } from '@/api/contracts'
 import { SMTP_MECHANISMS } from '@/api/admin'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 

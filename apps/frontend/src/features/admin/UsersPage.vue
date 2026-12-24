@@ -7,7 +7,7 @@ import type { GlobalRole, MailAccess, Scope, UserAccount, UserUpdate } from '@/a
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
@@ -335,7 +335,8 @@ onMounted(load)
     </Empty>
     <template v-else>
       <Alert v-if="error" variant="destructive" role="alert">
-        <AlertDescription class="flex items-center gap-3"><span class="flex-1">{{ error }}</span><Button variant="outline" size="sm" @click="load">{{ t('admin.users.retry') }}</Button></AlertDescription>
+        <AlertDescription>{{ error }}</AlertDescription>
+        <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('admin.users.retry') }}</Button></AlertAction>
       </Alert>
       <div v-if="loading" class="flex flex-col gap-2"><Skeleton v-for="index in 4" :key="index" class="h-12 w-full" /></div>
       <div v-else class="overflow-hidden rounded-lg border">

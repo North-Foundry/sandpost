@@ -6,7 +6,7 @@ import { ForwardIcon, PencilIcon, PlusIcon, SendIcon, Trash2Icon, TriangleAlertI
 import type { RoutingAction, RoutingActionType, SmtpOutbound } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
@@ -199,7 +199,8 @@ watch(() => props.scopeId, () => {
     <FieldDescription class="-mt-1">{{ t('outbound.routing.description') }}</FieldDescription>
 
     <Alert v-if="error" variant="destructive" role="alert">
-      <AlertDescription class="flex items-center gap-3"><span class="flex-1">{{ error }}</span><Button variant="outline" size="sm" type="button" @click="load">{{ t('outbound.common.retry') }}</Button></AlertDescription>
+      <AlertDescription>{{ error }}</AlertDescription>
+      <AlertAction><Button variant="outline" size="sm" type="button" @click="load">{{ t('outbound.common.retry') }}</Button></AlertAction>
     </Alert>
     <Skeleton v-if="loading" class="h-12 w-full" />
     <template v-else-if="!error">

@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { ref, watch } from 'vue'
 import type { WebFolder, WebFolderInput } from '@/api/contracts'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'

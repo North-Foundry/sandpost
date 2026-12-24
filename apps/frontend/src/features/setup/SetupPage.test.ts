@@ -30,7 +30,7 @@ vi.mock('@/runtime/client', () => ({
 /*
  * Render the real form SFCs with small stand-ins for visual UI primitives.
  */
-vi.mock('@/components/ui/alert', async () => {
+vi.mock('@north-foundry/ui/alert', async () => {
   const { defineComponent, h } = await import('vue')
 
   /**

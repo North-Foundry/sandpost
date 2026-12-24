@@ -17,7 +17,7 @@ import { ChevronRightIcon, InfoIcon, RotateCwIcon, TriangleAlertIcon } from '@lu
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
-import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -186,7 +186,7 @@ function platformLabel(group: PlatformGroup): string {
       </EmptyHeader>
     </Empty>
 
-    <Alert v-else-if="error" variant="destructive" class="pr-24" role="alert">
+    <Alert v-else-if="error" variant="destructive" role="alert">
       <AlertDescription>{{ error }}</AlertDescription>
       <AlertAction><Button variant="outline" size="xs" @click="load"><RotateCwIcon data-icon="inline-start" />{{ t('mail.detail.retry') }}</Button></AlertAction>
     </Alert>

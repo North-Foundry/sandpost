@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { CheckIcon, CopyIcon, TriangleAlertIcon } from '@lucide/vue'
 import type { IssuedSmtpCredentials } from '@/api/contracts'
 import { credentialProtection } from '@/features/admin/encryption'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -97,8 +97,8 @@ watch(() => props.credentials, () => {
         <DialogDescription>{{ t('admin.smtp.connectionDetails', { name: credentials?.access.name }) }}</DialogDescription>
       </DialogHeader>
 
-      <Alert class="border-warning/40">
-        <TriangleAlertIcon class="text-warning!" />
+      <Alert variant="warning">
+        <TriangleAlertIcon />
         <AlertTitle>{{ t('admin.smtp.savePasswordNow') }}</AlertTitle>
         <AlertDescription>{{ t('admin.smtp.passwordShownOnce') }}</AlertDescription>
       </Alert>
