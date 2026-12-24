@@ -97,7 +97,7 @@ vi.mock('@/components/ui/field', async () => {
   })
   return { Field: part('div'), FieldError: part('p'), FieldGroup: part('div'), FieldLabel: part('label'), FieldDescription: part('p') }
 })
-vi.mock('@/components/ui/input', async () => {
+vi.mock('@north-foundry/ui/input', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     Input: defineComponent({

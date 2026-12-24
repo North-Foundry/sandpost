@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { CheckIcon, ChevronDownIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Input } from '@north-foundry/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@north-foundry/ui/popover'
 import { FOLDER_ICON_OPTIONS } from './folderIcons'
 

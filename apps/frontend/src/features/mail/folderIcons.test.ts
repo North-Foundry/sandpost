@@ -126,7 +126,7 @@ vi.mock('@/components/ui/button', () => ({
   }),
 }))
 
-vi.mock('@/components/ui/input', () => ({
+vi.mock('@north-foundry/ui/input', () => ({
   Input: defineComponent({
     props: { modelValue: String },
     emits: ['update:modelValue'],

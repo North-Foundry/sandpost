@@ -32,6 +32,7 @@
 @import "@north-foundry/ui/table.css";
 @import "@north-foundry/ui/separator.css";
 @import "@north-foundry/ui/input-group.css";
+@import "@north-foundry/ui/input.css";
 
 @theme inline {
   --color-background: var(--background);

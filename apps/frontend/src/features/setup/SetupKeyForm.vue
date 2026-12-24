@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 
 defineProps<{ busy: boolean; error: string; keyError: string }>()
@@ -35,7 +35,7 @@ const emit = defineEmits<{
             <Input
               id="setup-key"
               v-model="setupKey"
-              class="h-9 font-mono"
+              class="font-mono"
               name="setupKey"
               autocomplete="off"
               autocapitalize="none"

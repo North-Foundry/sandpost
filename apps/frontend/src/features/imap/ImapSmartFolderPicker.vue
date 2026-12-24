@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import type { ImapLinkedView, SavedView } from '@/api/contracts'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { Input } from '@north-foundry/ui/input'
 
 /**
  * Choose which Smart Folders an IMAP account exposes, each with an optional IMAP mailbox name.
@@ -60,7 +60,6 @@ function setAlias(viewId: string, alias: string): void {
               :placeholder="t('imap.smartPicker.aliasPlaceholder', { name: view.name })"
               maxlength="100"
               autocomplete="off"
-              class="h-7 text-xs"
               :disabled="disabled"
               @update:model-value="setAlias(view.id, String($event))"
             />
