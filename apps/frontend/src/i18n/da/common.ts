@@ -49,8 +49,6 @@ export default {
   "common.folderActions": "Handlinger for {name}",
   "common.copied": "Kopieret",
   "common.copyAddress": "Kopiér adresse",
-  "common.editQuery": "Rediger forespørgsel…",
-  "common.editFolder": "Rediger mappe…",
   "common.editMenu": "Rediger…",
   "common.invalidTab": "Indeholder fejl",
   "common.emptyTrashMenu": "Tøm papirkurven…",

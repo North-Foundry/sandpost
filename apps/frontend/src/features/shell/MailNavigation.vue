@@ -290,9 +290,9 @@ async function deleteFolder(): Promise<void> {
                     <DropdownMenuItem v-if="folder.address" @select="(event: Event) => { event.preventDefault(); void copyAddress(folder) }">
                       <CheckIcon v-if="copiedFolder === folder.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedFolder === folder.id ? t('common.copied') : t('common.copyAddress') }}
                     </DropdownMenuItem>
-                    <DropdownMenuItem v-if="folder.kind === 'smart' && manageable(folder)" @select="editSmartFolder(folder.view)"><PencilIcon />{{ t('common.editQuery') }}</DropdownMenuItem>
-                    <DropdownMenuItem v-if="folder.kind === 'address' && manageable(folder)" @select="editSmartFolder(folder.view, folder.address)"><PencilIcon />{{ t('common.editFolder') }}</DropdownMenuItem>
-                    <DropdownMenuItem v-if="folder.kind === 'folder'" @select="editManualFolder(folder.manual ?? null)"><PencilIcon />{{ t('common.editFolder') }}</DropdownMenuItem>
+                    <DropdownMenuItem v-if="folder.kind === 'smart' && manageable(folder)" @select="editSmartFolder(folder.view)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
+                    <DropdownMenuItem v-if="folder.kind === 'address' && manageable(folder)" @select="editSmartFolder(folder.view, folder.address)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
+                    <DropdownMenuItem v-if="folder.kind === 'folder'" @select="editManualFolder(folder.manual ?? null)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
                   </DropdownMenuGroup>
                   <template v-if="manageable(folder)">
                     <DropdownMenuSeparator />

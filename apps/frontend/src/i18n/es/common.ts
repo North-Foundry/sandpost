@@ -49,8 +49,6 @@ export default {
   "common.folderActions": "Acciones para {name}",
   "common.copied": "Copiado",
   "common.copyAddress": "Copiar dirección",
-  "common.editQuery": "Editar consulta…",
-  "common.editFolder": "Editar carpeta…",
   "common.editMenu": "Editar…",
   "common.invalidTab": "Contiene errores",
   "common.emptyTrashMenu": "Vaciar papelera…",
