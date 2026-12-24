@@ -66,21 +66,21 @@ vi.mock('@north-foundry/ui/alert', () => primitives('Alert AlertAction AlertDesc
 vi.mock('@north-foundry/ui/badge', () => primitives('Badge'))
 vi.mock('@north-foundry/ui/button', () => ({ Button: primitive('button') }))
 vi.mock('@north-foundry/ui/card', () => primitives('Card CardAction CardContent CardDescription CardFooter CardHeader CardTitle'))
+vi.mock('@north-foundry/ui/choice-card', () => primitives('ChoiceCard'))
 vi.mock('@north-foundry/ui/collapsible', () => primitives('Collapsible CollapsibleContent CollapsibleTrigger'))
 vi.mock('@north-foundry/ui/dialog', () => primitives('DialogBody DialogFooter'))
 vi.mock('@north-foundry/ui/dropdown-menu', () => primitives('DropdownMenu DropdownMenuContent DropdownMenuGroup DropdownMenuItem DropdownMenuSeparator DropdownMenuTrigger'))
 vi.mock('@north-foundry/ui/empty', () => primitives('Empty EmptyContent EmptyDescription EmptyHeader EmptyMedia EmptyTitle'))
-vi.mock('@north-foundry/ui/field', () => primitives('Field FieldContent FieldDescription FieldError FieldGroup FieldLabel FieldLegend FieldSet FieldTitle'))
+vi.mock('@north-foundry/ui/field', () => primitives('Field FieldDescription FieldError FieldGroup FieldLabel FieldLegend FieldSet'))
 vi.mock('@north-foundry/ui/input', () => ({ Input: primitive('input') }))
 vi.mock('@north-foundry/ui/input-group', () => primitives('InputGroup InputGroupAddon InputGroupButton InputGroupInput'))
 vi.mock('@north-foundry/ui/item', () => primitives('Item ItemActions ItemContent ItemDescription ItemGroup ItemMedia ItemTitle'))
-vi.mock('@north-foundry/ui/radio-group', () => primitives('RadioGroup RadioGroupItem'))
+vi.mock('@north-foundry/ui/radio-group', () => primitives('RadioGroup'))
 vi.mock('@north-foundry/ui/separator', () => primitives('Separator'))
 vi.mock('@north-foundry/ui/skeleton', () => primitives('Skeleton'))
 vi.mock('@north-foundry/ui/spinner', () => primitives('Spinner'))
 // Render every tab panel so assertions can reach controls on all account tabs.
 vi.mock('@north-foundry/ui/tabs', () => primitives('Tabs TabsContent TabsList TabsTrigger'))
-vi.mock('@north-foundry/ui/toggle-group', () => primitives('ToggleGroup ToggleGroupItem'))
 vi.mock('@/components/BusyDialog.vue', () => ({
   default: defineComponent({
     props: ['open', 'title', 'description', 'busy'],
@@ -288,12 +288,10 @@ describe('IMAP account mode UI', () => {
   it('saves explicit mode, preserves drafts across events, and gates Smart Folder editing', async () => {
     mount(); await flush()
     expect(button('Add Smart Folder')).toBeUndefined()
-    const toggle = find((item) => item.type === 'ToggleGroup')!
-    toggle.props['onUpdate:modelValue']('independent'); await flush()
+    const modes = find((item) => item.type === 'RadioGroup')!
+    modes.props['onUpdate:modelValue']('independent'); await flush()
     harness.receive?.({ type: 'resync' }); await flush()
-    expect(toggle.props['model-value']).toBe('independent')
-    toggle.props['onUpdate:modelValue'](undefined); await flush()
-    expect(toggle.props['model-value']).toBe('independent')
+    expect(modes.props.modelValue).toBe('independent')
     find((item) => item.props.id === 'imap-account-general-form')!.props.onSubmit({
 
       /**
@@ -336,7 +334,7 @@ describe('IMAP account mode UI', () => {
 
   it('keeps Smart Folder controls hidden after a failed mode save', async () => {
     mount(); await flush()
-    find((item) => item.type === 'ToggleGroup')!.props['onUpdate:modelValue']('independent'); await flush()
+    find((item) => item.type === 'RadioGroup')!.props['onUpdate:modelValue']('independent'); await flush()
     vi.mocked(harness.client.imap.update).mockRejectedValueOnce(new Error('Mode update failed'))
     find((item) => item.props.id === 'imap-account-general-form')!.props.onSubmit({
 

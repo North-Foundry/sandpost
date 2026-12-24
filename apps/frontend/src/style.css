@@ -39,6 +39,7 @@
 @import "@north-foundry/ui/sheet.css";
 @import "@north-foundry/ui/checkbox.css";
 @import "@north-foundry/ui/radio-group.css";
+@import "@north-foundry/ui/choice-card.css";
 @import "@north-foundry/ui/collapsible.css";
 
 @theme inline {

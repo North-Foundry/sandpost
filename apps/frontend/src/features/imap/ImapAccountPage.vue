@@ -16,6 +16,8 @@ import { Button } from '@north-foundry/ui/button'
 import { Card, CardContent, CardFooter } from '@north-foundry/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
 import { DialogFooter } from '@north-foundry/ui/dialog'
+import { ChoiceCard } from '@north-foundry/ui/choice-card'
+import { RadioGroup } from '@north-foundry/ui/radio-group'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'
@@ -37,7 +39,6 @@ import { describeRestoration, useImapAccountActions } from '@/features/imap/acco
 import { imapConnectionFields, imapSecurityDescription, type ImapConnectionField } from '@/features/imap/security'
 import { useCopy } from '@/composables/useCopy'
 import { useWorkspace } from '@/features/shell/workspace'
-import { ToggleGroup, ToggleGroupItem } from '@north-foundry/ui/toggle-group'
 
 const client = useSandpostClient()
 const { t, locale } = useI18n()
@@ -273,13 +274,6 @@ watch(() => account.value?.mode, (mode) => {
 })
 watch(accountId, (id, previous) => { if (id && id !== previous) void load() })
 
-/**
- * Ignore attempts to deselect the saved mode.
- */
-function setMode(value: unknown): void {
-  if (!canMutate.value) return
-  if (value === 'mirror' || value === 'independent') mode.value = value
-}
 onMounted(() => {
   void load()
   unsubscribeEvents = workspace.onMailEvent((event) => { if (event.type !== 'disconnected') void refreshQuietly() })
@@ -383,15 +377,15 @@ onBeforeUnmount(() => unsubscribeEvents?.())
                         <Input id="imap-account-edit-name" v-model="name" required maxlength="100" autocomplete="off" :disabled="!canMutate || saving" :aria-invalid="Boolean(generalError) && nameDirty" />
                         <FieldDescription>{{ t('imap.account.nameDescription') }}</FieldDescription>
                       </Field>
-                      <Field :data-disabled="saving">
-                        <FieldLabel>{{ t('imap.account.mode') }}</FieldLabel>
-                        <ToggleGroup v-if="canMutate" :model-value="mode" @update:model-value="setMode" type="single" :disabled="saving" :aria-label="t('imap.account.mode')">
-                          <ToggleGroupItem value="mirror">{{ t('imap.account.mirror') }}</ToggleGroupItem>
-                          <ToggleGroupItem value="independent">{{ t('imap.account.independent') }}</ToggleGroupItem>
-                        </ToggleGroup>
+                      <FieldSet>
+                        <FieldLegend variant="label">{{ t('imap.account.mode') }}</FieldLegend>
+                        <RadioGroup v-model="mode" :disabled="!canMutate || saving" :aria-label="t('imap.account.mode')">
+                          <ChoiceCard value="mirror" :title="t('imap.account.mirror')" :description="t('imap.account.mirrorDescription')" />
+                          <ChoiceCard value="independent" :title="t('imap.account.independent')" :description="t('imap.account.independentDescription')" />
+                        </RadioGroup>
                         <FieldDescription>{{ t('imap.account.modeDescription') }}</FieldDescription>
                         <FieldDescription>{{ t('imap.account.modeSecurityDescription') }}</FieldDescription>
-                      </Field>
+                      </FieldSet>
                     </FieldGroup>
                     <FieldSet>
                       <FieldLegend variant="label">{{ t('imap.account.deletingTitle') }}</FieldLegend>

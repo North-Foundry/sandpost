@@ -5,12 +5,13 @@ import type { ImapAccountMode, IssuedImapCredentials } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Button } from '@north-foundry/ui/button'
+import { ChoiceCard } from '@north-foundry/ui/choice-card'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
-import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet, FieldTitle } from '@north-foundry/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
-import { RadioGroup, RadioGroupItem } from '@north-foundry/ui/radio-group'
+import { RadioGroup } from '@north-foundry/ui/radio-group'
 
 /**
  * Create a personal IMAP account; the parent shows the issued password once.
@@ -80,24 +81,8 @@ watch(open, (isOpen) => {
           <FieldSet>
             <FieldLegend variant="label">{{ t('imap.account.mode') }}</FieldLegend>
             <RadioGroup v-model="mode" :disabled="creating" :aria-label="t('imap.account.mode')">
-              <FieldLabel for="imap-account-mode-mirror">
-                <Field orientation="horizontal" :data-disabled="creating">
-                  <FieldContent>
-                    <FieldTitle>{{ t('imap.account.mirror') }}</FieldTitle>
-                    <FieldDescription>{{ t('imap.create.mirrorDescription') }}</FieldDescription>
-                  </FieldContent>
-                  <RadioGroupItem id="imap-account-mode-mirror" value="mirror" />
-                </Field>
-              </FieldLabel>
-              <FieldLabel for="imap-account-mode-independent">
-                <Field orientation="horizontal" :data-disabled="creating">
-                  <FieldContent>
-                    <FieldTitle>{{ t('imap.account.independent') }}</FieldTitle>
-                    <FieldDescription>{{ t('imap.create.independentDescription') }}</FieldDescription>
-                  </FieldContent>
-                  <RadioGroupItem id="imap-account-mode-independent" value="independent" />
-                </Field>
-              </FieldLabel>
+              <ChoiceCard value="mirror" :title="t('imap.account.mirror')" :description="t('imap.account.mirrorDescription')" />
+              <ChoiceCard value="independent" :title="t('imap.account.independent')" :description="t('imap.account.independentDescription')" />
             </RadioGroup>
           </FieldSet>
           <FieldError v-if="error" role="alert">{{ error }}</FieldError>
