@@ -8,7 +8,7 @@ import { describeError } from '@/utils/errors'
 import { formatFullDate, formatStamp } from '@/utils/format'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@north-foundry/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -137,7 +137,7 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
         <template v-else-if="detail">
           <section class="flex flex-col gap-3 px-4 py-3">
             <div class="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" class="gap-1.5 font-normal">
+              <Badge variant="outline">
                 <span :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(detail.status)])" aria-hidden="true" />{{ t(`outbound.status.${detail.status}`) }}
               </Badge>
               <Badge variant="secondary">{{ t(`outbound.action.${detail.actionType}`) }}</Badge>

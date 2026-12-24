@@ -61,7 +61,7 @@ vi.mock('@lucide/vue', () => ({
   ChevronRightIcon: primitive('svg'), PencilIcon: primitive('svg'), PlusIcon: primitive('svg'), SearchIcon: primitive('svg'), Trash2Icon: primitive('svg'), UsersIcon: primitive('svg'),
 }))
 vi.mock('@/components/ui/alert', () => primitives('Alert AlertDescription'))
-vi.mock('@/components/ui/badge', () => primitives('Badge'))
+vi.mock('@north-foundry/ui/badge', () => primitives('Badge'))
 vi.mock('@/components/ui/button', () => ({ Button: primitive('button') }))
 vi.mock('@north-foundry/ui/checkbox', () => ({ Checkbox: primitive('input') }))
 vi.mock('@/components/ui/command', () => primitives('Command CommandEmpty CommandGroup CommandInput CommandItem CommandList'))

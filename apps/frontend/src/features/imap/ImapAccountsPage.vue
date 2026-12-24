@@ -11,7 +11,7 @@ import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { formatFullDate, formatListDate } from '@/utils/format'
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,

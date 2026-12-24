@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { ChevronRightIcon, ExternalLinkIcon } from '@lucide/vue'
 import type { CompatibilityFeature } from '@/api/contracts'
 import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@north-foundry/ui/badge'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { markdownSegments, type FeatureClientResult, type FeatureCounts } from './htmlCompatibility'
 

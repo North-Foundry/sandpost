@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { SmtpServer } from '@/api/contracts'
 import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@north-foundry/ui/badge'
 
 const props = defineProps<{ server: SmtpServer }>()
 const { t } = useI18n()
@@ -13,7 +13,7 @@ const presentation = computed(() => {
   if (!props.server.listenAddress && listener?.source !== 'configuration') return { label: t('admin.listener.disabled'), dot: 'bg-muted-foreground/40', variant: 'outline' as const }
   if (!listener) return { label: t('admin.listener.saved'), dot: 'bg-muted-foreground/40', variant: 'outline' as const }
   if (listener.state === 'listening') return { label: t('admin.listener.listening'), dot: 'bg-success', variant: 'outline' as const }
-  if (listener.state === 'failed') return { label: t('admin.listener.notListening'), dot: 'bg-destructive', variant: 'destructive' as const }
+  if (listener.state === 'failed') return { label: t('admin.listener.notListening'), dot: 'bg-current', variant: 'destructive' as const }
   return { label: t('admin.listener.disabled'), dot: 'bg-muted-foreground/40', variant: 'outline' as const }
 })
 </script>

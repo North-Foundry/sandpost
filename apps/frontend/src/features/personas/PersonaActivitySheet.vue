@@ -10,7 +10,7 @@ import { describeError } from '@/utils/errors'
 import { formatBytes, formatFullDate, formatStamp } from '@/utils/format'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -222,7 +222,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
                 <div class="flex min-w-0 flex-1 flex-col gap-1 text-xs">
                   <div class="flex min-w-0 items-center gap-2">
                     <span class="min-w-0 truncate font-medium text-foreground">{{ stepTitle(action) }}</span>
-                    <Badge variant="outline" class="ml-auto shrink-0 gap-1.5 font-normal">
+                    <Badge variant="outline" class="ml-auto shrink-0">
                       <span :class="cn('size-1.5 rounded-full', TONE_DOT[actionTone(action.status)])" aria-hidden="true" />{{ t(`personas.step.${action.status}`) }}
                     </Badge>
                   </div>

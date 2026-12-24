@@ -8,7 +8,7 @@ import type { OutboundConnectionTest, OutboundPolicy, SmtpOutbound } from '@/api
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import {
@@ -228,7 +228,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
                   </span>
                 </TableCell>
                 <TableCell class="max-sm:hidden" :title="outbound.allowedRecipients.join('\n') || undefined">
-                  <Badge v-if="!outbound.allowedRecipients.length" variant="outline" class="border-warning/50 font-normal"><TriangleAlertIcon data-icon="inline-start" class="text-warning" />{{ recipientsSummary(outbound) }}</Badge>
+                  <Badge v-if="!outbound.allowedRecipients.length" variant="outline" class="border-warning/50"><TriangleAlertIcon data-icon="inline-start" class="text-warning" />{{ recipientsSummary(outbound) }}</Badge>
                   <span v-else class="text-xs text-muted-foreground">{{ recipientsSummary(outbound) }}</span>
                 </TableCell>
                 <TableCell class="text-xs text-muted-foreground tabular-nums max-lg:hidden">{{ outbound.routingActionCount }}</TableCell>

@@ -9,7 +9,7 @@ import { useSandpostClient } from '@/runtime/client'
 import { asSentence, describeError } from '@/utils/errors'
 import { formatListDate, sendersLabel } from '@/utils/format'
 import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@north-foundry/ui/badge'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { Kbd } from '@north-foundry/ui/kbd'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -300,7 +300,7 @@ defineExpose({ focus: focusSearch })
         -->
         <div class="flex min-w-0 items-center gap-1.5 border-b px-3 py-1.5 text-xs text-muted-foreground">
           <template v-if="interpretation.kind === 'shortcuts'">
-            <Badge v-for="(term, index) in interpretation.terms" :key="index" variant="secondary" class="max-w-48 font-normal">
+            <Badge v-for="(term, index) in interpretation.terms" :key="index" variant="secondary" class="max-w-48">
               <span class="truncate"><span v-if="term.negated">{{ t('mail.search.negation') }}</span><span class="text-muted-foreground">{{ term.key }}:</span>{{ term.value }}</span>
             </Badge>
             <span v-if="interpretation.text" class="truncate">“{{ interpretation.text }}”</span>

@@ -8,7 +8,7 @@ import { describeError } from '@/utils/errors'
 import { formatFullDate, formatStamp } from '@/utils/format'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { TONE_DOT } from '@/features/personas/format'
@@ -64,7 +64,7 @@ function errorText(failure: OutboundError): string {
     <ul class="flex flex-col gap-3">
       <li v-for="delivery in props.deliveries" :key="delivery.id" class="flex flex-col gap-2 rounded-lg border p-3">
         <div class="flex min-w-0 flex-wrap items-center gap-2">
-          <Badge variant="outline" class="gap-1.5 font-normal">
+          <Badge variant="outline">
             <span :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(delivery.status)])" aria-hidden="true" />{{ t(`outbound.status.${delivery.status}`) }}
           </Badge>
           <Badge variant="secondary">{{ t(`outbound.action.${delivery.actionType}`) }}</Badge>

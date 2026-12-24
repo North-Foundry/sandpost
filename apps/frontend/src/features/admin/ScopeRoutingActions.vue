@@ -7,7 +7,7 @@ import type { RoutingAction, RoutingActionType, SmtpOutbound } from '@/api/contr
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
@@ -215,7 +215,7 @@ watch(() => props.scopeId, () => {
             <span class="flex min-w-0 items-center gap-2">
               <Badge variant="secondary">{{ t(`outbound.action.${action.actionType}`) }}</Badge>
               <span class="truncate text-sm">{{ t('outbound.delivery.via', { name: outboundName(action) }) }}</span>
-              <Badge v-if="outboundsById.get(action.smtpOutboundId)?.enabled === false" variant="outline" class="font-normal">{{ t('outbound.routing.outboundDisabled') }}</Badge>
+              <Badge v-if="outboundsById.get(action.smtpOutboundId)?.enabled === false" variant="outline">{{ t('outbound.routing.outboundDisabled') }}</Badge>
             </span>
             <span v-if="action.actionType === 'forward'" class="truncate font-mono text-xs text-muted-foreground" :title="action.forwardRecipients.join('\n')">{{ action.forwardRecipients.join(', ') }}</span>
             <span v-else class="text-xs text-muted-foreground">{{ t('outbound.routing.relayHint') }}</span>
