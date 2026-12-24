@@ -42,6 +42,11 @@ const props = withDefaults(defineProps<{
   folders?: MailFolder[]
 
   /**
+   * The copy destination that already holds the message, null for Inbox; undefined when unknown.
+   */
+  copySource?: string | null
+
+  /**
    * The message is in Trash, so Delete removes it permanently instead of moving it to Trash.
    */
   trash?: boolean
@@ -216,7 +221,7 @@ async function copyAllHeaders(): Promise<void> {
         </Button>
         <MessageFlagsMenu v-if="props.canMutate && props.flags" collapse-label :flags="[props.flags]" :disabled="props.deleting" @change="(operation, flags) => emit('set-flags', operation, flags)" />
         <MoveToMenu v-if="props.canMutate && renderedMessage" collapse-label :folders="props.folders" :disabled="props.deleting" :trash="!props.trash" @move="emit('move', $event)" @trash="emit('delete')" />
-        <MoveToMenu v-if="props.canMutate && renderedMessage" collapse-label :folders="props.folders" :disabled="props.deleting" copy @copy="emit('copy', $event)" />
+        <MoveToMenu v-if="props.canMutate && renderedMessage" collapse-label :folders="props.folders" :disabled="props.deleting" copy :copy-source="props.copySource" @copy="emit('copy', $event)" />
         <Button v-if="props.canMutate"
           variant="ghost"
           size="icon-sm"

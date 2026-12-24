@@ -171,6 +171,8 @@ export default {
   'mail.error.inboxUnavailable': 'The inbox could not be reached.',
   'mail.error.moveFailed': 'The messages could not be moved.',
   'mail.error.copyFailed': 'The messages could not be copied.',
+  'mail.error.copyConflict_one': 'This message is already in the destination folder.',
+  'mail.error.copyConflict_other': 'Some of the selected messages are already in the destination folder. The messages still selected were not copied.',
   'mail.error.flagsFailed': 'The message flags could not be updated.',
   'mail.error.trashFailed': 'The messages could not be moved to Trash.',
   'mail.error.emptyTrashFailed': 'The Trash could not be emptied.',

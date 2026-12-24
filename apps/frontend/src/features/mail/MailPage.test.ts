@@ -94,7 +94,7 @@ vi.mock('@/components/BusyDialog.vue', () => ({
 }));
 vi.mock('@/features/mail/MessageSelectionPanel.vue', () => ({
   default: defineComponent({
-    props: ['count', 'deleting', 'folders', 'trash', 'canMutate', 'checkingLinks', 'linkCheckNotice'],
+    props: ['count', 'deleting', 'folders', 'copySource', 'trash', 'canMutate', 'checkingLinks', 'linkCheckNotice'],
     emits: ['delete', 'move', 'copy', 'set-flags', 'clear', 'check-links'],
 
     /**
@@ -680,6 +680,30 @@ describe('MailPage', () => {
     expect(harness.lists[0]!.props.selection).toEqual(new Set(['message-a', 'message-b']));
     expect(harness.lists[0]!.props.error).toBe('Destination already contains a message');
     app.unmount();
+  });
+
+  it('explains a COPY conflict instead of showing the Electron error', async () => {
+    vi.mocked(harness.client.messages.list).mockResolvedValue(summaries('message-a', 'message-b'));
+    vi.mocked(harness.client.messages.copy).mockRejectedValueOnce(new Error("Error invoking remote method 'sandpost:messages:copy': Error: conflict"));
+    const app = mountPage(); await flushUi();
+    harness.lists[0]!.emit('update:selection', new Set(['message-a', 'message-b'])); await flushUi();
+    harness.selectionPanels.at(-1)!.emit('copy', 'folder-id'); await flushUi();
+    expect(harness.lists[0]!.props.error).toBe('Some of the selected messages are already in the destination folder. The messages still selected were not copied.');
+    app.unmount();
+  });
+
+  it('names the copy destination that already holds the messages only for Inbox and manual folders', async () => {
+    vi.mocked(harness.client.messages.list).mockResolvedValue(summaries('a', 'b'));
+    vi.mocked(harness.client.folders.listMessages).mockResolvedValue(summaries('a', 'b'));
+    for (const [query, expected] of [
+      [{}, null], [{ folder: 'manual-1' }, 'manual-1'], [{ folder: 'smart-1' }, undefined], [{ q: 'invoice' }, undefined],
+    ] as const) {
+      harness.route.query = { ...query };
+      const app = mountPage(); await flushUi();
+      harness.lists.at(-1)!.emit('update:selection', new Set(['a', 'b'])); await flushUi();
+      expect(harness.selectionPanels.at(-1)!.props.copySource).toBe(expected);
+      app.unmount();
+    }
   });
 
   it('permanently deletes confirmed messages inside Trash and closes the open one', async () => {

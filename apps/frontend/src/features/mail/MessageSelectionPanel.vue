@@ -17,6 +17,11 @@ const props = withDefaults(defineProps<{
   count: number
   deleting: boolean
   folders?: MailFolder[]
+
+  /**
+   * The copy destination that already holds the messages, null for Inbox; undefined when unknown.
+   */
+  copySource?: string | null
   flags?: MessageFlags[]
   trash?: boolean
 
@@ -98,7 +103,7 @@ const { t } = useI18n()
             <Trash2Icon />{{ props.trash ? t('mail.selection.deleteCount', { count: props.count }) : t('mail.selection.trashCount', { count: props.count }) }}
           </Button>
           <MoveToMenu :folders="props.folders" :disabled="props.deleting" @move="emit('move', $event)" />
-          <MoveToMenu :folders="props.folders" :disabled="props.deleting" copy @copy="emit('copy', $event)" />
+          <MoveToMenu :folders="props.folders" :disabled="props.deleting" copy :copy-source="props.copySource" @copy="emit('copy', $event)" />
           <MessageFlagsMenu :flags="props.flags" :disabled="props.deleting" @change="(operation, flags) => emit('set-flags', operation, flags)" />
         </template>
         <Button variant="outline" size="sm" :disabled="props.deleting || props.checkingLinks" @click="emit('check-links')">

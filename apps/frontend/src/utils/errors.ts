@@ -17,6 +17,15 @@ export function describeError(error: unknown, fallback: string): string {
 }
 
 /**
+ * Recognize the server's conflict refusal, which HTTP reports as a code and Electron only as the message text.
+ */
+export function isConflictError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  if ('code' in error && error.code === 'conflict') return true
+  return error instanceof Error && error.message.replace(IPC_PREFIX, '') === 'conflict'
+}
+
+/**
  * Capitalize server messages, which are lowercase sentence fragments.
  */
 function capitalize(message: string): string {

@@ -9,8 +9,17 @@ import type { MailFolder } from '@/features/shell/workspace'
 
 /**
  * `trash` offers Trash as a destination too; it is left out inside Trash, where restoring is the only move.
+ * `copySource` is the destination known to hold the messages already (null for Inbox), which cannot receive
+ * another copy; leave it undefined when that is unknown.
  */
-const props = defineProps<{ folders: MailFolder[]; disabled?: boolean; trash?: boolean; copy?: boolean; collapseLabel?: boolean }>()
+const props = defineProps<{
+  folders: MailFolder[]
+  disabled?: boolean
+  trash?: boolean
+  copy?: boolean
+  collapseLabel?: boolean
+  copySource?: string | null
+}>()
 const { t } = useI18n()
 const emit = defineEmits<{
   /**
@@ -33,6 +42,11 @@ const emit = defineEmits<{
  * Lists manual folders as move and copy destinations.
  */
 const destinations = () => props.folders.filter((folder) => folder.kind === 'folder')
+
+/**
+ * Tells whether copying to this destination is impossible because it already holds the messages.
+ */
+const alreadyThere = (folderIdentifier: string | null) => Boolean(props.copy) && props.copySource === folderIdentifier
 </script>
 
 <template>
@@ -45,8 +59,8 @@ const destinations = () => props.folders.filter((folder) => folder.kind === 'fol
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-56">
       <DropdownMenuGroup>
-        <DropdownMenuItem @select="props.copy ? emit('copy', null) : emit('move', null)">{{ t('mail.move.inboxFolders') }}</DropdownMenuItem>
-        <DropdownMenuItem v-for="folder in destinations()" :key="folder.id" @select="props.copy ? emit('copy', folder.id) : emit('move', folder.id)">
+        <DropdownMenuItem :disabled="alreadyThere(null)" @select="props.copy ? emit('copy', null) : emit('move', null)">{{ t('mail.move.inboxFolders') }}</DropdownMenuItem>
+        <DropdownMenuItem v-for="folder in destinations()" :key="folder.id" :disabled="alreadyThere(folder.id)" @select="props.copy ? emit('copy', folder.id) : emit('move', folder.id)">
           {{ folder.name }}
         </DropdownMenuItem>
       </DropdownMenuGroup>

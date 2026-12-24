@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import type { MessageDetail, MessageFlagOperation, MessageFlags, MessageSummary } from '@/api/contracts';
 import { useSandpostClient } from '@/runtime/client';
 import { cn } from '@/lib/utils';
+import { describeError, isConflictError } from '@/utils/errors';
 import { Alert, AlertDescription } from '@north-foundry/ui/alert';
 import { Button } from '@north-foundry/ui/button';
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog';
@@ -106,6 +107,16 @@ const folderPending = computed(() => !folder.value && !workspace.foldersLoaded.v
 const inTrash = computed(() => !appliedSearch.value && folder.value?.kind === 'trash');
 
 /**
+ * The copy destination that already holds every listed message, null for Inbox. Search, smart folders, address
+ * inboxes, Personas and Trash list mail from anywhere, so there it is undefined and the server decides.
+ */
+const copySource = computed<string | null | undefined>(() => {
+  if (appliedSearch.value) return undefined;
+  if (folder.value?.kind === 'inbox') return null;
+  return folder.value?.kind === 'folder' ? folder.value.id : undefined;
+});
+
+/**
  * Viewers only read mail, so they are not offered Empty Trash, as they are not offered Delete all emails.
  */
 const canDeleteMail = computed(() => workspace.user.value !== null && workspace.user.value.role !== 'viewer');
@@ -197,7 +208,7 @@ async function refreshMessages(): Promise<void> {
         messages.value = newest;
         hasOlder.value = newest.length === PAGE_SIZE;
       } catch (error) {
-        if (generation === listGeneration) listError.value = error instanceof Error ? error.message : t('mail.error.inboxUnavailable');
+        if (generation === listGeneration) listError.value = describeError(error, t('mail.error.inboxUnavailable'));
       } finally {
         if (generation === listGeneration) { loading.value = false; refreshing.value = false; }
       }
@@ -222,7 +233,7 @@ async function moveMessages(identifiers: string[], folderIdentifier: string | nu
     workspace.refreshInboxUnread()
     await refreshMessages()
   } catch (failure) {
-    listError.value = failure instanceof Error ? failure.message : t('mail.error.moveFailed')
+    listError.value = describeError(failure, t('mail.error.moveFailed'))
   }
 }
 
@@ -248,7 +259,9 @@ async function copyMessages(identifiers: string[], folderIdentifier: string | nu
     await refreshMessages();
   }
   if (failure) {
-    const message = failure instanceof Error ? failure.message : t('mail.error.copyFailed');
+    const message = isConflictError(failure)
+      ? t(identifiers.length === 1 ? 'mail.error.copyConflict_one' : 'mail.error.copyConflict_other')
+      : describeError(failure, t('mail.error.copyFailed'));
     if (identifiers.length === 1 && identifiers[0] === selectedId.value) detailError.value = message;
     else listError.value = message;
   }
@@ -270,7 +283,7 @@ async function updateFlags(identifiers: string[], operation: MessageFlagOperatio
   if (stopped) return;
   await refreshMessages();
   if (failure) {
-    const message = failure instanceof Error ? failure.message : t('mail.error.flagsFailed');
+    const message = describeError(failure, t('mail.error.flagsFailed'));
     if (selectedId.value && identifiers.includes(selectedId.value)) detailError.value = message;
     else listError.value = message;
   }
@@ -299,7 +312,7 @@ async function checkSelectedLinks(identifiers: string[]): Promise<void> {
     }
     if (!stopped) linkCheckNotice.value = t(accepted === 1 ? 'mail.links.bulkStarted_one' : 'mail.links.bulkStarted_other', { count: accepted });
   } catch (error) {
-    if (!stopped) listError.value = error instanceof Error ? error.message : t('mail.links.bulkFailed');
+    if (!stopped) listError.value = describeError(error, t('mail.links.bulkFailed'));
   } finally {
     checkingLinks.value = false;
   }
@@ -333,7 +346,7 @@ async function trashMessages(identifiers: string[]): Promise<void> {
     workspace.refreshInboxUnread();
     await refreshMessages();
   }
-  if (failure) listError.value = failure instanceof Error ? failure.message : t('mail.error.trashFailed');
+  if (failure) listError.value = describeError(failure, t('mail.error.trashFailed'));
 }
 
 /**
@@ -375,7 +388,7 @@ async function emptyTrash(): Promise<void> {
     workspace.refreshInboxUnread();
     await refreshMessages();
   } catch (failure) {
-    emptyTrashError.value = failure instanceof Error ? failure.message : t('mail.error.emptyTrashFailed');
+    emptyTrashError.value = describeError(failure, t('mail.error.emptyTrashFailed'));
   } finally { emptyingTrash.value = false; }
 }
 
@@ -394,7 +407,7 @@ async function loadOlder(): Promise<void> {
     messages.value = [...messages.value, ...older.filter((message) => !existing.has(message.id))];
     hasOlder.value = older.length === PAGE_SIZE;
   } catch (error) {
-    if (generation === listGeneration) listError.value = error instanceof Error ? error.message : t('mail.error.olderFailed');
+    if (generation === listGeneration) listError.value = describeError(error, t('mail.error.olderFailed'));
   } finally { loadingOlder.value = false; }
 }
 
@@ -415,7 +428,7 @@ async function loadDetail(id: string | null): Promise<void> {
     detail.value = loaded;
     if (workspace.user.value?.role !== 'viewer' && !selectedMessage.value?.seen) void updateSeen([id], true);
   } catch (error) {
-    if (request === detailRequest) detailError.value = error instanceof Error ? error.message : t('mail.error.openFailed');
+    if (request === detailRequest) detailError.value = describeError(error, t('mail.error.openFailed'));
   } finally { if (request === detailRequest) detailLoading.value = false; }
 }
 
@@ -436,7 +449,7 @@ async function updateSeen(identifiers: string[], seen: boolean): Promise<void> {
     }
   } catch (failure) {
     if (stopped) return;
-    const message = failure instanceof Error ? failure.message : t('mail.error.readFailed');
+    const message = describeError(failure, t('mail.error.readFailed'));
     if (selectedId.value && identifiers.includes(selectedId.value)) detailError.value = message;
     else listError.value = message;
   } finally { pendingSeenRequests.value -= 1; }
@@ -520,7 +533,7 @@ async function deleteMessages(): Promise<void> {
     messages.value = messages.value.filter((message) => !deleted.has(message.id));
     selection.value = new Set([...selection.value].filter((id) => !deleted.has(id)));
     if (failed.length) {
-      const reason = error instanceof Error ? error.message : t('mail.error.deleteFailed');
+      const reason = describeError(error, t('mail.error.deleteFailed'));
       deleteIds.value = failed;
       deleteError.value = ids.length === 1 ? reason : t('mail.error.deleteManyFailed', { failed: failed.length, count: ids.length, reason });
     } else deleteOpen.value = false;
@@ -557,7 +570,7 @@ async function downloadRaw(): Promise<void> {
   catch (error) {
     if (id === selectedId.value) {
       failedDownload.value = 'raw';
-      detailError.value = error instanceof Error ? error.message : t('mail.error.downloadOriginalFailed');
+      detailError.value = describeError(error, t('mail.error.downloadOriginalFailed'));
     }
   }
 }
@@ -576,7 +589,7 @@ async function downloadAttachment(index: number): Promise<void> {
   catch (error) {
     if (message.id === selectedId.value) {
       failedDownload.value = index;
-      detailError.value = error instanceof Error ? error.message : t('mail.error.downloadAttachmentFailed');
+      detailError.value = describeError(error, t('mail.error.downloadAttachmentFailed'));
     }
   }
   finally { downloadingAttachment.value = null; }
@@ -674,6 +687,7 @@ onBeforeUnmount(() => {
       :current-user-id="workspace.user.value?.id ?? null"
       :deleting="deleting || trashing || copying || pendingFlagRequests > 0"
       :folders="workspace.folders.value"
+      :copy-source="copySource"
       :flags="selectedFlags"
       :trash="inTrash"
       @delete="requestDelete(selectedInOrder)"
@@ -698,6 +712,7 @@ onBeforeUnmount(() => {
       :downloading-attachment="downloadingAttachment"
       :deleting="deleting || trashing || copying || pendingFlagRequests > 0"
       :folders="workspace.folders.value"
+      :copy-source="selectedMessage ? copySource : undefined"
       :trash="inTrash"
       @back="closeMessage"
       @retry="retryInspection"
