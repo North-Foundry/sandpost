@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { ImapLinkedView, SavedView } from '@/api/contracts'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 
