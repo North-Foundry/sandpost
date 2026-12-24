@@ -14,7 +14,7 @@ defineProps<{ compact?: boolean }>()
       The envelope of the macOS icon, crumbling into sand, on a grid of 26 × 22 pixels. It is moved
       down to centre the envelope on the name, leaving the falling sand below.
     -->
-    <img :src="mark" :class="cn('shrink-0', compact ? 'h-[33px] w-[39px] translate-y-[6px]' : 'h-[44px] w-[52px] translate-y-[8px]')" alt="" />
+    <img :src="mark" :class="cn('shrink-0', compact ? 'h-[33px] w-[39px] translate-y-[6px]' : 'h-[44px] w-[52px] translate-y-[8px]')" alt="" draggable="false" />
     <span :class="compact ? 'text-sm' : 'text-lg'">Sandpost</span>
   </span>
 </template>
