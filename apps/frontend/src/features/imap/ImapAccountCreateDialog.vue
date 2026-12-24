@@ -10,7 +10,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/c
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ToggleGroup, ToggleGroupItem } from '@north-foundry/ui/toggle-group'
 
 /**
  * Create a personal IMAP account; the parent shows the issued password once.
@@ -86,7 +86,7 @@ watch(open, (isOpen) => {
         </Field>
         <Field>
           <FieldLabel>{{ t('imap.account.mode') }}</FieldLabel>
-          <ToggleGroup :model-value="mode" @update:model-value="setMode" type="single" variant="outline" :disabled="creating" :aria-label="t('imap.account.mode')">
+          <ToggleGroup :model-value="mode" @update:model-value="setMode" type="single" :disabled="creating" :aria-label="t('imap.account.mode')">
             <ToggleGroupItem value="mirror" :aria-label="t('imap.account.mirrorMode')">{{ t('imap.account.mirror') }}</ToggleGroupItem>
             <ToggleGroupItem value="independent" :aria-label="t('imap.account.independentMode')">{{ t('imap.account.independent') }}</ToggleGroupItem>
           </ToggleGroup>

@@ -23,7 +23,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ToggleGroup, ToggleGroupItem } from '@north-foundry/ui/toggle-group'
 import HtmlCompatibilityFeature from './HtmlCompatibilityFeature.vue'
 import {
   PLATFORM_GROUPS,
@@ -218,11 +218,11 @@ function platformLabel(group: PlatformGroup): string {
           <InfoIcon class="size-3.5 shrink-0 cursor-help" :aria-label="t('mail.compatibility.weightedHelp')" role="img" :title="t('mail.compatibility.weightedHelp')" />
         </p>
         <div class="flex flex-wrap items-center gap-3 border-t pt-3">
-          <ToggleGroup type="single" variant="outline" size="sm" :model-value="filter.scope" :aria-label="t('mail.compatibility.scopeLabel')" @update:model-value="setScope">
-            <ToggleGroupItem v-for="scope in (['main', 'all'] as const)" :key="scope" :value="scope" class="h-7 px-2.5 text-xs data-[state=off]:bg-transparent data-[state=off]:text-muted-foreground">{{ t(`mail.compatibility.scope.${scope}`) }}</ToggleGroupItem>
+          <ToggleGroup type="single" size="sm" :model-value="filter.scope" :aria-label="t('mail.compatibility.scopeLabel')" @update:model-value="setScope">
+            <ToggleGroupItem v-for="scope in (['main', 'all'] as const)" :key="scope" :value="scope">{{ t(`mail.compatibility.scope.${scope}`) }}</ToggleGroupItem>
           </ToggleGroup>
-          <ToggleGroup type="multiple" variant="outline" size="sm" :model-value="filter.platforms" :aria-label="t('mail.compatibility.platforms')" @update:model-value="setPlatforms">
-            <ToggleGroupItem v-for="group in PLATFORM_GROUPS" :key="group" :value="group" class="h-7 px-2.5 text-xs data-[state=off]:bg-transparent data-[state=off]:text-muted-foreground data-[state=off]:line-through data-[state=off]:decoration-muted-foreground/50">{{ platformLabel(group) }}</ToggleGroupItem>
+          <ToggleGroup type="multiple" size="sm" :model-value="filter.platforms" :aria-label="t('mail.compatibility.platforms')" @update:model-value="setPlatforms">
+            <ToggleGroupItem v-for="group in PLATFORM_GROUPS" :key="group" :value="group" class="data-[state=off]:line-through">{{ platformLabel(group) }}</ToggleGroupItem>
           </ToggleGroup>
           <label class="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
             <Checkbox :model-value="filter.olderVersions" @update:model-value="filter = { ...filter, olderVersions: $event === true }" />

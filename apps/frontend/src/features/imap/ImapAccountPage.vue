@@ -35,7 +35,7 @@ import { describeRestoration, useImapAccountActions } from '@/features/imap/acco
 import { imapConnectionFields, imapSecurityDescription, type ImapConnectionField } from '@/features/imap/security'
 import { useCopy } from '@/composables/useCopy'
 import { useWorkspace } from '@/features/shell/workspace'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ToggleGroup, ToggleGroupItem } from '@north-foundry/ui/toggle-group'
 
 const client = useSandpostClient()
 const { t, locale } = useI18n()
@@ -433,7 +433,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
               <FieldGroup class="gap-4">
                 <Field :data-disabled="savingMailboxes">
                   <FieldLabel>{{ t('imap.account.mode') }}</FieldLabel>
-                  <ToggleGroup v-if="canMutate" :model-value="mode" @update:model-value="setMode" type="single" variant="outline" :disabled="savingMailboxes" :aria-label="t('imap.account.mode')">
+                  <ToggleGroup v-if="canMutate" :model-value="mode" @update:model-value="setMode" type="single" :disabled="savingMailboxes" :aria-label="t('imap.account.mode')">
                     <ToggleGroupItem value="mirror">{{ t('imap.account.mirror') }}</ToggleGroupItem>
                     <ToggleGroupItem value="independent">{{ t('imap.account.independent') }}</ToggleGroupItem>
                   </ToggleGroup>
