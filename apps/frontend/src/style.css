@@ -13,6 +13,7 @@
 @import "@north-foundry/ui/sidebar.css";
 @import "@north-foundry/ui/dropdown-menu.css";
 @import "@north-foundry/ui/avatar.css";
+@import "@north-foundry/ui/alert.css";
 
 @theme inline {
   --color-background: var(--background);

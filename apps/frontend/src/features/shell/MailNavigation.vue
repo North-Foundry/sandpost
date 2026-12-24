@@ -7,7 +7,7 @@ import {
 } from '@lucide/vue'
 import type { SavedView, WebFolder } from '@/api/contracts'
 import { describeError } from '@/utils/errors'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import {

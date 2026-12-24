@@ -883,7 +883,7 @@ __metadata:
 
 "@north-foundry/ui@file:./vendor/north-foundry-ui-0.1.0-nova.tgz::locator=%40sandpost%2Ffrontend%40workspace%3Aapps%2Ffrontend":
   version: 0.1.0
-  resolution: "@north-foundry/ui@file:./vendor/north-foundry-ui-0.1.0-nova.tgz#./vendor/north-foundry-ui-0.1.0-nova.tgz::hash=ef3883&locator=%40sandpost%2Ffrontend%40workspace%3Aapps%2Ffrontend"
+  resolution: "@north-foundry/ui@file:./vendor/north-foundry-ui-0.1.0-nova.tgz#./vendor/north-foundry-ui-0.1.0-nova.tgz::hash=fd6e53&locator=%40sandpost%2Ffrontend%40workspace%3Aapps%2Ffrontend"
   dependencies:
     "@internationalized/date": "npm:^3.12.4"
     "@lucide/vue": "npm:^1.95.0"
@@ -897,7 +897,7 @@ __metadata:
   peerDependencies:
     tailwindcss: ^4.3.5
     vue: ^3.5.48
-  checksum: 10c0/ef68c7e6e1cc58059b3eda115f7872d22a3277e1986070dccc9cd0a471e2a61af336ddfc8c8c10506a88f1f96c4e926810cd6247eb0798834cc9e803f2dd0d34
+  checksum: 10c0/3b118050a9ae29a916c6f6f2488ce23a02e4225b54b887d101ed3ac82c66ebe7b559e624dfba9dc0219088f7e14bb911778469e44c0af2f9281c85fce835a4aa
   languageName: node
   linkType: hard
 
