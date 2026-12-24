@@ -16,6 +16,7 @@
 @import "@north-foundry/ui/alert.css";
 @import "@north-foundry/ui/button.css";
 @import "@north-foundry/ui/spinner.css";
+@import "@north-foundry/ui/dialog.css";
 
 @theme inline {
   --color-background: var(--background);
