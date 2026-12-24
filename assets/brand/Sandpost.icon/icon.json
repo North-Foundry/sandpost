@@ -1,0 +1,56 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.16,0.29,0.50,1",
+      "srgb:0.035,0.06,0.11,1"
+    ]
+  },
+  "groups": [
+    {
+      "name": "Envelope",
+      "layers": [
+        {
+          "image-name": "envelope.svg",
+          "name": "envelope",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "Sand",
+      "layers": [
+        {
+          "image-name": "grains.svg",
+          "name": "grains",
+          "glass": false
+        },
+        {
+          "image-name": "dune.svg",
+          "name": "dune",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.4
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}
