@@ -24,6 +24,8 @@
 @import "@north-foundry/ui/item.css";
 @import "@north-foundry/ui/empty.css";
 @import "@north-foundry/ui/kbd.css";
+@import "@north-foundry/ui/toggle-group.css";
+@import "@north-foundry/ui/skeleton.css";
 
 @theme inline {
   --color-background: var(--background);
