@@ -549,42 +549,42 @@ watch(() => props.folder?.id, resetCopy)
       -->
       <div v-if="props.selection.size" class="flex min-h-5 min-w-0 items-center gap-0.5 text-xs" role="toolbar" :aria-label="t('mail.list.selected')">
         <span class="font-medium text-foreground tabular-nums" role="status">{{ t('mail.list.selectedCount', { count: props.selection.size }) }}</span>
-        <Button v-if="props.selection.size < rows.length" variant="ghost" size="sm" class="h-control-xs px-2 text-xs text-muted-foreground" @click="selectAll">{{ t('mail.list.selectAll') }}</Button>
+        <Button v-if="props.selection.size < rows.length" variant="ghost" size="xs" class="text-muted-foreground" @click="selectAll">{{ t('mail.list.selectAll') }}</Button>
         <MoveToMenu v-if="props.canMutate" :folders="props.folders" @move="emit('move', orderedSelection(rowOrder, props.selection), $event)" />
-        <Button v-if="props.canMutate" variant="ghost" size="icon-sm" class="size-control-xs" :disabled="props.seenBusy" :aria-label="selectionSeen ? t('mail.list.markUnread') : t('mail.list.markRead')" :title="selectionSeen ? t('mail.list.markUnread') : t('mail.list.markRead')" @click="emit('set-seen', orderedSelection(rowOrder, props.selection), !selectionSeen)">
+        <Button v-if="props.canMutate" variant="ghost" size="icon-xs" :disabled="props.seenBusy" :aria-label="selectionSeen ? t('mail.list.markUnread') : t('mail.list.markRead')" :title="selectionSeen ? t('mail.list.markUnread') : t('mail.list.markRead')" @click="emit('set-seen', orderedSelection(rowOrder, props.selection), !selectionSeen)">
           <MailOpenIcon v-if="selectionSeen" /><MailIcon v-else />
         </Button>
         <Button v-if="props.canMutate"
           variant="ghost"
-          size="sm"
-          class="h-control-xs px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+          size="xs"
+          class="text-destructive hover:bg-destructive/10 hover:text-destructive"
           :aria-label="inTrash ? t('mail.list.deleteSelected') : t('mail.list.trashSelected')"
           :title="inTrash ? t('mail.list.deletePermanently') : t('mail.list.moveToTrash')"
           @click="emit('delete', orderedSelection(rowOrder, props.selection))"
         >
           <Trash2Icon />{{ inTrash ? t('mail.list.delete') : t('mail.list.trash') }}
         </Button>
-        <Button variant="ghost" size="icon-sm" class="size-control-xs" :disabled="props.checkingLinks" :aria-label="t('mail.links.bulk')" :title="props.linkCheckNotice || t('mail.links.bulk')" @click="emit('check-links', orderedSelection(rowOrder, props.selection))">
+        <Button variant="ghost" size="icon-xs" :disabled="props.checkingLinks" :aria-label="t('mail.links.bulk')" :title="props.linkCheckNotice || t('mail.links.bulk')" @click="emit('check-links', orderedSelection(rowOrder, props.selection))">
           <Spinner v-if="props.checkingLinks" aria-hidden="true" /><CheckIcon v-else-if="props.linkCheckNotice" class="text-success" /><LinkIcon v-else />
         </Button>
         <span class="sr-only" role="status">{{ props.linkCheckNotice }}</span>
-        <Button variant="ghost" size="icon-sm" class="size-control-xs" :aria-label="t('mail.list.clearSelection')" :title="t('mail.list.clearSelectionEsc')" @click="emit('update:selection', new Set())"><XIcon /></Button>
+        <Button variant="ghost" size="icon-xs" :aria-label="t('mail.list.clearSelection')" :title="t('mail.list.clearSelectionEsc')" @click="emit('update:selection', new Set())"><XIcon /></Button>
       </div>
       <div v-else class="flex min-h-5 min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
         <template v-if="props.search">
           <code class="min-w-0 truncate rounded bg-muted px-1.5 py-px font-mono text-foreground" :title="props.search"><QueryHighlight v-if="canonicalSearch" :source="props.search" /><template v-else>{{ props.search }}</template></code>
           <span class="shrink-0">{{ t('mail.list.allMail') }}</span>
-          <Button variant="ghost" size="icon-sm" class="size-control-xs ml-auto" :aria-label="t('mail.list.clearSearch')" :title="t('mail.list.clearSearch')" @click="emit('clearSearch')"><XIcon /></Button>
+          <Button variant="ghost" size="icon-xs" class="ml-auto" :aria-label="t('mail.list.clearSearch')" :title="t('mail.list.clearSearch')" @click="emit('clearSearch')"><XIcon /></Button>
         </template>
         <template v-else-if="props.folder?.kind === 'address'">
           <code class="min-w-0 truncate font-mono select-all" :title="props.folder.address ?? undefined">{{ props.folder.address }}</code>
-          <Button variant="ghost" size="icon-sm" class="size-control-xs" :aria-label="copied ? t('mail.list.addressCopied') : t('mail.list.copyAddress')" :title="copied ? t('mail.list.copied') : t('mail.list.copyAddress')" @click="copyAddress">
+          <Button variant="ghost" size="icon-xs" :aria-label="copied ? t('mail.list.addressCopied') : t('mail.list.copyAddress')" :title="copied ? t('mail.list.copied') : t('mail.list.copyAddress')" @click="copyAddress">
             <CheckIcon v-if="copied" class="text-success" /><CopyIcon v-else />
           </Button>
         </template>
         <template v-else-if="props.folder?.kind === 'persona' && props.folder.persona">
           <code class="min-w-0 truncate font-mono select-all" :title="props.folder.address ?? undefined">{{ props.folder.address }}</code>
-          <Button variant="ghost" size="icon-sm" class="size-control-xs" :aria-label="copied ? t('mail.list.addressCopied') : t('mail.list.copyAddress')" :title="copied ? t('mail.list.copied') : t('mail.list.copyAddress')" @click="copyAddress">
+          <Button variant="ghost" size="icon-xs" :aria-label="copied ? t('mail.list.addressCopied') : t('mail.list.copyAddress')" :title="copied ? t('mail.list.copied') : t('mail.list.copyAddress')" @click="copyAddress">
             <CheckIcon v-if="copied" class="text-success" /><CopyIcon v-else />
           </Button>
           <span v-if="!props.folder.persona.enabled" class="shrink-0 rounded-sm border px-1.5 py-px text-[11px] leading-4">{{ t('personas.list.disabled') }}</span>
@@ -597,8 +597,8 @@ watch(() => props.folder?.id, resetCopy)
             <span class="sr-only">{{ props.folder.persona.addressAccess === 'denied' ? t('personas.access.denied') : t('personas.access.perMessage') }}</span>
           </span>
           <span class="ml-auto flex shrink-0 items-center gap-0.5">
-            <Button variant="ghost" size="sm" class="h-control-xs px-2 text-xs" @click="emit('persona-activity')"><ActivityIcon />{{ t('personas.list.activity') }}</Button>
-            <Button v-if="personaEditable" variant="ghost" size="sm" class="h-control-xs px-2 text-xs" @click="emit('persona-edit')"><PencilIcon />{{ t('personas.list.edit') }}</Button>
+            <Button variant="ghost" size="xs" @click="emit('persona-activity')"><ActivityIcon />{{ t('personas.list.activity') }}</Button>
+            <Button v-if="personaEditable" variant="ghost" size="xs" @click="emit('persona-edit')"><PencilIcon />{{ t('personas.list.edit') }}</Button>
           </span>
         </template>
         <code v-else-if="props.folder?.kind === 'smart'" class="min-w-0 truncate font-mono" :title="props.folder.view?.filter">
@@ -609,8 +609,8 @@ watch(() => props.folder?.id, resetCopy)
           <Button
             v-if="props.showEmptyTrash"
             variant="ghost"
-            size="sm"
-            class="h-control-xs px-2 text-xs ml-auto shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            size="xs"
+            class="ml-auto shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
             :disabled="props.emptyTrashDisabled"
             @click="emit('emptyTrash')"
           >
@@ -733,7 +733,7 @@ watch(() => props.folder?.id, resetCopy)
 
       <Alert v-if="props.error" variant="destructive" class="m-3 w-auto" role="status">
         <AlertDescription class="break-words">{{ t('mail.list.updateFailed') }}</AlertDescription>
-        <AlertAction><Button variant="outline" size="sm" class="h-control-xs px-2 text-xs" @click="emit('refresh')">{{ t('mail.list.retry') }}</Button></AlertAction>
+        <AlertAction><Button variant="outline" size="xs" @click="emit('refresh')">{{ t('mail.list.retry') }}</Button></AlertAction>
       </Alert>
       <div class="flex h-10 items-center justify-center text-xs text-muted-foreground">
         <span v-if="props.loadingOlder" class="flex items-center gap-2" role="status"><Spinner size="xs" aria-hidden="true" />{{ t('mail.list.loadingOlder') }}</span>
