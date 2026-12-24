@@ -21,6 +21,8 @@
 @import "@north-foundry/ui/textarea.css";
 @import "@north-foundry/ui/badge.css";
 @import "@north-foundry/ui/tabs.css";
+@import "@north-foundry/ui/item.css";
+@import "@north-foundry/ui/empty.css";
 
 @theme inline {
   --color-background: var(--background);

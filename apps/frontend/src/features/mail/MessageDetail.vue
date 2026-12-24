@@ -8,8 +8,8 @@ import { cn } from '@/lib/utils'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/ui/item'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@north-foundry/ui/tabs'
 import type { MailFolder } from '@/features/shell/workspace'
@@ -352,11 +352,11 @@ async function copyAllHeaders(): Promise<void> {
             </TabsContent>
 
             <TabsContent v-if="renderedMessage.attachments.length" value="attachments">
-              <ItemGroup class="gap-2">
+              <ItemGroup>
                 <Item v-for="(attachment, index) in renderedMessage.attachments" :key="`${attachment.filename}-${index}`" variant="outline" size="sm">
-                  <ItemMedia variant="icon" class="size-8 rounded-md bg-muted"><FileTextIcon /></ItemMedia>
-                  <ItemContent class="min-w-0">
-                    <ItemTitle class="w-full truncate">{{ attachment.filename || t('mail.detail.unnamedAttachment') }}</ItemTitle>
+                  <ItemMedia variant="icon"><FileTextIcon /></ItemMedia>
+                  <ItemContent>
+                    <ItemTitle class="truncate">{{ attachment.filename || t('mail.detail.unnamedAttachment') }}</ItemTitle>
                     <ItemDescription class="break-all">{{ attachment.contentType }} · {{ formatBytes(attachment.size) }}</ItemDescription>
                   </ItemContent>
                   <ItemActions>
@@ -392,7 +392,7 @@ async function copyAllHeaders(): Promise<void> {
     </Empty>
     <Empty v-else-if="props.error" role="alert">
       <EmptyHeader>
-        <EmptyMedia variant="icon" class="bg-destructive/10 text-destructive"><RotateCwIcon /></EmptyMedia>
+        <EmptyMedia variant="destructive"><RotateCwIcon /></EmptyMedia>
         <EmptyTitle>{{ t('mail.detail.openFailed') }}</EmptyTitle>
         <EmptyDescription>{{ props.error }}</EmptyDescription>
       </EmptyHeader>
