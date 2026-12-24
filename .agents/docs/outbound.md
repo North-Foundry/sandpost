@@ -202,10 +202,10 @@ HTTP (Owner session): `GET /api/v1/outbound/policy`; `GET/POST /api/v1/smtp/outb
 `sandpost:admin:outbound:*`, `sandpost:admin:routing:*` and `sandpost:admin:deliveries:*` channels
 with the same bodies.
 
-The Vue interface adds **Administration → SMTP Outbound** (list with enable switches, create/edit
-dialog with basic and advanced settings and recipient allowlist, connection tests, confirmed
-deletion, and a compact recent-deliveries list with history and retry), a **Routing** section in the
-scope editor (add relay/forward, choose an existing outbound, edit, enable, delete), and, for Owners
+The Vue interface adds **Administration → SMTP Outbound** (an Outbounds tab with enable switches,
+a create/edit dialog with Connection, Authentication, Sender and recipients and Advanced tabs,
+connection tests and confirmed deletion, and a Deliveries tab with history and retry), a **Routing**
+section in the scope editor (add relay/forward, choose an existing outbound, edit, enable, delete), and, for Owners
 only, a **Delivery** tab in the message viewer that appears only when the message has deliveries.
 
 ## Storage

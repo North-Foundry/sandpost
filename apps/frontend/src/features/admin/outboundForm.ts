@@ -162,37 +162,84 @@ function withinBounds(value: number | null, [minimum, maximum]: readonly [number
 }
 
 /**
- * Validate the form. A password is required only when authenticating without a stored one.
+ * Validate the form and report at most one problem per field; an empty result means it can be saved.
+ *
+ * `passwordConfigured` tells that the server already stores a password, so a blank one is accepted.
+ * `credentialsAvailable` is false when the server cannot encrypt, and therefore store, a new password.
  */
 export function outboundFormProblems(
   form: OutboundForm,
   options: { passwordConfigured: boolean; credentialsAvailable?: boolean } = { passwordConfigured: false },
 ): Partial<Record<OutboundFormField, OutboundFormProblem>> {
   const problems: Partial<Record<OutboundFormField, OutboundFormProblem>> = {}
-  if (!form.name.trim()) problems.name = { key: 'outbound.form.error.nameRequired' }
-  else if (form.name.trim().length > 100) problems.name = { key: 'outbound.form.error.nameLength' }
-  if (!form.host.trim()) problems.host = { key: 'outbound.form.error.hostRequired' }
-  else if (!HOST.test(form.host.trim())) problems.host = { key: 'outbound.form.error.hostInvalid' }
+
+  // Name: required, at most 100 characters.
+  const name = form.name.trim()
+  if (!name) {
+    problems.name = { key: 'outbound.form.error.nameRequired' }
+  } else if (name.length > 100) {
+    problems.name = { key: 'outbound.form.error.nameLength' }
+  }
+
+  // Host: required, a bare host name or IP address without scheme, path or port.
+  const host = form.host.trim()
+  if (!host) {
+    problems.host = { key: 'outbound.form.error.hostRequired' }
+  } else if (!HOST.test(host)) {
+    problems.host = { key: 'outbound.form.error.hostInvalid' }
+  }
+
+  // Port: the only required number, so a blank value is a problem too.
   const port = optionalInteger(form.port)
-  if (port === null || !withinBounds(port, NUMBER_BOUNDS.port)) problems.port = { key: 'outbound.form.error.range', params: { minimum: 1, maximum: 65535 } }
+  if (port === null || !withinBounds(port, NUMBER_BOUNDS.port)) {
+    const [minimum, maximum] = NUMBER_BOUNDS.port
+    problems.port = { key: 'outbound.form.error.range', params: { minimum, maximum } }
+  }
+
+  // Advanced numbers: blank means the server default, anything else must be inside its bounds.
   for (const field of ['connectTimeout', 'smtpTimeout', 'maxConnections'] as const) {
-    const [minimum, maximum] = NUMBER_BOUNDS[field]
-    if (!withinBounds(optionalInteger(form[field]), NUMBER_BOUNDS[field])) problems[field] = { key: 'outbound.form.error.range', params: { minimum, maximum } }
+    if (!withinBounds(optionalInteger(form[field]), NUMBER_BOUNDS[field])) {
+      const [minimum, maximum] = NUMBER_BOUNDS[field]
+      problems[field] = { key: 'outbound.form.error.range', params: { minimum, maximum } }
+    }
   }
+
+  // Credentials: checked only when the outbound signs in.
   if (form.authenticationType !== 'none') {
-    if (!form.username.trim()) problems.username = { key: 'outbound.form.error.usernameRequired' }
-    if (!form.password && !options.passwordConfigured) problems.password = { key: 'outbound.form.error.passwordRequired' }
-    else if (form.password && options.credentialsAvailable === false) problems.password = { key: 'outbound.form.error.credentialsUnavailable' }
+    if (!form.username.trim()) {
+      problems.username = { key: 'outbound.form.error.usernameRequired' }
+    }
+
+    // A blank password keeps the stored one; a typed one needs a server that can encrypt it.
+    if (!form.password && !options.passwordConfigured) {
+      problems.password = { key: 'outbound.form.error.passwordRequired' }
+    } else if (form.password && options.credentialsAvailable === false) {
+      problems.password = { key: 'outbound.form.error.credentialsUnavailable' }
+    }
   }
+
+  // Sender addresses: optional, but a typed one must be a complete address.
   for (const field of ['overrideFrom', 'envelopeFrom'] as const) {
     const address = form[field].trim()
-    if (address && !isValidRecipientAddress(address)) problems[field] = { key: 'outbound.form.error.address' }
+    if (address && !isValidRecipientAddress(address)) {
+      problems[field] = { key: 'outbound.form.error.address' }
+    }
   }
-  if (/\s/.test(form.heloName.trim())) problems.heloName = { key: 'outbound.form.error.hostInvalid' }
+
+  // HELO name: optional, a single word.
+  if (/\s/.test(form.heloName.trim())) {
+    problems.heloName = { key: 'outbound.form.error.hostInvalid' }
+  }
+
+  // Allowlist: name the invalid patterns first, then enforce the maximum. An empty list is only a warning.
   const patterns = parseRecipientList(form.allowedRecipients)
-  const invalid = patterns.filter((pattern) => !isValidRecipientPattern(pattern))
-  if (invalid.length) problems.allowedRecipients = { key: 'outbound.form.error.patterns', params: { patterns: invalid.join(', ') } }
-  else if (patterns.length > MAXIMUM_ALLOWED_RECIPIENTS) problems.allowedRecipients = { key: 'outbound.form.error.tooManyPatterns', params: { maximum: MAXIMUM_ALLOWED_RECIPIENTS } }
+  const invalidPatterns = patterns.filter((pattern) => !isValidRecipientPattern(pattern))
+  if (invalidPatterns.length) {
+    problems.allowedRecipients = { key: 'outbound.form.error.patterns', params: { patterns: invalidPatterns.join(', ') } }
+  } else if (patterns.length > MAXIMUM_ALLOWED_RECIPIENTS) {
+    problems.allowedRecipients = { key: 'outbound.form.error.tooManyPatterns', params: { maximum: MAXIMUM_ALLOWED_RECIPIENTS } }
+  }
+
   return problems
 }
 
@@ -233,12 +280,4 @@ export function outboundInputFromForm(form: OutboundForm): SmtpOutboundInput {
     maxConnections: optionalInteger(form.maxConnections),
     allowedRecipients: parseRecipientList(form.allowedRecipients),
   }
-}
-
-/**
- * Report whether any advanced setting differs from its default, so the section opens when editing.
- */
-export function hasAdvancedSettings(form: OutboundForm): boolean {
-  return Boolean(form.overrideFrom.trim() || form.envelopeFrom.trim() || form.connectTimeout.trim() || form.smtpTimeout.trim()
-    || !form.tlsVerify || form.heloName.trim() || form.maxConnections.trim())
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RefreshCwIcon, SendIcon } from '@lucide/vue'
 import type { OutboundDelivery, OutboundDeliveryStatus } from '@/api/contracts'
@@ -12,7 +12,7 @@ import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@north-foundry/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
-import { NativeSelect, NativeSelectOption } from '@north-foundry/ui/native-select'
+import SelectField from '@/components/SelectField.vue'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { TONE_DOT } from '@/features/personas/format'
@@ -29,6 +29,10 @@ const ALL = ''
 
 const deliveries = ref<OutboundDelivery[]>([])
 const status = ref<OutboundDeliveryStatus | typeof ALL>(ALL)
+const statusOptions = computed(() => [
+  { value: ALL, label: t('outbound.deliveries.allStatuses') } as const,
+  ...DELIVERY_STATUSES.map((value) => ({ value, label: t(`outbound.status.${value}`) })),
+])
 const loading = ref(true)
 const loadingOlder = ref(false)
 const hasOlder = ref(false)
@@ -94,10 +98,7 @@ defineExpose({ load })
       <CardTitle as="h2">{{ t('outbound.deliveries.title') }}</CardTitle>
       <CardDescription>{{ t('outbound.deliveries.description') }}</CardDescription>
       <CardAction class="flex items-center gap-2">
-        <NativeSelect v-model="status" size="sm" :aria-label="t('outbound.deliveries.filter')">
-          <NativeSelectOption :value="ALL">{{ t('outbound.deliveries.allStatuses') }}</NativeSelectOption>
-          <NativeSelectOption v-for="candidate in DELIVERY_STATUSES" :key="candidate" :value="candidate">{{ t(`outbound.status.${candidate}`) }}</NativeSelectOption>
-        </NativeSelect>
+        <SelectField v-model="status" :options="statusOptions" size="sm" :aria-label="t('outbound.deliveries.filter')" />
         <Button variant="ghost" size="icon-sm" :aria-label="t('outbound.deliveries.refresh')" :disabled="loading" @click="load">
           <Spinner v-if="loading && deliveries.length" aria-hidden="true" /><RefreshCwIcon v-else />
         </Button>

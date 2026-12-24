@@ -1,26 +1,25 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { PlugZapIcon, TriangleAlertIcon } from '@lucide/vue'
+import { AtSignIcon, KeyRoundIcon, PlugIcon, PlugZapIcon, SlidersHorizontalIcon, TriangleAlertIcon } from '@lucide/vue'
 import type { OutboundConnectionTest, OutboundPolicy, OutboundSecurity, SmtpOutbound } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Button } from '@north-foundry/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
-import { NativeSelect, NativeSelectOption } from '@north-foundry/ui/native-select'
-import { Separator } from '@north-foundry/ui/separator'
+import SelectField from '@/components/SelectField.vue'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { Switch } from '@north-foundry/ui/switch'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@north-foundry/ui/tabs'
 import { Textarea } from '@north-foundry/ui/textarea'
 import BusyDialog from '@/components/BusyDialog.vue'
 import OutboundTestResult from '@/features/outbound/OutboundTestResult.vue'
 import {
-  OUTBOUND_DEFAULTS, emptyOutboundForm, hasAdvancedSettings, outboundFormFrom, outboundFormProblems, outboundFormWarnings,
+  OUTBOUND_DEFAULTS, emptyOutboundForm, outboundFormFrom, outboundFormProblems, outboundFormWarnings,
   outboundInputFromForm, portAfterSecurityChange, type OutboundForm, type OutboundFormField,
 } from './outboundForm'
 
@@ -47,8 +46,26 @@ const emit = defineEmits<{
 const client = useSandpostClient()
 const { t } = useI18n()
 
+/**
+ * Dialog tabs and the form fields each one holds, in display order.
+ */
+type OutboundTab = 'connection' | 'authentication' | 'addresses' | 'advanced'
+const TAB_FIELDS: Record<OutboundTab, OutboundFormField[]> = {
+  connection: ['name', 'host', 'port'],
+  authentication: ['username', 'password'],
+  addresses: ['overrideFrom', 'envelopeFrom', 'allowedRecipients'],
+  advanced: ['connectTimeout', 'smtpTimeout', 'maxConnections', 'heloName'],
+}
+
+const securityOptions = computed(() => (['starttls', 'tls', 'none'] as const).map((value) => ({ value, label: t(`outbound.security.${value}`) })))
+const authenticationOptions = computed(() => [
+  { value: 'plain' as const, label: 'PLAIN' },
+  { value: 'login' as const, label: 'LOGIN' },
+  { value: 'none' as const, label: t('outbound.authentication.none') },
+])
+
 const form = ref<OutboundForm>(emptyOutboundForm())
-const advancedOpen = ref(false)
+const activeTab = ref<OutboundTab>('connection')
 const submitted = ref(false)
 const saving = ref(false)
 const saveError = ref('')
@@ -76,10 +93,24 @@ function problem(field: OutboundFormField): string {
 }
 
 /**
+ * Whether a tab holds a field whose problem is currently shown.
+ */
+function tabInvalid(tab: OutboundTab): boolean {
+  return TAB_FIELDS[tab].some((field) => Boolean(problem(field)))
+}
+
+/**
+ * Reveal the first tab holding a problem after a rejected save or test.
+ */
+function showFirstProblem(): void {
+  const tab = (Object.keys(TAB_FIELDS) as OutboundTab[]).find((candidate) => TAB_FIELDS[candidate].some((field) => problems.value[field]))
+  if (tab) activeTab.value = tab
+}
+
+/**
  * Move the port along with the security mode while it still has the previous mode's default.
  */
-function changeSecurity(value: unknown): void {
-  const next = (value === 'none' || value === 'tls' ? value : 'starttls') as OutboundSecurity
+function changeSecurity(next: OutboundSecurity): void {
   form.value.port = portAfterSecurityChange(form.value.port, form.value.security, next)
   form.value.security = next
 }
@@ -89,6 +120,7 @@ function changeSecurity(value: unknown): void {
  */
 async function test(): Promise<void> {
   submitted.value = true
+  if (!valid.value) showFirstProblem()
   if (!valid.value || busy.value) return
   testing.value = true
   testError.value = ''
@@ -107,6 +139,7 @@ async function test(): Promise<void> {
  */
 async function save(): Promise<void> {
   submitted.value = true
+  if (!valid.value) showFirstProblem()
   if (!valid.value || busy.value) return
   saving.value = true
   saveError.value = ''
@@ -134,7 +167,7 @@ watch(open, (isOpen) => {
     return
   }
   form.value = props.outbound ? outboundFormFrom(props.outbound) : emptyOutboundForm()
-  advancedOpen.value = hasAdvancedSettings(form.value)
+  activeTab.value = 'connection'
   submitted.value = false
   saveError.value = ''
   testError.value = ''
@@ -156,118 +189,144 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
     size="lg"
   >
     <form class="contents" novalidate @submit.prevent="save">
-      <DialogBody class="flex flex-col gap-5">
-        <FieldGroup>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <Field :data-invalid="Boolean(problem('name'))" :data-disabled="busy">
-              <FieldLabel for="outbound-name">{{ t('outbound.form.name') }}</FieldLabel>
-              <Input id="outbound-name" v-model="form.name" :placeholder="t('outbound.form.namePlaceholder')" maxlength="100" autocomplete="off" :aria-invalid="Boolean(problem('name'))" :disabled="busy" />
-              <FieldError v-if="problem('name')">{{ problem('name') }}</FieldError>
-            </Field>
-            <Field orientation="horizontal" class="self-end" :data-disabled="busy">
-              <Switch id="outbound-enabled" v-model="form.enabled" :disabled="busy" />
-              <FieldContent>
-                <FieldLabel for="outbound-enabled">{{ t('outbound.form.enabled') }}</FieldLabel>
-                <FieldDescription>{{ t('outbound.form.enabledDescription') }}</FieldDescription>
-              </FieldContent>
-            </Field>
-          </div>
-          <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem]">
-            <Field :data-invalid="Boolean(problem('host'))" :data-disabled="busy">
-              <FieldLabel for="outbound-host">{{ t('outbound.form.host') }}</FieldLabel>
-              <Input id="outbound-host" v-model="form.host" class="font-mono" placeholder="smtp.example.com" autocomplete="off" spellcheck="false" :aria-invalid="Boolean(problem('host'))" :disabled="busy" />
-              <FieldError v-if="problem('host')">{{ problem('host') }}</FieldError>
-            </Field>
-            <Field :data-invalid="Boolean(problem('port'))" :data-disabled="busy">
-              <FieldLabel for="outbound-port">{{ t('outbound.form.port') }}</FieldLabel>
-              <Input id="outbound-port" v-model="form.port" class="font-mono" inputmode="numeric" autocomplete="off" :aria-invalid="Boolean(problem('port'))" :disabled="busy" />
-              <FieldError v-if="problem('port')">{{ problem('port') }}</FieldError>
-            </Field>
-          </div>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <Field :data-disabled="busy">
-              <FieldLabel for="outbound-security">{{ t('outbound.form.security') }}</FieldLabel>
-              <NativeSelect id="outbound-security" :model-value="form.security" :disabled="busy" @update:model-value="changeSecurity">
-                <NativeSelectOption value="starttls">{{ t('outbound.security.starttls') }}</NativeSelectOption>
-                <NativeSelectOption value="tls">{{ t('outbound.security.tls') }}</NativeSelectOption>
-                <NativeSelectOption value="none">{{ t('outbound.security.none') }}</NativeSelectOption>
-              </NativeSelect>
-            </Field>
-            <Field :data-disabled="busy">
-              <FieldLabel for="outbound-authentication">{{ t('outbound.form.authentication') }}</FieldLabel>
-              <NativeSelect id="outbound-authentication" v-model="form.authenticationType" :disabled="busy">
-                <NativeSelectOption value="plain">PLAIN</NativeSelectOption>
-                <NativeSelectOption value="login">LOGIN</NativeSelectOption>
-                <NativeSelectOption value="none">{{ t('outbound.authentication.none') }}</NativeSelectOption>
-              </NativeSelect>
-            </Field>
-          </div>
-          <div v-if="form.authenticationType !== 'none'" class="grid gap-4 sm:grid-cols-2">
-            <Field :data-invalid="Boolean(problem('username'))" :data-disabled="busy">
-              <FieldLabel for="outbound-username">{{ t('outbound.form.username') }}</FieldLabel>
-              <Input id="outbound-username" v-model="form.username" class="font-mono" autocomplete="off" spellcheck="false" :aria-invalid="Boolean(problem('username'))" :disabled="busy" />
-              <FieldError v-if="problem('username')">{{ problem('username') }}</FieldError>
-            </Field>
-            <Field :data-invalid="Boolean(problem('password'))" :data-disabled="busy">
-              <FieldLabel for="outbound-password">{{ t('outbound.form.password') }}</FieldLabel>
-              <Input
-                id="outbound-password"
-                v-model="form.password"
-                type="password"
-                autocomplete="new-password"
-                :placeholder="passwordConfigured ? t('outbound.form.passwordKeep') : ''"
-                :aria-invalid="Boolean(problem('password'))"
-                :disabled="busy"
-              />
-              <FieldError v-if="problem('password')">{{ problem('password') }}</FieldError>
-            </Field>
-          </div>
-          <Alert v-if="props.policy && !props.policy.credentialsAvailable && form.authenticationType !== 'none'" variant="destructive">
-            <TriangleAlertIcon />
-            <AlertDescription>{{ t('outbound.policy.credentialsUnavailable') }}</AlertDescription>
-          </Alert>
-          <Alert v-if="warnings.plaintextCredentials" variant="warning">
-            <TriangleAlertIcon />
-            <AlertTitle>{{ t('outbound.form.plaintextTitle') }}</AlertTitle>
-            <AlertDescription>{{ t('outbound.form.plaintextDescription') }}</AlertDescription>
-          </Alert>
-        </FieldGroup>
+      <DialogBody class="flex flex-col gap-4">
+        <Tabs v-model="activeTab" variant="border">
+          <TabsList class="shrink-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" :aria-label="t('outbound.form.sections')">
+            <TabsTrigger value="connection">
+              <PlugIcon aria-hidden="true" />{{ t('outbound.form.tab.connection') }}
+              <span v-if="tabInvalid('connection')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+            </TabsTrigger>
+            <TabsTrigger value="authentication">
+              <KeyRoundIcon aria-hidden="true" />{{ t('outbound.form.authentication') }}
+              <span v-if="tabInvalid('authentication')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+            </TabsTrigger>
+            <TabsTrigger value="addresses">
+              <AtSignIcon aria-hidden="true" />{{ t('outbound.form.tab.addresses') }}
+              <span v-if="tabInvalid('addresses')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+            </TabsTrigger>
+            <TabsTrigger value="advanced">
+              <SlidersHorizontalIcon aria-hidden="true" />{{ t('outbound.form.tab.advanced') }}
+              <span v-if="tabInvalid('advanced')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+            </TabsTrigger>
+          </TabsList>
 
-        <Separator />
-
-        <FieldSet>
-          <FieldLegend variant="label">{{ t('outbound.form.allowedRecipients') }}</FieldLegend>
-          <FieldDescription>{{ t('outbound.form.allowedRecipientsDescription') }}</FieldDescription>
-          <Field :data-invalid="Boolean(problem('allowedRecipients'))" :data-disabled="busy">
-            <FieldLabel for="outbound-allowed-recipients" class="sr-only">{{ t('outbound.form.allowedRecipients') }}</FieldLabel>
-            <Textarea
-              id="outbound-allowed-recipients"
-              v-model="form.allowedRecipients"
-              class="min-h-20 font-mono"
-              placeholder="*@example.com&#10;qa@company.test"
-              spellcheck="false"
-              :aria-invalid="Boolean(problem('allowedRecipients'))"
-              :disabled="busy"
-            />
-            <FieldError v-if="problem('allowedRecipients')">{{ problem('allowedRecipients') }}</FieldError>
-          </Field>
-          <Alert v-if="warnings.nobodyAllowed" variant="warning">
-            <TriangleAlertIcon />
-            <AlertTitle>{{ t('outbound.form.nobodyTitle') }}</AlertTitle>
-            <AlertDescription>{{ t('outbound.form.nobodyDescription') }}</AlertDescription>
-          </Alert>
-          <Alert v-else-if="warnings.everyoneAllowed" variant="warning">
-            <TriangleAlertIcon />
-            <AlertDescription>{{ t('outbound.form.everyoneDescription') }}</AlertDescription>
-          </Alert>
-        </FieldSet>
-
-        <Collapsible v-model:open="advancedOpen">
-          <CollapsibleTrigger>
-            {{ t('outbound.form.advanced') }}
-          </CollapsibleTrigger>
-          <CollapsibleContent>
+          <TabsContent value="connection">
             <FieldGroup>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <Field :data-invalid="Boolean(problem('name'))" :data-disabled="busy">
+                  <FieldLabel for="outbound-name">{{ t('outbound.form.name') }}</FieldLabel>
+                  <Input id="outbound-name" v-model="form.name" :placeholder="t('outbound.form.namePlaceholder')" maxlength="100" autocomplete="off" :aria-invalid="Boolean(problem('name'))" :disabled="busy" />
+                  <FieldError v-if="problem('name')">{{ problem('name') }}</FieldError>
+                </Field>
+                <Field orientation="horizontal" class="self-end" :data-disabled="busy">
+                  <Switch id="outbound-enabled" v-model="form.enabled" :disabled="busy" />
+                  <FieldContent>
+                    <FieldLabel for="outbound-enabled">{{ t('outbound.form.enabled') }}</FieldLabel>
+                    <FieldDescription>{{ t('outbound.form.enabledDescription') }}</FieldDescription>
+                  </FieldContent>
+                </Field>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem]">
+                <Field :data-invalid="Boolean(problem('host'))" :data-disabled="busy">
+                  <FieldLabel for="outbound-host">{{ t('outbound.form.host') }}</FieldLabel>
+                  <Input id="outbound-host" v-model="form.host" class="font-mono" placeholder="smtp.example.com" autocomplete="off" spellcheck="false" :aria-invalid="Boolean(problem('host'))" :disabled="busy" />
+                  <FieldError v-if="problem('host')">{{ problem('host') }}</FieldError>
+                </Field>
+                <Field :data-invalid="Boolean(problem('port'))" :data-disabled="busy">
+                  <FieldLabel for="outbound-port">{{ t('outbound.form.port') }}</FieldLabel>
+                  <Input id="outbound-port" v-model="form.port" class="font-mono" inputmode="numeric" autocomplete="off" :aria-invalid="Boolean(problem('port'))" :disabled="busy" />
+                  <FieldError v-if="problem('port')">{{ problem('port') }}</FieldError>
+                </Field>
+              </div>
+              <Field :data-disabled="busy">
+                <FieldLabel for="outbound-security">{{ t('outbound.form.security') }}</FieldLabel>
+                <SelectField id="outbound-security" :model-value="form.security" :options="securityOptions" class="w-full" :disabled="busy" @update:model-value="changeSecurity" />
+              </Field>
+              <Field orientation="horizontal" :data-disabled="busy || form.security === 'none'">
+                <Checkbox
+                  id="outbound-tls-verify"
+                  :model-value="form.tlsVerify"
+                  :disabled="busy || form.security === 'none'"
+                  @update:model-value="form.tlsVerify = $event === true"
+                />
+                <FieldContent>
+                  <FieldLabel for="outbound-tls-verify">{{ t('outbound.form.tlsVerify') }}</FieldLabel>
+                  <FieldDescription>{{ t('outbound.form.tlsVerifyDescription') }}</FieldDescription>
+                </FieldContent>
+              </Field>
+              <Alert v-if="warnings.certificateUnverified" variant="warning">
+                <TriangleAlertIcon />
+                <AlertDescription>{{ t('outbound.form.tlsVerifyOff') }}</AlertDescription>
+              </Alert>
+            </FieldGroup>
+          </TabsContent>
+
+          <TabsContent value="authentication">
+            <FieldGroup>
+              <Field :data-disabled="busy">
+                <FieldLabel for="outbound-authentication">{{ t('outbound.form.authentication') }}</FieldLabel>
+                <SelectField id="outbound-authentication" v-model="form.authenticationType" :options="authenticationOptions" class="w-full" :disabled="busy" />
+              </Field>
+              <div v-if="form.authenticationType !== 'none'" class="grid gap-4 sm:grid-cols-2">
+                <Field :data-invalid="Boolean(problem('username'))" :data-disabled="busy">
+                  <FieldLabel for="outbound-username">{{ t('outbound.form.username') }}</FieldLabel>
+                  <Input id="outbound-username" v-model="form.username" class="font-mono" autocomplete="off" spellcheck="false" :aria-invalid="Boolean(problem('username'))" :disabled="busy" />
+                  <FieldError v-if="problem('username')">{{ problem('username') }}</FieldError>
+                </Field>
+                <Field :data-invalid="Boolean(problem('password'))" :data-disabled="busy">
+                  <FieldLabel for="outbound-password">{{ t('outbound.form.password') }}</FieldLabel>
+                  <Input
+                    id="outbound-password"
+                    v-model="form.password"
+                    type="password"
+                    autocomplete="new-password"
+                    :placeholder="passwordConfigured ? t('outbound.form.passwordKeep') : ''"
+                    :aria-invalid="Boolean(problem('password'))"
+                    :disabled="busy"
+                  />
+                  <FieldError v-if="problem('password')">{{ problem('password') }}</FieldError>
+                </Field>
+              </div>
+              <Alert v-if="props.policy && !props.policy.credentialsAvailable && form.authenticationType !== 'none'" variant="destructive">
+                <TriangleAlertIcon />
+                <AlertDescription>{{ t('outbound.policy.credentialsUnavailable') }}</AlertDescription>
+              </Alert>
+              <Alert v-if="warnings.plaintextCredentials" variant="warning">
+                <TriangleAlertIcon />
+                <AlertTitle>{{ t('outbound.form.plaintextTitle') }}</AlertTitle>
+                <AlertDescription>{{ t('outbound.form.plaintextDescription') }}</AlertDescription>
+              </Alert>
+            </FieldGroup>
+          </TabsContent>
+
+          <TabsContent value="addresses">
+            <FieldGroup>
+              <FieldSet>
+                <FieldLegend variant="label">{{ t('outbound.form.allowedRecipients') }}</FieldLegend>
+                <FieldDescription>{{ t('outbound.form.allowedRecipientsDescription') }}</FieldDescription>
+                <Field :data-invalid="Boolean(problem('allowedRecipients'))" :data-disabled="busy">
+                  <FieldLabel for="outbound-allowed-recipients" class="sr-only">{{ t('outbound.form.allowedRecipients') }}</FieldLabel>
+                  <Textarea
+                    id="outbound-allowed-recipients"
+                    v-model="form.allowedRecipients"
+                    class="min-h-20 font-mono"
+                    placeholder="*@example.com&#10;qa@company.test"
+                    spellcheck="false"
+                    :aria-invalid="Boolean(problem('allowedRecipients'))"
+                    :disabled="busy"
+                  />
+                  <FieldError v-if="problem('allowedRecipients')">{{ problem('allowedRecipients') }}</FieldError>
+                </Field>
+                <Alert v-if="warnings.nobodyAllowed" variant="warning">
+                  <TriangleAlertIcon />
+                  <AlertTitle>{{ t('outbound.form.nobodyTitle') }}</AlertTitle>
+                  <AlertDescription>{{ t('outbound.form.nobodyDescription') }}</AlertDescription>
+                </Alert>
+                <Alert v-else-if="warnings.everyoneAllowed" variant="warning">
+                  <TriangleAlertIcon />
+                  <AlertDescription>{{ t('outbound.form.everyoneDescription') }}</AlertDescription>
+                </Alert>
+              </FieldSet>
               <div class="grid gap-4 sm:grid-cols-2">
                 <Field :data-invalid="Boolean(problem('overrideFrom'))" :data-disabled="busy">
                   <FieldLabel for="outbound-override-from">{{ t('outbound.form.overrideFrom') }}</FieldLabel>
@@ -282,6 +341,11 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
                   <FieldError v-if="problem('envelopeFrom')">{{ problem('envelopeFrom') }}</FieldError>
                 </Field>
               </div>
+            </FieldGroup>
+          </TabsContent>
+
+          <TabsContent value="advanced">
+            <FieldGroup>
               <div class="grid gap-4 sm:grid-cols-3">
                 <Field :data-invalid="Boolean(problem('connectTimeout'))" :data-disabled="busy">
                   <FieldLabel for="outbound-connect-timeout">{{ t('outbound.form.connectTimeout') }}</FieldLabel>
@@ -305,25 +369,9 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
                 <FieldDescription>{{ t('outbound.form.heloNameDescription') }}</FieldDescription>
                 <FieldError v-if="problem('heloName')">{{ problem('heloName') }}</FieldError>
               </Field>
-              <Field orientation="horizontal" :data-disabled="busy || form.security === 'none'">
-                <Checkbox
-                  id="outbound-tls-verify"
-                  :model-value="form.tlsVerify"
-                  :disabled="busy || form.security === 'none'"
-                  @update:model-value="form.tlsVerify = $event === true"
-                />
-                <FieldContent>
-                  <FieldLabel for="outbound-tls-verify">{{ t('outbound.form.tlsVerify') }}</FieldLabel>
-                  <FieldDescription>{{ t('outbound.form.tlsVerifyDescription') }}</FieldDescription>
-                </FieldContent>
-              </Field>
-              <Alert v-if="warnings.certificateUnverified" variant="warning">
-                <TriangleAlertIcon />
-                <AlertDescription>{{ t('outbound.form.tlsVerifyOff') }}</AlertDescription>
-              </Alert>
             </FieldGroup>
-          </CollapsibleContent>
-        </Collapsible>
+          </TabsContent>
+        </Tabs>
 
         <OutboundTestResult v-if="testResult" :result="testResult" />
         <Alert v-if="testError" variant="destructive" role="alert"><AlertDescription>{{ testError }}</AlertDescription></Alert>

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { SmtpOutbound } from '@/api/contracts'
 import {
   emptyOutboundForm,
-  hasAdvancedSettings,
   outboundFormFrom,
   outboundFormProblems,
   outboundFormWarnings,
@@ -24,8 +23,6 @@ describe('SMTP Outbound form', () => {
   it('copies a stored outbound without its password', () => {
     const form = outboundFormFrom(stored)
     expect(form).toMatchObject({ password: '', port: '2525', smtpTimeout: '45', connectTimeout: '', allowedRecipients: '*@example.com\nqa@company.test' })
-    expect(hasAdvancedSettings(form)).toBe(true)
-    expect(hasAdvancedSettings(emptyOutboundForm())).toBe(false)
   })
 
   /**
