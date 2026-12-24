@@ -9,7 +9,6 @@ export { default as ItemFooter } from './ItemFooter.vue'
 export { default as ItemGroup } from './ItemGroup.vue'
 export { default as ItemHeader } from './ItemHeader.vue'
 export { default as ItemMedia } from './ItemMedia.vue'
-export { default as ItemSeparator } from './ItemSeparator.vue'
 export { default as ItemTitle } from './ItemTitle.vue'
 
 export const itemVariants = cva(
