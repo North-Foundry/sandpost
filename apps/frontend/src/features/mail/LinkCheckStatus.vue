@@ -6,7 +6,7 @@ import type { LinkCheckReport, LinkOutcome } from '@/api/contracts'
 import { cn } from '@/lib/utils'
 import { formatFullDate } from '@/utils/format'
 import { Button } from '@/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Popover, PopoverContent, PopoverTrigger } from '@north-foundry/ui/popover'
 import { Spinner } from '@/components/ui/spinner'
 import {
   OUTCOMES_BY_CONCERN,

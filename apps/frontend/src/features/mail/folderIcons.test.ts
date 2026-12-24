@@ -138,7 +138,7 @@ vi.mock('@/components/ui/input', () => ({
   }),
 }))
 
-vi.mock('@/components/ui/popover', () => ({
+vi.mock('@north-foundry/ui/popover', () => ({
   Popover: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }),
   PopoverContent: defineComponent({ setup: (_, { slots }) => () => h('section', slots.default?.()) }),
   PopoverTrigger: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }),
