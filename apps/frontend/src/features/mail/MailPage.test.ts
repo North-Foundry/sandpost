@@ -80,7 +80,7 @@ const { passthrough } = vi.hoisted(() => ({
 }));
 vi.mock('@north-foundry/ui/alert', () => ({ Alert: passthrough('div'), AlertDescription: passthrough('div') }));
 vi.mock('@north-foundry/ui/button', () => ({ Button: passthrough('button') }));
-vi.mock('@north-foundry/ui/dialog', () => ({ DialogFooter: passthrough('div') }));
+vi.mock('@north-foundry/ui/dialog', () => ({ DialogBody: passthrough('div'), DialogFooter: passthrough('div') }));
 vi.mock('@north-foundry/ui/spinner', () => ({ Spinner: passthrough('span') }));
 vi.mock('@/components/BusyDialog.vue', () => ({
   default: defineComponent({

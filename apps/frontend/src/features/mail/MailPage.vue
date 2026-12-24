@@ -7,7 +7,7 @@ import { useSandpostClient } from '@/runtime/client';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription } from '@north-foundry/ui/alert';
 import { Button } from '@north-foundry/ui/button';
-import { DialogFooter } from '@north-foundry/ui/dialog';
+import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog';
 import { Spinner } from '@north-foundry/ui/spinner';
 import BusyDialog from '@/components/BusyDialog.vue';
 import MessageList from '@/features/mail/MessageList.vue';
@@ -711,11 +711,13 @@ onBeforeUnmount(() => {
     />
 
     <BusyDialog v-model:open="deleteOpen" :title="deleteTitle" :description="deleteDescription" :busy="deleting">
-      <ul class="flex flex-col gap-1 rounded-lg border bg-muted/40 px-3 py-2">
-        <li v-for="(subject, index) in deleteSubjects" :key="index" :class="deleteIds.length === 1 ? 'break-words' : 'truncate'">{{ subject }}</li>
-        <li v-if="deleteIds.length > DELETE_SUBJECT_PREVIEW" class="text-muted-foreground">{{ t('mail.delete.andMore', { count: deleteIds.length - DELETE_SUBJECT_PREVIEW }) }}</li>
-      </ul>
-      <Alert v-if="deleteError" variant="destructive" role="alert"><AlertDescription>{{ deleteError }}</AlertDescription></Alert>
+      <DialogBody class="flex flex-col gap-4">
+        <ul class="flex flex-col gap-1 rounded-lg border bg-muted/40 px-3 py-2">
+          <li v-for="(subject, index) in deleteSubjects" :key="index" :class="deleteIds.length === 1 ? 'break-words' : 'truncate'">{{ subject }}</li>
+          <li v-if="deleteIds.length > DELETE_SUBJECT_PREVIEW" class="text-muted-foreground">{{ t('mail.delete.andMore', { count: deleteIds.length - DELETE_SUBJECT_PREVIEW }) }}</li>
+        </ul>
+        <Alert v-if="deleteError" variant="destructive" role="alert"><AlertDescription>{{ deleteError }}</AlertDescription></Alert>
+      </DialogBody>
       <DialogFooter>
         <Button variant="outline" :disabled="deleting" @click="deleteOpen = false">{{ t('mail.common.cancel') }}</Button>
         <Button variant="destructive" :disabled="deleting" @click="deleteMessages">

@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { FlagIcon, MessageCircleReplyIcon, PencilIcon } from '@lucide/vue'
 import type { MessageFlags, MessageFlagOperation } from '@/api/contracts'
 import { Button } from '@north-foundry/ui/button'
-import { DialogFooter } from '@north-foundry/ui/dialog'
+import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Textarea } from '@north-foundry/ui/textarea'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@north-foundry/ui/dropdown-menu'
@@ -76,13 +76,15 @@ function saveKeywords(): void {
   </DropdownMenu>
 
   <BusyDialog v-model:open="editingKeywords" :title="t('mail.flags.editKeywords')" :description="t('mail.flags.description')" :busy="props.disabled">
-    <FieldGroup>
-      <Field :data-disabled="props.disabled">
-        <FieldLabel for="message-keywords">{{ t('mail.flags.keywords') }}</FieldLabel>
-        <Textarea id="message-keywords" v-model="keywords" rows="3" :disabled="props.disabled" aria-describedby="message-keywords-hint" />
-        <FieldDescription id="message-keywords-hint">{{ keywordLabel }}</FieldDescription>
-      </Field>
-    </FieldGroup>
+    <DialogBody class="flex flex-col gap-4">
+      <FieldGroup>
+        <Field :data-disabled="props.disabled">
+          <FieldLabel for="message-keywords">{{ t('mail.flags.keywords') }}</FieldLabel>
+          <Textarea id="message-keywords" v-model="keywords" rows="3" :disabled="props.disabled" aria-describedby="message-keywords-hint" />
+          <FieldDescription id="message-keywords-hint">{{ keywordLabel }}</FieldDescription>
+        </Field>
+      </FieldGroup>
+    </DialogBody>
     <DialogFooter>
       <Button variant="outline" :disabled="props.disabled" @click="editingKeywords = false">{{ t('mail.common.cancel') }}</Button>
       <Button :disabled="props.disabled" @click="saveKeywords">{{ t('mail.flags.saveKeywords') }}</Button>

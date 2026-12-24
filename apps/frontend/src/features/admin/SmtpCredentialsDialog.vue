@@ -7,7 +7,7 @@ import { credentialProtection } from '@/features/admin/encryption'
 import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@north-foundry/ui/dialog'
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@north-foundry/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { connectionAddress } from './listenAddress'
@@ -86,7 +86,6 @@ watch(() => props.credentials, () => {
 <template>
   <Dialog :open="Boolean(credentials)" @update:open="!$event && close()">
     <DialogContent
-      class="max-h-[calc(100dvh-2rem)] overflow-y-auto"
       :close-label="t('common.close')"
       :show-close-button="acknowledged"
       @escape-key-down="!acknowledged && $event.preventDefault()"
@@ -98,47 +97,49 @@ watch(() => props.credentials, () => {
         <DialogDescription>{{ t('admin.smtp.connectionDetails', { name: credentials?.access.name }) }}</DialogDescription>
       </DialogHeader>
 
-      <Alert variant="warning">
-        <TriangleAlertIcon />
-        <AlertTitle>{{ t('admin.smtp.savePasswordNow') }}</AlertTitle>
-        <AlertDescription>{{ t('admin.smtp.passwordShownOnce') }}</AlertDescription>
-      </Alert>
-      <Alert v-if="regenerated" variant="destructive">
-          <AlertTitle>{{ t('admin.smtp.previousPasswordInvalid') }}</AlertTitle>
-          <AlertDescription>{{ t('admin.smtp.updateApplications') }}</AlertDescription>
-      </Alert>
+      <DialogBody class="flex flex-col gap-4">
+        <Alert variant="warning">
+          <TriangleAlertIcon />
+          <AlertTitle>{{ t('admin.smtp.savePasswordNow') }}</AlertTitle>
+          <AlertDescription>{{ t('admin.smtp.passwordShownOnce') }}</AlertDescription>
+        </Alert>
+        <Alert v-if="regenerated" variant="destructive">
+            <AlertTitle>{{ t('admin.smtp.previousPasswordInvalid') }}</AlertTitle>
+            <AlertDescription>{{ t('admin.smtp.updateApplications') }}</AlertDescription>
+        </Alert>
 
-      <FieldGroup class="gap-3">
-        <Field v-for="field in fields" :key="field.target">
-          <FieldLabel :for="`smtp-credential-${field.target}`">{{ field.label }}</FieldLabel>
-          <InputGroup>
-            <InputGroupInput
-              :id="`smtp-credential-${field.target}`"
-              :model-value="field.value"
-              readonly
-              class="font-mono"
-              autocomplete="off"
-              spellcheck="false"
-              @focus="($event.target as HTMLInputElement).select()"
-            />
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton size="icon-xs" :aria-label="t('admin.smtp.copyField', { field: field.label })" @click="copy(field.target)">
-                <CheckIcon v-if="copied === field.target" class="text-success" />
-                <CopyIcon v-else />
-              </InputGroupButton>
-            </InputGroupAddon>
-          </InputGroup>
-        </Field>
-        <FieldDescription>{{ authenticationNote }}</FieldDescription>
-        <FieldError v-if="copyError" role="alert">{{ copyError }}</FieldError>
-      </FieldGroup>
+        <FieldGroup class="gap-3">
+          <Field v-for="field in fields" :key="field.target">
+            <FieldLabel :for="`smtp-credential-${field.target}`">{{ field.label }}</FieldLabel>
+            <InputGroup>
+              <InputGroupInput
+                :id="`smtp-credential-${field.target}`"
+                :model-value="field.value"
+                readonly
+                class="font-mono"
+                autocomplete="off"
+                spellcheck="false"
+                @focus="($event.target as HTMLInputElement).select()"
+              />
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton size="icon-xs" :aria-label="t('admin.smtp.copyField', { field: field.label })" @click="copy(field.target)">
+                  <CheckIcon v-if="copied === field.target" class="text-success" />
+                  <CopyIcon v-else />
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+          </Field>
+          <FieldDescription>{{ authenticationNote }}</FieldDescription>
+          <FieldError v-if="copyError" role="alert">{{ copyError }}</FieldError>
+        </FieldGroup>
+      </DialogBody>
 
-      <Field orientation="horizontal">
+      <Field orientation="horizontal" class="mt-2">
         <Checkbox id="smtp-credentials-saved" v-model="acknowledged" />
         <FieldLabel for="smtp-credentials-saved" class="font-normal">{{ t('admin.smtp.savedCredentials') }}</FieldLabel>
       </Field>
 
-      <DialogFooter class="sm:justify-between">
+      <DialogFooter>
         <Button variant="outline" type="button" @click="copy('all')">
           <CheckIcon v-if="copied === 'all'" data-icon="inline-start" class="text-success" />
           <CopyIcon v-else data-icon="inline-start" />

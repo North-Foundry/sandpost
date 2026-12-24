@@ -5,7 +5,7 @@ import type { SavedView } from '@/api/contracts'
 import { describeError } from '@/utils/errors'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { DialogFooter } from '@north-foundry/ui/dialog'
+import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -79,39 +79,41 @@ watch(open, (isOpen) => {
     :description="addressInbox ? t('mail.address.editDescription') : t('mail.smart.description')"
     :busy="saving"
   >
-    <form class="flex flex-col gap-4" @submit.prevent="save">
-      <FieldGroup class="gap-4">
-        <Field :data-disabled="saving">
-          <FieldLabel for="smart-folder-name">{{ t('mail.common.name') }}</FieldLabel>
-          <Input id="smart-folder-name" v-model="name" :placeholder="t('mail.smart.namePlaceholder')" required maxlength="100" :disabled="saving" />
-        </Field>
-        <Field :data-disabled="saving">
-          <FieldLabel for="smart-folder-icon">{{ t('mail.icon.label') }}</FieldLabel>
-          <FolderIconPicker id="smart-folder-icon" v-model="icon" :default-icon="folderIcon(null, addressInbox ? 'address' : 'smart')" :disabled="saving" />
-        </Field>
-        <Field v-if="addressInbox">
-          <FieldLabel for="saved-inbox-address">{{ t('mail.address.address') }}</FieldLabel>
-          <Input id="saved-inbox-address" :model-value="props.address ?? ''" readonly />
-        </Field>
-        <Field v-else :data-disabled="saving" :data-invalid="filterValid === false">
-          <FieldLabel for="smart-folder-query">{{ t('mail.smart.query') }}</FieldLabel>
-          <QueryEditor
-            id="smart-folder-query"
-            v-model="filter"
-            v-model:valid="filterValid"
-            :disabled="saving"
-            :empty-hint="t('mail.smart.emptyQuery')"
-          />
-        </Field>
-        <Field v-if="canShare && !addressInbox" orientation="horizontal" :data-disabled="saving">
-          <Checkbox id="smart-folder-shared" v-model="shared" :disabled="saving" />
-          <FieldContent>
-            <FieldLabel for="smart-folder-shared">{{ t('mail.smart.share') }}</FieldLabel>
-            <FieldDescription>{{ t('mail.smart.shareDescription') }}</FieldDescription>
-          </FieldContent>
-        </Field>
-        <FieldError v-if="error" role="alert">{{ error }}</FieldError>
-      </FieldGroup>
+    <form class="contents" @submit.prevent="save">
+      <DialogBody class="flex flex-col gap-4">
+        <FieldGroup class="gap-4">
+          <Field :data-disabled="saving">
+            <FieldLabel for="smart-folder-name">{{ t('mail.common.name') }}</FieldLabel>
+            <Input id="smart-folder-name" v-model="name" :placeholder="t('mail.smart.namePlaceholder')" required maxlength="100" :disabled="saving" />
+          </Field>
+          <Field :data-disabled="saving">
+            <FieldLabel for="smart-folder-icon">{{ t('mail.icon.label') }}</FieldLabel>
+            <FolderIconPicker id="smart-folder-icon" v-model="icon" :default-icon="folderIcon(null, addressInbox ? 'address' : 'smart')" :disabled="saving" />
+          </Field>
+          <Field v-if="addressInbox">
+            <FieldLabel for="saved-inbox-address">{{ t('mail.address.address') }}</FieldLabel>
+            <Input id="saved-inbox-address" :model-value="props.address ?? ''" readonly />
+          </Field>
+          <Field v-else :data-disabled="saving" :data-invalid="filterValid === false">
+            <FieldLabel for="smart-folder-query">{{ t('mail.smart.query') }}</FieldLabel>
+            <QueryEditor
+              id="smart-folder-query"
+              v-model="filter"
+              v-model:valid="filterValid"
+              :disabled="saving"
+              :empty-hint="t('mail.smart.emptyQuery')"
+            />
+          </Field>
+          <Field v-if="canShare && !addressInbox" orientation="horizontal" :data-disabled="saving">
+            <Checkbox id="smart-folder-shared" v-model="shared" :disabled="saving" />
+            <FieldContent>
+              <FieldLabel for="smart-folder-shared">{{ t('mail.smart.share') }}</FieldLabel>
+              <FieldDescription>{{ t('mail.smart.shareDescription') }}</FieldDescription>
+            </FieldContent>
+          </Field>
+          <FieldError v-if="error" role="alert">{{ error }}</FieldError>
+        </FieldGroup>
+      </DialogBody>
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('mail.common.cancel') }}</Button>
         <Button type="submit" :disabled="saving || !name.trim() || (!addressInbox && filterValid !== true)">

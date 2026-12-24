@@ -7,7 +7,7 @@ import { describeError } from '@/utils/errors'
 import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { DialogFooter } from '@north-foundry/ui/dialog'
+import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -88,40 +88,42 @@ watch(open, (isOpen) => {
     :busy="saving"
     size="lg"
   >
-    <form class="flex flex-col gap-4" @submit.prevent="save">
-      <FieldGroup class="gap-4">
-        <div class="grid gap-4 sm:grid-cols-2">
+    <form class="contents" @submit.prevent="save">
+      <DialogBody class="flex flex-col gap-4">
+        <FieldGroup class="gap-4">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <Field :data-disabled="saving">
+              <FieldLabel for="persona-name">{{ t('personas.field.name') }}</FieldLabel>
+              <Input id="persona-name" v-model="name" :placeholder="t('personas.field.namePlaceholder')" required maxlength="100" autocomplete="off" :disabled="saving" />
+            </Field>
+            <Field :data-disabled="saving">
+              <FieldLabel for="persona-address">{{ t('personas.field.address') }}</FieldLabel>
+              <Input id="persona-address" v-model="address" type="email" :placeholder="t('personas.field.addressPlaceholder')" required maxlength="254" autocomplete="off" spellcheck="false" class="font-mono" :disabled="saving" aria-describedby="persona-address-hint" />
+            </Field>
+          </div>
+          <FieldDescription id="persona-address-hint" class="-mt-2">{{ t('personas.field.addressHint') }}</FieldDescription>
           <Field :data-disabled="saving">
-            <FieldLabel for="persona-name">{{ t('personas.field.name') }}</FieldLabel>
-            <Input id="persona-name" v-model="name" :placeholder="t('personas.field.namePlaceholder')" required maxlength="100" autocomplete="off" :disabled="saving" />
+            <FieldLabel for="persona-icon">{{ t('mail.icon.label') }}</FieldLabel>
+            <FolderIconPicker id="persona-icon" v-model="icon" :default-icon="folderIcon(null, 'persona')" :disabled="saving" />
           </Field>
-          <Field :data-disabled="saving">
-            <FieldLabel for="persona-address">{{ t('personas.field.address') }}</FieldLabel>
-            <Input id="persona-address" v-model="address" type="email" :placeholder="t('personas.field.addressPlaceholder')" required maxlength="254" autocomplete="off" spellcheck="false" class="font-mono" :disabled="saving" aria-describedby="persona-address-hint" />
+          <Alert v-if="accessNotice">
+            <InfoIcon />
+            <AlertDescription>{{ accessNotice }}</AlertDescription>
+          </Alert>
+          <Field :data-disabled="saving" :data-invalid="scriptValid === false">
+            <FieldLabel for="persona-script">{{ t('personas.field.script') }}</FieldLabel>
+            <PersonaScriptEditor id="persona-script" v-model="script" v-model:valid="scriptValid" :disabled="saving" />
           </Field>
-        </div>
-        <FieldDescription id="persona-address-hint" class="-mt-2">{{ t('personas.field.addressHint') }}</FieldDescription>
-        <Field :data-disabled="saving">
-          <FieldLabel for="persona-icon">{{ t('mail.icon.label') }}</FieldLabel>
-          <FolderIconPicker id="persona-icon" v-model="icon" :default-icon="folderIcon(null, 'persona')" :disabled="saving" />
-        </Field>
-        <Alert v-if="accessNotice">
-          <InfoIcon />
-          <AlertDescription>{{ accessNotice }}</AlertDescription>
-        </Alert>
-        <Field :data-disabled="saving" :data-invalid="scriptValid === false">
-          <FieldLabel for="persona-script">{{ t('personas.field.script') }}</FieldLabel>
-          <PersonaScriptEditor id="persona-script" v-model="script" v-model:valid="scriptValid" :disabled="saving" />
-        </Field>
-        <Field orientation="horizontal" :data-disabled="saving">
-          <Checkbox id="persona-enabled" v-model="enabled" :disabled="saving" />
-          <FieldContent>
-            <FieldLabel for="persona-enabled">{{ t('personas.field.enabled') }}</FieldLabel>
-            <FieldDescription>{{ t('personas.field.enabledHint') }}</FieldDescription>
-          </FieldContent>
-        </Field>
-        <FieldError v-if="error" role="alert">{{ error }}</FieldError>
-      </FieldGroup>
+          <Field orientation="horizontal" :data-disabled="saving">
+            <Checkbox id="persona-enabled" v-model="enabled" :disabled="saving" />
+            <FieldContent>
+              <FieldLabel for="persona-enabled">{{ t('personas.field.enabled') }}</FieldLabel>
+              <FieldDescription>{{ t('personas.field.enabledHint') }}</FieldDescription>
+            </FieldContent>
+          </Field>
+          <FieldError v-if="error" role="alert">{{ error }}</FieldError>
+        </FieldGroup>
+      </DialogBody>
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('common.cancel') }}</Button>
         <Button type="submit" :disabled="saving || !name.trim() || !address.trim() || scriptValid !== true">

@@ -10,7 +10,6 @@ const open = defineModel<boolean>('open', { required: true })
 <template>
   <Dialog :open="open" @update:open="!busy && (open = $event)">
     <DialogContent
-      class="max-h-[calc(100dvh-2rem)] overflow-y-auto"
       :size="size"
       :close-label="t('common.close')"
       :show-close-button="!busy"

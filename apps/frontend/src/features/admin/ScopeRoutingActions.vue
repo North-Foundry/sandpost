@@ -9,7 +9,7 @@ import { describeError } from '@/utils/errors'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DialogFooter } from '@north-foundry/ui/dialog'
+import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@north-foundry/ui/skeleton'
@@ -248,46 +248,48 @@ watch(() => props.scopeId, () => {
       :busy="saving"
       @update:open="!$event && (editor = null)"
     >
-      <form v-if="editor" class="flex flex-col gap-4" novalidate @submit.prevent="save">
-        <FieldGroup class="gap-4">
-          <Field :data-disabled="saving">
-            <FieldLabel for="routing-action-type">{{ t('outbound.routing.type') }}</FieldLabel>
-            <NativeSelect id="routing-action-type" v-model="editor.actionType" class="w-full" :disabled="saving">
-              <NativeSelectOption value="relay">{{ t('outbound.action.relay') }}</NativeSelectOption>
-              <NativeSelectOption value="forward">{{ t('outbound.action.forward') }}</NativeSelectOption>
-            </NativeSelect>
-          </Field>
-          <Field :data-disabled="saving">
-            <FieldLabel for="routing-action-outbound">{{ t('outbound.routing.outbound') }}</FieldLabel>
-            <NativeSelect id="routing-action-outbound" v-model="editor.smtpOutboundId" class="w-full" :disabled="saving">
-              <NativeSelectOption v-for="outbound in outbounds" :key="outbound.id" :value="outbound.id">
-                {{ outbound.enabled ? outbound.name : t('outbound.routing.disabledOption', { name: outbound.name }) }}
-              </NativeSelectOption>
-            </NativeSelect>
-            <FieldDescription v-if="editorOutbound && allowlistCoverage(editorOutbound.allowedRecipients) === 'nobody'" class="text-xs text-warning">{{ t('outbound.routing.outboundDeliversNobody') }}</FieldDescription>
-          </Field>
-          <Field v-if="editor.actionType === 'forward'" :data-invalid="Boolean(recipientProblem)" :data-disabled="saving">
-            <FieldLabel for="routing-action-recipients">{{ t('outbound.routing.recipients') }}</FieldLabel>
-            <Textarea
-              id="routing-action-recipients"
-              v-model="editor.recipients"
-              class="min-h-16 font-mono"
-              placeholder="qa@example.com"
-              spellcheck="false"
-              :aria-invalid="Boolean(recipientProblem)"
-              :disabled="saving"
-            />
-            <FieldDescription class="text-xs">{{ t('outbound.routing.recipientsDescription') }}</FieldDescription>
-            <FieldError v-if="recipientProblem">{{ recipientProblem }}</FieldError>
-          </Field>
-          <Field orientation="horizontal" :data-disabled="saving">
-            <Switch id="routing-action-enabled" v-model="editor.enabled" :disabled="saving" />
-            <FieldContent>
-              <FieldLabel for="routing-action-enabled" class="font-normal">{{ t('outbound.form.enabled') }}</FieldLabel>
-            </FieldContent>
-          </Field>
-        </FieldGroup>
-        <Alert v-if="saveError" variant="destructive" role="alert"><AlertDescription>{{ saveError }}</AlertDescription></Alert>
+      <form v-if="editor" class="contents" novalidate @submit.prevent="save">
+        <DialogBody class="flex flex-col gap-4">
+          <FieldGroup class="gap-4">
+            <Field :data-disabled="saving">
+              <FieldLabel for="routing-action-type">{{ t('outbound.routing.type') }}</FieldLabel>
+              <NativeSelect id="routing-action-type" v-model="editor.actionType" class="w-full" :disabled="saving">
+                <NativeSelectOption value="relay">{{ t('outbound.action.relay') }}</NativeSelectOption>
+                <NativeSelectOption value="forward">{{ t('outbound.action.forward') }}</NativeSelectOption>
+              </NativeSelect>
+            </Field>
+            <Field :data-disabled="saving">
+              <FieldLabel for="routing-action-outbound">{{ t('outbound.routing.outbound') }}</FieldLabel>
+              <NativeSelect id="routing-action-outbound" v-model="editor.smtpOutboundId" class="w-full" :disabled="saving">
+                <NativeSelectOption v-for="outbound in outbounds" :key="outbound.id" :value="outbound.id">
+                  {{ outbound.enabled ? outbound.name : t('outbound.routing.disabledOption', { name: outbound.name }) }}
+                </NativeSelectOption>
+              </NativeSelect>
+              <FieldDescription v-if="editorOutbound && allowlistCoverage(editorOutbound.allowedRecipients) === 'nobody'" class="text-xs text-warning">{{ t('outbound.routing.outboundDeliversNobody') }}</FieldDescription>
+            </Field>
+            <Field v-if="editor.actionType === 'forward'" :data-invalid="Boolean(recipientProblem)" :data-disabled="saving">
+              <FieldLabel for="routing-action-recipients">{{ t('outbound.routing.recipients') }}</FieldLabel>
+              <Textarea
+                id="routing-action-recipients"
+                v-model="editor.recipients"
+                class="min-h-16 font-mono"
+                placeholder="qa@example.com"
+                spellcheck="false"
+                :aria-invalid="Boolean(recipientProblem)"
+                :disabled="saving"
+              />
+              <FieldDescription class="text-xs">{{ t('outbound.routing.recipientsDescription') }}</FieldDescription>
+              <FieldError v-if="recipientProblem">{{ recipientProblem }}</FieldError>
+            </Field>
+            <Field orientation="horizontal" :data-disabled="saving">
+              <Switch id="routing-action-enabled" v-model="editor.enabled" :disabled="saving" />
+              <FieldContent>
+                <FieldLabel for="routing-action-enabled" class="font-normal">{{ t('outbound.form.enabled') }}</FieldLabel>
+              </FieldContent>
+            </Field>
+          </FieldGroup>
+          <Alert v-if="saveError" variant="destructive" role="alert"><AlertDescription>{{ saveError }}</AlertDescription></Alert>
+        </DialogBody>
         <DialogFooter>
           <Button variant="outline" type="button" :disabled="saving" @click="editor = null">{{ t('outbound.common.cancel') }}</Button>
           <Button type="submit" :disabled="saving || !editorOutbound || (submitted && !editorValid)">

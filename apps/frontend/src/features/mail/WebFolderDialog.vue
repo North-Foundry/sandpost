@@ -4,7 +4,7 @@ import { ref, watch } from 'vue'
 import type { WebFolder, WebFolderInput } from '@/api/contracts'
 import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
-import { DialogFooter } from '@north-foundry/ui/dialog'
+import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -55,18 +55,20 @@ watch(open, (isOpen) => {
     :description="t('mail.folder.description')"
     :busy="saving"
   >
-    <form class="flex flex-col gap-4" @submit.prevent="save">
-      <FieldGroup class="gap-4">
-        <Field :data-disabled="saving">
-          <FieldLabel for="web-folder-name">{{ t('mail.common.name') }}</FieldLabel>
-          <Input id="web-folder-name" v-model="name" :placeholder="t('mail.folder.namePlaceholder')" required maxlength="100" :disabled="saving" />
-        </Field>
-        <Field :data-disabled="saving">
-          <FieldLabel for="web-folder-icon">{{ t('mail.icon.label') }}</FieldLabel>
-          <FolderIconPicker id="web-folder-icon" v-model="icon" :default-icon="folderIcon(null, 'folder')" :disabled="saving" />
-        </Field>
-        <Alert v-if="error" variant="destructive" role="alert"><AlertDescription>{{ error }}</AlertDescription></Alert>
-      </FieldGroup>
+    <form class="contents" @submit.prevent="save">
+      <DialogBody class="flex flex-col gap-4">
+        <FieldGroup class="gap-4">
+          <Field :data-disabled="saving">
+            <FieldLabel for="web-folder-name">{{ t('mail.common.name') }}</FieldLabel>
+            <Input id="web-folder-name" v-model="name" :placeholder="t('mail.folder.namePlaceholder')" required maxlength="100" :disabled="saving" />
+          </Field>
+          <Field :data-disabled="saving">
+            <FieldLabel for="web-folder-icon">{{ t('mail.icon.label') }}</FieldLabel>
+            <FolderIconPicker id="web-folder-icon" v-model="icon" :default-icon="folderIcon(null, 'folder')" :disabled="saving" />
+          </Field>
+          <Alert v-if="error" variant="destructive" role="alert"><AlertDescription>{{ error }}</AlertDescription></Alert>
+        </FieldGroup>
+      </DialogBody>
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('mail.common.cancel') }}</Button>
         <Button type="submit" :disabled="saving || !name.trim()">

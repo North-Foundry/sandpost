@@ -5,7 +5,7 @@ import type { ImapLocalFolder } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Button } from '@/components/ui/button'
-import { DialogFooter } from '@north-foundry/ui/dialog'
+import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -75,24 +75,26 @@ watch(open, (isOpen) => {
     :description="t('imap.folder.description')"
     :busy="saving"
   >
-    <form class="flex flex-col gap-4" @submit.prevent="save">
-      <FieldGroup class="gap-4">
-        <Field :data-disabled="saving">
-          <FieldLabel for="imap-folder-name">{{ t('imap.folder.mailboxName') }}</FieldLabel>
-          <Input id="imap-folder-name" v-model="name" :placeholder="t('imap.folder.namePlaceholder')" required maxlength="100" autocomplete="off" :disabled="saving" />
-        </Field>
-        <Field :data-disabled="saving" :data-invalid="filterValid === false">
-          <FieldLabel for="imap-folder-query">{{ t('imap.folder.query') }}</FieldLabel>
-          <QueryEditor
-            id="imap-folder-query"
-            v-model="filter"
-            v-model:valid="filterValid"
-            :disabled="saving"
-            :empty-hint="t('imap.folder.emptyQueryHint')"
-          />
-        </Field>
-        <FieldError v-if="error" role="alert">{{ error }}</FieldError>
-      </FieldGroup>
+    <form class="contents" @submit.prevent="save">
+      <DialogBody class="flex flex-col gap-4">
+        <FieldGroup class="gap-4">
+          <Field :data-disabled="saving">
+            <FieldLabel for="imap-folder-name">{{ t('imap.folder.mailboxName') }}</FieldLabel>
+            <Input id="imap-folder-name" v-model="name" :placeholder="t('imap.folder.namePlaceholder')" required maxlength="100" autocomplete="off" :disabled="saving" />
+          </Field>
+          <Field :data-disabled="saving" :data-invalid="filterValid === false">
+            <FieldLabel for="imap-folder-query">{{ t('imap.folder.query') }}</FieldLabel>
+            <QueryEditor
+              id="imap-folder-query"
+              v-model="filter"
+              v-model:valid="filterValid"
+              :disabled="saving"
+              :empty-hint="t('imap.folder.emptyQueryHint')"
+            />
+          </Field>
+          <FieldError v-if="error" role="alert">{{ error }}</FieldError>
+        </FieldGroup>
+      </DialogBody>
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('imap.common.cancel') }}</Button>
         <Button type="submit" :disabled="saving || !name.trim() || filterValid !== true">

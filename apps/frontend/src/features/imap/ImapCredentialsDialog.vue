@@ -6,7 +6,7 @@ import type { IssuedImapCredentials } from '@/api/contracts'
 import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@north-foundry/ui/dialog'
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@north-foundry/ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { Separator } from '@north-foundry/ui/separator'
@@ -69,7 +69,7 @@ watch(() => props.credentials, () => {
 <template>
   <Dialog :open="Boolean(credentials)" @update:open="!$event && close()">
     <DialogContent
-      class="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+      full-height
       :close-label="t('common.close')"
       :show-close-button="acknowledged"
       @escape-key-down="!acknowledged && $event.preventDefault()"
@@ -81,53 +81,55 @@ watch(() => props.credentials, () => {
         <DialogDescription>{{ t('imap.credentials.detailsFor') }} <span class="font-medium text-foreground">{{ credentials?.account.name }}</span>.</DialogDescription>
       </DialogHeader>
 
-      <Alert variant="warning">
-        <TriangleAlertIcon />
-        <AlertTitle>{{ t('imap.credentials.savePassword') }}</AlertTitle>
-        <AlertDescription>{{ t('imap.credentials.passwordShownOnce') }}</AlertDescription>
-      </Alert>
-      <Alert v-if="regenerated" variant="destructive">
-        <AlertTitle>{{ t('imap.credentials.previousPasswordInvalid') }}</AlertTitle>
-        <AlertDescription>{{ t('imap.credentials.previousPasswordDescription') }}</AlertDescription>
-      </Alert>
-      <ImapServerNotice v-if="credentials" :server="credentials.server" />
+      <DialogBody class="flex flex-col gap-4">
+        <Alert variant="warning">
+          <TriangleAlertIcon />
+          <AlertTitle>{{ t('imap.credentials.savePassword') }}</AlertTitle>
+          <AlertDescription>{{ t('imap.credentials.passwordShownOnce') }}</AlertDescription>
+        </Alert>
+        <Alert v-if="regenerated" variant="destructive">
+          <AlertTitle>{{ t('imap.credentials.previousPasswordInvalid') }}</AlertTitle>
+          <AlertDescription>{{ t('imap.credentials.previousPasswordDescription') }}</AlertDescription>
+        </Alert>
+        <ImapServerNotice v-if="credentials" :server="credentials.server" />
 
-      <FieldGroup class="gap-3">
-        <Field v-for="field in fields" :key="field.key">
-          <FieldLabel :for="`imap-credential-${field.key}`">{{ field.label }}</FieldLabel>
-          <InputGroup>
-            <InputGroupInput
-              :id="`imap-credential-${field.key}`"
-              :model-value="field.value"
-              readonly
-              class="font-mono"
-              autocomplete="off"
-              spellcheck="false"
-              @focus="($event.target as HTMLInputElement).select()"
-            />
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton size="icon-xs" :aria-label="t('imap.credentials.copyField', { field: field.label.toLowerCase() })" @click="copy(field.key)">
-                <CheckIcon v-if="copied === field.key" class="text-success" />
-                <CopyIcon v-else />
-              </InputGroupButton>
-            </InputGroupAddon>
-          </InputGroup>
-        </Field>
-        <FieldError v-if="copyError" role="alert">{{ copyError }}</FieldError>
-      </FieldGroup>
+        <FieldGroup class="gap-3">
+          <Field v-for="field in fields" :key="field.key">
+            <FieldLabel :for="`imap-credential-${field.key}`">{{ field.label }}</FieldLabel>
+            <InputGroup>
+              <InputGroupInput
+                :id="`imap-credential-${field.key}`"
+                :model-value="field.value"
+                readonly
+                class="font-mono"
+                autocomplete="off"
+                spellcheck="false"
+                @focus="($event.target as HTMLInputElement).select()"
+              />
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton size="icon-xs" :aria-label="t('imap.credentials.copyField', { field: field.label.toLowerCase() })" @click="copy(field.key)">
+                  <CheckIcon v-if="copied === field.key" class="text-success" />
+                  <CopyIcon v-else />
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+          </Field>
+          <FieldError v-if="copyError" role="alert">{{ copyError }}</FieldError>
+        </FieldGroup>
 
-      <Separator />
-      <div class="flex flex-col gap-3">
-        <h3 class="text-sm font-medium">{{ t('imap.credentials.setupClient') }}</h3>
-        <ImapSetupInstructions v-if="credentials" :server="credentials.server" :username="credentials.account.username" />
-      </div>
+        <Separator />
+        <div class="flex flex-col gap-3">
+          <h3 class="text-sm font-medium">{{ t('imap.credentials.setupClient') }}</h3>
+          <ImapSetupInstructions v-if="credentials" :server="credentials.server" :username="credentials.account.username" />
+        </div>
+      </DialogBody>
 
-      <Field orientation="horizontal">
+      <Field orientation="horizontal" class="mt-2">
         <Checkbox id="imap-credentials-saved" v-model="acknowledged" />
         <FieldLabel for="imap-credentials-saved" class="font-normal">{{ t('imap.credentials.savedConfirmation') }}</FieldLabel>
       </Field>
 
-      <DialogFooter class="sm:justify-between">
+      <DialogFooter>
         <Button variant="outline" type="button" @click="copy('all')">
           <CheckIcon v-if="copied === 'all'" data-icon="inline-start" class="text-success" />
           <CopyIcon v-else data-icon="inline-start" />

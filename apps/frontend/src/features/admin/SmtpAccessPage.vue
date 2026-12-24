@@ -14,7 +14,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from '@north-foundry
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { DialogFooter } from '@north-foundry/ui/dialog'
+import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'
@@ -407,27 +407,29 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
     </template>
 
     <BusyDialog v-model:open="createOpen" :title="t('admin.smtp.createAccess')" :description="t('admin.smtp.passwordGenerated')" :busy="creating">
-      <form class="flex flex-col gap-4" @submit.prevent="create">
-        <FieldGroup class="gap-4">
-          <Field :data-disabled="creating">
-            <FieldLabel for="smtp-access-name">{{ t('admin.smtp.name') }}</FieldLabel>
-            <Input id="smtp-access-name" v-model="name" :placeholder="t('admin.smtp.laravelPlaceholder')" required maxlength="100" autocomplete="off" :disabled="creating" />
-            <FieldDescription>{{ t('admin.smtp.createNameDescription') }}</FieldDescription>
-          </Field>
-          <Field :data-disabled="creating">
-            <FieldLabel for="smtp-access-username">{{ t('admin.smtp.username') }} <span class="font-normal text-muted-foreground">{{ t('admin.smtp.optional') }}</span></FieldLabel>
-            <Input id="smtp-access-username" v-model="username" class="font-mono" maxlength="64" autocomplete="off" spellcheck="false" :disabled="creating" />
-            <FieldDescription>{{ t('admin.smtp.usernameHint') }}</FieldDescription>
-          </Field>
-          <SmtpAccessRulesFields
-            v-model:requires-encryption="createRequiresEncryption"
-            v-model:mechanisms="createMechanisms"
-            id-prefix="smtp-access-create"
-            :disabled="creating"
-            :encryption-available="encryptionAvailable"
-          />
-          <FieldError v-if="createError" role="alert">{{ createError }}</FieldError>
-        </FieldGroup>
+      <form class="contents" @submit.prevent="create">
+        <DialogBody class="flex flex-col gap-4">
+          <FieldGroup class="gap-4">
+            <Field :data-disabled="creating">
+              <FieldLabel for="smtp-access-name">{{ t('admin.smtp.name') }}</FieldLabel>
+              <Input id="smtp-access-name" v-model="name" :placeholder="t('admin.smtp.laravelPlaceholder')" required maxlength="100" autocomplete="off" :disabled="creating" />
+              <FieldDescription>{{ t('admin.smtp.createNameDescription') }}</FieldDescription>
+            </Field>
+            <Field :data-disabled="creating">
+              <FieldLabel for="smtp-access-username">{{ t('admin.smtp.username') }} <span class="font-normal text-muted-foreground">{{ t('admin.smtp.optional') }}</span></FieldLabel>
+              <Input id="smtp-access-username" v-model="username" class="font-mono" maxlength="64" autocomplete="off" spellcheck="false" :disabled="creating" />
+              <FieldDescription>{{ t('admin.smtp.usernameHint') }}</FieldDescription>
+            </Field>
+            <SmtpAccessRulesFields
+              v-model:requires-encryption="createRequiresEncryption"
+              v-model:mechanisms="createMechanisms"
+              id-prefix="smtp-access-create"
+              :disabled="creating"
+              :encryption-available="encryptionAvailable"
+            />
+            <FieldError v-if="createError" role="alert">{{ createError }}</FieldError>
+          </FieldGroup>
+        </DialogBody>
         <DialogFooter>
           <Button variant="outline" type="button" :disabled="creating" @click="createOpen = false">{{ t('admin.smtp.cancel') }}</Button>
           <Button type="submit" :disabled="creating || !name.trim() || !createMechanisms.length">
@@ -476,15 +478,17 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       :busy="savingRules"
       @update:open="!$event && (rulesTarget = null)"
     >
-      <form class="flex flex-col gap-4" @submit.prevent="saveRules">
-        <SmtpAccessRulesFields
-          v-model:requires-encryption="rulesRequiresEncryption"
-          v-model:mechanisms="rulesMechanisms"
-          id-prefix="smtp-access-rules"
-          :disabled="savingRules"
-          :encryption-available="encryptionAvailable"
-        />
-        <FieldError v-if="rulesError" role="alert">{{ rulesError }}</FieldError>
+      <form class="contents" @submit.prevent="saveRules">
+        <DialogBody class="flex flex-col gap-4">
+          <SmtpAccessRulesFields
+            v-model:requires-encryption="rulesRequiresEncryption"
+            v-model:mechanisms="rulesMechanisms"
+            id-prefix="smtp-access-rules"
+            :disabled="savingRules"
+            :encryption-available="encryptionAvailable"
+          />
+          <FieldError v-if="rulesError" role="alert">{{ rulesError }}</FieldError>
+        </DialogBody>
         <DialogFooter>
           <Button variant="outline" type="button" :disabled="savingRules" @click="rulesTarget = null">{{ t('admin.smtp.cancel') }}</Button>
           <Button type="submit" :disabled="savingRules || !rulesChanged || !rulesMechanisms.length">

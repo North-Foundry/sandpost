@@ -5,7 +5,7 @@ import type { ImapAccountMode, IssuedImapCredentials } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Button } from '@/components/ui/button'
-import { DialogFooter } from '@north-foundry/ui/dialog'
+import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -71,30 +71,32 @@ watch(open, (isOpen) => {
     :description="t('imap.create.description')"
     :busy="creating"
   >
-    <form class="flex flex-col gap-4" @submit.prevent="create">
-      <FieldGroup class="gap-4">
-        <Field :data-disabled="creating">
-          <FieldLabel for="imap-account-name">{{ t('imap.common.name') }}</FieldLabel>
-          <Input id="imap-account-name" v-model="name" :placeholder="t('imap.create.namePlaceholder')" required maxlength="100" autocomplete="off" :disabled="creating" />
-          <FieldDescription>{{ t('imap.create.nameDescription') }}</FieldDescription>
-        </Field>
-        <Field :data-disabled="creating">
-          <FieldLabel for="imap-account-username">{{ t('imap.connection.username') }} <span class="font-normal text-muted-foreground">({{ t('imap.common.optional') }})</span></FieldLabel>
-          <Input id="imap-account-username" v-model="username" class="font-mono" maxlength="64" autocomplete="off" spellcheck="false" :disabled="creating" />
-          <FieldDescription>{{ t('imap.create.usernameDescription') }}</FieldDescription>
-        </Field>
-        <Field>
-          <FieldLabel>{{ t('imap.account.mode') }}</FieldLabel>
-          <ToggleGroup :model-value="mode" @update:model-value="setMode" type="single" :disabled="creating" :aria-label="t('imap.account.mode')">
-            <ToggleGroupItem value="mirror" :aria-label="t('imap.account.mirrorMode')">{{ t('imap.account.mirror') }}</ToggleGroupItem>
-            <ToggleGroupItem value="independent" :aria-label="t('imap.account.independentMode')">{{ t('imap.account.independent') }}</ToggleGroupItem>
-          </ToggleGroup>
-          <FieldDescription>
-            {{ t('imap.create.modeDescription') }}
-          </FieldDescription>
-        </Field>
-        <FieldError v-if="error" role="alert">{{ error }}</FieldError>
-      </FieldGroup>
+    <form class="contents" @submit.prevent="create">
+      <DialogBody class="flex flex-col gap-4">
+        <FieldGroup class="gap-4">
+          <Field :data-disabled="creating">
+            <FieldLabel for="imap-account-name">{{ t('imap.common.name') }}</FieldLabel>
+            <Input id="imap-account-name" v-model="name" :placeholder="t('imap.create.namePlaceholder')" required maxlength="100" autocomplete="off" :disabled="creating" />
+            <FieldDescription>{{ t('imap.create.nameDescription') }}</FieldDescription>
+          </Field>
+          <Field :data-disabled="creating">
+            <FieldLabel for="imap-account-username">{{ t('imap.connection.username') }} <span class="font-normal text-muted-foreground">({{ t('imap.common.optional') }})</span></FieldLabel>
+            <Input id="imap-account-username" v-model="username" class="font-mono" maxlength="64" autocomplete="off" spellcheck="false" :disabled="creating" />
+            <FieldDescription>{{ t('imap.create.usernameDescription') }}</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>{{ t('imap.account.mode') }}</FieldLabel>
+            <ToggleGroup :model-value="mode" @update:model-value="setMode" type="single" :disabled="creating" :aria-label="t('imap.account.mode')">
+              <ToggleGroupItem value="mirror" :aria-label="t('imap.account.mirrorMode')">{{ t('imap.account.mirror') }}</ToggleGroupItem>
+              <ToggleGroupItem value="independent" :aria-label="t('imap.account.independentMode')">{{ t('imap.account.independent') }}</ToggleGroupItem>
+            </ToggleGroup>
+            <FieldDescription>
+              {{ t('imap.create.modeDescription') }}
+            </FieldDescription>
+          </Field>
+          <FieldError v-if="error" role="alert">{{ error }}</FieldError>
+        </FieldGroup>
+      </DialogBody>
       <DialogFooter>
         <Button variant="outline" type="button" :disabled="creating" @click="open = false">{{ t('imap.common.cancel') }}</Button>
         <Button type="submit" :disabled="creating || !name.trim()">
