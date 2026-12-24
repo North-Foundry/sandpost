@@ -12,7 +12,7 @@ import { asSentence, describeError } from '@/utils/errors'
 import { formatFullDate, formatListDate } from '@/utils/format'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button } from '@north-foundry/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import {

@@ -44,7 +44,7 @@ vi.mock('@north-foundry/ui/alert', async () => {
   })
   return { Alert: part('div'), AlertDescription: part('div'), AlertTitle: part('h2') }
 })
-vi.mock('@/components/ui/button', async () => {
+vi.mock('@north-foundry/ui/button', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     Button: defineComponent({

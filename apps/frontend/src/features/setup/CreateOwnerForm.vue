@@ -2,7 +2,7 @@
 import type { SetupInput } from '@/api/contracts'
 import { useI18n } from 'vue-i18n'
 import { Alert, AlertDescription } from '@north-foundry/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button } from '@north-foundry/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'

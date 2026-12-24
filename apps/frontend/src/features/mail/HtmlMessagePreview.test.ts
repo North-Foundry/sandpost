@@ -63,7 +63,7 @@ interface HostNode {
   getClientRects: () => DOMRect[]
 }
 
-vi.mock('@/components/ui/button', () => ({
+vi.mock('@north-foundry/ui/button', () => ({
   Button: defineComponent({
     /**
      * Create the component stand-in render function used by the custom Vue test renderer.

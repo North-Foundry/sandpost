@@ -64,7 +64,7 @@ vi.mock('@/features/shell/workspace', () => ({
 }))
 vi.mock('@north-foundry/ui/alert', () => primitives('Alert AlertAction AlertDescription'))
 vi.mock('@north-foundry/ui/badge', () => primitives('Badge'))
-vi.mock('@/components/ui/button', () => ({ Button: primitive('button') }))
+vi.mock('@north-foundry/ui/button', () => ({ Button: primitive('button') }))
 vi.mock('@/components/ui/card', () => primitives('Card CardAction CardContent CardDescription CardFooter CardHeader CardTitle'))
 vi.mock('@/components/ui/collapsible', () => primitives('Collapsible CollapsibleContent CollapsibleTrigger'))
 vi.mock('@north-foundry/ui/dialog', () => primitives('DialogBody DialogFooter'))

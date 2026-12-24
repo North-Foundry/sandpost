@@ -2,7 +2,7 @@
 import { ChevronDownIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { Alert, AlertDescription } from '@north-foundry/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button } from '@north-foundry/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'

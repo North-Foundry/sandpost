@@ -9,7 +9,7 @@ import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button } from '@north-foundry/ui/button'
 import { DialogFooter } from '@north-foundry/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,

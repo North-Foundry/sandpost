@@ -62,7 +62,7 @@ vi.mock('@lucide/vue', () => ({
 }))
 vi.mock('@north-foundry/ui/alert', () => primitives('Alert AlertAction AlertDescription'))
 vi.mock('@north-foundry/ui/badge', () => primitives('Badge'))
-vi.mock('@/components/ui/button', () => ({ Button: primitive('button') }))
+vi.mock('@north-foundry/ui/button', () => ({ Button: primitive('button') }))
 vi.mock('@north-foundry/ui/checkbox', () => ({ Checkbox: primitive('input') }))
 vi.mock('@/components/ui/command', () => primitives('Command CommandEmpty CommandGroup CommandInput CommandItem CommandList'))
 vi.mock('@north-foundry/ui/dialog', () => ({ DialogBody: primitive('div'), DialogFooter: primitive('div') }))

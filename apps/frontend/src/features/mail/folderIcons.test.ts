@@ -119,7 +119,7 @@ vi.mock('vue-i18n', () => ({
   useI18n: () => ({ t: (key: string, values?: Record<string, string>) => values?.icon ? `${key}:${values.icon}` : key }),
 }))
 
-vi.mock('@/components/ui/button', () => ({
+vi.mock('@north-foundry/ui/button', () => ({
   Button: defineComponent({
     inheritAttrs: false,
     setup: (_, { attrs, slots }) => () => h('button', attrs, slots.default?.()),

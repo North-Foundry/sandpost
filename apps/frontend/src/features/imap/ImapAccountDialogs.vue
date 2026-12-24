@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { Button } from '@/components/ui/button'
+import { Button } from '@north-foundry/ui/button'
 import { DialogFooter } from '@north-foundry/ui/dialog'
 import { FieldError } from '@/components/ui/field'
 import { Spinner } from '@north-foundry/ui/spinner'

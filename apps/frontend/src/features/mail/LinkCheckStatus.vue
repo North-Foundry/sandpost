@@ -5,7 +5,7 @@ import { ChevronRightIcon, LinkIcon, RotateCwIcon } from '@lucide/vue'
 import type { LinkCheckReport, LinkOutcome } from '@/api/contracts'
 import { cn } from '@/lib/utils'
 import { formatFullDate } from '@/utils/format'
-import { Button } from '@/components/ui/button'
+import { Button } from '@north-foundry/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@north-foundry/ui/popover'
 import { Spinner } from '@north-foundry/ui/spinner'
 import {
@@ -102,7 +102,7 @@ function countLabel(outcome: LinkOutcome, count: number): string {
       v-else-if="!checked"
       variant="ghost"
       size="xs"
-      class="-my-1 text-muted-foreground"
+      class="-my-1"
       :title="t('mail.links.checkTitle')"
       @click="emit('check')"
     >
@@ -112,7 +112,7 @@ function countLabel(outcome: LinkOutcome, count: number): string {
 
     <Popover v-else-if="checked && props.report" v-model:open="open">
       <PopoverTrigger as-child>
-        <Button variant="ghost" size="xs" class="-my-1 min-w-0 max-w-full text-muted-foreground" :aria-label="`${t('mail.links.summaryLabel')}: ${summary}`">
+        <Button variant="ghost" size="xs" class="-my-1 min-w-0 max-w-full" :aria-label="`${t('mail.links.summaryLabel')}: ${summary}`">
           <Spinner v-if="props.running" size="xs" aria-hidden="true" />
           <span v-else-if="worstTone" :class="cn('size-1.5 shrink-0 rounded-full', TONE_DOTS[worstTone])" aria-hidden="true" />
           <span class="truncate" aria-hidden="true">{{ totalLabel }}<!--

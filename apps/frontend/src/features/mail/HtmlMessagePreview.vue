@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { CodeXmlIcon, GripHorizontalIcon } from '@lucide/vue'
-import { Button } from '@/components/ui/button'
+import { Button } from '@north-foundry/ui/button'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import type { LinkCheckResult } from '@/api/contracts'

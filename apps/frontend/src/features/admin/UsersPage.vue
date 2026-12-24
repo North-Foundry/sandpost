@@ -9,7 +9,7 @@ import { describeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button } from '@north-foundry/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { ancestors, branchContinuations, flattenScopes, siblings, subtreeIds } from './scopeTree'
 import { TreeItem, TreeRoot } from 'reka-ui'
@@ -471,7 +471,7 @@ onMounted(load)
                           <span v-if="hasSelectedDescendant(item.value)" class="size-1.5 rounded-full bg-primary" data-selected-descendant />
                           {{ scopeChildren(item.value)?.length }}
                         </span>
-                        <Button v-if="item.hasChildren" type="button" variant="ghost" size="icon-sm" class="size-6 shrink-0 text-muted-foreground hover:text-foreground" :tabindex="-1" :disabled="saving" :aria-label="t(isExpanded ? 'admin.users.collapseScope' : 'admin.users.expandScope', { name: item.value.name })" @click.stop="handleToggle">
+                        <Button v-if="item.hasChildren" type="button" variant="ghost" size="icon-xs" class="shrink-0" :tabindex="-1" :disabled="saving" :aria-label="t(isExpanded ? 'admin.users.collapseScope' : 'admin.users.expandScope', { name: item.value.name })" @click.stop="handleToggle">
                           <ChevronRightIcon :class="cn('transition-transform duration-150', isExpanded && 'rotate-90')" aria-hidden="true" />
                         </Button>
                       </TreeItem>

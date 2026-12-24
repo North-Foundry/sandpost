@@ -12,7 +12,7 @@ import { describeError } from '@/utils/errors'
 import { formatFullDate, formatListDate } from '@/utils/format'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button } from '@north-foundry/ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'

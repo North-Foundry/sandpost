@@ -5,7 +5,7 @@ import type { Scope, UserAccount } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button } from '@north-foundry/ui/button'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import ScopesPanel from '@/features/admin/ScopesPanel.vue'
 
