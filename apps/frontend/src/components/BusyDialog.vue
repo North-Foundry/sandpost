@@ -5,6 +5,16 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, ty
 defineProps<{ title: string; description: string; busy?: boolean; size?: DialogContentVariants['size'] }>()
 const { t } = useI18n()
 const open = defineModel<boolean>('open', { required: true })
+
+/**
+ * Focus the first form control on open, rather than a tab or button that precedes it.
+ */
+function focusFirstControl(event: Event): void {
+  const control = (event.target as HTMLElement | null)?.querySelector<HTMLElement>('input:not(:disabled, [type="hidden"]), textarea:not(:disabled)')
+  if (!control) return
+  event.preventDefault()
+  control.focus()
+}
 </script>
 
 <template>
@@ -13,6 +23,7 @@ const open = defineModel<boolean>('open', { required: true })
       :size="size"
       :close-label="t('common.close')"
       :show-close-button="!busy"
+      @open-auto-focus="focusFirstControl"
       @escape-key-down="busy && $event.preventDefault()"
       @pointer-down-outside="busy && $event.preventDefault()"
     >
