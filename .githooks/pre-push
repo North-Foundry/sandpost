@@ -1,0 +1,9 @@
+#!/bin/sh
+
+# core.hooksPath replaces the hooks Git LFS installs, so upload its objects from here.
+if ! command -v git-lfs >/dev/null 2>&1; then
+  echo "error: this repository uses Git LFS, but git-lfs was not found" >&2
+  exit 2
+fi
+
+git lfs pre-push "$@"
