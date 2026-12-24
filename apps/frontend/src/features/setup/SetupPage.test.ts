@@ -83,7 +83,7 @@ vi.mock('@/components/ui/collapsible', async () => {
   })
   return { Collapsible: part('div'), CollapsibleContent: part('div'), CollapsibleTrigger: part('div') }
 })
-vi.mock('@/components/ui/field', async () => {
+vi.mock('@north-foundry/ui/field', async () => {
   const { defineComponent, h } = await import('vue')
 
   /**

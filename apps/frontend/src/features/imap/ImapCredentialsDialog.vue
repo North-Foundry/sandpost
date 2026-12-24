@@ -7,7 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Button } from '@north-foundry/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@north-foundry/ui/dialog'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { Separator } from '@north-foundry/ui/separator'
 import ImapServerNotice from './ImapServerNotice.vue'
@@ -93,8 +93,8 @@ watch(() => props.credentials, () => {
         </Alert>
         <ImapServerNotice v-if="credentials" :server="credentials.server" />
 
-        <FieldGroup class="gap-3">
-          <Field v-for="field in fields" :key="field.key">
+        <FieldGroup class="grid sm:grid-cols-2">
+          <Field v-for="field in fields" :key="field.key" :class="field.key === 'password' && 'sm:col-span-2'">
             <FieldLabel :for="`imap-credential-${field.key}`">{{ field.label }}</FieldLabel>
             <InputGroup>
               <InputGroupInput
@@ -114,7 +114,7 @@ watch(() => props.credentials, () => {
               </InputGroupAddon>
             </InputGroup>
           </Field>
-          <FieldError v-if="copyError" role="alert">{{ copyError }}</FieldError>
+          <FieldError v-if="copyError" class="sm:col-span-2" role="alert">{{ copyError }}</FieldError>
         </FieldGroup>
 
         <Separator />
@@ -126,7 +126,7 @@ watch(() => props.credentials, () => {
 
       <Field orientation="horizontal" class="mt-2">
         <Checkbox id="imap-credentials-saved" v-model="acknowledged" />
-        <FieldLabel for="imap-credentials-saved" class="font-normal">{{ t('imap.credentials.savedConfirmation') }}</FieldLabel>
+        <FieldLabel for="imap-credentials-saved">{{ t('imap.credentials.savedConfirmation') }}</FieldLabel>
       </Field>
 
       <DialogFooter>

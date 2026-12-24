@@ -8,7 +8,7 @@ import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@north-foundry/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
-import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
@@ -90,7 +90,7 @@ watch(open, (isOpen) => {
   >
     <form class="contents" @submit.prevent="save">
       <DialogBody class="flex flex-col gap-4">
-        <FieldGroup class="gap-4">
+        <FieldGroup>
           <div class="grid gap-4 sm:grid-cols-2">
             <Field :data-disabled="saving">
               <FieldLabel for="persona-name">{{ t('personas.field.name') }}</FieldLabel>
@@ -101,7 +101,7 @@ watch(open, (isOpen) => {
               <Input id="persona-address" v-model="address" type="email" :placeholder="t('personas.field.addressPlaceholder')" required maxlength="254" autocomplete="off" spellcheck="false" class="font-mono" :disabled="saving" aria-describedby="persona-address-hint" />
             </Field>
           </div>
-          <FieldDescription id="persona-address-hint" class="-mt-2">{{ t('personas.field.addressHint') }}</FieldDescription>
+          <FieldDescription id="persona-address-hint">{{ t('personas.field.addressHint') }}</FieldDescription>
           <Field :data-disabled="saving">
             <FieldLabel for="persona-icon">{{ t('mail.icon.label') }}</FieldLabel>
             <FolderIconPicker id="persona-icon" v-model="icon" :default-icon="folderIcon(null, 'persona')" :disabled="saving" />

@@ -14,7 +14,7 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { DialogFooter } from '@north-foundry/ui/dialog'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
-import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Separator } from '@north-foundry/ui/separator'
@@ -320,7 +320,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
       </CardHeader>
       <CardContent>
         <form id="scope-form" class="flex flex-col gap-6" @submit.prevent="save">
-          <FieldGroup class="gap-4">
+          <FieldGroup>
             <div class="grid gap-4 md:grid-cols-2">
               <Field :data-disabled="saving">
                 <FieldLabel for="scope-name">{{ t('admin.scopes.name') }}</FieldLabel>
@@ -362,9 +362,9 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
 
           <template v-if="!draft.isNew">
             <Separator />
-            <FieldSet class="gap-3">
+            <FieldSet>
               <FieldLegend variant="label">{{ t('admin.scopes.assignedUsers') }}</FieldLegend>
-              <FieldDescription class="-mt-1">{{ t('admin.scopes.assignDescription') }}</FieldDescription>
+              <FieldDescription>{{ t('admin.scopes.assignDescription') }}</FieldDescription>
               <p v-if="!assignable.length" class="text-sm text-muted-foreground">{{ t('admin.scopes.noUsers') }}</p>
               <Field v-for="member in assignable" :key="member.id" orientation="horizontal" :data-disabled="Boolean(assignmentBusy) || dirty">
                 <Checkbox
@@ -374,14 +374,14 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
                   @update:model-value="toggleAssignment(member, $event === true)"
                 />
                 <FieldContent>
-                  <FieldLabel :for="`assign-${member.id}`" class="font-normal">
+                  <FieldLabel :for="`assign-${member.id}`">
                     {{ member.name }} <span class="text-muted-foreground">{{ member.email }}</span>
                     <Spinner v-if="assignmentBusy === member.id" size="xs" aria-hidden="true" />
                   </FieldLabel>
-                  <FieldDescription v-if="member.mailAccess === 'all'" class="text-xs">{{ t('admin.scopes.alreadyAll') }}</FieldDescription>
+                  <FieldDescription v-if="member.mailAccess === 'all'">{{ t('admin.scopes.alreadyAll') }}</FieldDescription>
                 </FieldContent>
               </Field>
-              <FieldDescription v-if="dirty && assignable.length" class="text-xs">{{ t('admin.scopes.saveDiscardBefore') }}</FieldDescription>
+              <FieldDescription v-if="dirty && assignable.length">{{ t('admin.scopes.saveDiscardBefore') }}</FieldDescription>
               <FieldError v-if="assignmentError" role="alert">{{ assignmentError }}</FieldError>
             </FieldSet>
           </template>

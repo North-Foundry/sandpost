@@ -11,7 +11,7 @@ import { Button } from '@north-foundry/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
-import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Separator } from '@north-foundry/ui/separator'
@@ -158,7 +158,7 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
   >
     <form class="contents" novalidate @submit.prevent="save">
       <DialogBody class="flex flex-col gap-5">
-        <FieldGroup class="gap-4">
+        <FieldGroup>
           <div class="grid gap-4 sm:grid-cols-2">
             <Field :data-invalid="Boolean(problem('name'))" :data-disabled="busy">
               <FieldLabel for="outbound-name">{{ t('outbound.form.name') }}</FieldLabel>
@@ -168,8 +168,8 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
             <Field orientation="horizontal" class="self-end" :data-disabled="busy">
               <Switch id="outbound-enabled" v-model="form.enabled" :disabled="busy" />
               <FieldContent>
-                <FieldLabel for="outbound-enabled" class="font-normal">{{ t('outbound.form.enabled') }}</FieldLabel>
-                <FieldDescription class="text-xs">{{ t('outbound.form.enabledDescription') }}</FieldDescription>
+                <FieldLabel for="outbound-enabled">{{ t('outbound.form.enabled') }}</FieldLabel>
+                <FieldDescription>{{ t('outbound.form.enabledDescription') }}</FieldDescription>
               </FieldContent>
             </Field>
           </div>
@@ -236,9 +236,9 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
 
         <Separator />
 
-        <FieldSet class="gap-3">
+        <FieldSet>
           <FieldLegend variant="label">{{ t('outbound.form.allowedRecipients') }}</FieldLegend>
-          <FieldDescription class="-mt-1">{{ t('outbound.form.allowedRecipientsDescription') }}</FieldDescription>
+          <FieldDescription>{{ t('outbound.form.allowedRecipientsDescription') }}</FieldDescription>
           <Field :data-invalid="Boolean(problem('allowedRecipients'))" :data-disabled="busy">
             <FieldLabel for="outbound-allowed-recipients" class="sr-only">{{ t('outbound.form.allowedRecipients') }}</FieldLabel>
             <Textarea
@@ -269,18 +269,18 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
             {{ t('outbound.form.advanced') }}
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <FieldGroup class="gap-4">
+            <FieldGroup>
               <div class="grid gap-4 sm:grid-cols-2">
                 <Field :data-invalid="Boolean(problem('overrideFrom'))" :data-disabled="busy">
                   <FieldLabel for="outbound-override-from">{{ t('outbound.form.overrideFrom') }}</FieldLabel>
                   <Input id="outbound-override-from" v-model="form.overrideFrom" class="font-mono" placeholder="noreply@example.com" autocomplete="off" spellcheck="false" :aria-invalid="Boolean(problem('overrideFrom'))" :disabled="busy" />
-                  <FieldDescription class="text-xs">{{ t('outbound.form.overrideFromDescription') }}</FieldDescription>
+                  <FieldDescription>{{ t('outbound.form.overrideFromDescription') }}</FieldDescription>
                   <FieldError v-if="problem('overrideFrom')">{{ problem('overrideFrom') }}</FieldError>
                 </Field>
                 <Field :data-invalid="Boolean(problem('envelopeFrom'))" :data-disabled="busy">
                   <FieldLabel for="outbound-envelope-from">{{ t('outbound.form.envelopeFrom') }}</FieldLabel>
                   <Input id="outbound-envelope-from" v-model="form.envelopeFrom" class="font-mono" placeholder="bounces@example.com" autocomplete="off" spellcheck="false" :aria-invalid="Boolean(problem('envelopeFrom'))" :disabled="busy" />
-                  <FieldDescription class="text-xs">{{ t('outbound.form.envelopeFromDescription') }}</FieldDescription>
+                  <FieldDescription>{{ t('outbound.form.envelopeFromDescription') }}</FieldDescription>
                   <FieldError v-if="problem('envelopeFrom')">{{ problem('envelopeFrom') }}</FieldError>
                 </Field>
               </div>
@@ -304,7 +304,7 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
               <Field :data-invalid="Boolean(problem('heloName'))" :data-disabled="busy">
                 <FieldLabel for="outbound-helo-name">{{ t('outbound.form.heloName') }}</FieldLabel>
                 <Input id="outbound-helo-name" v-model="form.heloName" class="font-mono" placeholder="sandpost.example.com" autocomplete="off" spellcheck="false" :aria-invalid="Boolean(problem('heloName'))" :disabled="busy" />
-                <FieldDescription class="text-xs">{{ t('outbound.form.heloNameDescription') }}</FieldDescription>
+                <FieldDescription>{{ t('outbound.form.heloNameDescription') }}</FieldDescription>
                 <FieldError v-if="problem('heloName')">{{ problem('heloName') }}</FieldError>
               </Field>
               <Field orientation="horizontal" :data-disabled="busy || form.security === 'none'">
@@ -315,8 +315,8 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
                   @update:model-value="form.tlsVerify = $event === true"
                 />
                 <FieldContent>
-                  <FieldLabel for="outbound-tls-verify" class="font-normal">{{ t('outbound.form.tlsVerify') }}</FieldLabel>
-                  <FieldDescription class="text-xs">{{ t('outbound.form.tlsVerifyDescription') }}</FieldDescription>
+                  <FieldLabel for="outbound-tls-verify">{{ t('outbound.form.tlsVerify') }}</FieldLabel>
+                  <FieldDescription>{{ t('outbound.form.tlsVerifyDescription') }}</FieldDescription>
                 </FieldContent>
               </Field>
               <Alert v-if="warnings.certificateUnverified" variant="warning">

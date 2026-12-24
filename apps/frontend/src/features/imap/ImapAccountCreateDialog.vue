@@ -6,7 +6,7 @@ import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Button } from '@north-foundry/ui/button'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
@@ -73,7 +73,7 @@ watch(open, (isOpen) => {
   >
     <form class="contents" @submit.prevent="create">
       <DialogBody class="flex flex-col gap-4">
-        <FieldGroup class="gap-4">
+        <FieldGroup>
           <Field :data-disabled="creating">
             <FieldLabel for="imap-account-name">{{ t('imap.common.name') }}</FieldLabel>
             <Input id="imap-account-name" v-model="name" :placeholder="t('imap.create.namePlaceholder')" required maxlength="100" autocomplete="off" :disabled="creating" />

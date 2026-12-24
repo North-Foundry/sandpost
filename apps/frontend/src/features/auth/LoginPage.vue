@@ -6,7 +6,7 @@ import { useSandpostClient } from '@/runtime/client'
 import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@north-foundry/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -60,7 +60,7 @@ async function submitLogin(): Promise<void> {
             </Field>
             <Field orientation="horizontal" :data-disabled="submitting">
               <Checkbox id="login-remember-me" v-model="rememberMe" :disabled="submitting" />
-              <FieldLabel for="login-remember-me" class="font-normal">{{ t('auth.login.rememberMe') }}</FieldLabel>
+              <FieldLabel for="login-remember-me">{{ t('auth.login.rememberMe') }}</FieldLabel>
             </Field>
           </FieldGroup>
         </CardContent>

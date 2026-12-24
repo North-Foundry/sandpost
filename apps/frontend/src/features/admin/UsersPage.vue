@@ -15,7 +15,7 @@ import { ancestors, branchContinuations, flattenScopes, siblings, subtreeIds } f
 import { TreeItem, TreeRoot } from 'reka-ui'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@north-foundry/ui/input-group'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
@@ -382,7 +382,7 @@ onMounted(load)
     >
       <form class="contents" @submit.prevent="save">
         <DialogBody class="flex flex-col gap-4">
-          <FieldGroup class="gap-4">
+          <FieldGroup>
             <Field :data-disabled="saving">
             <FieldLabel for="user-name">{{ t('admin.users.name') }}</FieldLabel>
               <Input id="user-name" v-model="name" required maxlength="100" autocomplete="off" :disabled="saving" />

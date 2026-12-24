@@ -20,7 +20,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
@@ -356,7 +356,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
           </CardHeader>
           <CardContent>
             <form id="imap-account-name-form" @submit.prevent="saveName">
-              <FieldGroup class="gap-4">
+              <FieldGroup>
                 <Field :data-disabled="savingName" :data-invalid="Boolean(nameError)">
                   <FieldLabel for="imap-account-edit-name">{{ t('imap.common.name') }}</FieldLabel>
                   <Input id="imap-account-edit-name" v-model="name" required maxlength="100" autocomplete="off" :disabled="!canMutate || savingName" :aria-invalid="Boolean(nameError)" />
@@ -386,7 +386,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
             </CardAction>
           </CardHeader>
           <CardContent class="flex flex-col gap-4">
-            <FieldGroup class="grid gap-3 sm:grid-cols-2">
+            <FieldGroup class="grid sm:grid-cols-2">
               <Field v-for="field in connectionFields" :key="field.key">
                 <FieldLabel :for="`imap-connection-${field.key}`">{{ field.label }}</FieldLabel>
                 <InputGroup>
@@ -431,7 +431,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
           </CardHeader>
           <CardContent>
             <form id="imap-mailboxes-form" class="flex flex-col gap-4" @submit.prevent="saveMailboxes">
-              <FieldGroup class="gap-4">
+              <FieldGroup>
                 <Field :data-disabled="savingMailboxes">
                   <FieldLabel>{{ t('imap.account.mode') }}</FieldLabel>
                   <ToggleGroup v-if="canMutate" :model-value="mode" @update:model-value="setMode" type="single" :disabled="savingMailboxes" :aria-label="t('imap.account.mode')">

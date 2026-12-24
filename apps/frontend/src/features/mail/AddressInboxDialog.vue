@@ -4,7 +4,7 @@ import { ref, watch } from 'vue'
 import type { Inbox } from '@/api/contracts'
 import { Button } from '@north-foundry/ui/button'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
@@ -47,7 +47,7 @@ watch(open, (isOpen) => {
   <BusyDialog v-model:open="open" :title="t('mail.address.title')" :description="t('mail.address.description')" :busy="creating">
     <form class="contents" @submit.prevent="create">
       <DialogBody class="flex flex-col gap-4">
-        <FieldGroup class="gap-4">
+        <FieldGroup>
           <Field :data-disabled="creating">
             <FieldLabel for="inbox-name">{{ t('mail.common.name') }}</FieldLabel>
             <Input id="inbox-name" v-model="name" :placeholder="t('mail.address.namePlaceholder')" required maxlength="100" :disabled="creating" />

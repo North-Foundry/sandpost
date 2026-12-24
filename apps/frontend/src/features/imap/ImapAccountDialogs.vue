@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { Button } from '@north-foundry/ui/button'
 import { DialogFooter } from '@north-foundry/ui/dialog'
-import { FieldError } from '@/components/ui/field'
+import { FieldError } from '@north-foundry/ui/field'
 import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
 import type { ImapAccountActions } from './accountActions'

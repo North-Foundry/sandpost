@@ -10,7 +10,7 @@ import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
-import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -194,9 +194,9 @@ watch(() => props.scopeId, () => {
 </script>
 
 <template>
-  <FieldSet class="gap-3">
+  <FieldSet>
     <FieldLegend variant="label">{{ t('outbound.routing.title') }}</FieldLegend>
-    <FieldDescription class="-mt-1">{{ t('outbound.routing.description') }}</FieldDescription>
+    <FieldDescription>{{ t('outbound.routing.description') }}</FieldDescription>
 
     <Alert v-if="error" variant="destructive" role="alert">
       <AlertDescription>{{ error }}</AlertDescription>
@@ -250,7 +250,7 @@ watch(() => props.scopeId, () => {
     >
       <form v-if="editor" class="contents" novalidate @submit.prevent="save">
         <DialogBody class="flex flex-col gap-4">
-          <FieldGroup class="gap-4">
+          <FieldGroup>
             <Field :data-disabled="saving">
               <FieldLabel for="routing-action-type">{{ t('outbound.routing.type') }}</FieldLabel>
               <NativeSelect id="routing-action-type" v-model="editor.actionType" class="w-full" :disabled="saving">
@@ -265,7 +265,7 @@ watch(() => props.scopeId, () => {
                   {{ outbound.enabled ? outbound.name : t('outbound.routing.disabledOption', { name: outbound.name }) }}
                 </NativeSelectOption>
               </NativeSelect>
-              <FieldDescription v-if="editorOutbound && allowlistCoverage(editorOutbound.allowedRecipients) === 'nobody'" class="text-xs text-warning">{{ t('outbound.routing.outboundDeliversNobody') }}</FieldDescription>
+              <FieldDescription v-if="editorOutbound && allowlistCoverage(editorOutbound.allowedRecipients) === 'nobody'" class="text-warning">{{ t('outbound.routing.outboundDeliversNobody') }}</FieldDescription>
             </Field>
             <Field v-if="editor.actionType === 'forward'" :data-invalid="Boolean(recipientProblem)" :data-disabled="saving">
               <FieldLabel for="routing-action-recipients">{{ t('outbound.routing.recipients') }}</FieldLabel>
@@ -278,13 +278,13 @@ watch(() => props.scopeId, () => {
                 :aria-invalid="Boolean(recipientProblem)"
                 :disabled="saving"
               />
-              <FieldDescription class="text-xs">{{ t('outbound.routing.recipientsDescription') }}</FieldDescription>
+              <FieldDescription>{{ t('outbound.routing.recipientsDescription') }}</FieldDescription>
               <FieldError v-if="recipientProblem">{{ recipientProblem }}</FieldError>
             </Field>
             <Field orientation="horizontal" :data-disabled="saving">
               <Switch id="routing-action-enabled" v-model="editor.enabled" :disabled="saving" />
               <FieldContent>
-                <FieldLabel for="routing-action-enabled" class="font-normal">{{ t('outbound.form.enabled') }}</FieldLabel>
+                <FieldLabel for="routing-action-enabled">{{ t('outbound.form.enabled') }}</FieldLabel>
               </FieldContent>
             </Field>
           </FieldGroup>

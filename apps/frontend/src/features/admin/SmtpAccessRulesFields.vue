@@ -5,7 +5,7 @@ import type { SmtpMechanism } from '@/api/contracts'
 import { SMTP_MECHANISMS } from '@/api/admin'
 import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
+import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
 
 const props = defineProps<{
   /**
@@ -42,7 +42,7 @@ function setMechanism(mechanism: SmtpMechanism, allowed: boolean): void {
 </script>
 
 <template>
-  <FieldSet class="gap-3">
+  <FieldSet>
     <FieldLegend variant="label">{{ t('admin.smtp.auth') }}</FieldLegend>
     <Field orientation="horizontal" :data-disabled="props.disabled">
       <Checkbox
@@ -52,8 +52,8 @@ function setMechanism(mechanism: SmtpMechanism, allowed: boolean): void {
         @update:model-value="requiresEncryption = $event === true"
       />
       <FieldContent>
-        <FieldLabel :for="`${props.idPrefix}-requires-encryption`" class="font-normal">{{ t('admin.smtp.requireTls') }}</FieldLabel>
-        <FieldDescription class="text-xs">
+        <FieldLabel :for="`${props.idPrefix}-requires-encryption`">{{ t('admin.smtp.requireTls') }}</FieldLabel>
+        <FieldDescription>
           {{ t('admin.smtp.tlsHint') }}
         </FieldDescription>
       </FieldContent>
@@ -71,8 +71,8 @@ function setMechanism(mechanism: SmtpMechanism, allowed: boolean): void {
         @update:model-value="setMechanism(mechanism, $event === true)"
       />
       <FieldContent>
-        <FieldLabel :for="`${props.idPrefix}-mechanism-${mechanism}`" class="font-normal">{{ t('admin.smtp.allowMechanism', { mechanism: MECHANISM_DETAILS[mechanism].label }) }}</FieldLabel>
-        <FieldDescription class="text-xs">{{ t(MECHANISM_DETAILS[mechanism].description) }}</FieldDescription>
+        <FieldLabel :for="`${props.idPrefix}-mechanism-${mechanism}`">{{ t('admin.smtp.allowMechanism', { mechanism: MECHANISM_DETAILS[mechanism].label }) }}</FieldLabel>
+        <FieldDescription>{{ t(MECHANISM_DETAILS[mechanism].description) }}</FieldDescription>
       </FieldContent>
     </Field>
     <FieldError v-if="noMechanism">{{ t('admin.smtp.allowAtLeastOne') }}</FieldError>

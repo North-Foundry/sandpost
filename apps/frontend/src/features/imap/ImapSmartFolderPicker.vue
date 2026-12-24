@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import type { ImapLinkedView, SavedView } from '@/api/contracts'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { Field, FieldContent, FieldDescription, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 
 /**
@@ -39,7 +39,7 @@ function setAlias(viewId: string, alias: string): void {
 </script>
 
 <template>
-  <FieldSet class="gap-3">
+  <FieldSet>
     <FieldLegend variant="label">{{ t('imap.smartPicker.legend') }}</FieldLegend>
     <FieldDescription v-if="!views.length">{{ t('imap.smartPicker.empty') }}</FieldDescription>
     <div v-else class="flex max-h-72 flex-col gap-3 overflow-y-auto rounded-lg border p-3">
@@ -51,7 +51,7 @@ function setAlias(viewId: string, alias: string): void {
           @update:model-value="setSelected(view.id, $event === true)"
         />
         <FieldContent class="min-w-0">
-          <FieldLabel :for="`${idPrefix}-view-${view.id}`" class="font-normal"><span class="truncate">{{ view.name }}</span></FieldLabel>
+          <FieldLabel :for="`${idPrefix}-view-${view.id}`"><span class="truncate">{{ view.name }}</span></FieldLabel>
           <template v-if="linkFor(view.id)">
             <label :for="`${idPrefix}-alias-${view.id}`" class="sr-only">{{ t('imap.smartPicker.aliasLabel', { name: view.name }) }}</label>
             <Input

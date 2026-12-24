@@ -8,7 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Button } from '@north-foundry/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@north-foundry/ui/dialog'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { connectionAddress } from './listenAddress'
 import { useCopy } from '@/composables/useCopy'
@@ -108,8 +108,8 @@ watch(() => props.credentials, () => {
             <AlertDescription>{{ t('admin.smtp.updateApplications') }}</AlertDescription>
         </Alert>
 
-        <FieldGroup class="gap-3">
-          <Field v-for="field in fields" :key="field.target">
+        <FieldGroup class="grid sm:grid-cols-2">
+          <Field v-for="field in fields" :key="field.target" :class="['username', 'password'].includes(field.target) && 'sm:col-span-2'">
             <FieldLabel :for="`smtp-credential-${field.target}`">{{ field.label }}</FieldLabel>
             <InputGroup>
               <InputGroupInput
@@ -129,14 +129,14 @@ watch(() => props.credentials, () => {
               </InputGroupAddon>
             </InputGroup>
           </Field>
-          <FieldDescription>{{ authenticationNote }}</FieldDescription>
-          <FieldError v-if="copyError" role="alert">{{ copyError }}</FieldError>
+          <FieldDescription class="sm:col-span-2">{{ authenticationNote }}</FieldDescription>
+          <FieldError v-if="copyError" class="sm:col-span-2" role="alert">{{ copyError }}</FieldError>
         </FieldGroup>
       </DialogBody>
 
       <Field orientation="horizontal" class="mt-2">
         <Checkbox id="smtp-credentials-saved" v-model="acknowledged" />
-        <FieldLabel for="smtp-credentials-saved" class="font-normal">{{ t('admin.smtp.savedCredentials') }}</FieldLabel>
+        <FieldLabel for="smtp-credentials-saved">{{ t('admin.smtp.savedCredentials') }}</FieldLabel>
       </Field>
 
       <DialogFooter>

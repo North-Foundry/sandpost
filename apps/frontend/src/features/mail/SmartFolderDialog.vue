@@ -6,7 +6,7 @@ import { describeError } from '@/utils/errors'
 import { Button } from '@north-foundry/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
-import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
@@ -81,7 +81,7 @@ watch(open, (isOpen) => {
   >
     <form class="contents" @submit.prevent="save">
       <DialogBody class="flex flex-col gap-4">
-        <FieldGroup class="gap-4">
+        <FieldGroup>
           <Field :data-disabled="saving">
             <FieldLabel for="smart-folder-name">{{ t('mail.common.name') }}</FieldLabel>
             <Input id="smart-folder-name" v-model="name" :placeholder="t('mail.smart.namePlaceholder')" required maxlength="100" :disabled="saving" />

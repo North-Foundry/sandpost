@@ -9,7 +9,7 @@ import { describeError } from '@/utils/errors'
 import { formatListDate, sendersLabel } from '@/utils/format'
 import { Button } from '@north-foundry/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
-import { FieldError } from '@/components/ui/field'
+import { FieldError } from '@north-foundry/ui/field'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 
