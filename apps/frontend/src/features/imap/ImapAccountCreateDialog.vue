@@ -6,11 +6,11 @@ import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Button } from '@north-foundry/ui/button'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet, FieldTitle } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
-import { ToggleGroup, ToggleGroupItem } from '@north-foundry/ui/toggle-group'
+import { RadioGroup, RadioGroupItem } from '@north-foundry/ui/radio-group'
 
 /**
  * Create a personal IMAP account; the parent shows the issued password once.
@@ -48,13 +48,6 @@ async function create(): Promise<void> {
   }
 }
 
-/**
- * Keep a mode selected when the active toggle is pressed again.
- */
-function setMode(value: unknown): void {
-  if (value === 'mirror' || value === 'independent') mode.value = value
-}
-
 watch(open, (isOpen) => {
   if (!isOpen) return
   name.value = ''
@@ -84,16 +77,29 @@ watch(open, (isOpen) => {
             <Input id="imap-account-username" v-model="username" class="font-mono" maxlength="64" autocomplete="off" spellcheck="false" :disabled="creating" />
             <FieldDescription>{{ t('imap.create.usernameDescription') }}</FieldDescription>
           </Field>
-          <Field>
-            <FieldLabel>{{ t('imap.account.mode') }}</FieldLabel>
-            <ToggleGroup :model-value="mode" @update:model-value="setMode" type="single" :disabled="creating" :aria-label="t('imap.account.mode')">
-              <ToggleGroupItem value="mirror" :aria-label="t('imap.account.mirrorMode')">{{ t('imap.account.mirror') }}</ToggleGroupItem>
-              <ToggleGroupItem value="independent" :aria-label="t('imap.account.independentMode')">{{ t('imap.account.independent') }}</ToggleGroupItem>
-            </ToggleGroup>
-            <FieldDescription>
-              {{ t('imap.create.modeDescription') }}
-            </FieldDescription>
-          </Field>
+          <FieldSet>
+            <FieldLegend variant="label">{{ t('imap.account.mode') }}</FieldLegend>
+            <RadioGroup v-model="mode" :disabled="creating" :aria-label="t('imap.account.mode')">
+              <FieldLabel for="imap-account-mode-mirror">
+                <Field orientation="horizontal" :data-disabled="creating">
+                  <FieldContent>
+                    <FieldTitle>{{ t('imap.account.mirror') }}</FieldTitle>
+                    <FieldDescription>{{ t('imap.create.mirrorDescription') }}</FieldDescription>
+                  </FieldContent>
+                  <RadioGroupItem id="imap-account-mode-mirror" value="mirror" />
+                </Field>
+              </FieldLabel>
+              <FieldLabel for="imap-account-mode-independent">
+                <Field orientation="horizontal" :data-disabled="creating">
+                  <FieldContent>
+                    <FieldTitle>{{ t('imap.account.independent') }}</FieldTitle>
+                    <FieldDescription>{{ t('imap.create.independentDescription') }}</FieldDescription>
+                  </FieldContent>
+                  <RadioGroupItem id="imap-account-mode-independent" value="independent" />
+                </Field>
+              </FieldLabel>
+            </RadioGroup>
+          </FieldSet>
           <FieldError v-if="error" role="alert">{{ error }}</FieldError>
         </FieldGroup>
       </DialogBody>
