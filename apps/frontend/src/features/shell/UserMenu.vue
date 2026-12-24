@@ -4,11 +4,12 @@ import { computed, ref } from 'vue'
 import { ChevronsUpDownIcon, LanguagesIcon, LogOutIcon, MoonIcon, SunIcon } from '@lucide/vue'
 import { describeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
+import { Avatar } from '@north-foundry/ui/avatar'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuAccount, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger,
-} from '@/components/ui/dropdown-menu'
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
+} from '@north-foundry/ui/dropdown-menu'
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@north-foundry/ui/sidebar'
 import { Spinner } from '@/components/ui/spinner'
 import { LOCALE_NAMES, SUPPORTED_LOCALES, setLocale } from '@/i18n'
 import { useTheme } from '@/composables/useTheme'
@@ -29,7 +30,6 @@ const status = computed(() => ({
   connecting: { label: t('common.connecting'), detail: t('common.waitingServer'), dot: 'bg-warning animate-pulse' },
   disconnected: { label: t('common.offline'), detail: t('common.reconnecting'), dot: 'bg-destructive' },
 })[workspace.connection.value])
-const initial = computed(() => (workspace.user.value?.name.trim().charAt(0) || '?').toUpperCase())
 
 /**
  * Revoke the session; the workspace returns to the login page.
@@ -58,27 +58,23 @@ async function logout(): Promise<void> {
   <SidebarMenu>
     <SidebarMenuItem>
       <DropdownMenu>
-        <DropdownMenuTrigger as-child>
-          <SidebarMenuButton size="lg" class="data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:size-10!" :aria-label="t('common.accountAppearance')">
-            <span class="relative flex size-8 shrink-0 items-center group-data-[collapsible=icon]:size-10 justify-center rounded-md bg-sidebar-accent text-xs font-semibold" aria-hidden="true">
-              {{ initial }}
-              <!--
-                The icon rail hides the status line, so the avatar carries its dot.
-              -->
-              <span v-if="status" :class="cn('absolute -top-0.5 -right-0.5 hidden size-2 rounded-full ring-2 ring-sidebar group-data-[collapsible=icon]:block', status.dot)" />
+        <DropdownMenuTrigger as-child data-slot="sidebar-menu-button">
+          <SidebarMenuButton size="lg" :aria-label="t('common.accountAppearance')">
+            <!--
+              On the icon rail the avatar fills the button, as the library asks of a large row's picture.
+            -->
+            <Avatar :name="workspace.user.value?.name ?? ''" class="group-data-[collapsible=icon]:size-full" />
+            <span class="grid min-w-0 flex-1">
+              <span class="truncate">{{ workspace.user.value?.name ?? '…' }}</span>
+              <span class="truncate text-xs">{{ workspace.user.value?.email }}</span>
             </span>
-            <span class="grid min-w-0 flex-1 leading-tight">
-              <span class="truncate font-medium">{{ workspace.user.value?.name ?? '…' }}</span>
-              <span class="truncate text-xs text-sidebar-foreground/60">{{ workspace.user.value?.email }}</span>
-            </span>
-            <ChevronsUpDownIcon class="ml-auto text-sidebar-foreground/50" aria-hidden="true" />
+            <ChevronsUpDownIcon aria-hidden="true" />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" class="w-(--reka-dropdown-menu-trigger-width) min-w-56">
-          <DropdownMenuLabel class="flex flex-col font-normal">
-            <span class="truncate text-sm font-medium">{{ workspace.user.value?.name }}</span>
-            <span class="truncate text-xs text-muted-foreground">{{ workspace.user.value?.email }} · <span class="capitalize">{{ workspace.user.value ? t(`common.roles.${workspace.user.value.role}`) : '' }}</span></span>
-          </DropdownMenuLabel>
+          <DropdownMenuAccount :name="workspace.user.value?.name ?? ''" :description="workspace.user.value?.email">
+            <span class="truncate capitalize">{{ workspace.user.value ? t(`common.roles.${workspace.user.value.role}`) : '' }}</span>
+          </DropdownMenuAccount>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuSub>
@@ -103,6 +99,10 @@ async function logout(): Promise<void> {
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
+      <!--
+        The icon rail hides the status line, so a dot at the avatar's corner stands in for it.
+      -->
+      <span v-if="status" :class="cn('pointer-events-none absolute top-0 right-0 hidden size-2 rounded-full group-data-[collapsible=icon]:block', status.dot)" aria-hidden="true" />
     </SidebarMenuItem>
   </SidebarMenu>
 </template>

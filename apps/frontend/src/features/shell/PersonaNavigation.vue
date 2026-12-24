@@ -12,10 +12,10 @@ import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@north-foundry/ui/dropdown-menu'
 import {
   SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuAction, SidebarMenuButton, SidebarMenuItem,
-} from '@/components/ui/sidebar'
+} from '@north-foundry/ui/sidebar'
 import { Spinner } from '@/components/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
 import PersonaActivitySheet from '@/features/personas/PersonaActivitySheet.vue'
@@ -116,11 +116,11 @@ function openMessage(persona: Persona | null, id: string): void {
         >
           <template v-if="folder.persona" #action>
             <DropdownMenu>
-              <DropdownMenuTrigger as-child>
-                <SidebarMenuAction show-on-hover class="transition-opacity peer-data-[size=default]/menu-button:top-2" :aria-label="t('personas.actions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
+              <DropdownMenuTrigger as-child data-slot="sidebar-menu-action">
+                <SidebarMenuAction show-on-hover :aria-label="t('personas.actions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
               </DropdownMenuTrigger>
               <DropdownMenuContent side="right" align="start" class="w-56">
-                <DropdownMenuLabel class="truncate font-mono text-xs font-normal text-muted-foreground">{{ folder.address }}</DropdownMenuLabel>
+                <DropdownMenuLabel class="truncate mono">{{ folder.address }}</DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copy(folder.address ?? '', folder.id) }">
                     <CheckIcon v-if="copied === folder.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copied === folder.id ? t('personas.copied') : t('personas.copyAddress') }}
@@ -143,12 +143,9 @@ function openMessage(persona: Persona | null, id: string): void {
           </template>
         </SidebarNavItem>
         <SidebarMenuItem v-if="canManage && workspace.foldersLoaded.value && !workspace.personaFolders.value.length">
-          <SidebarMenuButton class="h-auto py-1.5 text-muted-foreground [&_svg]:size-5" :tooltip="t('personas.new')" @click="edit(null)">
+          <SidebarMenuButton :tooltip="t('personas.new')" :title="t('personas.newHint')" @click="edit(null)">
             <PlusIcon aria-hidden="true" />
-            <span class="flex min-w-0 flex-col text-left group-data-[collapsible=icon]:sr-only">
-              <span class="text-sm text-sidebar-foreground">{{ t('personas.new') }}</span>
-              <span class="text-xs">{{ t('personas.newHint') }}</span>
-            </span>
+            <span>{{ t('personas.new') }}</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>

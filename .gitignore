@@ -13,3 +13,4 @@ dist/
 .turbo/
 /.vite-hot-file
 /.vite-hot-file.*.tmp
+/apps/frontend/vendor/*.tgz

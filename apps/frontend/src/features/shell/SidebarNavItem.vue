@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { useSlots, type Component } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
-import { cn } from '@/lib/utils'
-import { SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar'
+import { SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@north-foundry/ui/sidebar'
 
 const props = defineProps<{
   to: RouteLocationRaw
@@ -38,35 +37,27 @@ function navigated(): void {
 
 <template>
   <SidebarMenuItem>
-    <SidebarMenuButton
-      as-child
-      :tooltip="props.label"
-      :is-active="props.active"
-      :class="cn('h-9 font-normal [&_svg]:size-5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-2.5! hover:bg-sidebar-accent/60 [&>svg]:text-sidebar-foreground/55 data-active:font-medium data-active:hover:bg-sidebar-accent data-active:[&>svg]:text-sidebar-foreground')"
-    >
+    <SidebarMenuButton as-child :tooltip="props.label" :is-active="props.active">
       <RouterLink :to="props.to" :aria-current="props.active ? 'page' : undefined" :title="props.hint" @click="navigated">
         <component :is="props.icon" aria-hidden="true" />
-        <!--
-          The rail's larger button leaves room past the icon, so the label stays readable only to assistive tech.
-        -->
-        <span class="group-data-[collapsible=icon]:sr-only">{{ props.label }}</span>
-        <span v-if="props.badge && props.badgeLabel" class="sr-only">, {{ props.badgeLabel }}</span>
+        <span>{{ props.label }}<span v-if="props.badge && props.badgeLabel" class="sr-only">, {{ props.badgeLabel }}</span></span>
       </RouterLink>
     </SidebarMenuButton>
+    <!--
+      The badge and the action share the trailing edge, so the badge moves aside while the action shows: on hover, on
+      focus or with its menu open, and always on narrow screens.
+    -->
     <SidebarMenuBadge
       v-if="props.badge"
       aria-hidden="true"
-      :class="cn(
-        'rounded-sm bg-primary text-primary-foreground peer-data-[size=default]/menu-button:top-2 peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground',
-        /*
-         * The badge makes room for the item's action: it slides left on hover, focus, or while the menu is open, and
-         * sits beside the always-visible action on narrow screens.
-         */
-        slots.action && 'transition-transform duration-200 ease-out max-md:right-7 md:group-focus-within/menu-item:-translate-x-6 md:group-hover/menu-item:-translate-x-6 md:group-has-aria-expanded/menu-item:-translate-x-6',
-      )"
+      :class="slots.action && 'transition-transform duration-200 ease-out max-md:right-7 md:group-focus-within/menu-item:-translate-x-6 md:group-hover/menu-item:-translate-x-6 md:group-has-aria-expanded/menu-item:-translate-x-6'"
     >
       {{ props.badge }}
     </SidebarMenuBadge>
+    <!--
+      The icon rail hides the badge, so a dot at the icon's corner keeps the count noticeable.
+    -->
+    <span v-if="props.badge" class="pointer-events-none absolute top-0.5 right-0.5 hidden size-2 rounded-full bg-primary group-data-[collapsible=icon]:block" aria-hidden="true" />
     <slot name="action" />
   </SidebarMenuItem>
 </template>

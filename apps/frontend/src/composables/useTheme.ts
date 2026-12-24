@@ -5,9 +5,9 @@ import { createSharedComposable, useDark, useToggle } from '@vueuse/core'
  */
 export const useTheme = createSharedComposable(() => {
   const isDark = useDark({
-    attribute: 'data-theme',
+    attribute: 'class',
     valueDark: 'dark',
-    valueLight: 'light',
+    valueLight: 'paper',
     storageKey: 'sandpost.theme',
   })
 

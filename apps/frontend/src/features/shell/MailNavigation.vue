@@ -12,11 +12,11 @@ import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@north-foundry/ui/dropdown-menu'
 import {
   SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuAction, SidebarMenuItem,
   SidebarMenuSkeleton,
-} from '@/components/ui/sidebar'
+} from '@north-foundry/ui/sidebar'
 import { Spinner } from '@/components/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
 import AddressInboxDialog from '@/features/mail/AddressInboxDialog.vue'
@@ -171,7 +171,7 @@ async function deleteFolder(): Promise<void> {
   <SidebarGroup>
     <SidebarGroupLabel>{{ t('common.mail') }}</SidebarGroupLabel>
     <DropdownMenu v-if="canDeleteMail">
-      <DropdownMenuTrigger as-child>
+      <DropdownMenuTrigger as-child data-slot="sidebar-group-action">
         <SidebarGroupAction :title="t('common.newFolder')" :aria-label="t('common.newFolder')"><PlusIcon /></SidebarGroupAction>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="right" align="start" class="w-64">
@@ -225,8 +225,8 @@ async function deleteFolder(): Promise<void> {
           >
             <template v-if="folder.kind === 'inbox' && canDeleteMail" #action>
               <DropdownMenu>
-                <DropdownMenuTrigger as-child>
-                  <SidebarMenuAction show-on-hover class="transition-opacity peer-data-[size=default]/menu-button:top-2" :aria-label="t('common.folderActions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
+                <DropdownMenuTrigger as-child data-slot="sidebar-menu-action">
+                  <SidebarMenuAction show-on-hover :aria-label="t('common.folderActions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start" class="w-52">
                   <DropdownMenuItem variant="destructive" @select="confirmDeleteAll"><Trash2Icon />{{ t('common.deleteAllMenu') }}</DropdownMenuItem>
@@ -235,11 +235,11 @@ async function deleteFolder(): Promise<void> {
             </template>
             <template v-else-if="canDeleteMail && folder.kind !== 'inbox' && folder.kind !== 'trash'" #action>
               <DropdownMenu>
-                <DropdownMenuTrigger as-child>
-                  <SidebarMenuAction show-on-hover class="transition-opacity peer-data-[size=default]/menu-button:top-2" :aria-label="t('common.folderActions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
+                <DropdownMenuTrigger as-child data-slot="sidebar-menu-action">
+                  <SidebarMenuAction show-on-hover :aria-label="t('common.folderActions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start" class="w-52">
-                  <DropdownMenuLabel v-if="folder.address" class="truncate font-mono text-xs font-normal text-muted-foreground">{{ folder.address }}</DropdownMenuLabel>
+                  <DropdownMenuLabel v-if="folder.address" class="truncate mono">{{ folder.address }}</DropdownMenuLabel>
                   <DropdownMenuGroup>
                     <DropdownMenuItem v-if="folder.address" @select="(event: Event) => { event.preventDefault(); void copyAddress(folder) }">
                       <CheckIcon v-if="copiedFolder === folder.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedFolder === folder.id ? t('common.copied') : t('common.copyAddress') }}
