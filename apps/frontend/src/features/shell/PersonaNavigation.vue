@@ -16,7 +16,7 @@ import {
 import {
   SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuAction, SidebarMenuButton, SidebarMenuItem,
 } from '@north-foundry/ui/sidebar'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
 import PersonaActivitySheet from '@/features/personas/PersonaActivitySheet.vue'
 import PersonaDialog from '@/features/personas/PersonaDialog.vue'

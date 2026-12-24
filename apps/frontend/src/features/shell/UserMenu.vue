@@ -10,7 +10,7 @@ import {
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger,
 } from '@north-foundry/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@north-foundry/ui/sidebar'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import { LOCALE_NAMES, SUPPORTED_LOCALES, setLocale } from '@/i18n'
 import { useTheme } from '@/composables/useTheme'
 import { useWorkspace } from './workspace'

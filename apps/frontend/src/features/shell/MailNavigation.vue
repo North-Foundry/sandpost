@@ -17,7 +17,7 @@ import {
   SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuAction, SidebarMenuItem,
   SidebarMenuSkeleton,
 } from '@north-foundry/ui/sidebar'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
 import AddressInboxDialog from '@/features/mail/AddressInboxDialog.vue'
 import SmartFolderDialog from '@/features/mail/SmartFolderDialog.vue'

@@ -15,6 +15,7 @@
 @import "@north-foundry/ui/avatar.css";
 @import "@north-foundry/ui/alert.css";
 @import "@north-foundry/ui/button.css";
+@import "@north-foundry/ui/spinner.css";
 
 @theme inline {
   --color-background: var(--background);
