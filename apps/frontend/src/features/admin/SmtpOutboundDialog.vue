@@ -17,7 +17,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Separator } from '@/components/ui/separator'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@north-foundry/ui/switch'
-import { Textarea } from '@/components/ui/textarea'
+import { Textarea } from '@north-foundry/ui/textarea'
 import BusyDialog from '@/components/BusyDialog.vue'
 import OutboundTestResult from '@/features/outbound/OutboundTestResult.vue'
 import {

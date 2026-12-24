@@ -15,7 +15,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@north-foundry/ui/switch'
-import { Textarea } from '@/components/ui/textarea'
+import { Textarea } from '@north-foundry/ui/textarea'
 import BusyDialog from '@/components/BusyDialog.vue'
 import {
   MAXIMUM_FORWARD_RECIPIENTS, allowlistCoverage, forwardRecipientIssues, formatRecipientList, hasForwardRecipientIssues, parseRecipientList,
