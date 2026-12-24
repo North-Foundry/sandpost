@@ -7,7 +7,7 @@ import { useSandpostClient } from '@/runtime/client'
 import { asSentence, describeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
 import { Button } from '@north-foundry/ui/button'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { formatDuration } from './format'
 import { createScriptEditor, scriptDiagnostics, type ScriptEditorHandle } from './scriptEditor'
@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
         </Button>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div class="mt-1 flex flex-col gap-3 rounded-lg border bg-muted/30 p-3 text-xs text-foreground">
+        <div class="flex flex-col gap-3 rounded-lg border bg-muted/30 p-3 text-xs text-foreground">
           <dl class="flex flex-col gap-2.5">
             <div v-for="[syntax, meaning] in REFERENCE" :key="syntax" class="flex min-w-0 flex-col gap-0.5">
               <dt class="font-mono break-words">{{ syntax }}</dt>

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ChevronRightIcon, ExternalLinkIcon } from '@lucide/vue'
+import { ExternalLinkIcon } from '@lucide/vue'
 import type { CompatibilityFeature } from '@/api/contracts'
 import { cn } from '@/lib/utils'
 import { Badge } from '@north-foundry/ui/badge'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
 import { markdownSegments, type FeatureClientResult, type FeatureCounts } from './htmlCompatibility'
 
 const props = defineProps<{
@@ -64,9 +64,8 @@ function percent(value: number): string {
 </script>
 
 <template>
-  <Collapsible v-slot="{ open }" class="rounded-lg border">
-    <CollapsibleTrigger class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left outline-none hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring">
-      <ChevronRightIcon :class="cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-90')" aria-hidden="true" />
+  <Collapsible class="rounded-lg border">
+    <CollapsibleTrigger class="w-full px-3 py-2.5">
       <span class="min-w-0 flex-1 truncate font-medium">{{ feature.title }}</span>
       <Badge variant="secondary">{{ categoryLabel(feature.category) }}</Badge>
       <span class="w-10 shrink-0 text-right text-xs text-muted-foreground tabular-nums" :title="t('mail.compatibility.occurrencesTitle', { count: feature.occurrences })">{{ t('mail.compatibility.occurrences', { count: feature.occurrences }) }}</span>

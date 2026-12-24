@@ -69,7 +69,7 @@ vi.mock('@/components/ui/card', async () => {
   })
   return { Card: part('section'), CardContent: part('div'), CardDescription: part('p'), CardFooter: part('div'), CardHeader: part('header'), CardTitle: part('div') }
 })
-vi.mock('@/components/ui/collapsible', async () => {
+vi.mock('@north-foundry/ui/collapsible', async () => {
   const { defineComponent, h } = await import('vue')
 
   /**

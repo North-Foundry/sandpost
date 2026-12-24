@@ -13,14 +13,13 @@ const FILTER_STORAGE_KEY = 'sandpost.compatibilityFilter'
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
-import { ChevronRightIcon, InfoIcon, RotateCwIcon, TriangleAlertIcon } from '@lucide/vue'
+import { InfoIcon, RotateCwIcon, TriangleAlertIcon } from '@lucide/vue'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
-import { cn } from '@/lib/utils'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@north-foundry/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@north-foundry/ui/toggle-group'
@@ -249,9 +248,8 @@ function platformLabel(group: PlatformGroup): string {
       </section>
 
 
-      <Collapsible v-if="summary.clients && unscoredFeatures.length" v-slot="{ open: sectionOpen }" class="flex flex-col gap-2">
-        <CollapsibleTrigger class="flex items-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-          <ChevronRightIcon :class="cn('size-3.5 transition-transform', sectionOpen && 'rotate-90')" aria-hidden="true" />
+      <Collapsible v-if="summary.clients && unscoredFeatures.length">
+        <CollapsibleTrigger>
           {{ t('mail.compatibility.unscoredFeatures', { count: unscoredFeatures.length }) }}
         </CollapsibleTrigger>
         <CollapsibleContent class="flex flex-col gap-2">
@@ -260,13 +258,12 @@ function platformLabel(group: PlatformGroup): string {
         </CollapsibleContent>
       </Collapsible>
 
-      <Collapsible v-if="summary.clients && supportedFeatures.length" v-slot="{ open }">
-        <CollapsibleTrigger class="flex items-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-          <ChevronRightIcon :class="cn('size-3.5 transition-transform', open && 'rotate-90')" aria-hidden="true" />
+      <Collapsible v-if="summary.clients && supportedFeatures.length">
+        <CollapsibleTrigger>
           {{ t('mail.compatibility.supportedFeatures', { count: supportedFeatures.length }) }}
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <ul class="mt-2 flex flex-wrap gap-1.5">
+          <ul class="flex flex-wrap gap-1.5">
             <li v-for="{ feature } in supportedFeatures" :key="feature.slug">
               <a :href="feature.url" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs hover:bg-muted/40">
                 <span class="size-1.5 rounded-full bg-success" aria-hidden="true" />{{ feature.title }}

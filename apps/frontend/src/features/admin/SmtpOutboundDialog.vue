@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronRightIcon, PlugZapIcon, TriangleAlertIcon } from '@lucide/vue'
+import { PlugZapIcon, TriangleAlertIcon } from '@lucide/vue'
 import type { OutboundConnectionTest, OutboundPolicy, OutboundSecurity, SmtpOutbound } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
-import { cn } from '@/lib/utils'
 import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
 import { Button } from '@north-foundry/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
@@ -263,9 +262,8 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
           </Alert>
         </FieldSet>
 
-        <Collapsible v-model:open="advancedOpen" class="flex flex-col gap-4">
-          <CollapsibleTrigger class="flex w-fit items-center gap-1.5 rounded-md text-sm font-medium outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-            <ChevronRightIcon :class="cn('size-4 transition-transform', advancedOpen && 'rotate-90')" aria-hidden="true" />
+        <Collapsible v-model:open="advancedOpen">
+          <CollapsibleTrigger>
             {{ t('outbound.form.advanced') }}
           </CollapsibleTrigger>
           <CollapsibleContent>

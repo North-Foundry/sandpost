@@ -14,7 +14,7 @@ import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
 import { DialogFooter } from '@north-foundry/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -411,7 +411,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
               </Field>
             </FieldGroup>
             <FieldError v-if="copyError" role="alert">{{ copyError }}</FieldError>
-            <Collapsible v-model:open="instructionsOpen" class="flex flex-col gap-3">
+            <Collapsible v-model:open="instructionsOpen">
               <CollapsibleTrigger as-child>
                 <Button variant="ghost" size="sm" class="w-fit">{{ instructionsOpen ? t('imap.account.hideInstructions') : t('imap.account.showInstructions') }}</Button>
               </CollapsibleTrigger>

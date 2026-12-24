@@ -8,7 +8,7 @@ import { asSentence, describeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
 import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Button } from '@north-foundry/ui/button'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
 import { Kbd } from '@north-foundry/ui/kbd'
 import { Spinner } from '@north-foundry/ui/spinner'
 import QueryHighlight from './QueryHighlight.vue'
@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
         </Button>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div class="@container mt-1 flex flex-col gap-4 rounded-lg border bg-muted/30 p-3 text-xs text-foreground">
+        <div class="@container flex flex-col gap-4 rounded-lg border bg-muted/30 p-3 text-xs text-foreground">
           <section class="flex flex-col gap-2" :aria-label="t('query.reference.fields.title')">
             <span class="font-medium">{{ t('query.reference.fields.title') }}</span>
             <dl class="grid gap-x-6 gap-y-2.5 @lg:grid-cols-2">
