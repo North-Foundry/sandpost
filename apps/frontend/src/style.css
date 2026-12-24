@@ -29,6 +29,7 @@
 @import "@north-foundry/ui/label.css";
 @import "@north-foundry/ui/popover.css";
 @import "@north-foundry/ui/switch.css";
+@import "@north-foundry/ui/table.css";
 
 @theme inline {
   --color-background: var(--background);
@@ -222,5 +223,28 @@ body :is(.paper, .dark) {
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/*
+ * The shared table keeps the look the pages had, until they move to the library's colours: compact
+ * cells on one line, quiet rules and a row that stays tinted while its menu is open.
+ */
+[data-slot="table"] {
+  border-collapse: collapse;
+  white-space: nowrap;
+
+  :is(th, td) {
+    padding-inline: --spacing(2);
+    border-color: var(--border);
+  }
+
+  th {
+    height: --spacing(10);
+    padding-block: 0;
+  }
+
+  tbody tr:is(:hover, :has([aria-expanded="true"])) {
+    background-color: color-mix(in oklab, var(--muted) 50%, transparent);
   }
 }

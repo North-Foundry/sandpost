@@ -19,7 +19,7 @@ import {
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@north-foundry/ui/table'
 import ImapAccountCreateDialog from '@/features/imap/ImapAccountCreateDialog.vue'
 import ImapAccountDialogs from '@/features/imap/ImapAccountDialogs.vue'
 import ImapServerNotice from '@/features/imap/ImapServerNotice.vue'

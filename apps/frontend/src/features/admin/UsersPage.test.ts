@@ -154,7 +154,7 @@ vi.mock('reka-ui', async () => {
 })
 vi.mock('@/components/ui/skeleton', () => ({ Skeleton: primitive('div') }))
 vi.mock('@/components/ui/spinner', () => ({ Spinner: primitive('span') }))
-vi.mock('@/components/ui/table', () => primitives('Table TableBody TableCell TableHead TableHeader TableRow'))
+vi.mock('@north-foundry/ui/table', () => primitives('Table TableBody TableCell TableHead TableHeader TableRow'))
 vi.mock('@/components/BusyDialog.vue', () => ({
   default: defineComponent({
     props: ['open', 'title', 'description', 'busy'],

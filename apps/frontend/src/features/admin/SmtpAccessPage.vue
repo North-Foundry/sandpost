@@ -23,7 +23,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/c
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@north-foundry/ui/table'
 import BusyDialog from '@/components/BusyDialog.vue'
 import ListenerBadge from '@/features/admin/ListenerBadge.vue'
 import SmtpAccessRulesFields from '@/features/admin/SmtpAccessRulesFields.vue'
