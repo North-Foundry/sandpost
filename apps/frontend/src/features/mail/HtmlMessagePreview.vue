@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { CodeXmlIcon, GripHorizontalIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { LinkCheckResult } from '@/api/contracts'
 import type { SandpostEmailPreviewBridge } from '@/api/desktop'
@@ -414,7 +414,7 @@ onBeforeUnmount(() => {
             <div class="absolute inset-0 bg-radial from-primary/5 via-transparent to-transparent" aria-hidden="true" />
             <div class="relative flex flex-col items-center gap-3 px-4 py-3">
               <div class="relative flex size-12 items-center justify-center" aria-hidden="true">
-                <Spinner class="absolute size-14 text-primary/50 [animation-duration:1.8s]" aria-hidden="true" />
+                <Spinner class="absolute size-14 text-primary/50" aria-hidden="true" />
                 <div class="flex size-8 items-center justify-center rounded-lg border bg-background shadow-sm">
                   <CodeXmlIcon class="size-4 text-foreground" />
                 </div>

@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 
 defineProps<{ busy: boolean; error: string; keyError: string }>()
 const setupKey = defineModel<string>({ required: true })

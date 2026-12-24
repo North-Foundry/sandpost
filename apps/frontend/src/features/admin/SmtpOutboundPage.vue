@@ -17,7 +17,7 @@ import {
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { FieldError } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import { Switch } from '@north-foundry/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@north-foundry/ui/table'
 import BusyDialog from '@/components/BusyDialog.vue'

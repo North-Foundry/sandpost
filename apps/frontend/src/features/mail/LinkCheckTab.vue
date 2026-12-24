@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { formatFullDate } from '@/utils/format'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import {
   TONE_DOTS,
   destination,

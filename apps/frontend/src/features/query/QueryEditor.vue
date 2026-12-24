@@ -10,7 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Kbd } from '@north-foundry/ui/kbd'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import QueryHighlight from './QueryHighlight.vue'
 import { createQueryEditor, hasAnyInequality, queryDiagnostics, type QueryEditorHandle } from './editor'
 
@@ -177,7 +177,7 @@ onBeforeUnmount(() => {
       <div ref="host" class="min-w-0" />
       <div class="flex h-7 min-w-0 items-center gap-3 rounded-b-[inherit] border-t bg-muted/50 px-2.5 text-xs text-muted-foreground">
         <div :id="`${props.id}-status`" class="flex min-w-0 items-center gap-1.5" aria-live="polite">
-          <template v-if="valid === null"><Spinner class="size-3" aria-hidden="true" /><span>{{ t('query.status.checking') }}</span></template>
+          <template v-if="valid === null"><Spinner size="xs" aria-hidden="true" /><span>{{ t('query.status.checking') }}</span></template>
           <template v-else-if="valid && !source.trim()"><InfoIcon class="size-3.5 shrink-0" aria-hidden="true" /><span class="truncate" :title="emptyHint">{{ emptyHint }}</span></template>
           <template v-else-if="valid"><CircleCheckIcon class="size-3.5 shrink-0 text-success" aria-hidden="true" /><span>{{ t('query.status.valid') }}</span></template>
           <template v-else>

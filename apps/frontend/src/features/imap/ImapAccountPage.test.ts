@@ -75,7 +75,7 @@ vi.mock('@north-foundry/ui/input', () => ({ Input: primitive('input') }))
 vi.mock('@north-foundry/ui/input-group', () => primitives('InputGroup InputGroupAddon InputGroupButton InputGroupInput'))
 vi.mock('@/components/ui/item', () => primitives('Item ItemActions ItemContent ItemDescription ItemGroup ItemMedia ItemTitle'))
 vi.mock('@/components/ui/skeleton', () => primitives('Skeleton'))
-vi.mock('@/components/ui/spinner', () => primitives('Spinner'))
+vi.mock('@north-foundry/ui/spinner', () => primitives('Spinner'))
 vi.mock('@north-foundry/ui/toggle-group', () => primitives('ToggleGroup ToggleGroupItem'))
 vi.mock('@/components/BusyDialog.vue', () => ({
   default: defineComponent({

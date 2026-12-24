@@ -22,7 +22,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@north-foundry/ui/table'
 import BusyDialog from '@/components/BusyDialog.vue'
 import ListenerBadge from '@/features/admin/ListenerBadge.vue'
@@ -375,7 +375,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
                     <DropdownMenu>
                       <DropdownMenuTrigger as-child>
                         <Button variant="ghost" size="icon-sm" :aria-label="t('admin.smtp.nameActions', { name: access.name })" :disabled="toggling === access.id">
-                          <Spinner v-if="toggling === access.id" />
+                          <Spinner v-if="toggling === access.id" aria-hidden="true" />
                           <MoreHorizontalIcon v-else />
                         </Button>
                       </DropdownMenuTrigger>

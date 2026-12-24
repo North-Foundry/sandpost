@@ -18,7 +18,7 @@ import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLab
 import { Input } from '@north-foundry/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Separator } from '@north-foundry/ui/separator'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
 import QueryEditor from '@/features/query/QueryEditor.vue'
 import ScopePreview from './ScopePreview.vue'
@@ -376,7 +376,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
                 <FieldContent>
                   <FieldLabel :for="`assign-${member.id}`" class="font-normal">
                     {{ member.name }} <span class="text-muted-foreground">{{ member.email }}</span>
-                    <Spinner v-if="assignmentBusy === member.id" class="size-3" aria-hidden="true" />
+                    <Spinner v-if="assignmentBusy === member.id" size="xs" aria-hidden="true" />
                   </FieldLabel>
                   <FieldDescription v-if="member.mailAccess === 'all'" class="text-xs">{{ t('admin.scopes.alreadyAll') }}</FieldDescription>
                 </FieldContent>

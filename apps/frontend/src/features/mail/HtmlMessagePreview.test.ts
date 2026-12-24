@@ -76,7 +76,7 @@ vi.mock('@lucide/vue', () => ({
   GripHorizontalIcon: defineComponent(() => () => h('span')),
   Loader2Icon: defineComponent(() => () => h('span')),
 }))
-vi.mock('@/components/ui/spinner', () => ({
+vi.mock('@north-foundry/ui/spinner', () => ({
   Spinner: defineComponent({
     /**
      * Create the component stand-in render function used by the custom Vue test renderer.

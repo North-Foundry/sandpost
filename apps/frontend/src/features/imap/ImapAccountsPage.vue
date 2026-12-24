@@ -18,7 +18,7 @@ import {
 } from '@north-foundry/ui/dropdown-menu'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@north-foundry/ui/table'
 import ImapAccountCreateDialog from '@/features/imap/ImapAccountCreateDialog.vue'
 import ImapAccountDialogs from '@/features/imap/ImapAccountDialogs.vue'
@@ -193,7 +193,7 @@ onMounted(load)
                     <DropdownMenu>
                       <DropdownMenuTrigger as-child>
                         <Button variant="ghost" size="icon-sm" :aria-label="t('imap.accounts.actionsFor', { account: account.name })" :disabled="toggling === account.id">
-                          <Spinner v-if="toggling === account.id" />
+                          <Spinner v-if="toggling === account.id" aria-hidden="true" />
                           <MoreHorizontalIcon v-else />
                         </Button>
                       </DropdownMenuTrigger>

@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Input } from '@north-foundry/ui/input'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 
 const client = useSandpostClient()

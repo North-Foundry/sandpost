@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@north-foundry/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@north-foundry/ui/toggle-group'
 import HtmlCompatibilityFeature from './HtmlCompatibilityFeature.vue'
 import {
@@ -181,7 +181,7 @@ function platformLabel(group: PlatformGroup): string {
   <div class="flex flex-col gap-4" :aria-busy="loading">
     <Empty v-if="loading" role="status">
       <EmptyHeader>
-        <EmptyMedia variant="icon"><Spinner /></EmptyMedia>
+        <EmptyMedia variant="icon"><Spinner aria-hidden="true" /></EmptyMedia>
         <EmptyTitle>{{ t('mail.compatibility.checking') }}</EmptyTitle>
       </EmptyHeader>
     </Empty>

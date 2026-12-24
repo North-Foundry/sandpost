@@ -14,7 +14,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import { TONE_DOT } from '@/features/personas/format'
 import DeliveryDetailsSheet from '@/features/outbound/DeliveryDetailsSheet.vue'
 import { DELIVERY_STATUSES, deliveryTone, recipientCounts } from '@/features/outbound/delivery'
@@ -99,7 +99,7 @@ defineExpose({ load })
           <NativeSelectOption v-for="candidate in DELIVERY_STATUSES" :key="candidate" :value="candidate">{{ t(`outbound.status.${candidate}`) }}</NativeSelectOption>
         </NativeSelect>
         <Button variant="ghost" size="icon-sm" :aria-label="t('outbound.deliveries.refresh')" :disabled="loading" @click="load">
-          <Spinner v-if="loading && deliveries.length" /><RefreshCwIcon v-else />
+          <Spinner v-if="loading && deliveries.length" aria-hidden="true" /><RefreshCwIcon v-else />
         </Button>
       </CardAction>
     </CardHeader>

@@ -201,7 +201,7 @@ async function copyAllHeaders(): Promise<void> {
     <template v-if="renderedMessage">
       <Empty v-if="!props.message && props.loading" role="status">
         <EmptyHeader>
-          <EmptyMedia variant="icon"><Spinner /></EmptyMedia>
+          <EmptyMedia variant="icon"><Spinner aria-hidden="true" /></EmptyMedia>
           <EmptyTitle>{{ t('mail.detail.opening') }}</EmptyTitle>
         </EmptyHeader>
       </Empty>
@@ -386,7 +386,7 @@ async function copyAllHeaders(): Promise<void> {
 
     <Empty v-else-if="props.loading" role="status">
       <EmptyHeader>
-        <EmptyMedia variant="icon"><Spinner /></EmptyMedia>
+        <EmptyMedia variant="icon"><Spinner aria-hidden="true" /></EmptyMedia>
         <EmptyTitle>{{ t('mail.detail.opening') }}</EmptyTitle>
       </EmptyHeader>
     </Empty>

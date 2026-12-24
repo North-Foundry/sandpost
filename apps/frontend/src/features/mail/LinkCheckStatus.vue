@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { formatFullDate } from '@/utils/format'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@north-foundry/ui/popover'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import {
   OUTCOMES_BY_CONCERN,
   TONE_DOTS,
@@ -96,7 +96,7 @@ function countLabel(outcome: LinkOutcome, count: number): string {
 <template>
   <div v-if="hasLinks" class="flex min-w-0 shrink-0 items-center justify-end">
     <span v-if="!checked && props.running" class="flex items-center gap-1.5 px-1" role="status">
-      <Spinner class="size-3" aria-hidden="true" />{{ t('mail.links.checking') }}
+      <Spinner size="xs" aria-hidden="true" />{{ t('mail.links.checking') }}
     </span>
     <Button
       v-else-if="!checked"
@@ -113,7 +113,7 @@ function countLabel(outcome: LinkOutcome, count: number): string {
     <Popover v-else-if="checked && props.report" v-model:open="open">
       <PopoverTrigger as-child>
         <Button variant="ghost" size="xs" class="-my-1 min-w-0 max-w-full text-muted-foreground" :aria-label="`${t('mail.links.summaryLabel')}: ${summary}`">
-          <Spinner v-if="props.running" class="size-3" aria-hidden="true" />
+          <Spinner v-if="props.running" size="xs" aria-hidden="true" />
           <span v-else-if="worstTone" :class="cn('size-1.5 shrink-0 rounded-full', TONE_DOTS[worstTone])" aria-hidden="true" />
           <span class="truncate" aria-hidden="true">{{ totalLabel }}<!--
             Narrow screens keep the problem counts and drop the healthy count.

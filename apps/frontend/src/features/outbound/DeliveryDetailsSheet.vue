@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@north-foundry/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import { TONE_DOT } from '@/features/personas/format'
 import { attemptTone, canRetryDelivery, deliveryTone, isDeliveryUnfinished, outboundErrorText, recipientTone } from './delivery'
 

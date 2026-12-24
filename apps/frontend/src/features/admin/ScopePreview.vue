@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { FieldError } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 
 const props = defineProps<{
   parentId: string | null
@@ -75,7 +75,7 @@ onBeforeUnmount(() => { request += 1; if (timer) clearTimeout(timer) })
           {{ matches.length >= SCOPE_PREVIEW_LIMIT ? t('admin.preview.newestMatches', { count: SCOPE_PREVIEW_LIMIT }) : t(matches.length === 1 ? 'admin.preview.matchCount' : 'admin.preview.matchesCount', { count: matches.length }) }}
         </template>
       </span>
-      <Spinner v-if="loading" class="size-3" aria-hidden="true" />
+      <Spinner v-if="loading" size="xs" aria-hidden="true" />
       <Button variant="ghost" size="icon-xs" class="ml-auto" :aria-label="t('admin.preview.refresh')" :disabled="props.valid !== true || loading" @click="schedule(0)"><RefreshCwIcon /></Button>
     </div>
     <p class="text-xs text-muted-foreground">{{ t('admin.preview.description') }}</p>

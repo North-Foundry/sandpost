@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { Kbd } from '@north-foundry/ui/kbd'
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from '@north-foundry/ui/spinner'
 import QueryHighlight from '@/features/query/QueryHighlight.vue'
 import { applyShortcut, interpretSearch, SEARCH_SHORTCUTS, suggestShortcuts, tokenAtCaret, type SearchShortcut } from './searchSyntax'
 

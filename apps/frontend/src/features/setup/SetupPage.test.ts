@@ -117,7 +117,7 @@ vi.mock('@north-foundry/ui/input', async () => {
     })
   }
 })
-vi.mock('@/components/ui/spinner', async () => {
+vi.mock('@north-foundry/ui/spinner', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     Spinner: defineComponent({
