@@ -160,7 +160,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
         <h1 class="text-lg font-semibold tracking-tight">{{ t('outbound.page.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('outbound.page.description') }}</p>
       </div>
-      <Button v-if="isGlobalAdmin" :disabled="loading || Boolean(error)" @click="openDialog(null)"><PlusIcon data-icon="inline-start" />{{ t('outbound.page.create') }}</Button>
+      <Button v-if="isGlobalAdmin" class="loading-disabled" :disabled="loading || Boolean(error)" @click="openDialog(null)"><PlusIcon data-icon="inline-start" />{{ t('outbound.page.create') }}</Button>
     </div>
 
     <Empty v-if="!isGlobalAdmin" class="border">

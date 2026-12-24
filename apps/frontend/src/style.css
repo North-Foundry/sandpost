@@ -186,6 +186,34 @@ body :is(.paper, .dark) {
 }
 
 /*
+ * Most pages load in a few milliseconds: placeholders shown at once would only flash on every
+ * change of page. They keep their place, and appear when the wait is long enough to notice.
+ */
+:root {
+  --loading-delay: 200ms;
+}
+:is([data-slot="skeleton"], [data-slot="sidebar-menu-skeleton"]) {
+  transition: visibility 0s var(--loading-delay);
+
+  @starting-style {
+    visibility: hidden;
+  }
+}
+
+/*
+ * For a button that is disabled only until its page has loaded: it dims after the same delay.
+ */
+@utility loading-disabled {
+  &:disabled {
+    transition-delay: var(--loading-delay);
+
+    @starting-style {
+      opacity: 1 !important;
+    }
+  }
+}
+
+/*
  * Electron on macOS hides the title bar: headers drag the window and leave room for the traffic lights.
  */
 :root {

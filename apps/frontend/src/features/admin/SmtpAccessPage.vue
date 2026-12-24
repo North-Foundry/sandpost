@@ -270,7 +270,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
     <h1 class="text-lg font-semibold tracking-tight">{{ t('admin.smtp.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('admin.smtp.description') }}</p>
       </div>
-      <Button v-if="isGlobalAdmin" :disabled="loading || Boolean(error)" @click="openCreate"><PlusIcon data-icon="inline-start" />{{ t('admin.smtp.createAccess') }}</Button>
+      <Button v-if="isGlobalAdmin" class="loading-disabled" :disabled="loading || Boolean(error)" @click="openCreate"><PlusIcon data-icon="inline-start" />{{ t('admin.smtp.createAccess') }}</Button>
     </div>
 
     <Empty v-if="!isGlobalAdmin" class="border">
