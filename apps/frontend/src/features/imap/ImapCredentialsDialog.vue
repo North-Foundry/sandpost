@@ -124,18 +124,21 @@ watch(() => props.credentials, () => {
         </div>
       </DialogBody>
 
-      <Field orientation="horizontal" class="mt-2">
-        <Checkbox id="imap-credentials-saved" v-model="acknowledged" />
-        <FieldLabel for="imap-credentials-saved">{{ t('imap.credentials.savedConfirmation') }}</FieldLabel>
-      </Field>
-
       <DialogFooter>
-        <Button variant="outline" type="button" @click="copy('all')">
-          <CheckIcon v-if="copied === 'all'" class="text-success" />
-          <CopyIcon v-else />
-          {{ t('imap.credentials.copyDetails') }}
-        </Button>
-        <Button type="button" :disabled="!acknowledged" @click="close">{{ t('imap.common.done') }}</Button>
+        <div class="flex w-full flex-col gap-4">
+          <Field orientation="horizontal">
+            <Checkbox id="imap-credentials-saved" v-model="acknowledged" />
+            <FieldLabel for="imap-credentials-saved">{{ t('imap.credentials.savedConfirmation') }}</FieldLabel>
+          </Field>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+            <Button variant="outline" type="button" @click="copy('all')">
+              <CheckIcon v-if="copied === 'all'" class="text-success" />
+              <CopyIcon v-else />
+              {{ t('imap.credentials.copyDetails') }}
+            </Button>
+            <Button type="button" :disabled="!acknowledged" @click="close">{{ t('imap.common.done') }}</Button>
+          </div>
+        </div>
       </DialogFooter>
     </DialogContent>
   </Dialog>
