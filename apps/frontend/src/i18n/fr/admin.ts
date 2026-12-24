@@ -233,4 +233,5 @@ export default {
   'admin.smtp.nameActions': 'Actions pour {name}',
   'admin.users.actionsName': 'Actions pour {name}',
   'admin.scopes.nameExample': 'Clients · Acme',
+  'admin.scopes.unsavedTab': 'Modifications non enregistrées',
 } as const

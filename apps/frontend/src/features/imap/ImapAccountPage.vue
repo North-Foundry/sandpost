@@ -3,8 +3,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
-  ArchiveRestoreIcon, ArrowLeftIcon, CheckIcon, CopyIcon, FolderSearchIcon, InboxIcon, LinkIcon, MailboxIcon, MoreHorizontalIcon,
-  PencilIcon, PlusIcon, PowerIcon, PowerOffIcon, RefreshCwIcon, Trash2Icon, XIcon,
+  ArchiveRestoreIcon, ArrowLeftIcon, CheckIcon, CopyIcon, EllipsisIcon, FolderSearchIcon, InboxIcon, LinkIcon, MailboxIcon,
+  PencilIcon, PlugIcon, PlusIcon, PowerIcon, PowerOffIcon, RefreshCwIcon, Settings2Icon, Trash2Icon, XIcon,
 } from '@lucide/vue'
 import type { ImapAccount, ImapAccountMode, ImapLocalFolder, ImapMailbox, ImapServer } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
@@ -13,19 +13,21 @@ import { formatFullDate } from '@/utils/format'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@north-foundry/ui/card'
+import { Card, CardContent, CardFooter } from '@north-foundry/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
 import { DialogFooter } from '@north-foundry/ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@north-foundry/ui/dropdown-menu'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
 import { Input } from '@north-foundry/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/ui/item'
+import { Separator } from '@north-foundry/ui/separator'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@north-foundry/ui/tabs'
 import BusyDialog from '@/components/BusyDialog.vue'
 import ImapAccountDialogs from '@/features/imap/ImapAccountDialogs.vue'
 import ImapFolderDialog from '@/features/imap/ImapFolderDialog.vue'
@@ -51,14 +53,11 @@ const error = ref('')
 const notFound = ref(false)
 
 const name = ref('')
-const savingName = ref(false)
-const nameError = ref('')
+const mode = ref<ImapAccountMode>('mirror')
+const saving = ref(false)
+const generalError = ref('')
 const toggling = ref(false)
 const statusError = ref('')
-
-const mode = ref<ImapAccountMode>('mirror')
-const savingMailboxes = ref(false)
-const mailboxesError = ref('')
 
 const folderOpen = ref(false)
 const editingFolder = ref<ImapLocalFolder | null>(null)
@@ -80,6 +79,23 @@ const nameDirty = computed(() => Boolean(account.value) && name.value.trim() !==
 const mailboxesDirty = computed(() => {
   if (!account.value) return false
   return mode.value !== account.value.mode
+})
+const generalDirty = computed(() => nameDirty.value || mailboxesDirty.value)
+
+/**
+ * Account tabs: the editable name and mode, the connection details, and the exposed mailboxes.
+ */
+type AccountTab = 'general' | 'connection' | 'mailboxes'
+const activeTab = computed<AccountTab>({
+  /**
+   * Read the tab from the URL, defaulting to General.
+   */
+  get: () => route.query.tab === 'connection' || route.query.tab === 'mailboxes' ? route.query.tab : 'general',
+
+  /**
+   * Reflect the tab in the URL so reloads and links reopen it.
+   */
+  set: (tab) => { void router.replace({ query: { ...route.query, tab: tab === 'general' ? undefined : tab } }) },
 })
 
 /**
@@ -171,20 +187,34 @@ async function refreshQuietly(): Promise<void> {
 }
 
 /**
- * Rename the account; mail clients keep working because the username does not change.
+ * Save the changed name and mode in one update; renaming never affects mail clients, and a mode
+ * change preserves the account's local folder state.
  */
-async function saveName(): Promise<void> {
-  if (!canMutate.value || !account.value || savingName.value || !nameDirty.value || !name.value.trim()) return
-  savingName.value = true
-  nameError.value = ''
+async function saveGeneral(): Promise<void> {
+  if (!canMutate.value || !account.value || saving.value || !generalDirty.value || !name.value.trim()) return
+  saving.value = true
+  generalError.value = ''
   try {
-    show(await client.imap.update(account.value.id, { name: name.value.trim() }), false)
-    name.value = account.value.name
+    const updated = await client.imap.update(account.value.id, {
+      ...(nameDirty.value ? { name: name.value.trim() } : {}),
+      ...(mailboxesDirty.value ? { mode: mode.value } : {}),
+    })
+    show(updated)
   } catch (failure) {
-    nameError.value = describeError(failure, t('imap.errors.renameAccount'))
+    generalError.value = describeError(failure, t(mailboxesDirty.value ? 'imap.errors.saveMode' : 'imap.errors.renameAccount'))
   } finally {
-    savingName.value = false
+    saving.value = false
   }
+}
+
+/**
+ * Return the General tab to the saved name and mode.
+ */
+function resetGeneral(): void {
+  if (!account.value) return
+  name.value = account.value.name
+  mode.value = account.value.mode
+  generalError.value = ''
 }
 
 /**
@@ -201,32 +231,6 @@ async function toggle(): Promise<void> {
   } finally {
     toggling.value = false
   }
-}
-
-/**
- * Save the account mode while preserving its local folder state.
- */
-async function saveMailboxes(): Promise<void> {
-  if (!canMutate.value || !account.value || savingMailboxes.value || !mailboxesDirty.value) return
-  savingMailboxes.value = true
-  mailboxesError.value = ''
-  try {
-    const updated = await client.imap.update(account.value.id, { mode: mode.value })
-    show(updated)
-  } catch (failure) {
-    mailboxesError.value = describeError(failure, t('imap.errors.saveMode'))
-  } finally {
-    savingMailboxes.value = false
-  }
-}
-
-/**
- * Return the mailbox editor to the saved selection.
- */
-function resetMailboxes(): void {
-  if (!account.value) return
-  mode.value = account.value.mode
-  mailboxesError.value = ''
 }
 
 /**
@@ -285,7 +289,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
 
 <template>
   <section class="h-full overflow-y-auto" aria-labelledby="imap-account-title">
-    <div class="mx-auto flex max-w-4xl flex-col gap-6 p-4 sm:p-6">
+    <div class="mx-auto flex max-w-4xl flex-col gap-6 p-4 sm:p-6 lg:h-full">
       <Button as-child variant="ghost" size="sm" class="w-fit">
         <RouterLink :to="{ name: 'imap' }"><ArrowLeftIcon />{{ t('imap.accounts.title') }}</RouterLink>
       </Button>
@@ -320,7 +324,10 @@ onBeforeUnmount(() => unsubscribeEvents?.())
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
-              <Button v-if="canMutate" variant="outline" size="icon-sm" :aria-label="t('imap.account.moreActions')"><MoreHorizontalIcon /></Button>
+              <Button v-if="canMutate" variant="ghost" size="icon-sm" :aria-label="t('imap.account.moreActions')" :disabled="toggling">
+                <Spinner v-if="toggling" aria-hidden="true" />
+                <EllipsisIcon v-else />
+              </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" class="w-60">
               <DropdownMenuGroup>
@@ -341,6 +348,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
           <PowerOffIcon />
           <AlertDescription>{{ t('imap.account.disabledDescription') }}</AlertDescription>
         </Alert>
+        <Alert v-if="statusError" variant="destructive" role="alert"><AlertDescription>{{ statusError }}</AlertDescription></Alert>
         <Alert v-if="actions.restoreResult.value" role="status">
           <ArchiveRestoreIcon />
           <AlertDescription>{{ describeRestoration(actions.restoreResult.value.restored) }}</AlertDescription>
@@ -349,183 +357,178 @@ onBeforeUnmount(() => unsubscribeEvents?.())
           </AlertAction>
         </Alert>
 
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">{{ t('imap.account.detailsTitle') }}</CardTitle>
-            <CardDescription>{{ t('imap.account.nameDescription') }}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form id="imap-account-name-form" @submit.prevent="saveName">
-              <FieldGroup>
-                <Field :data-disabled="savingName" :data-invalid="Boolean(nameError)">
-                  <FieldLabel for="imap-account-edit-name">{{ t('imap.common.name') }}</FieldLabel>
-                  <Input id="imap-account-edit-name" v-model="name" required maxlength="100" autocomplete="off" :disabled="!canMutate || savingName" :aria-invalid="Boolean(nameError)" />
-                  <FieldError v-if="nameError" role="alert">{{ nameError }}</FieldError>
-                </Field>
-                <FieldError v-if="statusError" role="alert">{{ statusError }}</FieldError>
-              </FieldGroup>
-            </form>
-          </CardContent>
-          <CardFooter class="justify-end">
-              <Button v-if="canMutate" variant="outline" type="button" :disabled="toggling" @click="toggle">
-              <Spinner v-if="toggling" aria-hidden="true" />
-              <component :is="account.enabled ? PowerOffIcon : PowerIcon" v-else />{{ account.enabled ? t('imap.account.disableAccount') : t('imap.account.enableAccount') }}
-            </Button>
-            <Button v-if="canMutate" type="submit" form="imap-account-name-form" :disabled="savingName || !nameDirty || !name.trim()">
-              <Spinner v-if="savingName" aria-hidden="true" />{{ savingName ? t('imap.common.saving') : t('imap.account.saveName') }}
-            </Button>
-          </CardFooter>
-        </Card>
+        <Card class="lg:min-h-0 lg:flex-1">
+          <CardContent class="flex min-h-0 flex-1 flex-col">
+            <Tabs variant="border" v-model="activeTab" class="min-h-0 flex-1 gap-0">
+              <TabsList class="shrink-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" :aria-label="t('imap.account.sections')">
+                <TabsTrigger value="general">
+                  <Settings2Icon aria-hidden="true" />{{ t('imap.account.tab.general') }}
+                  <span v-if="generalDirty" class="size-1.5 rounded-full bg-primary" :title="t('admin.scopes.unsavedTab')" />
+                </TabsTrigger>
+                <TabsTrigger value="connection">
+                  <PlugIcon aria-hidden="true" />{{ t('imap.account.connectionTitle') }}
+                </TabsTrigger>
+                <TabsTrigger value="mailboxes">
+                  <InboxIcon aria-hidden="true" />{{ t('imap.account.tab.mailboxes') }}
+                  <Badge variant="secondary" class="tabular-nums">{{ account.mailboxes.length }}</Badge>
+                </TabsTrigger>
+              </TabsList>
 
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">{{ t('imap.account.connectionTitle') }}</CardTitle>
-            <CardDescription>{{ server.enabled ? imapSecurityDescription(server.security) : t('imap.account.connectionDisabled') }}</CardDescription>
-            <CardAction>
-              <Button v-if="canMutate" variant="outline" size="sm" @click="actions.confirmRegenerate(account)"><RefreshCwIcon />{{ t('imap.dialogs.regenerate') }}</Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent class="flex flex-col gap-4">
-            <FieldGroup class="grid sm:grid-cols-2">
-              <Field v-for="field in connectionFields" :key="field.key">
-                <FieldLabel :for="`imap-connection-${field.key}`">{{ field.label }}</FieldLabel>
-                <InputGroup>
-                  <InputGroupInput
-                    :id="`imap-connection-${field.key}`"
-                    :model-value="field.value"
-                    readonly
-                    class="font-mono"
-                    autocomplete="off"
-                    spellcheck="false"
-                    :aria-describedby="field.key === 'password' ? 'imap-connection-password-hint' : undefined"
-                    @focus="($event.target as HTMLInputElement).select()"
-                  />
-                  <InputGroupAddon v-if="field.key !== 'password'" align="inline-end">
-                    <InputGroupButton size="icon-xs" :aria-label="t('imap.credentials.copyField', { field: field.label.toLowerCase() })" @click="copy(field)">
-                      <CheckIcon v-if="copied === field.key" class="text-success" />
-                      <CopyIcon v-else />
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                </InputGroup>
-                <FieldDescription v-if="field.key === 'password'" id="imap-connection-password-hint">{{ t('imap.account.passwordDescription') }}</FieldDescription>
-              </Field>
-            </FieldGroup>
-            <FieldError v-if="copyError" role="alert">{{ copyError }}</FieldError>
-            <Collapsible v-model:open="instructionsOpen">
-              <CollapsibleTrigger as-child>
-                <Button variant="ghost" size="sm" class="w-fit">{{ instructionsOpen ? t('imap.account.hideInstructions') : t('imap.account.showInstructions') }}</Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent class="flex flex-col gap-3">
-                <ImapSetupInstructions :server="server" :username="account.username" />
-              </CollapsibleContent>
-            </Collapsible>
-          </CardContent>
-        </Card>
+              <div class="-mx-4 min-h-0 flex-1 px-4 pt-6 pb-1 lg:overflow-y-auto">
+                <TabsContent value="general">
+                  <form id="imap-account-general-form" class="flex flex-col gap-6" @submit.prevent="saveGeneral">
+                    <FieldGroup>
+                      <Field :data-disabled="saving" :data-invalid="Boolean(generalError) && nameDirty">
+                        <FieldLabel for="imap-account-edit-name">{{ t('imap.common.name') }}</FieldLabel>
+                        <Input id="imap-account-edit-name" v-model="name" required maxlength="100" autocomplete="off" :disabled="!canMutate || saving" :aria-invalid="Boolean(generalError) && nameDirty" />
+                        <FieldDescription>{{ t('imap.account.nameDescription') }}</FieldDescription>
+                      </Field>
+                      <Field :data-disabled="saving">
+                        <FieldLabel>{{ t('imap.account.mode') }}</FieldLabel>
+                        <ToggleGroup v-if="canMutate" :model-value="mode" @update:model-value="setMode" type="single" :disabled="saving" :aria-label="t('imap.account.mode')">
+                          <ToggleGroupItem value="mirror">{{ t('imap.account.mirror') }}</ToggleGroupItem>
+                          <ToggleGroupItem value="independent">{{ t('imap.account.independent') }}</ToggleGroupItem>
+                        </ToggleGroup>
+                        <FieldDescription>{{ t('imap.account.modeDescription') }}</FieldDescription>
+                        <FieldDescription>{{ t('imap.account.modeSecurityDescription') }}</FieldDescription>
+                      </Field>
+                    </FieldGroup>
+                    <FieldSet>
+                      <FieldLegend variant="label">{{ t('imap.account.deletingTitle') }}</FieldLegend>
+                      <FieldDescription>
+                        {{ account.mode === 'mirror' ? t('imap.account.deletingMirrorDescription') : t('imap.account.deletingIndependentDescription') }}
+                      </FieldDescription>
+                    </FieldSet>
+                    <FieldError v-if="generalError" role="alert">{{ generalError }}</FieldError>
+                  </form>
+                </TabsContent>
 
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">{{ t('imap.account.mode') }}</CardTitle>
-            <CardDescription>
-              {{ t('imap.account.modeSecurityDescription') }}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form id="imap-mailboxes-form" class="flex flex-col gap-4" @submit.prevent="saveMailboxes">
-              <FieldGroup>
-                <Field :data-disabled="savingMailboxes">
-                  <FieldLabel>{{ t('imap.account.mode') }}</FieldLabel>
-                  <ToggleGroup v-if="canMutate" :model-value="mode" @update:model-value="setMode" type="single" :disabled="savingMailboxes" :aria-label="t('imap.account.mode')">
-                    <ToggleGroupItem value="mirror">{{ t('imap.account.mirror') }}</ToggleGroupItem>
-                    <ToggleGroupItem value="independent">{{ t('imap.account.independent') }}</ToggleGroupItem>
-                  </ToggleGroup>
-                  <FieldDescription>
-                    {{ t('imap.account.modeDescription') }}
-                  </FieldDescription>
-                </Field>
-                <FieldError v-if="mailboxesError" role="alert">{{ mailboxesError }}</FieldError>
-              </FieldGroup>
-            </form>
-          </CardContent>
-          <CardFooter class="justify-end">
-            <Button v-if="canMutate && mailboxesDirty" variant="ghost" type="button" :disabled="savingMailboxes" @click="resetMailboxes">{{ t('imap.common.discardChanges') }}</Button>
-            <Button v-if="canMutate" type="submit" form="imap-mailboxes-form" :disabled="savingMailboxes || !mailboxesDirty">
-              <Spinner v-if="savingMailboxes" aria-hidden="true" />{{ savingMailboxes ? t('imap.common.saving') : t('imap.account.saveMode') }}
-            </Button>
-          </CardFooter>
-        </Card>
+                <TabsContent value="connection" class="flex flex-col gap-4">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <p class="min-w-0 flex-1 text-sm text-muted-foreground">{{ server.enabled ? imapSecurityDescription(server.security) : t('imap.account.connectionDisabled') }}</p>
+                    <Button v-if="canMutate" variant="outline" size="sm" @click="actions.confirmRegenerate(account)"><RefreshCwIcon />{{ t('imap.dialogs.regenerate') }}…</Button>
+                  </div>
+                  <FieldGroup class="grid sm:grid-cols-2">
+                    <Field v-for="field in connectionFields" :key="field.key">
+                      <FieldLabel :for="`imap-connection-${field.key}`">{{ field.label }}</FieldLabel>
+                      <InputGroup>
+                        <InputGroupInput
+                          :id="`imap-connection-${field.key}`"
+                          :model-value="field.value"
+                          readonly
+                          class="font-mono"
+                          autocomplete="off"
+                          spellcheck="false"
+                          :aria-describedby="field.key === 'password' ? 'imap-connection-password-hint' : undefined"
+                          @focus="($event.target as HTMLInputElement).select()"
+                        />
+                        <InputGroupAddon v-if="field.key !== 'password'" align="inline-end">
+                          <InputGroupButton size="icon-xs" :aria-label="t('imap.credentials.copyField', { field: field.label.toLowerCase() })" @click="copy(field)">
+                            <CheckIcon v-if="copied === field.key" class="text-success" />
+                            <CopyIcon v-else />
+                          </InputGroupButton>
+                        </InputGroupAddon>
+                      </InputGroup>
+                      <FieldDescription v-if="field.key === 'password'" id="imap-connection-password-hint">{{ t('imap.account.passwordDescription') }}</FieldDescription>
+                    </Field>
+                  </FieldGroup>
+                  <FieldError v-if="copyError" role="alert">{{ copyError }}</FieldError>
+                  <Collapsible v-model:open="instructionsOpen">
+                    <CollapsibleTrigger as-child>
+                      <Button variant="ghost" size="sm" class="w-fit">{{ instructionsOpen ? t('imap.account.hideInstructions') : t('imap.account.showInstructions') }}</Button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent class="flex flex-col gap-3">
+                      <ImapSetupInstructions :server="server" :username="account.username" />
+                    </CollapsibleContent>
+                  </Collapsible>
+                </TabsContent>
 
-        <Card v-if="account.mode === 'mirror'">
-          <CardHeader>
-              <CardTitle as="h2" class="flex items-center gap-2"><LinkIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.linkedFolders') }}</CardTitle>
-            <CardDescription>{{ t('imap.account.linkedFoldersDescription') }}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p v-if="!linkedMailboxes.length" class="text-sm text-muted-foreground">
-              {{ t('imap.account.noLinkedFolders') }}
-            </p>
-            <ItemGroup v-else>
-              <Item v-for="mailbox in linkedMailboxes" :key="mailbox.viewId ?? mailbox.name" size="xs" variant="muted">
-                <ItemMedia><FolderSearchIcon /></ItemMedia>
-                <ItemContent>
-                  <ItemTitle class="font-mono">{{ mailbox.name }}</ItemTitle>
-                </ItemContent>
-              </Item>
-            </ItemGroup>
-          </CardContent>
-        </Card>
+                <TabsContent value="mailboxes" class="flex flex-col gap-6">
+                  <FieldSet v-if="account.mode === 'mirror'" class="min-w-0">
+                    <FieldLegend variant="label" class="flex items-center gap-2"><LinkIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.linkedFolders') }}</FieldLegend>
+                    <FieldDescription>{{ t('imap.account.linkedFoldersDescription') }}</FieldDescription>
+                    <p v-if="!linkedMailboxes.length" class="text-sm text-muted-foreground">{{ t('imap.account.noLinkedFolders') }}</p>
+                    <ItemGroup v-else>
+                      <Item v-for="mailbox in linkedMailboxes" :key="mailbox.viewId ?? mailbox.name" size="xs" variant="muted">
+                        <ItemMedia><FolderSearchIcon /></ItemMedia>
+                        <ItemContent>
+                          <ItemTitle class="font-mono">{{ mailbox.name }}</ItemTitle>
+                        </ItemContent>
+                      </Item>
+                    </ItemGroup>
+                  </FieldSet>
 
-        <Card v-if="account.mode === 'independent'">
-          <CardHeader>
-            <CardTitle as="h2" class="flex items-center gap-2"><MailboxIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.independentFolders') }}</CardTitle>
-            <CardDescription>{{ t('imap.account.independentFoldersDescription') }}</CardDescription>
-            <CardAction>
-              <Button v-if="canMutate" variant="outline" size="sm" @click="editFolder(null)"><PlusIcon />{{ t('imap.account.addSmartFolder') }}</Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent>
-            <p v-if="!sortedFolders.length" class="text-sm text-muted-foreground">{{ t('imap.account.noIndependentFolders') }}</p>
-            <ItemGroup v-else>
-              <Item v-for="folder in sortedFolders" :key="folder.id" size="sm" variant="muted">
-                <ItemContent>
-                  <ItemTitle class="font-mono">{{ folderMailboxNames.get(folder.id) ?? folder.name }}</ItemTitle>
-                  <ItemDescription class="truncate font-mono" :title="folder.filter">{{ folder.filter || t('imap.mailboxSource.allReadable') }}</ItemDescription>
-                </ItemContent>
-                <ItemActions v-if="canMutate">
-                  <Button variant="ghost" size="icon-sm" :aria-label="t('imap.account.editFolder', { folder: folder.name })" @click="editFolder(folder)"><PencilIcon /></Button>
-                  <Button variant="ghost" size="icon-sm" :aria-label="t('imap.account.deleteFolder', { folder: folder.name })" @click="folderDeleteError = ''; folderDeleteTarget = folder"><Trash2Icon /></Button>
-                </ItemActions>
-              </Item>
-            </ItemGroup>
-          </CardContent>
-        </Card>
+                  <FieldSet v-if="account.mode === 'independent'" class="min-w-0">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div class="flex min-w-0 flex-1 flex-col gap-1">
+                        <FieldLegend variant="label" class="flex items-center gap-2"><MailboxIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.independentFolders') }}</FieldLegend>
+                        <FieldDescription>{{ t('imap.account.independentFoldersDescription') }}</FieldDescription>
+                      </div>
+                      <Button v-if="canMutate" variant="outline" size="sm" @click="editFolder(null)"><PlusIcon />{{ t('imap.account.addSmartFolder') }}</Button>
+                    </div>
+                    <p v-if="!sortedFolders.length" class="text-sm text-muted-foreground">{{ t('imap.account.noIndependentFolders') }}</p>
+                    <ItemGroup v-else>
+                      <Item
+                        v-for="folder in sortedFolders"
+                        :key="folder.id"
+                        size="sm"
+                        variant="muted"
+                        :class="canMutate && 'cursor-pointer'"
+                        @click="canMutate && editFolder(folder)"
+                      >
+                        <ItemContent>
+                          <ItemTitle class="font-mono">{{ folderMailboxNames.get(folder.id) ?? folder.name }}</ItemTitle>
+                          <ItemDescription class="truncate font-mono" :title="folder.filter">{{ folder.filter || t('imap.mailboxSource.allReadable') }}</ItemDescription>
+                        </ItemContent>
+                        <ItemActions v-if="canMutate" @click.stop>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger as-child>
+                              <Button variant="ghost" size="icon-sm" :aria-label="t('imap.account.folderActions', { folder: folder.name })"><EllipsisIcon /></Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" class="w-48">
+                              <DropdownMenuGroup>
+                                <DropdownMenuItem @select="editFolder(folder)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
+                              </DropdownMenuGroup>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuGroup>
+                                <DropdownMenuItem variant="destructive" @select="folderDeleteError = ''; folderDeleteTarget = folder"><Trash2Icon />{{ t('common.deleteMenu') }}</DropdownMenuItem>
+                              </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </ItemActions>
+                      </Item>
+                    </ItemGroup>
+                  </FieldSet>
 
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2" class="flex items-center gap-2"><InboxIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.exposedMailboxes') }}</CardTitle>
-            <CardDescription>{{ t('imap.account.exposedMailboxesDescription') }}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ul class="flex flex-col divide-y rounded-lg border" :aria-label="t('imap.account.exposedMailboxes')">
-              <li v-for="mailbox in account.mailboxes" :key="`${mailbox.source}:${mailbox.name}`" class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-3 py-2 text-sm">
-                <span class="truncate font-mono">{{ mailbox.name }}</span>
-                <span class="truncate text-xs text-muted-foreground">{{ mailboxSource(mailbox) }}</span>
-              </li>
-            </ul>
-          </CardContent>
-        </Card>
+                  <Separator />
 
-        <Card>
-          <CardHeader>
-            <CardTitle as="h2">{{ t('imap.account.deletingTitle') }}</CardTitle>
-            <CardDescription>
-              {{ account.mode === 'mirror'
-                ? t('imap.account.deletingMirrorDescription')
-                : t('imap.account.deletingIndependentDescription') }}
-            </CardDescription>
-          </CardHeader>
-          <CardFooter v-if="canMutate" class="justify-end">
-            <Button variant="outline" @click="actions.confirmRestore(account)"><ArchiveRestoreIcon />{{ t('imap.dialogs.restore') }}</Button>
-            <Button variant="destructive" @click="actions.confirmDelete(account)"><Trash2Icon />{{ t('imap.dialogs.deleteAccount') }}</Button>
+                  <FieldSet class="min-w-0">
+                    <FieldLegend variant="label" class="flex items-center gap-2"><InboxIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.exposedMailboxes') }}</FieldLegend>
+                    <FieldDescription>{{ t('imap.account.exposedMailboxesDescription') }}</FieldDescription>
+                    <ul class="flex flex-col divide-y rounded-lg border" :aria-label="t('imap.account.exposedMailboxes')">
+                      <li v-for="mailbox in account.mailboxes" :key="`${mailbox.source}:${mailbox.name}`" class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-3 py-2 text-sm">
+                        <span class="truncate font-mono">{{ mailbox.name }}</span>
+                        <span class="truncate text-xs text-muted-foreground">{{ mailboxSource(mailbox) }}</span>
+                      </li>
+                    </ul>
+                  </FieldSet>
+                </TabsContent>
+              </div>
+            </Tabs>
+          </CardContent>
+          <CardFooter v-if="canMutate && (activeTab === 'general' || generalDirty)">
+            <span v-if="activeTab !== 'general'" class="text-xs text-muted-foreground">{{ t('imap.account.unsavedElsewhere') }}</span>
+            <div class="ml-auto flex gap-2">
+              <Button v-if="generalDirty" variant="ghost" type="button" :disabled="saving" @click="resetGeneral">{{ t('imap.common.discardChanges') }}</Button>
+              <Button
+                :type="activeTab === 'general' ? 'submit' : 'button'"
+                form="imap-account-general-form"
+                :disabled="saving || !generalDirty || !name.trim()"
+                @click="activeTab !== 'general' && saveGeneral()"
+              >
+                <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('imap.common.saving') : t('imap.account.saveChanges') }}
+              </Button>
+            </div>
           </CardFooter>
         </Card>
       </template>

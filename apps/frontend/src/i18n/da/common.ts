@@ -51,6 +51,7 @@ export default {
   "common.copyAddress": "Kopiér adresse",
   "common.editQuery": "Rediger forespørgsel…",
   "common.editFolder": "Rediger mappe…",
+  "common.editMenu": "Rediger…",
   "common.deleteMenu": "Slet…",
   "common.foldersUnavailable": "Mapper er ikke tilgængelige",
   "common.retryFolders": "Prøv at indlæse mapper igen",

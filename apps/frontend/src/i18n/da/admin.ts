@@ -233,4 +233,5 @@ export default {
   'admin.smtp.nameActions': 'Handlinger for {name}',
   'admin.users.actionsName': 'Handlinger for {name}',
   'admin.scopes.nameExample': 'Kunder · Acme',
+  'admin.scopes.unsavedTab': 'Ikke-gemte ændringer',
 } as const

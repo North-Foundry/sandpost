@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ImapAccount, ImapAccountInput, ImapAccountMode, ImapAccountUpdate, ImapFolderInput, ImapLocalFolder, SandpostClient, SandpostEvent } from '@/api/contracts'
 import { i18n } from '@/i18n'
 
-const harness = vi.hoisted(() => ({ client: {} as SandpostClient, receive: null as null | ((event: SandpostEvent) => void) }))
+const harness = vi.hoisted(() => ({ client: {} as SandpostClient, receive: null as null | ((event: SandpostEvent) => void), query: {} as Record<string, string> }))
 const { primitive, primitives } = vi.hoisted(() => {
 
   /**
@@ -33,7 +33,7 @@ vi.mock('vue-router', () => ({
   /**
  * Supply the fixed account route consumed by the page.
  */
-  useRoute: () => ({ params: { id: 'account-id' } }),
+  useRoute: () => ({ params: { id: 'account-id' }, query: harness.query }),
 
   /**
  * Supply a router double with a callable replace method.
@@ -70,12 +70,15 @@ vi.mock('@north-foundry/ui/collapsible', () => primitives('Collapsible Collapsib
 vi.mock('@north-foundry/ui/dialog', () => primitives('DialogBody DialogFooter'))
 vi.mock('@north-foundry/ui/dropdown-menu', () => primitives('DropdownMenu DropdownMenuContent DropdownMenuGroup DropdownMenuItem DropdownMenuSeparator DropdownMenuTrigger'))
 vi.mock('@north-foundry/ui/empty', () => primitives('Empty EmptyContent EmptyDescription EmptyHeader EmptyMedia EmptyTitle'))
-vi.mock('@north-foundry/ui/field', () => primitives('Field FieldDescription FieldError FieldGroup FieldLabel'))
+vi.mock('@north-foundry/ui/field', () => primitives('Field FieldDescription FieldError FieldGroup FieldLabel FieldLegend FieldSet'))
 vi.mock('@north-foundry/ui/input', () => ({ Input: primitive('input') }))
 vi.mock('@north-foundry/ui/input-group', () => primitives('InputGroup InputGroupAddon InputGroupButton InputGroupInput'))
 vi.mock('@north-foundry/ui/item', () => primitives('Item ItemActions ItemContent ItemDescription ItemGroup ItemMedia ItemTitle'))
+vi.mock('@north-foundry/ui/separator', () => primitives('Separator'))
 vi.mock('@north-foundry/ui/skeleton', () => primitives('Skeleton'))
 vi.mock('@north-foundry/ui/spinner', () => primitives('Spinner'))
+// Render every tab panel so assertions can reach controls on all account tabs.
+vi.mock('@north-foundry/ui/tabs', () => primitives('Tabs TabsContent TabsList TabsTrigger'))
 vi.mock('@north-foundry/ui/toggle-group', () => primitives('ToggleGroup ToggleGroupItem'))
 vi.mock('@/components/BusyDialog.vue', () => ({
   default: defineComponent({
@@ -221,6 +224,11 @@ function find(predicate: (item: HostNode) => boolean, item: HostNode = root): Ho
 function button(label: string): HostNode { return find((item) => item.type === 'button' && text(item).trim() === label)! }
 
 /**
+ * Find a dropdown menu item by its rendered text.
+ */
+function menuItem(label: string): HostNode { return find((item) => item.type === 'DropdownMenuItem' && text(item).trim() === label)! }
+
+/**
  * Drive an input's real model handler.
  */
 function fill(id: string, value: string): void { find((item) => item.props.id === id)!.props['onUpdate:modelValue'](value) }
@@ -273,7 +281,7 @@ beforeEach(() => {
     }
   } as unknown as SandpostClient
 })
-afterEach(() => { unmount?.(); harness.receive = null })
+afterEach(() => { unmount?.(); harness.receive = null; harness.query = {} })
 
 describe('IMAP account mode UI', () => {
   it('saves explicit mode, preserves drafts across events, and gates Smart Folder editing', async () => {
@@ -285,7 +293,7 @@ describe('IMAP account mode UI', () => {
     expect(toggle.props['model-value']).toBe('independent')
     toggle.props['onUpdate:modelValue'](undefined); await flush()
     expect(toggle.props['model-value']).toBe('independent')
-    find((item) => item.props.id === 'imap-mailboxes-form')!.props.onSubmit({
+    find((item) => item.props.id === 'imap-account-general-form')!.props.onSubmit({
 
       /**
        * Provide the event method expected by Vue form submission handling.
@@ -297,7 +305,7 @@ describe('IMAP account mode UI', () => {
     expect(text()).toContain('Reconnect them')
     expect(text()).not.toContain('Include in INBOX')
     expect(text()).not.toContain('Selected folders')
-    button('Delete account').props.onClick(); await flush()
+    menuItem('Delete account…').props.onSelect(); await flush()
     expect(text()).toContain('Independent retained history')
     expect(text()).toContain('permanently removed')
   })
@@ -308,19 +316,28 @@ describe('IMAP account mode UI', () => {
     button('Add Smart Folder').props.onClick(); await flush()
     fill('imap-folder-name', 'New local'); submit('imap-folder-name'); await flush()
     expect(harness.client.imap.folders.create).toHaveBeenCalledWith('account-id', { name: 'New local', filter: '' })
-    find((item) => item.props['aria-label'] === 'Edit New local')!.props.onClick(); await flush()
+    find((item) => item.type === 'Item' && text(item).startsWith('New local'))!.props.onClick(); await flush()
     fill('imap-folder-name', 'Changed local'); submit('imap-folder-name'); await flush()
     expect(harness.client.imap.folders.update).toHaveBeenCalledWith('account-id', 'new-smart', { name: 'Changed local', filter: '' })
-    find((item) => item.props['aria-label'] === 'Delete Changed local')!.props.onClick(); await flush()
+    menuItem('Delete…').props.onSelect(); await flush()
     button('Delete folder').props.onClick(); await flush()
     expect(harness.client.imap.folders.delete).toHaveBeenCalledWith('account-id', 'new-smart')
+  })
+
+  it('saves General changes from another tab, where its form is not on the page', async () => {
+    harness.query = { tab: 'connection' }
+    mount(); await flush()
+    fill('imap-account-edit-name', 'Office laptop'); await flush()
+    expect(button('Save changes').props.type).toBe('button')
+    button('Save changes').props.onClick(); await flush()
+    expect(harness.client.imap.update).toHaveBeenCalledWith('account-id', { name: 'Office laptop' })
   })
 
   it('keeps Smart Folder controls hidden after a failed mode save', async () => {
     mount(); await flush()
     find((item) => item.type === 'ToggleGroup')!.props['onUpdate:modelValue']('independent'); await flush()
     vi.mocked(harness.client.imap.update).mockRejectedValueOnce(new Error('Mode update failed'))
-    find((item) => item.props.id === 'imap-mailboxes-form')!.props.onSubmit({
+    find((item) => item.props.id === 'imap-account-general-form')!.props.onSubmit({
 
       /**
        * Provide the event method expected by Vue form submission handling.

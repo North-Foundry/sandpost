@@ -51,6 +51,7 @@ export default {
   "common.copyAddress": "Copiar dirección",
   "common.editQuery": "Editar consulta…",
   "common.editFolder": "Editar carpeta…",
+  "common.editMenu": "Editar…",
   "common.deleteMenu": "Eliminar…",
   "common.foldersUnavailable": "Carpetas no disponibles",
   "common.retryFolders": "Reintentar cargar las carpetas",

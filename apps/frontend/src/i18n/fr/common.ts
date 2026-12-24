@@ -51,6 +51,7 @@ export default {
   "common.copyAddress": "Copier l’adresse",
   "common.editQuery": "Modifier la requête…",
   "common.editFolder": "Modifier le dossier…",
+  "common.editMenu": "Modifier…",
   "common.deleteMenu": "Supprimer…",
   "common.foldersUnavailable": "Dossiers indisponibles",
   "common.retryFolders": "Réessayer de charger les dossiers",
