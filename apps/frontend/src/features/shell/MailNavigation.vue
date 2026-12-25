@@ -285,7 +285,7 @@ async function deleteFolder(): Promise<void> {
                   <SidebarMenuAction show-on-hover :aria-label="t('common.folderActions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent side="right" align="start" class="w-52">
-                  <DropdownMenuLabel v-if="folder.address" class="truncate mono">{{ folder.address }}</DropdownMenuLabel>
+                  <DropdownMenuLabel v-if="folder.address" class="truncate font-mono">{{ folder.address }}</DropdownMenuLabel>
                   <DropdownMenuGroup>
                     <DropdownMenuItem v-if="folder.address" @select="(event: Event) => { event.preventDefault(); void copyAddress(folder) }">
                       <CheckIcon v-if="copiedFolder === folder.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedFolder === folder.id ? t('common.copied') : t('common.copyAddress') }}

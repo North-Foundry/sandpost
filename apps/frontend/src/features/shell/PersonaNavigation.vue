@@ -120,7 +120,7 @@ function openMessage(persona: Persona | null, id: string): void {
                 <SidebarMenuAction show-on-hover :aria-label="t('personas.actions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
               </DropdownMenuTrigger>
               <DropdownMenuContent side="right" align="start" class="w-56">
-                <DropdownMenuLabel class="truncate mono">{{ folder.address }}</DropdownMenuLabel>
+                <DropdownMenuLabel class="truncate font-mono">{{ folder.address }}</DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copy(folder.address ?? '', folder.id) }">
                     <CheckIcon v-if="copied === folder.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copied === folder.id ? t('personas.copied') : t('personas.copyAddress') }}
