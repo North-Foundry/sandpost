@@ -1,0 +1,70 @@
+name: Build macOS
+
+# Run it alone to check this build; the release workflow calls it with the others.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build macOS ${{ matrix.architecture }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # The addon is compiled for the machine that builds it, so each architecture has its own.
+        include:
+          - runner: macos-26
+            architecture: arm64
+          - runner: macos-26-intel
+            architecture: x64
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # The icons and the installer artwork are stored in Git LFS.
+          lfs: true
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: desktop-macos-${{ matrix.architecture }}
+          cache-on-failure: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: corepack enable
+      - run: yarn install --immutable
+      - name: Check desktop types
+        run: yarn workspace @sandpost/desktop check
+      - name: Test desktop
+        run: yarn workspace @sandpost/desktop test
+      - name: Build the app and its installers
+        run: yarn workspace @sandpost/desktop build --publish never
+      - name: Start the app from the disk image and sign in
+        env:
+          SANDPOST_DESKTOP_AUTH_SMOKE: "1"
+        run: |
+          set -euo pipefail
+          volume="$RUNNER_TEMP/sandpost-volume"
+          hdiutil attach -nobrowse -readonly -mountpoint "$volume" apps/desktop/release/sandpost-desktop-*-macos-${{ matrix.architecture }}.dmg
+          trap 'hdiutil detach "$volume" -force' EXIT
+          test "$(readlink "$volume/Applications")" = /Applications
+          codesign --verify --deep --strict "$volume/Sandpost.app"
+          yarn workspace @sandpost/desktop smoke --packaged "$volume/Sandpost.app/Contents/MacOS/Sandpost"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files-macos-${{ matrix.architecture }}
+          path: |
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.zip
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0

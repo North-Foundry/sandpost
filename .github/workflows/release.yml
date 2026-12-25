@@ -1,0 +1,143 @@
+name: Release
+
+# A version tag builds everything and drafts the release; a manual run only builds.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-26.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Validate release versions
+        id: version
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import tomllib
+
+          version = tomllib.loads(Path('Cargo.toml').read_text(encoding='utf-8'))['workspace']['package']['version']
+          number = r'(?:0|[1-9][0-9]*)'
+          if not re.fullmatch(rf'{number}\.{number}\.{number}(?:-(?:alpha|beta|rc)\.[1-9][0-9]*)?', version):
+              raise SystemExit(f'Unsupported release version: {version}')
+          desktop = json.loads(Path('apps/desktop/package.json').read_text(encoding='utf-8'))['version']
+          if desktop != version:
+              raise SystemExit(f'The desktop version is {desktop}, not {version}')
+          if os.environ['GITHUB_REF_TYPE'] == 'tag' and os.environ['GITHUB_REF_NAME'] != f'v{version}':
+              raise SystemExit(f'Tag must be v{version}')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write(f'version={version}\nprerelease={str("-" in version).lower()}\n')
+
+  cli:
+    needs: version
+    uses: ./.github/workflows/build-cli.yml
+
+  macos:
+    needs: version
+    uses: ./.github/workflows/build-macos.yml
+
+  windows:
+    needs: version
+    uses: ./.github/workflows/build-windows.yml
+
+  release:
+    # Any failed build stops here: a release has every file or does not exist.
+    needs: [version, cli, macos, windows]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      RELEASE_TAG: v${{ needs.version.outputs.version }}
+      RELEASE_PRERELEASE: ${{ needs.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-files-*
+          merge-multiple: true
+          path: dist
+      - name: Verify the complete set of files and create checksums
+        shell: python
+        run: |
+          import hashlib
+          import os
+          from pathlib import Path
+
+          destination = Path('dist')
+          version = os.environ['RELEASE_VERSION']
+          expected = {
+              # Add the Windows CLI archive together with its entry in build-cli.yml.
+              f'sandpost-{version}-macos-arm64.tar.gz',
+              f'sandpost-{version}-macos-x86_64.tar.gz',
+              f'sandpost-{version}-linux-x86_64.tar.gz',
+              f'sandpost-desktop-{version}-macos-arm64.dmg',
+              f'sandpost-desktop-{version}-macos-arm64.zip',
+              f'sandpost-desktop-{version}-macos-x64.dmg',
+              f'sandpost-desktop-{version}-macos-x64.zip',
+              f'sandpost-desktop-{version}-windows-x64-setup.exe',
+          }
+          archives = sorted(destination.iterdir())
+          names = {archive.name for archive in archives}
+          if names != expected:
+              raise SystemExit(f'Missing: {sorted(expected - names)}; unexpected: {sorted(names - expected)}')
+          with (destination / 'SHA256SUMS').open('w', encoding='utf-8', newline='\n') as checksums:
+              for archive in archives:
+                  with archive.open('rb') as source:
+                      digest = hashlib.file_digest(source, 'sha256').hexdigest()
+                  checksums.write(f'{digest}  {archive.name}\n')
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sandpost-release-${{ needs.version.outputs.version }}
+          path: dist/*
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+      - name: Create or update draft release
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          if gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft > "$RUNNER_TEMP/release-is-draft"; then
+            if [[ "$(cat "$RUNNER_TEMP/release-is-draft")" != 'true' ]]; then
+              echo 'Refusing to replace assets of a published release' >&2
+              exit 1
+            fi
+            gh release upload "$RELEASE_TAG" dist/* --clobber
+            gh release edit "$RELEASE_TAG" --draft=true --prerelease="$RELEASE_PRERELEASE"
+          else
+            release_flags=()
+            if [[ "$RELEASE_PRERELEASE" == 'true' ]]; then
+              release_flags+=(--prerelease)
+            fi
+            gh release create "$RELEASE_TAG" dist/* --verify-tag --draft \
+              --title "Sandpost $RELEASE_VERSION" --generate-notes "${release_flags[@]}"
+          fi

@@ -1,0 +1,120 @@
+name: Build CLI
+
+# Run it alone to check this build; the release workflow calls it with the others.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            platform: macos-arm64
+            target: aarch64-apple-darwin
+            executable-suffix: ""
+          - runner: macos-26-intel
+            platform: macos-x86_64
+            target: x86_64-apple-darwin
+            executable-suffix: ""
+          - runner: ubuntu-26.04
+            platform: linux-x86_64
+            target: x86_64-unknown-linux-gnu
+            executable-suffix: ""
+          # Temporarily disabled: frontend_proxy_cli child startup fails on Windows.
+          # - runner: windows-2025
+          #   platform: windows-x86_64
+          #   target: x86_64-pc-windows-msvc
+          #   executable-suffix: .exe
+    env:
+      RELEASE_PLATFORM: ${{ matrix.platform }}
+      RUST_TARGET: ${{ matrix.target }}
+      BINARY_PATH: target/${{ matrix.target }}/release/sandpost${{ matrix.executable-suffix }}
+      CARGO_TERM_COLOR: always
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+          components: rustfmt, clippy
+      # Reuse compiled crates (tower, sqlx, tantivy, ...) across runs of the same target.
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+          cache-on-failure: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: corepack enable
+      - run: yarn install --immutable
+      - name: Build embedded frontend
+        run: yarn workspace @sandpost/frontend build
+      - name: Verify Rust formatting
+        if: runner.os == 'Linux'
+        run: cargo fmt --all -- --check
+      - name: Check Rust workspace
+        if: runner.os == 'Linux'
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Test Rust workspace
+        if: runner.os == 'Linux'
+        run: cargo test --workspace --locked
+      - name: Test CLI on macOS
+        if: runner.os != 'Linux'
+        run: cargo test --locked -p sandpost --target "$RUST_TARGET"
+      - name: Test frontend
+        if: runner.os == 'Linux'
+        run: yarn workspace @sandpost/frontend test
+      - name: Compile release CLI
+        run: cargo build --release --locked -p sandpost --bin sandpost --target "$RUST_TARGET"
+      - name: Smoke test release CLI and embedded frontend
+        run: cargo run --locked -p sandpost-test-runner -- smoke-test --binary "$BINARY_PATH" --frontend apps/frontend/dist
+      - name: Package release CLI
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          import tarfile
+          import tomllib
+          import zipfile
+
+          binary = Path(os.environ['BINARY_PATH'])
+          if not binary.is_file():
+              raise SystemExit(f'Missing release binary: {binary}')
+          destination = Path('dist')
+          destination.mkdir(exist_ok=True)
+          version = tomllib.loads(Path('Cargo.toml').read_text(encoding='utf-8'))['workspace']['package']['version']
+          archive_name = f'sandpost-{version}-{os.environ["RELEASE_PLATFORM"]}'
+          if os.environ['RUNNER_OS'] == 'Windows':
+              with zipfile.ZipFile(destination / f'{archive_name}.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+                  for source in (binary, Path('LICENSE')):
+                      archive.write(source, arcname=source.name)
+          else:
+              with tarfile.open(destination / f'{archive_name}.tar.gz', 'w:gz') as archive:
+                  for source in (binary, Path('LICENSE')):
+                      archive.add(source, arcname=source.name)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files-cli-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
