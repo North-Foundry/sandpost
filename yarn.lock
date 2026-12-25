@@ -765,9 +765,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@north-foundry/web-ui@npm:^0.3.8":
-  version: 0.3.8
-  resolution: "@north-foundry/web-ui@npm:0.3.8"
+"@north-foundry/web-ui@npm:^0.3.9":
+  version: 0.3.9
+  resolution: "@north-foundry/web-ui@npm:0.3.9"
   dependencies:
     "@internationalized/date": "npm:^3.12.4"
     "@lucide/vue": "npm:^1.95.0"
@@ -806,7 +806,7 @@ __metadata:
       optional: true
     "@lezer/highlight":
       optional: true
-  checksum: 10c0/018797cac603397a9f452a4c9f6b9eb0f625bdcd9469a8f8484316c2de19e47c4cd2c660a3f88c34a5f450daef344642440251813fa279febf3283b8412d95ad
+  checksum: 10c0/aa604708af3661de3e71ad7ff40a9e25aab1d2265fa4050557de4ae262abf087abd22927c397d584627d7a309cc31172e1c468dbef7009dd11b6b7b5e7221bba
   languageName: node
   linkType: hard
 
@@ -1008,7 +1008,7 @@ __metadata:
     "@codemirror/view": "npm:^6.44.5"
     "@lezer/highlight": "npm:^1.2.5"
     "@lucide/vue": "npm:^1.95.0"
-    "@north-foundry/web-ui": "npm:^0.3.8"
+    "@north-foundry/web-ui": "npm:^0.3.9"
     "@sandpost/typescript-config": "workspace:*"
     "@sandpost/vite-plugin-hot-file": "workspace:*"
     "@tailwindcss/vite": "npm:^4.3.5"
