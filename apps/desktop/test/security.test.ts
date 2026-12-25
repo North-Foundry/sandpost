@@ -14,7 +14,7 @@ test('development origin is local and cannot override a packaged renderer', () =
   }
 })
 
-test('renderer may write to the clipboard but receives no other permission', () => {
+test('renderer may write to the clipboard and show notifications but receives no other permission', () => {
   const developmentUrl = 'http://127.0.0.1:1420/'
   assert.equal(isPermissionGranted('clipboard-sanitized-write', 'sandpost://app/mail', undefined), true)
   assert.equal(isPermissionGranted('clipboard-sanitized-write', 'sandpost://app', undefined), true)
@@ -25,7 +25,9 @@ test('renderer may write to the clipboard but receives no other permission', () 
   assert.equal(isPermissionGranted('clipboard-sanitized-write', 'https://untrusted.test/', developmentUrl), false)
   assert.equal(isPermissionGranted('clipboard-sanitized-write', undefined, developmentUrl), false)
   assert.equal(isPermissionGranted('clipboard-sanitized-write', 'not a url', developmentUrl), false)
-  for (const permission of ['clipboard-read', 'media', 'notifications', 'geolocation', 'openExternal']) {
+  assert.equal(isPermissionGranted('notifications', 'sandpost://app/', undefined), true)
+  assert.equal(isPermissionGranted('notifications', 'https://untrusted.test/', developmentUrl), false)
+  for (const permission of ['clipboard-read', 'media', 'geolocation', 'openExternal']) {
     assert.equal(isPermissionGranted(permission, 'sandpost://app/', developmentUrl), false)
   }
 })

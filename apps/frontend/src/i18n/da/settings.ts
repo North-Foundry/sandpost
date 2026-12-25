@@ -1,6 +1,6 @@
 export default {
   "settings.title": "Indstillinger",
-  "settings.description": "Udseende og sprog på denne enhed. Ændringer gælder med det samme.",
+  "settings.description": "Udseende, notifikationer og sprog på denne enhed. Ændringer gælder med det samme.",
   "settings.mode": "Tilstand",
   "settings.modeHint": "System følger computerens udseende.",
   "settings.modeFixed": "{theme} har kun ét udseende: accenten afgør, om det er lyst eller mørkt.",
@@ -13,4 +13,12 @@ export default {
   "settings.modes.auto": "System",
   "settings.modes.light": "Lys",
   "settings.modes.dark": "Mørk",
+  "settings.notifications": "Notifikationer om nye e-mails",
+  "settings.notificationHints.available": "Giver besked om hver ny e-mail, du kan læse, mens Sandpost er åben.",
+  "settings.notificationHints.unsupported": "Denne browser understøtter dem ikke.",
+  "settings.notificationHints.insecure": "Browseren tillader dem kun via HTTPS eller på localhost.",
+  "settings.notificationHints.blocked": "Blokeret: tillad notifikationer for dette websted i browseren, og vend tilbage hertil.",
+  "settings.notificationRequest.title": "Vil du have besked om nye e-mails?",
+  "settings.notificationRequest.accept": "Ja, giv mig besked",
+  "settings.notificationRequest.decline": "Nej tak",
 }

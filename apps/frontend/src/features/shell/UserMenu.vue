@@ -2,18 +2,19 @@
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ChevronsUpDownIcon, LanguagesIcon, LogOutIcon, MoonIcon, SettingsIcon, SunIcon } from '@lucide/vue'
+import { BellIcon, BellOffIcon, ChevronsUpDownIcon, LanguagesIcon, LogOutIcon, MoonIcon, SettingsIcon, SunIcon } from '@lucide/vue'
 import { describeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@north-foundry/web-ui/avatar'
 import {
-  DropdownMenu, DropdownMenuAccount, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuAccount, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger,
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger,
 } from '@north-foundry/web-ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@north-foundry/web-ui/sidebar'
 import { Spinner } from '@north-foundry/web-ui/spinner'
 import { LOCALE_NAMES, SUPPORTED_LOCALES, setLocale } from '@/i18n'
 import { useTheme } from '@/composables/useTheme'
+import { useNotificationSetting } from '@/runtime/notifications'
 import { settingsShortcutLabel } from '@/runtime/settingsShortcut'
 import { useWorkspace } from './workspace'
 
@@ -22,6 +23,7 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const workspace = useWorkspace()
 const { darkMode, theme, toggleMode } = useTheme()
+const { setEnabled: setNotificationsEnabled, undecided: notificationsUndecided } = useNotificationSetting()
 const loggingOut = ref(false)
 const logoutError = ref('')
 
@@ -33,6 +35,13 @@ const status = computed(() => ({
   connecting: { label: t('common.connecting'), detail: t('common.waitingServer'), dot: 'bg-warning animate-pulse' },
   disconnected: { label: t('common.offline'), detail: t('common.reconnecting'), dot: 'bg-destructive' },
 })[workspace.connection.value])
+
+/**
+ * Name the menu, with the question it holds: the dot that points to it is hidden from screen readers.
+ */
+const menuLabel = computed(() => notificationsUndecided.value
+  ? `${t('common.accountAppearance')}. ${t('settings.notificationRequest.title')}`
+  : t('common.accountAppearance'))
 
 /**
  * Revoke the session; the workspace returns to the login page.
@@ -62,7 +71,7 @@ async function logout(): Promise<void> {
     <SidebarMenuItem>
       <DropdownMenu>
         <DropdownMenuTrigger as-child data-slot="sidebar-menu-button">
-          <SidebarMenuButton size="lg" :aria-label="t('common.accountAppearance')">
+          <SidebarMenuButton size="lg" :aria-label="menuLabel">
             <!--
               On the icon rail the avatar fills the button, as the library asks of a large row's picture.
             -->
@@ -78,6 +87,17 @@ async function logout(): Promise<void> {
           <DropdownMenuAccount :name="workspace.user.value?.name ?? ''" :description="workspace.user.value?.email">
             <span class="truncate capitalize">{{ workspace.user.value ? t(`common.roles.${workspace.user.value.role}`) : '' }}</span>
           </DropdownMenuAccount>
+          <!--
+            Asked only in browsers, until the user answers; the settings can change it later.
+          -->
+          <template v-if="notificationsUndecided">
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>{{ t('settings.notificationRequest.title') }}</DropdownMenuLabel>
+              <DropdownMenuItem @select="setNotificationsEnabled(true)"><BellIcon />{{ t('settings.notificationRequest.accept') }}</DropdownMenuItem>
+              <DropdownMenuItem @select="setNotificationsEnabled(false)"><BellOffIcon />{{ t('settings.notificationRequest.decline') }}</DropdownMenuItem>
+            </DropdownMenuGroup>
+          </template>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuSub>
@@ -110,6 +130,10 @@ async function logout(): Promise<void> {
         The icon rail hides the status line, so a dot at the avatar's corner stands in for it.
       -->
       <span v-if="status" :class="cn('pointer-events-none absolute top-0 right-0 hidden size-2 rounded-full group-data-[collapsible=icon]:block', status.dot)" aria-hidden="true" />
+      <!--
+        Tells that the menu holds a question about notifications.
+      -->
+      <span v-else-if="notificationsUndecided" class="pointer-events-none absolute top-1 right-1 size-2 rounded-full bg-primary" aria-hidden="true" />
     </SidebarMenuItem>
   </SidebarMenu>
 </template>

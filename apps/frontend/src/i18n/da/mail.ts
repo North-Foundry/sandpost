@@ -336,4 +336,5 @@ export default {
   'mail.links.field.redirect': 'Omdirigering',
   'mail.links.field.error': 'Fejl',
   'mail.links.field.checked': 'Tjekket',
+  'mail.notification.several': '{count} nye e-mails',
 } as const

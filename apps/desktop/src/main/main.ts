@@ -21,6 +21,9 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'sandpost-email', privileges: { standard: true, secure: true } },
 ])
 app.setName('Sandpost')
+// Windows shows notifications only for an identity it knows: the installed shortcut's, which is `appId` in
+// electron-builder.ts, or this executable during development.
+if (process.platform === 'win32') app.setAppUserModelId(app.isPackaged ? 'eu.northfoundry.sandpost' : process.execPath)
 const smoke = process.env.SANDPOST_DESKTOP_ELECTRON_SMOKE === '1'
 if (smoke && process.env.SANDPOST_DESKTOP_SMOKE_DATA_DIR) {
   app.setPath('userData', path.resolve(process.env.SANDPOST_DESKTOP_SMOKE_DATA_DIR))
@@ -217,7 +220,12 @@ function fail(error: unknown): void {
 async function openWindow(): Promise<void> {
   if (quitting || !runtime) return
   if (opening) return opening
-  if (window) { window.show(); window.focus(); return }
+  if (window) {
+    if (window.isMinimized()) window.restore()
+    window.show()
+    window.focus()
+    return
+  }
   opening = (async () => {
     if (smoke) console.log('[desktop-smoke] creating hidden Electron window')
     const created = new BrowserWindow({
@@ -349,7 +357,7 @@ else {
     }
     if (smoke) console.log('[desktop-smoke] native runtime ready; registering IPC and opening window')
     if (quitting) { await shutdown(); return }
-    registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text), (state) => menu?.update(state))
+    registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text), (state) => menu?.update(state), openWindow)
     registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)
     eventLoop = forwardEvents(running)
     void Promise.race([eventLoop, running.wait()]).then(() => {

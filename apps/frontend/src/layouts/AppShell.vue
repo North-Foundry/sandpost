@@ -4,6 +4,7 @@ import { RouterView, useRoute, useRouter } from 'vue-router'
 import type { MessageSummary } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { useMenuCommands } from '@/runtime/menuCommands'
+import { createMailNotifier } from '@/runtime/notifications'
 import { SidebarInset, SidebarProvider } from '@north-foundry/web-ui/sidebar'
 import { adminContextKey, createAdminContext } from '@/features/admin/context'
 import SearchBar from '@/features/mail/SearchBar.vue'
@@ -102,8 +103,18 @@ useMenuCommands(() => {
   } : {}
 })
 
+const notifier = createMailNotifier(client, {
+  /**
+   * Open the announced message in the Inbox view, or the Inbox itself.
+   */
+  open: (messageIdentifier) => void router.push(messageIdentifier
+    ? { name: 'mail-message', params: { id: messageIdentifier } }
+    : { name: 'mail' })
+})
+workspace.onMailEvent(notifier.receive)
+
 onMounted(start)
-onBeforeUnmount(stop)
+onBeforeUnmount(() => { notifier.stop(); stop() })
 </script>
 
 <template>

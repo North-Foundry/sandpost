@@ -32,6 +32,7 @@ function setup(answers: Record<string, unknown> = {}) {
   const subscribers = new Map<unknown, number>()
   const clipboard: string[] = []
   const menuStates: unknown[] = []
+  const shown: string[] = []
   registerDesktopIpc(
     { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) },
     () => runtime,
@@ -39,6 +40,7 @@ function setup(answers: Record<string, unknown> = {}) {
     subscribers,
     (text: string) => clipboard.push(text),
     (state: unknown) => menuStates.push(state),
+    () => shown.push('window'),
   )
 
   /**
@@ -47,11 +49,11 @@ function setup(answers: Record<string, unknown> = {}) {
   const invoke = (name: string, values: unknown[] = [], source: unknown = trustedEvent): Promise<unknown> => (
     handlers.get(`sandpost:${name}`)!(source, ...values)
   )
-  return { handlers, calls, runtime, subscribers, clipboard, menuStates, invoke }
+  return { handlers, calls, runtime, subscribers, clipboard, menuStates, shown, invoke }
 }
 
 test('every channel refuses other senders and frames before reaching the runtime', async () => {
-  const { handlers, calls, clipboard, menuStates } = setup()
+  const { handlers, calls, clipboard, menuStates, shown } = setup()
   for (const [channel, handler] of handlers) {
     await assert.rejects(handler({ sender: {}, senderFrame: trustedFrame }, id), /Untrusted IPC sender/, channel)
     await assert.rejects(handler({ sender: trustedSender, senderFrame: null }, id), /Untrusted IPC sender/, channel)
@@ -59,13 +61,20 @@ test('every channel refuses other senders and frames before reaching the runtime
   assert.deepEqual(calls, [])
   assert.deepEqual(clipboard, [])
   assert.deepEqual(menuStates, [])
+  assert.deepEqual(shown, [])
+})
+
+test('the interface can bring its window forward', async () => {
+  const { shown, invoke } = setup()
+  await invoke('window:show')
+  assert.deepEqual(shown, ['window'])
 })
 
 test('channels report a runtime that is not ready', async () => {
   const handlers = new Map<string, Handler>()
   registerDesktopIpc(
     { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) },
-    () => undefined, () => true, new Map(), () => {}, () => {},
+    () => undefined, () => true, new Map(), () => {}, () => {}, async () => {},
   )
   await assert.rejects(handlers.get('sandpost:session')!({}), /runtime is not ready/)
 })

@@ -38,7 +38,7 @@ async function loadPreload(argv: string[] = []) {
 
 test('preload exposes narrow immutable APIs and orders ready after subscribe acknowledgement', async () => {
   const { api, ipc, invoked } = await loadPreload()
-  assert.deepEqual(Object.keys(api).sort(), ['admin', 'clipboard', 'events', 'folders', 'imap', 'inboxes', 'instanceStatus', 'login', 'logout', 'menu', 'messages', 'personas', 'preview', 'runtime', 'session', 'setup', 'titleBar', 'trash', 'views'])
+  assert.deepEqual(Object.keys(api).sort(), ['admin', 'clipboard', 'events', 'folders', 'imap', 'inboxes', 'instanceStatus', 'login', 'logout', 'menu', 'messages', 'personas', 'preview', 'runtime', 'session', 'setup', 'titleBar', 'trash', 'views', 'window'])
   assert.equal(Object.isFrozen(api), true)
   for (const namespace of [api.admin, api.admin.scopes, api.admin.smtp, api.admin.users]) {
     assert.equal('endpoints' in api.admin || 'members' in api.admin, false)
@@ -144,6 +144,13 @@ test('preload forwards clipboard text to the main process', async () => {
   assert.equal(Object.isFrozen(api.clipboard), true)
   await api.clipboard.writeText('Subject: hello')
   assert.deepEqual(invoked.at(-1), ['sandpost:clipboard:write', 'Subject: hello'])
+})
+
+test('preload asks the main process to show the window', async () => {
+  const { api, invoked } = await loadPreload()
+  assert.equal(Object.isFrozen(api.window), true)
+  await api.window.show()
+  assert.deepEqual(invoked, [['sandpost:window:show']])
 })
 
 test('preview bridge forwards only dedicated channels and cleans up lifecycle subscriptions', async () => {

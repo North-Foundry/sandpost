@@ -91,6 +91,12 @@ export interface SandpostDesktopBridge {
      */
     subscribe(listener: (command: DesktopMenuCommand) => void): () => void
   }
+  window?: {
+    /**
+     * Bring the application window forward, restoring it when minimized.
+     */
+    show(): Promise<void>
+  }
 
   /**
    * Read whether initial setup is complete and whether a setup key is required.

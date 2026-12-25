@@ -11,6 +11,7 @@ import { registerPersonaChannels } from './personas'
 import type { DesktopRuntime } from './runtime'
 import { registerSessionChannels } from './session'
 import { registerSmtpChannels } from './smtp'
+import { registerWindowChannels } from './window'
 
 export type { DesktopRuntime } from './runtime'
 
@@ -27,6 +28,7 @@ export function registerDesktopIpc(
   subscribers: Map<WebContents, number>,
   writeClipboard: (text: string) => Promise<void>,
   updateMenu: (state: unknown) => void,
+  showWindow: () => Promise<void>,
 ): void {
   const register = trustedChannels(ipcMain, getRuntime, isTrusted)
   registerSessionChannels(register, subscribers)
@@ -39,4 +41,5 @@ export function registerDesktopIpc(
   registerOutboundChannels(register)
   registerClipboardChannels(register, writeClipboard)
   registerMenuChannels(register, updateMenu)
+  registerWindowChannels(register, showWindow)
 }

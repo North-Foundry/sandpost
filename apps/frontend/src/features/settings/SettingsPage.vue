@@ -9,6 +9,7 @@ import SelectField from '@/components/SelectField.vue'
 import { Switch } from '@north-foundry/web-ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@north-foundry/web-ui/toggle-group'
 import { COLOR_MODES, useTheme } from '@/composables/useTheme'
+import { useNotificationSetting } from '@/runtime/notifications'
 import { SPLASH_STORAGE_KEY } from '@/features/splash/playSplash'
 import SettingRow from './SettingRow.vue'
 
@@ -20,6 +21,8 @@ const { accent, chooseAccent, chooseTheme, mode, theme } = useTheme()
  */
 const hasSplash = window.sandpost !== undefined
 const splash = useStorage(SPLASH_STORAGE_KEY, true)
+
+const { enabled: notificationsEnabled, obstacle: notificationObstacle, setEnabled: setNotificationsEnabled } = useNotificationSetting()
 
 const modeIcons = { auto: MonitorIcon, light: SunIcon, dark: MoonIcon }
 const themeOptions = themes.map(({ value, name }) => ({ value, label: name }))
@@ -83,7 +86,16 @@ function chooseMode(value: unknown): void {
 
       <section class="flex flex-col gap-2" aria-labelledby="settings-general">
         <h2 id="settings-general" class="text-sm font-medium text-muted-foreground">{{ t('settings.general') }}</h2>
-        <div class="rounded border bg-card text-card-foreground">
+        <div class="divide-y rounded border bg-card text-card-foreground">
+          <SettingRow :title="t('settings.notifications')" :hint="t(`settings.notificationHints.${notificationObstacle ?? 'available'}`)" v-slot="{ hintIdentifier }">
+            <Switch
+              :model-value="notificationsEnabled"
+              :disabled="notificationObstacle !== null"
+              :aria-label="t('settings.notifications')"
+              :aria-describedby="hintIdentifier"
+              @update:model-value="setNotificationsEnabled"
+            />
+          </SettingRow>
           <SettingRow :title="t('common.language')"><LanguageSelector /></SettingRow>
         </div>
       </section>

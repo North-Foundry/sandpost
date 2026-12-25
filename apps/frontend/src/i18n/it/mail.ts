@@ -336,4 +336,5 @@ export default {
   'mail.links.field.redirect': 'Reindirizzamento',
   'mail.links.field.error': 'Errore',
   'mail.links.field.checked': 'Verificato',
+  'mail.notification.several': '{count} nuove email',
 } as const

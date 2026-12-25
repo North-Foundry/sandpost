@@ -49,12 +49,18 @@ export function resolveDevelopmentUrl(packaged: boolean, configured: string | un
 }
 
 /**
- * Grant only clipboard writes, and only to the bundled renderer or the configured development origin.
+ * Everything the interface may ask of Chromium: writing to the clipboard and announcing new mail.
+ */
+const grantedPermissions = ['clipboard-sanitized-write', 'notifications']
+
+/**
+ * Grant only the permissions the interface needs, and only to the bundled renderer or the configured
+ * development origin.
  */
 export function isPermissionGranted(
   permission: string, requestingUrl: string | undefined, developmentUrl: string | undefined,
 ): boolean {
-  if (permission !== 'clipboard-sanitized-write' || !requestingUrl) return false
+  if (!grantedPermissions.includes(permission) || !requestingUrl) return false
   let url: URL
   try { url = new URL(requestingUrl) } catch { return false }
   if (url.protocol === 'sandpost:') return url.host === 'app'

@@ -1,6 +1,6 @@
 export default {
   "settings.title": "Einstellungen",
-  "settings.description": "Darstellung und Sprache auf diesem Gerät. Änderungen gelten sofort.",
+  "settings.description": "Darstellung, Benachrichtigungen und Sprache auf diesem Gerät. Änderungen gelten sofort.",
   "settings.mode": "Modus",
   "settings.modeHint": "System folgt der Darstellung deines Computers.",
   "settings.modeFixed": "{theme} hat nur ein Aussehen: Der Akzent bestimmt, ob es hell oder dunkel ist.",
@@ -13,4 +13,12 @@ export default {
   "settings.modes.auto": "System",
   "settings.modes.light": "Hell",
   "settings.modes.dark": "Dunkel",
+  "settings.notifications": "Benachrichtigungen über neue E-Mails",
+  "settings.notificationHints.available": "Meldet jede neue E-Mail, die Sie lesen können, solange Sandpost geöffnet ist.",
+  "settings.notificationHints.unsupported": "Dieser Browser unterstützt sie nicht.",
+  "settings.notificationHints.insecure": "Der Browser erlaubt sie nur über HTTPS oder auf localhost.",
+  "settings.notificationHints.blocked": "Blockiert: Erlauben Sie Benachrichtigungen für diese Website im Browser und kehren Sie hierher zurück.",
+  "settings.notificationRequest.title": "Über neue E-Mails benachrichtigt werden?",
+  "settings.notificationRequest.accept": "Ja, benachrichtigen",
+  "settings.notificationRequest.decline": "Nein, danke",
 }
