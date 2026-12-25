@@ -1,6 +1,6 @@
-# Implementing a SandPost storage backend
+# Implementing a Sandpost storage backend
 
-SandPost persistence is replaceable. The application depends only on the backend-neutral
+Sandpost persistence is replaceable. The application depends only on the backend-neutral
 contract in `sandpost-storage`; the built-in SQLite backend is one implementation of it. A
 third party can implement another backend (PostgreSQL, MySQL, CockroachDB, or a non-relational
 engine) without changing application or business logic.
@@ -115,7 +115,7 @@ user deletion remain distinct storage concepts; user endpoints may map them to n
 The search outbox is durable synchronization state, not the search index. A backend must provide
 the observable behaviour currently provided by SQLite triggers:
 
-- A committed message mutation and its outbox mutation are atomic from SandPost's point of view.
+- A committed message mutation and its outbox mutation are atomic from Sandpost's point of view.
 - Outbox operations are ordered by a globally increasing sequence and are replayable; replaying
   an acknowledged-but-not-yet-pruned prefix is idempotent.
 - `search_status` reports the latest mutation sequence, the acknowledged/indexed sequence, and
@@ -155,7 +155,7 @@ duplicate error; callers should not depend on driver-specific constraint names.
 
 ## 9. Migration and schema ownership
 
-- Migrations and the physical schema belong to the backend. SandPost does not ship a portable
+- Migrations and the physical schema belong to the backend. Sandpost does not ship a portable
   migration directory; the logical model is shared, the physical schema is not.
 - The backend must validate its own migration state on open and migrate supported older databases
   forward, preserving identities and mail. SQLite uses an applied script-name prefix, without a separate

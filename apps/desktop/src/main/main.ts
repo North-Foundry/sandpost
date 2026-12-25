@@ -20,7 +20,7 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'sandpost', privileges: { standard: true, secure: true, supportFetchAPI: true } },
   { scheme: 'sandpost-email', privileges: { standard: true, secure: true } },
 ])
-app.setName('SandPost')
+app.setName('Sandpost')
 const smoke = process.env.SANDPOST_DESKTOP_ELECTRON_SMOKE === '1'
 if (smoke && process.env.SANDPOST_DESKTOP_SMOKE_DATA_DIR) {
   app.setPath('userData', path.resolve(process.env.SANDPOST_DESKTOP_SMOKE_DATA_DIR))
@@ -119,7 +119,7 @@ function showDevelopmentDockIcon(): void {
  */
 function describeApplication(labels: MenuLabels): void {
   app.setAboutPanelOptions({
-    applicationName: 'SandPost',
+    applicationName: 'Sandpost',
     applicationVersion: app.getVersion(),
     version: __SANDPOST_COMMIT__,
     copyright: '© 2026 North Foundry',
@@ -137,7 +137,7 @@ function describeApplication(labels: MenuLabels): void {
  */
 function diagnostics(): string {
   return [
-    `SandPost ${app.getVersion()}${__SANDPOST_COMMIT__ && ` (${__SANDPOST_COMMIT__})`}`,
+    `Sandpost ${app.getVersion()}${__SANDPOST_COMMIT__ && ` (${__SANDPOST_COMMIT__})`}`,
     `Electron ${process.versions.electron}`,
     `Chromium ${process.versions.chrome}`,
     `${process.platform} ${process.getSystemVersion()} ${process.arch}`,
@@ -206,8 +206,8 @@ async function serveFrontend(request: Request): Promise<Response> {
  */
 function fail(error: unknown): void {
   exitCode = 1
-  console.error('SandPost desktop failed:', error)
-  if (!smoke) dialog.showErrorBox('SandPost failed', error instanceof Error ? error.message : String(error))
+  console.error('Sandpost desktop failed:', error)
+  if (!smoke) dialog.showErrorBox('Sandpost failed', error instanceof Error ? error.message : String(error))
   app.quit()
 }
 
@@ -301,7 +301,7 @@ else {
     if (quitting) return
     event.preventDefault()
     quitting = true
-    void shutdown().catch((error: unknown) => { exitCode = 1; console.error('SandPost shutdown failed:', error) })
+    void shutdown().catch((error: unknown) => { exitCode = 1; console.error('Sandpost shutdown failed:', error) })
       .finally(() => app.exit(exitCode))
   })
   process.once('SIGINT', () => app.quit())
@@ -353,7 +353,7 @@ else {
     registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)
     eventLoop = forwardEvents(running)
     void Promise.race([eventLoop, running.wait()]).then(() => {
-      if (!quitting) fail(new Error('SandPost listener stopped unexpectedly'))
+      if (!quitting) fail(new Error('Sandpost listener stopped unexpectedly'))
     }, (error: unknown) => { if (!quitting) fail(error) })
     await openWindow()
   }).catch(fail)

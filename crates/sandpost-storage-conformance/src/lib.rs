@@ -1,4 +1,4 @@
-//! Reusable backend conformance suite for the SandPost storage contract.
+//! Reusable backend conformance suite for the Sandpost storage contract.
 //!
 //! A third-party backend runs this suite against one dyn Storage implementation to prove it
 //! satisfies the behaviour the application relies on. The suite is self-contained: it creates

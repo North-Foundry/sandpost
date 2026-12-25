@@ -1,6 +1,6 @@
 //! Compile the backend-independent filter AST into SQLite SQL.
 //!
-//! SandPost stores filters as the canonical query AST, never as SQL. This module is the only
+//! Sandpost stores filters as the canonical query AST, never as SQL. This module is the only
 //! place that turns that AST into SQLite-specific SQL, and it lives in the SQLite backend. A
 //! future backend provides its own compiler without changing the shared contract.
 //!

@@ -45,7 +45,7 @@ function setup(options: Partial<ApplicationMenuHost> = {}, locale = 'en-US') {
 
 test('the menu follows the platform, and keeps developer tools out of releases', () => {
   const mac = setup()
-  assert.deepEqual(mac.titles(), ['SandPost', 'File', 'Edit', 'View', 'Go', 'Message', 'Window', 'Help'])
+  assert.deepEqual(mac.titles(), ['Sandpost', 'File', 'Edit', 'View', 'Go', 'Message', 'Window', 'Help'])
   for (const role of ['copy', 'paste', 'selectAll', 'about', 'quit']) assert.ok(mac.item(role), role)
   assert.equal(mac.item('toggleDevTools'), undefined)
 

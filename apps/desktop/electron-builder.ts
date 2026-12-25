@@ -8,7 +8,7 @@ const macCertificate = Boolean(process.env.CSC_LINK || process.env.CSC_NAME)
 
 export default {
   appId: 'eu.northfoundry.sandpost',
-  productName: 'SandPost',
+  productName: 'Sandpost',
   asar: true,
   directories: {
     output: 'release',

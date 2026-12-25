@@ -188,7 +188,7 @@ let mainSubscribed = false
  */
 function dispatch(event: WireDesktopEvent): void {
   for (const listener of [...listeners]) {
-    try { listener(event) } catch (error) { console.error('SandPost event listener failed:', error) }
+    try { listener(event) } catch (error) { console.error('Sandpost event listener failed:', error) }
   }
 }
 

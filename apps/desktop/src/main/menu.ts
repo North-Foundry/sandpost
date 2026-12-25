@@ -182,7 +182,7 @@ export class ApplicationMenu {
 
     return [
       ...(mac ? [{
-        label: 'SandPost',
+        label: 'Sandpost',
         submenu: [
           about, separator, settings, separator,
           { role: 'services', label: labels.services }, separator,

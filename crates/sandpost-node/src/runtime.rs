@@ -113,7 +113,7 @@ impl NativeRuntime {
         if *self.stop.borrow() || self.completion.borrow().is_some() {
             return Err(Error::new(
                 Status::GenericFailure,
-                "SandPost runtime has stopped",
+                "Sandpost runtime has stopped",
             ));
         }
         Ok(())

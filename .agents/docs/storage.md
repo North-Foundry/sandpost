@@ -1,6 +1,6 @@
 # Storage
 
-Persistence in SandPost is split into a backend-independent contract and a concrete
+Persistence in Sandpost is split into a backend-independent contract and a concrete
 backend. `sandpost-storage` defines the contract — capability traits, domain types,
 request/result DTOs, and semantic errors — with no database driver and no SQL.
 `sandpost-storage-sqlite` implements that contract on top of SQLx and owns the

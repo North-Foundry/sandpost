@@ -78,12 +78,12 @@ pub enum InstanceError {
     #[error("{0}")]
     InvalidInput(String),
     #[error(
-        "SandPost instance state is unavailable. Restart to recover its state from the database."
+        "Sandpost instance state is unavailable. Restart to recover its state from the database."
     )]
     RecoveryRequired,
-    #[error("Cannot write SandPost instance metadata: {0}")]
+    #[error("Cannot write Sandpost instance metadata: {0}")]
     WriteMetadata(std::io::Error),
-    #[error("Cannot create SandPost data directory: {0}")]
+    #[error("Cannot create Sandpost data directory: {0}")]
     CreateDirectory(std::io::Error),
     #[error("storage operation failed: {0}")]
     Storage(#[from] StorageError),

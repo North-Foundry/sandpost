@@ -32,7 +32,7 @@ export function trustedChannels(
     ipcMain.handle(`sandpost:${name}`, async (event, ...values) => {
       if (!isTrusted(event.sender, event.senderFrame)) throw new Error('Untrusted IPC sender')
       const runtime = getRuntime()
-      if (!runtime) throw new Error('SandPost runtime is not ready')
+      if (!runtime) throw new Error('Sandpost runtime is not ready')
       return handler({ runtime, sender: event.sender }, ...values)
     })
   }
