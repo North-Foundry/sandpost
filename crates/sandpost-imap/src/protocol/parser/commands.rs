@@ -235,7 +235,7 @@ impl<'input> Cursor<'input> {
                 }
                 if fields
                     .iter()
-                    .any(|existing| existing.as_slice().eq_ignore_ascii_case(&field))
+                    .any(|existing| existing.eq_ignore_ascii_case(&field))
                 {
                     return Err("duplicate ID field name".into());
                 }

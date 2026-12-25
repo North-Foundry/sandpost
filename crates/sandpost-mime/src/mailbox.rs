@@ -169,11 +169,8 @@ fn valid_domain_literal(domain: &str) -> bool {
             return false;
         }
     }
-    if escaped {
-        return false;
-    }
 
-    true
+    !escaped
 }
 
 /// Check whether a character is permitted in an RFC atext atom.
