@@ -24,6 +24,10 @@ source of conventions/contracts; read applicable documents before editing:
   recipient/destination safety, configuration and interfaces.
 - `.agents/docs/code-style.md` — TypeScript source policy for JavaScript-platform
   code, complete Rust/SQL naming and function/helper/test documentation rules.
+- `.agents/docs/ui-patterns.md` — frontend interaction standard: dialog/detail view/sheet
+  choice, tabs, save semantics, object action menus, creation entry points and conformance status.
+- `.agents/docs/sandpost-palette.md` — colours, fonts and radii used before the shared UI library,
+  kept to rebuild them as a library theme.
 - `.agents/docs/imap-operation-matrix.md` — IMAP lifecycle audit, operation matrix and mode ownership decisions.
 - `.agents/docs/imap-implementation-report.md` — completed specification review, implementation changes, test evidence and compatibility limits.
 - `.agents/docs/commits.md` — commit format and workflow.

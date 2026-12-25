@@ -1,0 +1,147 @@
+# UI interaction patterns
+
+These rules keep the Vue interface (browser and Electron) consistent. Apply them
+to every new screen and when reworking an existing one; do not introduce a
+competing pattern for a single feature.
+
+## Components and theme
+
+Components come from the shared library `@north-foundry/web-ui`, imported by component
+(`@north-foundry/web-ui/button`). Do not copy or restyle one of its components locally.
+
+- `components/BusyDialog.vue` and `components/SelectField.vue` adapt the library's dialog and
+  select to the app: translated labels, blocked closing while busy, focus on the first field, and
+  options with an empty value.
+- `src/style.css` imports the library and adds only what is Sandpost's own, such as the query
+  colours (`syntax-*`) and the window's drag regions: never a rule that restyles the library.
+- Fonts come from the library, which bundles those of every theme: the app declares and downloads
+  none.
+- The themes come from the library's catalog, `@north-foundry/web-ui/themes`: names, accents, which
+  schemes each has and how to load its stylesheet. The app lists none and holds none of their colours;
+  the settings draw them with the library's `data-theme-sample` and `data-accent-sample`.
+- `composables/useTheme.ts` owns the appearance saved on the device and is the only writer of what
+  the library reads from `<html>`: the class `paper` or `dark`, `data-theme` and `data-accent`. The
+  Settings page (`/settings`, in the user menu; `⌘,` or `Ctrl+,` in the desktop app) changes it at
+  once: mode, then theme, then its accent only when the theme has any.
+- Themes may fill the accent with a solid colour, so pair `bg-accent` with `on-accent`, and use
+  `bg-muted` for tints. A menu trigger in the sidebar keeps its own `data-slot`, otherwise themes draw
+  it as a push button. Check new screens in North Foundry, Nova and one Windows theme.
+- The library comes from a local build in `apps/frontend/vendor/` until Yarn accepts the published
+  version; then depend on that version and delete the folder.
+- To see library changes at once while developing, set `SANDPOST_UI_LIBRARY` in
+  `apps/frontend/.env.local` to a `web-ui` checkout, relative to `apps/frontend`. The development
+  server then reads its sources through `liveLibrary.ts`. Builds and tests always use the package,
+  so rebuild it before committing.
+- Use `font-mono`, `font-sans` and `rounded`, which follow the theme, and prefer `shadow-float` and the
+  `h-control*` / `size-control*` scale to fixed values. For smaller buttons use the library's sizes,
+  such as `xs` and `icon-xs`.
+
+The previous palette is recorded in [sandpost-palette.md](sandpost-palette.md).
+
+## Choosing the surface
+
+Pick the editing surface from the shape of the entity, not from the feature:
+
+| Surface | Use for | Examples |
+|---|---|---|
+| **Detail view** (route or master-detail, tabs in the URL) | entities with sub-collections or relationships, or more than one screen of settings | Scopes, IMAP accounts |
+| **Dialog** (`BusyDialog`) | creating or editing an entity whose settings fit one dialog and have no sub-collections; one-shot results such as issued credentials | users, SMTP accesses, SMTP Outbounds, routing actions, Personas, folders |
+| **Sheet** (side panel) | read-only inspection of something related, without leaving the current context | delivery details, Persona activity |
+| **Confirmation dialog** (`BusyDialog`) | destructive or irreversible actions | delete, empty, regenerate a password |
+
+An entity has exactly **one** create/edit dialog. Do not split its settings across
+several dialogs (for example a separate "settings" dialog next to "edit").
+
+## Tabs
+
+Group settings by concern so each screen shows as few fields as possible.
+
+- Use tabs when a screen mixes distinct concerns or contains a collection.
+  Dialogs and forms with two or three fields stay untabbed.
+- At most five tabs, short noun labels, each with an icon. Tabs holding a
+  collection show its count as a badge.
+- The **first tab is enough to create** the entity; other tabs have sensible
+  defaults. Collection tabs that need a saved entity are disabled, with a hint,
+  until it exists.
+- **In dialogs** the footer (Cancel/Save) stays outside the tabs, is always
+  visible and saves every tab. Dialogs without tabs put their fields in `DialogBody`,
+  which scrolls between a fixed header and footer. The tab panels share a fixed
+  height from the `sm` breakpoint and scroll inside it, so switching tabs never
+  resizes the dialog. A tab containing an invalid field shows a red dot; submitting an invalid form switches
+  to the first tab with an error.
+- **In detail views** the active tab is kept in the URL (`?tab=…`, omitted for
+  the first tab). On large screens the view has a fixed height: the tab bar stays
+  in place and only the tab panel scrolls, so switching tabs never changes the
+  layout. Below the `lg` breakpoint the page scrolls normally.
+- **On list pages**, related read-only information (server status, delivery
+  history) goes into page-level tabs after the list's own tab, kept in `?tab=`,
+  instead of cards stacked above or below the list.
+- Panels that must stay mounted to compute state (for example a query editor's
+  validity) use `force-mount` with `data-[state=inactive]:hidden`.
+
+## Saving
+
+- **Forms** save explicitly (Save/Discard or Cancel/Save) and warn before an
+  unsaved draft is lost by leaving the entity. Switching tabs never loses a draft.
+  A form tab with unsaved changes shows a dot; when the user is on another tab the
+  footer stays visible and says where the unsaved changes are.
+- **Collections** (assigned users, routing actions, folders of an account) apply
+  each addition, removal or toggle immediately.
+- Never mix both semantics in one panel; put them on separate tabs.
+- Long lists of selectable items use a searchable picker that adds to a list of
+  current members, not a checkbox per possible item. Small hierarchical choices
+  inside a dialog (the scope tree of a user) may use checkboxes.
+
+## Loading
+
+- Placeholders are the library's `Skeleton`, sized like what will stand there. `src/style.css` shows
+  them only after `--loading-delay` (200 ms), so a page that loads quickly does not flash; do not add
+  a timer of your own.
+- A button disabled only until its page has loaded takes the class `loading-disabled`, which dims it
+  after the same delay.
+
+## Actions on an object
+
+Each object (table row, tree node, sidebar folder, Persona, routing action) has
+**one action list**, defined once and rendered everywhere the object appears:
+the row's `⋯` menu, the detail view header's `⋯` menu and, where planned, its
+right-click menu.
+
+- **Clicking the row** performs the primary action (open or edit). It is not
+  repeated as a separate icon button on the row.
+- The `⋯` menu holds the other actions. Destructive actions come last, after a
+  separator, with the `destructive` variant.
+- A state switch (enabled/disabled) may stay visible on the row.
+- Name the action alone, "Edit" and "Delete", without the object or an ellipsis:
+  the menu already belongs to the object. Other items that ask for further input
+  or a confirmation end with `…` ("Regenerate password…"); items that act
+  immediately or only show something do not ("Disable", "Activity").
+  Shared labels live in the `common.*` catalog (`common.editMenu`,
+  `common.deleteMenu`).
+- Deleting from a detail view is in the header's `⋯` menu; there is no separate
+  "danger zone" card or footer delete button.
+- Right-click is planned (not implemented) as an accelerator that opens the same
+  list; it must never be the only way to reach an action.
+
+## Creating
+
+- List pages: a primary button at the top right, repeated in the empty state.
+- Sidebar sections: the group's `+` action.
+- Children in a tree: a `+` on hover and a "New child…" item in the node's menu.
+
+## Status
+
+| Area | Status |
+|---|---|
+| Scopes | conforms: master-detail with General/Filter/Users/Routing tabs, fixed height, shared node/header menu, searchable user picker, routing rows open on click |
+| Users | conforms: row click edits; `⋯` menu; dialog with Account and Mail access tabs |
+| SMTP Access | conforms: Accesses/Server page tabs; one create/edit dialog; row click edits |
+| SMTP Outbound | conforms: Outbounds/Deliveries page tabs; dialog with Connection, Authentication, Sender and recipients, Advanced tabs |
+| IMAP accounts | conforms: row click opens the detail view; detail view with General/Connection/Mailboxes tabs, fixed height, header `⋯` only |
+| Personas | conforms: dialog with General and Script tabs; activity stays a sheet |
+| Settings | conforms: preferences of the device, applied immediately, without a Save button |
+| Mail folders | partial: Inbox and Trash sidebar menus hold their bulk actions and every folder menu uses the shared labels, but the list header still shows its own quick actions (Empty Trash, Persona Activity/Edit) instead of the folder's full `⋯` list |
+
+Planned, not implemented: right-click menus (they need a context-menu component),
+and a single folder-action host so the sidebar and the message list header render
+the same folder menu from one definition.
