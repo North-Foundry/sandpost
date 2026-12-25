@@ -10,5 +10,5 @@ sandpost-core.workspace = true
 sandpost-query.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tantivy = "0.26"
+tantivy = "0.27"
 thiserror.workspace = true
