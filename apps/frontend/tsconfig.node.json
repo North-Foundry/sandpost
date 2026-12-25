@@ -1,6 +1,7 @@
 {
   "extends": "@sandpost/typescript-config/tsconfig.node.json",
   "include": [
+    "liveLibrary.ts",
     "vite.config.ts",
     "vitest.config.ts"
   ]
