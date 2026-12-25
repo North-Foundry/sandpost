@@ -20,7 +20,7 @@ or forward copies to chosen recipients, delivered durably in the background ([ou
 
 The product name is **Sandpost**, one word with only the initial **S** capitalized. Use it in user-facing text, documentation, window titles, and distribution names. Technical names retain their required spelling: `sandpost` crates/packages, `sandpost://` URLs, `SANDPOST_*` variables, and existing paths such as `SandPost.app`.
 
-Logo and icon artwork lives in `assets/brand`. electron-builder takes the macOS icon from the layered `Sandpost.icon` (Icon Composer), which requires Xcode 26 or later on the packaging machine, and the Windows/Linux icon from `sandpost-icon-1024.png`. Windows and Linux packages also carry `sandpost-icon-48.png` or `sandpost-dock-512.png` as `icon.png`, which the About panel reads.
+Logo and icon artwork lives in `assets/brand`. electron-builder takes the macOS icon from the layered `Sandpost.icon` (Icon Composer), which requires Xcode 26 or later on the packaging machine, and the Windows/Linux icon from `sandpost-icon-1024.png`. Windows and Linux packages also carry `sandpost-icon-48.png` or `sandpost-dock-512.png` as `icon.png`, which the About panel reads. The browser tab icon is `apps/frontend/src/assets/sandpost-favicon.svg`, a copy of `sandpost-favicon.svg` kept in the frontend because the container build receives only `apps/`; update both together.
 
 ## Build and run
 
