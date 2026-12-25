@@ -726,7 +726,7 @@ onBeforeUnmount(() => {
 
     <BusyDialog v-model:open="deleteOpen" :title="deleteTitle" :description="deleteDescription" :busy="deleting">
       <DialogBody class="flex flex-col gap-4">
-        <ul class="flex flex-col gap-1 rounded-md border bg-muted/40 px-3 py-2">
+        <ul class="flex flex-col gap-1 rounded border bg-muted/40 px-3 py-2">
           <li v-for="(subject, index) in deleteSubjects" :key="index" :class="deleteIds.length === 1 ? 'break-words' : 'truncate'">{{ subject }}</li>
           <li v-if="deleteIds.length > DELETE_SUBJECT_PREVIEW" class="text-muted-foreground">{{ t('mail.delete.andMore', { count: deleteIds.length - DELETE_SUBJECT_PREVIEW }) }}</li>
         </ul>

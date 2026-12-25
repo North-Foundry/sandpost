@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
   <div class="flex flex-col gap-2">
     <div
       :class="cn(
-        'flex min-w-0 flex-col rounded-md border border-input bg-transparent transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30',
+        'flex min-w-0 flex-col rounded border border-input bg-transparent transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30',
         valid === false && 'border-destructive ring-3 ring-destructive/20 focus-within:border-destructive focus-within:ring-destructive/20 dark:border-destructive/50 dark:ring-destructive/40 dark:focus-within:border-destructive/50 dark:focus-within:ring-destructive/40',
         props.disabled && 'cursor-not-allowed bg-input/50 opacity-50 dark:bg-input/80',
       )"
@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
         </Button>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div class="@container flex flex-col gap-4 rounded-md border bg-muted/30 p-3 text-xs text-foreground">
+        <div class="@container flex flex-col gap-4 rounded border bg-muted/30 p-3 text-xs text-foreground">
           <section class="flex flex-col gap-2" :aria-label="t('query.reference.fields.title')">
             <span class="font-medium">{{ t('query.reference.fields.title') }}</span>
             <dl class="grid gap-x-6 gap-y-2.5 @lg:grid-cols-2">

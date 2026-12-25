@@ -238,7 +238,7 @@ watch(() => [loading.value, actions.value.length] as const, ([busy, count]) => {
               <!-- The button covers the whole row; the switch and the menu stay above it. -->
               <button
                 type="button"
-                class="text-left outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+                class="text-left outline-none after:absolute after:inset-0 after:rounded focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
                 :disabled="props.disabled"
                 :title="t('outbound.routing.edit')"
                 @click="edit(action)"

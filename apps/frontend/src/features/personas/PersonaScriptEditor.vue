@@ -148,7 +148,7 @@ onBeforeUnmount(() => {
   <div class="flex flex-col gap-2">
     <div
       :class="cn(
-        'flex min-w-0 flex-col rounded-md border border-input bg-transparent transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30',
+        'flex min-w-0 flex-col rounded border border-input bg-transparent transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30',
         valid === false && 'border-destructive ring-3 ring-destructive/20 focus-within:border-destructive focus-within:ring-destructive/20 dark:border-destructive/50',
         props.disabled && 'cursor-not-allowed bg-input/50 opacity-50 dark:bg-input/80',
       )"
@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
         </Button>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div class="flex flex-col gap-3 rounded-md border bg-muted/30 p-3 text-xs text-foreground">
+        <div class="flex flex-col gap-3 rounded border bg-muted/30 p-3 text-xs text-foreground">
           <dl class="flex flex-col gap-2.5">
             <div v-for="[syntax, meaning] in REFERENCE" :key="syntax" class="flex min-w-0 flex-col gap-0.5">
               <dt class="font-mono break-words">{{ syntax }}</dt>

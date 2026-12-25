@@ -246,7 +246,7 @@ defineExpose({ focus: focusSearch })
     <div
       v-if="open"
       id="mail-search-panel"
-      class="absolute inset-x-0 top-[calc(100%+0.375rem)] z-40 flex max-h-[min(560px,calc(100dvh-4.5rem))] flex-col overflow-hidden rounded-md bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 animate-in fade-in-0 duration-75"
+      class="absolute inset-x-0 top-[calc(100%+0.375rem)] z-40 flex max-h-[min(560px,calc(100dvh-4.5rem))] flex-col overflow-hidden rounded bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 animate-in fade-in-0 duration-75"
     >
       <!--
         Shortcut completions for the token at the caret.
@@ -256,7 +256,7 @@ defineExpose({ focus: focusSearch })
           v-for="(shortcut, index) in suggestions"
           :key="shortcut.key"
           type="button"
-          :class="cn('flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs outline-none hover:bg-accent focus-visible:bg-accent', index === 0 && 'bg-accent')"
+          :class="cn('flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs outline-none hover:bg-accent focus-visible:bg-accent', index === 0 && 'bg-accent')"
           @mousedown.prevent
           @click="insertShortcut(shortcut)"
         >
@@ -276,7 +276,7 @@ defineExpose({ focus: focusSearch })
             v-for="shortcut in SEARCH_SHORTCUTS"
             :key="shortcut.key"
             type="button"
-            class="rounded-md border px-1.5 py-0.5 font-mono text-xs outline-none hover:bg-accent focus-visible:bg-accent"
+            class="rounded border px-1.5 py-0.5 font-mono text-xs outline-none hover:bg-accent focus-visible:bg-accent"
             :title="t(shortcut.description)"
             @mousedown.prevent
             @click="insertShortcut(shortcut)"
@@ -326,7 +326,7 @@ defineExpose({ focus: focusSearch })
             type="button"
             role="option"
             :aria-selected="active === index"
-            :class="cn('grid w-full grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-baseline gap-3 rounded-md px-2 py-1.5 text-left outline-none', active === index && 'bg-accent text-accent-foreground')"
+            :class="cn('grid w-full grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-baseline gap-3 rounded px-2 py-1.5 text-left outline-none', active === index && 'bg-accent text-accent-foreground')"
             @pointermove="active = index"
             @click="selectResult(message)"
           >

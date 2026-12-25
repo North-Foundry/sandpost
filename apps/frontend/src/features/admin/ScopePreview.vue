@@ -90,7 +90,7 @@ onBeforeUnmount(() => { request += 1; if (timer) clearTimeout(timer) })
         <EmptyDescription>{{ t('admin.preview.emptyDescription') }}</EmptyDescription>
       </EmptyHeader>
     </Empty>
-    <ul v-else-if="matches" :class="['flex max-h-80 flex-col divide-y overflow-y-auto rounded-md border', loading && 'opacity-60']">
+    <ul v-else-if="matches" :class="['flex max-h-80 flex-col divide-y overflow-y-auto rounded border', loading && 'opacity-60']">
       <li v-for="message in matches" :key="message.id" class="flex min-w-0 items-baseline gap-3 px-3 py-2">
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="truncate text-sm">{{ message.subject || t('admin.preview.noSubject') }}</span>

@@ -39,7 +39,7 @@ const compact = computed(() => isMobile.value || state.value === 'collapsed')
         <RouterLink
           v-if="!insetTitleBar"
           :to="{ name: 'mail' }"
-          :class="cn('flex shrink-0 items-center rounded-md outline-none transition-opacity duration-200 focus-visible:ring-2 focus-visible:ring-sidebar-ring', compact && 'invisible opacity-0')"
+          :class="cn('flex shrink-0 items-center rounded outline-none transition-opacity duration-200 focus-visible:ring-2 focus-visible:ring-sidebar-ring', compact && 'invisible opacity-0')"
           :aria-label="t('common.brandInbox')"
         >
           <BrandMark compact />

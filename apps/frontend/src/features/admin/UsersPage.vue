@@ -471,7 +471,7 @@ onMounted(load)
                       <InputGroupAddon><SearchIcon aria-hidden="true" /></InputGroupAddon>
                       <InputGroupInput id="user-scopes" v-model="scopeSearch" type="search" :placeholder="t('admin.users.searchScopes')" :disabled="saving" aria-describedby="user-scopes-hint" />
                     </InputGroup>
-                    <div class="rounded-md border bg-background/40">
+                    <div class="rounded border bg-background/40">
                       <TreeRoot
                         v-slot="{ flattenItems }"
                         v-model:expanded="expandedScopeIdentifiers"
@@ -498,7 +498,7 @@ onMounted(load)
                             v-slot="{ isExpanded, isSelected, handleToggle }"
                             v-bind="item.bind"
                             :aria-label="item.value.name"
-                            class="group/scope relative flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-md pr-1 text-sm text-muted-foreground outline-none transition-[color,height,opacity] duration-200 ease-out motion-reduce:transition-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[selected]:text-foreground"
+                            class="group/scope relative flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded pr-1 text-sm text-muted-foreground outline-none transition-[color,height,opacity] duration-200 ease-out motion-reduce:transition-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[selected]:text-foreground"
                             :style="{ paddingInlineStart: `${(item.level - 1) * SCOPE_INDENT + SCOPE_ROW_INSET}px` }"
                             @toggle="preventScopeClickToggle"
                           >

@@ -83,7 +83,7 @@ const rows = computed(() => {
     </div>
     <Alert v-if="props.error" variant="destructive" role="alert"><AlertDescription>{{ props.error }}</AlertDescription></Alert>
 
-    <ul class="divide-y overflow-hidden rounded-md border" :aria-label="t('mail.links.summaryLabel')" :aria-busy="props.running">
+    <ul class="divide-y overflow-hidden rounded border" :aria-label="t('mail.links.summaryLabel')" :aria-busy="props.running">
       <li v-for="row in rows" :key="row.url" class="flex flex-col gap-2 px-3 py-2.5">
         <div class="flex items-start gap-2.5">
           <span :class="cn('mt-1.5 size-1.5 shrink-0 rounded-full', row.result ? TONE_DOTS[row.tone!] : TONE_DOTS.muted)" aria-hidden="true" />

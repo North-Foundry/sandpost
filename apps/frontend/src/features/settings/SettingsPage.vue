@@ -38,7 +38,7 @@ function chooseMode(value: unknown): void {
 
       <section class="flex flex-col gap-2" aria-labelledby="settings-appearance">
         <h2 id="settings-appearance" class="text-sm font-medium text-muted-foreground">{{ t('settings.appearance') }}</h2>
-        <div class="divide-y rounded-md border bg-card text-card-foreground">
+        <div class="divide-y rounded border bg-card text-card-foreground">
           <SettingRow :title="t('settings.mode')" :hint="t('settings.modeHint')" v-slot="{ hintIdentifier }">
             <ToggleGroup type="single" :model-value="mode" :aria-label="t('settings.mode')" :aria-describedby="hintIdentifier" @update:model-value="chooseMode">
               <ToggleGroupItem v-for="option in COLOR_MODES" :key="option" :value="option">
@@ -54,7 +54,7 @@ function chooseMode(value: unknown): void {
 
       <section class="flex flex-col gap-2" aria-labelledby="settings-general">
         <h2 id="settings-general" class="text-sm font-medium text-muted-foreground">{{ t('settings.general') }}</h2>
-        <div class="rounded-md border bg-card text-card-foreground">
+        <div class="rounded border bg-card text-card-foreground">
           <SettingRow :title="t('common.language')"><LanguageSelector /></SettingRow>
         </div>
       </section>

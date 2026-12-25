@@ -422,7 +422,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
               <CardAction><ListenerBadge :server="server" /></CardAction>
             </CardHeader>
             <CardContent class="flex flex-col gap-4">
-              <dl class="flex flex-col gap-1 rounded-md border px-3 py-2">
+              <dl class="flex flex-col gap-1 rounded border px-3 py-2">
                 <dt class="text-xs text-muted-foreground">{{ t('admin.smtp.configuredBindAddress') }}</dt>
                 <dd class="break-all font-mono text-sm">{{ configuredBindAddress ?? '—' }}</dd>
               </dl>

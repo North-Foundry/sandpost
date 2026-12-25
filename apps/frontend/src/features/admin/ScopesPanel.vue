@@ -382,7 +382,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
                 <FieldGroup>
                   <div v-if="inherited.length" class="flex flex-col gap-2">
                     <span class="text-sm font-medium">{{ t('admin.scopes.inheritedFilters') }}</span>
-                    <ol class="flex flex-col overflow-hidden rounded-md border bg-muted/30 text-xs">
+                    <ol class="flex flex-col overflow-hidden rounded border bg-muted/30 text-xs">
                       <li v-for="(ancestor, index) in inherited" :key="ancestor.id" class="flex min-w-0 items-baseline gap-2 border-b px-3 py-1.5 last:border-b-0">
                         <span class="shrink-0 font-medium">{{ ancestor.name }}</span>
                         <code class="min-w-0 flex-1 truncate font-mono text-muted-foreground">{{ ancestor.filter.trim() || t('admin.scopes.allMail') }}</code>

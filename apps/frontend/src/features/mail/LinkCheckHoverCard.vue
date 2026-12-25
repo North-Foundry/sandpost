@@ -55,7 +55,7 @@ watch(() => [props.description, props.anchor?.x, props.anchor?.y, props.anchor?.
       ref="card"
       role="tooltip"
       data-slot="link-check-card"
-      class="pointer-events-none fixed z-50 flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-md bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 animate-in fade-in-0 zoom-in-95 duration-100"
+      class="pointer-events-none fixed z-50 flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-1 rounded bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 animate-in fade-in-0 zoom-in-95 duration-100"
       :style="{ top: `${position.top}px`, left: `${position.left}px` }"
     >
       <p class="flex items-center gap-1.5 font-medium">

@@ -229,7 +229,7 @@ export const editorTheme = EditorView.theme({
   '&.cm-focused .cm-nonmatchingBracket': { backgroundColor: 'color-mix(in oklab, var(--destructive) 18%, transparent)' },
   [TOOLTIP]: {
     border: 'none',
-    borderRadius: 'var(--radius-md)',
+    borderRadius: 'var(--radius)',
     backgroundColor: 'var(--popover)',
     color: 'var(--popover-foreground)',
     boxShadow: '0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 4px 12px -2px rgb(0 0 0 / 0.12)',

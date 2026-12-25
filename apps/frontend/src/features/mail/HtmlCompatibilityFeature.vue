@@ -64,7 +64,7 @@ function percent(value: number): string {
 </script>
 
 <template>
-  <Collapsible class="rounded-md border">
+  <Collapsible class="rounded border">
     <CollapsibleTrigger class="w-full px-3 py-2.5">
       <span class="min-w-0 flex-1 truncate font-medium">{{ feature.title }}</span>
       <Badge variant="secondary">{{ categoryLabel(feature.category) }}</Badge>
@@ -95,7 +95,7 @@ function percent(value: number): string {
         <template v-if="results.some((result) => result.support === level)">
           <span class="text-xs font-medium text-muted-foreground">{{ level === 'partial' ? t('mail.compatibility.partialClients') : feature.graceful ? t('mail.compatibility.ignoredClients') : t('mail.compatibility.unsupportedClients') }}</span>
           <ul class="flex flex-wrap gap-1.5">
-            <li v-for="result in results.filter((candidate) => candidate.support === level)" :key="result.client.id" class="flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs">
+            <li v-for="result in results.filter((candidate) => candidate.support === level)" :key="result.client.id" class="flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs">
               <span :class="cn('size-1.5 shrink-0 rounded-full', level === 'no' ? unsupportedColor() : 'bg-warning')" aria-hidden="true" />
               {{ clientLabel(result) }}
               <sup v-if="result.notes.length" class="text-muted-foreground">{{ result.notes.join(',') }}</sup>

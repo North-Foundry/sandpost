@@ -62,7 +62,7 @@ function errorText(failure: OutboundError): string {
     <p class="text-xs text-muted-foreground">{{ t('outbound.message.description') }}</p>
     <Alert v-if="retryError" variant="destructive" role="alert"><AlertDescription>{{ retryError }}</AlertDescription></Alert>
     <ul class="flex flex-col gap-3">
-      <li v-for="delivery in props.deliveries" :key="delivery.id" class="flex flex-col gap-2 rounded-md border p-3">
+      <li v-for="delivery in props.deliveries" :key="delivery.id" class="flex flex-col gap-2 rounded border p-3">
         <div class="flex min-w-0 flex-wrap items-center gap-2">
           <Badge variant="outline">
             <span :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(delivery.status)])" aria-hidden="true" />{{ t(`outbound.status.${delivery.status}`) }}
