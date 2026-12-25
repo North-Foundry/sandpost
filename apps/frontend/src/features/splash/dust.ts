@@ -14,7 +14,7 @@ export const TIMELINE = {
 /**
  * How many grains one pixel of the mark is made of, along each side.
  */
-export const GRAINS_PER_PIXEL = 8
+export const GRAINS_PER_PIXEL = 10
 
 /**
  * How many numbers describe a grain: its place from the middle of the paper, its colour, four random
@@ -28,9 +28,19 @@ export const GRAIN_STRIDE = 10
 const LOOSE_GRAINS = 20_000
 
 /**
+ * How far from the middle the loose grains reach, counted in grains.
+ */
+const LOOSE_REACH = 176
+
+/**
+ * How many grains would span the window's shorter side, which leaves the paper about half of it.
+ */
+const WINDOW_SPAN = 474
+
+/**
  * The middle of the paper on the grid of the mark, which its falling sand would pull off centre.
  */
-const CENTER = { x: 14.5, y: 14.5 }
+const CENTER = { x: 10.5, y: 7 }
 
 /**
  * Return a generator of repeatable numbers from zero to one, so every launch draws the same dust.
@@ -53,7 +63,7 @@ export function createGrains(): Float32Array {
   const values: number[] = []
   for (let index = 0; index < LOOSE_GRAINS; index++) {
     const angle = random() * Math.PI * 2
-    const distance = Math.sqrt(random()) * 22 * GRAINS_PER_PIXEL
+    const distance = Math.sqrt(random()) * LOOSE_REACH
     values.push(Math.cos(angle) * distance, Math.sin(angle) * distance * 0.8, 0, 0, 0, random(), random(), random(), random(), 0)
   }
   ENVELOPE_ROWS.forEach((row, rowIndex) => [...row].forEach((tone, columnIndex) => {
@@ -77,5 +87,5 @@ export function createGrains(): Float32Array {
  * How many screen pixels a grain covers: the mark takes about half of the window's shorter side.
  */
 export function grainSize(width: number, height: number): number {
-  return Math.max(1, Math.round((Math.min(width, height) * 0.54) / (ENVELOPE_ROWS.length * GRAINS_PER_PIXEL)))
+  return Math.max(1, Math.round(Math.min(width, height) / WINDOW_SPAN))
 }

@@ -25,7 +25,7 @@ describe('createGrains', () => {
     }
     const filled = ENVELOPE_ROWS.join('').replaceAll('.', '').length
     expect(horizontal).toHaveLength(filled * GRAINS_PER_PIXEL ** 2)
-    expect(Math.min(...horizontal)).toBe(-13.5 * GRAINS_PER_PIXEL + 0.5)
+    expect(Math.min(...horizontal)).toBe(-10.5 * GRAINS_PER_PIXEL + 0.5)
   })
 
   it('makes the same dust every time', () => {
