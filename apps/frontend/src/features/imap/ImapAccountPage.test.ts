@@ -318,7 +318,7 @@ describe('IMAP account mode UI', () => {
     find((item) => item.type === 'Item' && text(item).startsWith('New local'))!.props.onClick(); await flush()
     fill('imap-folder-name', 'Changed local'); submit('imap-folder-name'); await flush()
     expect(harness.client.imap.folders.update).toHaveBeenCalledWith('account-id', 'new-smart', { name: 'Changed local', filter: '' })
-    menuItem('Delete…').props.onSelect(); await flush()
+    menuItem('Delete').props.onSelect(); await flush()
     button('Delete folder').props.onClick(); await flush()
     expect(harness.client.imap.folders.delete).toHaveBeenCalledWith('account-id', 'new-smart')
   })

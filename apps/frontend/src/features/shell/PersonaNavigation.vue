@@ -127,7 +127,7 @@ function openMessage(persona: Persona | null, id: string): void {
                   </DropdownMenuItem>
                   <DropdownMenuItem @select="showActivity(folder.persona)"><ActivityIcon />{{ t('personas.activity.button') }}</DropdownMenuItem>
                   <template v-if="canManage && folder.persona.ownerId === workspace.user.value?.id">
-                    <DropdownMenuItem @select="edit(folder.persona)"><PencilIcon />{{ t('personas.edit') }}</DropdownMenuItem>
+                    <DropdownMenuItem @select="edit(folder.persona)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
                     <DropdownMenuItem @select="toggle(folder.persona)">
                       <template v-if="folder.persona.enabled"><CirclePauseIcon />{{ t('personas.disable') }}</template>
                       <template v-else><CirclePlayIcon />{{ t('personas.enable') }}</template>
@@ -136,7 +136,7 @@ function openMessage(persona: Persona | null, id: string): void {
                 </DropdownMenuGroup>
                 <template v-if="canManage">
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" @select="deleteError = ''; deleteTarget = folder.persona"><Trash2Icon />{{ t('personas.delete') }}</DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" @select="deleteError = ''; deleteTarget = folder.persona"><Trash2Icon />{{ t('common.deleteMenu') }}</DropdownMenuItem>
                 </template>
               </DropdownMenuContent>
             </DropdownMenu>
