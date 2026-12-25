@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { Button } from '@north-foundry/ui/button'
 import { Input } from '@north-foundry/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@north-foundry/ui/popover'
+import { useExposedOverlay } from '@/composables/useExposedOverlay'
 import { FOLDER_ICON_OPTIONS } from './folderIcons'
 
 const icon = defineModel<string | null>({ required: true })
@@ -16,6 +17,7 @@ const props = withDefaults(defineProps<{
 }>(), { disabled: false })
 const { t } = useI18n()
 const open = ref(false)
+const overlay = useExposedOverlay(open)
 const search = ref('')
 const currentIcon = computed(() => FOLDER_ICON_OPTIONS.find(option => option.id === icon.value)?.component ?? props.defaultIcon)
 const filteredOptions = computed(() => {
@@ -68,7 +70,7 @@ function resetIcon(): void {
           <ChevronDownIcon aria-hidden="true" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" class="flex w-72 flex-col gap-3">
+      <PopoverContent :data-overlay="overlay" align="start" class="flex w-72 flex-col gap-3">
         <Input
           v-model="search"
           type="search"
