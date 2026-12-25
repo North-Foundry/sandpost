@@ -144,13 +144,11 @@ function countLabel(outcome: LinkOutcome, count: number): string {
             </span>
           </li>
         </ul>
-        <button
-          type="button"
-          class="flex w-full items-center justify-between border-t px-3 py-2 text-xs text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:bg-muted"
-          @click="open = false; emit('details')"
-        >
-          {{ t('mail.links.viewDetails') }}<ChevronRightIcon class="size-3.5" aria-hidden="true" />
-        </button>
+        <div class="border-t p-1">
+          <Button variant="ghost" size="sm" class="w-full justify-between" @click="open = false; emit('details')">
+            {{ t('mail.links.viewDetails') }}<ChevronRightIcon aria-hidden="true" />
+          </Button>
+        </div>
       </PopoverContent>
     </Popover>
   </div>

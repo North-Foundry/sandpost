@@ -737,7 +737,7 @@ watch(() => props.folder?.id, resetCopy)
       </Alert>
       <div class="flex h-10 items-center justify-center text-xs text-muted-foreground">
         <span v-if="props.loadingOlder" class="flex items-center gap-2" role="status"><Spinner size="xs" aria-hidden="true" />{{ t('mail.list.loadingOlder') }}</span>
-        <button v-else-if="props.hasOlder" type="button" class="rounded-sm px-2 py-1 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50" @click="emit('older')">{{ t('mail.list.loadOlder') }}</button>
+        <Button v-else-if="props.hasOlder" variant="ghost" size="xs" @click="emit('older')">{{ t('mail.list.loadOlder') }}</Button>
         <span v-else-if="!props.hasOlder">{{ props.search ? t('mail.list.endResults') : t('mail.list.noOlder') }}</span>
       </div>
     </div>

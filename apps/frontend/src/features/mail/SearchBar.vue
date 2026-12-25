@@ -10,6 +10,7 @@ import { asSentence, describeError } from '@/utils/errors'
 import { formatListDate, sendersLabel } from '@/utils/format'
 import { cn } from '@/lib/utils'
 import { Badge } from '@north-foundry/ui/badge'
+import { Button } from '@north-foundry/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/ui/input-group'
 import { Kbd } from '@north-foundry/ui/kbd'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -252,18 +253,19 @@ defineExpose({ focus: focusSearch })
         Shortcut completions for the token at the caret.
       -->
       <div v-if="suggestions.length" class="flex flex-wrap items-center gap-1 border-b px-2.5 py-2" :aria-label="t('mail.search.shortcuts')">
-        <button
+        <Button
           v-for="(shortcut, index) in suggestions"
           :key="shortcut.key"
           type="button"
-          :class="cn('flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs outline-none hover:bg-accent focus-visible:bg-accent', index === 0 && 'bg-accent')"
+          :variant="index === 0 ? 'secondary' : 'ghost'"
+          size="xs"
           @mousedown.prevent
           @click="insertShortcut(shortcut)"
         >
-          <code class="font-mono font-medium">{{ shortcut.insert }}</code>
+          <code>{{ shortcut.insert }}</code>
           <span class="text-muted-foreground">{{ t(shortcut.description) }}</span>
-          <Kbd v-if="index === 0" class="h-4 text-[10px]">Tab</Kbd>
-        </button>
+          <Kbd v-if="index === 0">Tab</Kbd>
+        </Button>
       </div>
 
       <!--
@@ -272,15 +274,16 @@ defineExpose({ focus: focusSearch })
       <div v-if="interpretation.kind === 'empty' && !interpretation.pending" class="flex flex-col gap-2 px-3 py-3">
         <span class="text-xs font-medium text-muted-foreground">{{ t('mail.search.by') }}</span>
         <div class="flex flex-wrap gap-1">
-          <button
+          <Button
             v-for="shortcut in SEARCH_SHORTCUTS"
             :key="shortcut.key"
             type="button"
-            class="rounded border px-1.5 py-0.5 font-mono text-xs outline-none hover:bg-accent focus-visible:bg-accent"
+            variant="outline"
+            size="xs"
             :title="t(shortcut.description)"
             @mousedown.prevent
             @click="insertShortcut(shortcut)"
-          >{{ shortcut.insert }}</button>
+          ><code>{{ shortcut.insert }}</code></Button>
         </div>
         <p class="text-xs text-muted-foreground">
           {{ t('mail.search.plainWords') }}
