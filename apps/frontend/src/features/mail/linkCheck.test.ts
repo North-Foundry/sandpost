@@ -7,6 +7,7 @@ import {
   formatRelativeTime,
   normalizeLinkHref,
   outcomeTone,
+  problemCount,
   shortStatus,
   relativeTimeParts,
   resultsByUrl,
@@ -41,6 +42,11 @@ describe('link check presentation', () => {
       expect(normalizeLinkHref(rejected)).toBeNull()
     }
     expect(normalizeLinkHref(`https://example.test/${'a'.repeat(3000)}`)).toBeNull()
+  })
+
+  it('counts broken, server error and failed links as problems, not inconclusive ones', () => {
+    const summary = { total: 10, healthy: 1, broken: 2, serverError: 1, failed: 3, inconclusive: 3 }
+    expect(problemCount({ summary } as LinkCheckReport)).toBe(6)
   })
 
   it('indexes results by URL and orders them from most to least concerning', () => {

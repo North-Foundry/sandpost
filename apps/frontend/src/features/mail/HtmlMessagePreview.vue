@@ -378,7 +378,7 @@ onBeforeUnmount(() => {
         <CodeXmlIcon />{{ inspectorOpen ? t('mail.preview.closeInspector') : t('mail.preview.inspect') }}
       </Button>
     </div>
-    <div ref="region" class="flex h-[max(420px,calc(100dvh-340px))] flex-col overflow-hidden" :style="{ maxHeight: maximumNativeHeight === undefined ? undefined : `${maximumNativeHeight}px` }">
+    <div ref="region" class="flex h-[max(420px,calc(100dvh-366px))] flex-col overflow-hidden" :style="{ maxHeight: maximumNativeHeight === undefined ? undefined : `${maximumNativeHeight}px` }">
       <div ref="previewRegion" class="relative min-h-0 flex-1 bg-white [color-scheme:light]">
         <!--
           Same-origin without allow-scripts: the email still runs no script, while the application

@@ -306,7 +306,7 @@ async function copyAllHeaders(): Promise<void> {
             <TabsContent v-if="hasHtml" value="html">
               <div class="overflow-hidden rounded border">
                 <HtmlMessagePreview :document="htmlDocument" :message-identifier="renderedMessage.id" :link-results="linkCheck.results.value" :now="linkCheck.now.value" />
-                <div class="flex min-h-7 items-center gap-3 border-t bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
+                <div class="flex min-h-9 items-center gap-3 border-t bg-muted/40 px-3 py-1 text-xs text-muted-foreground">
                   <p class="flex min-w-0 flex-1 items-center gap-1.5">
                     <ShieldCheckIcon class="size-3.5 shrink-0 text-success" aria-hidden="true" /><span :class="cn('truncate', linkCheck.report.value?.checkedAt && 'max-sm:sr-only')" :title="t('mail.detail.isolatedPreview')">{{ t('mail.detail.isolatedPreview') }}</span>
                   </p>

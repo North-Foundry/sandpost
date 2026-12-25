@@ -126,6 +126,13 @@ export function summaryParts(report: LinkCheckReport): { outcome: LinkOutcome; c
 }
 
 /**
+ * Count the links that do not work or could not be reached. Inconclusive ones may still work.
+ */
+export function problemCount({ summary }: LinkCheckReport): number {
+  return summary.broken + summary.serverError + summary.failed
+}
+
+/**
  * Return the message key of a short label for a result's status code or failure.
  */
 export function statusLabel(result: LinkCheckResult, t: Translate): string {

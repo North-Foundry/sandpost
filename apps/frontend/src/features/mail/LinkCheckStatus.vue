@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
-import { ChevronRightIcon, LinkIcon, RotateCwIcon } from '@lucide/vue'
+import { LinkIcon, RotateCwIcon } from '@lucide/vue'
 import type { LinkCheckReport, LinkOutcome } from '@/api/contracts'
 import { cn } from '@/lib/utils'
 import { formatFullDate } from '@/utils/format'
 import { Button } from '@north-foundry/web-ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@north-foundry/web-ui/popover'
+import { Separator } from '@north-foundry/web-ui/separator'
 import { Spinner } from '@north-foundry/web-ui/spinner'
 import {
   OUTCOMES_BY_CONCERN,
@@ -14,6 +15,7 @@ import {
   displayUrl,
   formatRelativeTime,
   outcomeTone,
+  problemCount,
   shortStatus,
   sortByConcern,
   summaryParts,
@@ -68,8 +70,22 @@ const checkedRelative = computed(() => props.report?.checkedAt
   : '')
 const checkedAbsolute = computed(() => props.report?.checkedAt ? formatFullDate(props.report.checkedAt * 1000) : '')
 
+const problems = computed(() => props.report ? problemCount(props.report) : 0)
+
 /**
- * The compact summary, for example "7 links checked · 4 healthy · 2 broken · 1 failed".
+ * The text of the button, for example "7 links · 3 problems". Without problems it names the
+ * inconclusive or the healthy links, so the result never depends on the color of the dot alone.
+ */
+const shortSummary = computed(() => {
+  const total = props.report?.summary.total ?? 0
+  const result = problems.value
+    ? t(problems.value === 1 ? 'mail.links.problems_one' : 'mail.links.problems_other', { count: problems.value })
+    : countLabels.value.at(-1)?.label
+  return [t(total === 1 ? 'mail.links.short_one' : 'mail.links.short_other', { count: total }), result].filter(Boolean).join(' · ')
+})
+
+/**
+ * The full summary for screen readers, for example "7 links checked · 4 healthy · 2 broken · 1 failed".
  */
 const summary = computed(() => [totalLabel.value, ...countLabels.value.map(({ label }) => label)].join(' · '))
 
@@ -101,8 +117,7 @@ function countLabel(outcome: LinkOutcome, count: number): string {
     <Button
       v-else-if="!checked"
       variant="ghost"
-      size="xs"
-      class="-my-1"
+      size="sm"
       :title="t('mail.links.checkTitle')"
       @click="emit('check')"
     >
@@ -112,31 +127,23 @@ function countLabel(outcome: LinkOutcome, count: number): string {
 
     <Popover v-else-if="checked && props.report" v-model:open="open">
       <PopoverTrigger as-child>
-        <Button variant="ghost" size="xs" class="-my-1 min-w-0 max-w-full" :aria-label="`${t('mail.links.summaryLabel')}: ${summary}`">
+        <Button variant="ghost" size="sm" class="min-w-0 max-w-full" :aria-label="`${t('mail.links.summaryLabel')}: ${summary}`">
           <Spinner v-if="props.running" size="xs" aria-hidden="true" />
           <span v-else-if="worstTone" :class="cn('size-1.5 shrink-0 rounded-full', TONE_DOTS[worstTone])" aria-hidden="true" />
-          <span class="truncate" aria-hidden="true">{{ totalLabel }}<!--
-            Narrow screens keep the problem counts and drop the healthy count.
-            --><span v-for="part in countLabels" :key="part.outcome" :class="part.outcome === 'healthy' && 'max-sm:hidden'"> · {{ part.label }}</span></span>
-          <span class="shrink-0 max-sm:hidden" :title="checkedAbsolute">· {{ checkedRelative }}</span>
+          <span class="truncate" aria-hidden="true">{{ shortSummary }}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" class="w-80 gap-0 overflow-hidden p-0">
-        <div class="flex items-center justify-between gap-3 border-b px-3 py-2">
-          <div class="flex min-w-0 flex-col">
-            <p class="font-medium">{{ t('mail.links.title') }}</p>
-            <p class="text-xs text-muted-foreground">
-              <time :datetime="new Date(props.report.checkedAt! * 1000).toISOString()" :title="checkedAbsolute">{{ t('mail.links.checkedAt', { time: checkedRelative }) }}</time>
-            </p>
-          </div>
-          <Button variant="outline" size="xs" :disabled="props.running" @click="emit('check')">
-            <Spinner v-if="props.running" aria-hidden="true" /><RotateCwIcon v-else />
-            {{ props.running ? t('mail.links.checking') : t('mail.links.recheck') }}
-          </Button>
+      <PopoverContent align="end" class="flex w-80 flex-col gap-3">
+        <div class="flex flex-col">
+          <p class="font-medium">{{ t('mail.links.title') }}</p>
+          <p class="text-xs text-muted-foreground">
+            <time :datetime="new Date(props.report.checkedAt! * 1000).toISOString()" :title="checkedAbsolute">{{ t('mail.links.checkedAt', { time: checkedRelative }) }}</time>
+          </p>
         </div>
-        <p v-if="props.error" class="border-b px-3 py-2 text-xs text-destructive" role="alert">{{ props.error }}</p>
-        <ul class="max-h-64 overflow-y-auto py-1" :aria-label="t('mail.links.summaryLabel')">
-          <li v-for="row in rows" :key="row.link.url" class="flex items-center gap-2.5 px-3 py-1">
+        <p v-if="props.error" class="text-xs text-destructive" role="alert">{{ props.error }}</p>
+        <Separator />
+        <ul class="flex max-h-64 flex-col gap-2 overflow-y-auto" :aria-label="t('mail.links.summaryLabel')">
+          <li v-for="row in rows" :key="row.link.url" class="flex items-center gap-2.5">
             <span :class="cn('size-1.5 shrink-0 rounded-full', TONE_DOTS[row.tone])" aria-hidden="true" />
             <span class="min-w-0 flex-1 truncate text-xs" :title="row.link.url">{{ displayUrl(row.link.url) }}</span>
             <span class="shrink-0 text-xs text-muted-foreground tabular-nums">
@@ -144,10 +151,13 @@ function countLabel(outcome: LinkOutcome, count: number): string {
             </span>
           </li>
         </ul>
-        <div class="border-t p-1">
-          <Button variant="ghost" size="sm" class="w-full justify-between" @click="open = false; emit('details')">
-            {{ t('mail.links.viewDetails') }}<ChevronRightIcon aria-hidden="true" />
+        <Separator />
+        <div class="flex flex-wrap justify-end gap-2">
+          <Button variant="outline" size="sm" :disabled="props.running" @click="emit('check')">
+            <Spinner v-if="props.running" aria-hidden="true" /><RotateCwIcon v-else />
+            {{ props.running ? t('mail.links.checking') : t('mail.links.recheck') }}
           </Button>
+          <Button variant="outline" size="sm" @click="open = false; emit('details')">{{ t('mail.links.viewDetails') }}</Button>
         </div>
       </PopoverContent>
     </Popover>
