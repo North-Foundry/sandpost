@@ -31,7 +31,7 @@
     "@sandpost/typescript-config": "workspace:*",
     "@sandpost/vite-plugin-hot-file": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.5",
     "@vitejs/plugin-vue": "^6.0.10",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",

@@ -13,12 +13,12 @@
     "test": "node --test index.test.ts"
   },
   "peerDependencies": {
-    "vite": "^8.3.4"
+    "vite": "^8.4.6"
   },
   "devDependencies": {
     "@sandpost/typescript-config": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.5",
     "typescript": "^6.0.3",
-    "vite": "8.4.6"
+    "vite": "^8.4.6"
   }
 }
