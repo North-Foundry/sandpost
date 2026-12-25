@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/root/.yarn/berry/cache \
     yarn workspaces focus @sandpost/frontend && \
     yarn workspace @sandpost/frontend build
 
-FROM rust:1.99-alpine3.24 AS rust-build
+FROM rust:1.100-alpine3.24 AS rust-build
 
 ARG TARGETARCH
 RUN apk add --no-cache build-base cmake perl ca-certificates
