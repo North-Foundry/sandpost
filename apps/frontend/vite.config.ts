@@ -29,6 +29,10 @@ export default defineConfig(({ mode }) => {
         '@': new URL('./src', import.meta.url).pathname
       }
     },
+    build: {
+      // Fonts stay separate files, however small; other assets keep Vite's own limit.
+      assetsInlineLimit: (file) => /\.(woff2?|ttf|otf)$/.test(file) ? false : undefined,
+    },
     server: {
       host: '127.0.0.1',
       port: 5173,

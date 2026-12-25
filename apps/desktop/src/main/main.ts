@@ -24,7 +24,7 @@ const resourceRoot = app.isPackaged ? process.resourcesPath : desktopRoot
 const frontendRoot = app.isPackaged ? path.join(resourceRoot, 'frontend') : path.resolve(desktopRoot, '../frontend/dist')
 const loadNative = createRequire(import.meta.url)
 const subscribers = new Map<Electron.WebContents, number>()
-const contentPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+const contentPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
 let runtime: NativeRuntime | undefined
 let startingRuntime: Promise<NativeRuntime> | undefined
 let window: BrowserWindow | undefined
