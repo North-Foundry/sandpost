@@ -26,12 +26,12 @@ Components come from the shared library `@north-foundry/web-ui`, imported by com
 - Themes may fill the accent with a solid colour, so pair `bg-accent` with `on-accent`, and use
   `bg-muted` for tints. A menu trigger in the sidebar keeps its own `data-slot`, otherwise themes draw
   it as a push button. Check new screens in North Foundry, Nova and one Windows theme.
-- The library comes from a local build in `apps/frontend/vendor/` until Yarn accepts the published
-  version; then depend on that version and delete the folder.
+- The library comes from npm. `.yarnrc.yml` exempts `@north-foundry/*` from Yarn's one-day age gate, so
+  a new release can be installed at once; other packages keep the gate.
 - To see library changes at once while developing, set `SANDPOST_UI_LIBRARY` in
   `apps/frontend/.env.local` to a `web-ui` checkout, relative to `apps/frontend`. The development
   server then reads its sources through `liveLibrary.ts`. Builds and tests always use the package,
-  so rebuild it before committing.
+  so publish a library version before relying on its changes.
 - Use `font-mono`, `font-sans` and `rounded`, which follow the theme, and prefer `shadow-float` and the
   `h-control*` / `size-control*` scale to fixed values. For smaller buttons use the library's sizes,
   such as `xs` and `icon-xs`.

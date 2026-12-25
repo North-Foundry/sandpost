@@ -765,9 +765,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@north-foundry/web-ui@file:./vendor/north-foundry-web-ui-0.3.5.tgz::locator=%40sandpost%2Ffrontend%40workspace%3Aapps%2Ffrontend":
+"@north-foundry/web-ui@npm:^0.3.5":
   version: 0.3.5
-  resolution: "@north-foundry/web-ui@file:./vendor/north-foundry-web-ui-0.3.5.tgz#./vendor/north-foundry-web-ui-0.3.5.tgz::hash=55ccb7&locator=%40sandpost%2Ffrontend%40workspace%3Aapps%2Ffrontend"
+  resolution: "@north-foundry/web-ui@npm:0.3.5"
   dependencies:
     "@internationalized/date": "npm:^3.12.4"
     "@lucide/vue": "npm:^1.95.0"
@@ -986,7 +986,7 @@ __metadata:
     "@codemirror/view": "npm:^6.43.14"
     "@lezer/highlight": "npm:^1.2.5"
     "@lucide/vue": "npm:^1.95.0"
-    "@north-foundry/web-ui": "file:./vendor/north-foundry-web-ui-0.3.5.tgz"
+    "@north-foundry/web-ui": "npm:^0.3.5"
     "@sandpost/typescript-config": "workspace:*"
     "@sandpost/vite-plugin-hot-file": "workspace:*"
     "@tailwindcss/vite": "npm:^4.3.5"
