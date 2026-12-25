@@ -145,8 +145,17 @@ fn literal_length(line: &[u8]) -> Option<usize> {
     std::str::from_utf8(&body[open + 1..]).ok()?.parse().ok()
 }
 
+/// Extension responses (RFC 2971 and RFC 2342) that the stable `imap-codec` grammar does not know.
+const EXTENSION_RESPONSES: [&[u8]; 2] = [
+    b"* ID (\"name\" \"Sandpost\")\r\n",
+    b"* NAMESPACE ((\"\" \"/\")) NIL NIL\r\n",
+];
+
 /// Panic unless the bytes are exactly one valid server response.
 pub fn validate_response(response: &[u8]) {
+    if EXTENSION_RESPONSES.contains(&response) {
+        return;
+    }
     match ResponseCodec::default().decode(response) {
         Ok((rest, _)) => assert!(
             rest.is_empty(),
