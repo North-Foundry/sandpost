@@ -21,10 +21,6 @@ jobs:
             platform: macos-arm64
             target: aarch64-apple-darwin
             executable-suffix: ""
-          - runner: macos-26-intel
-            platform: macos-x86_64
-            target: x86_64-apple-darwin
-            executable-suffix: ""
           - runner: ubuntu-26.04
             platform: linux-x86_64
             target: x86_64-unknown-linux-gnu
@@ -57,6 +53,8 @@ jobs:
         with:
           key: ${{ matrix.target }}
           cache-on-failure: true
+          # Only main's caches are visible to later tags, so a tag would spend minutes saving its own.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc

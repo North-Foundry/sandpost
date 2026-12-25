@@ -10,18 +10,9 @@ permissions:
 
 jobs:
   build:
-    name: Build macOS ${{ matrix.architecture }}
-    runs-on: ${{ matrix.runner }}
+    name: Build macOS arm64
+    runs-on: macos-26
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        # The addon is compiled for the machine that builds it, so each architecture has its own.
-        include:
-          - runner: macos-26
-            architecture: arm64
-          - runner: macos-26-intel
-            architecture: x64
     env:
       CARGO_TERM_COLOR: always
     steps:
@@ -34,8 +25,10 @@ jobs:
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          key: desktop-macos-${{ matrix.architecture }}
+          key: desktop-macos-arm64
           cache-on-failure: true
+          # Only main's caches are visible to later tags, so a tag would spend minutes saving its own.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -54,14 +47,14 @@ jobs:
         run: |
           set -euo pipefail
           volume="$RUNNER_TEMP/sandpost-volume"
-          hdiutil attach -nobrowse -readonly -mountpoint "$volume" apps/desktop/release/sandpost-desktop-*-macos-${{ matrix.architecture }}.dmg
+          hdiutil attach -nobrowse -readonly -mountpoint "$volume" apps/desktop/release/sandpost-desktop-*-macos-arm64.dmg
           trap 'hdiutil detach "$volume" -force' EXIT
           test "$(readlink "$volume/Applications")" = /Applications
           codesign --verify --deep --strict "$volume/Sandpost.app"
           yarn workspace @sandpost/desktop smoke --packaged "$volume/Sandpost.app/Contents/MacOS/Sandpost"
       - uses: actions/upload-artifact@v7
         with:
-          name: release-files-macos-${{ matrix.architecture }}
+          name: release-files-macos-arm64
           path: |
             apps/desktop/release/*.dmg
             apps/desktop/release/*.zip

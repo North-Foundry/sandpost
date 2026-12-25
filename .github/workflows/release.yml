@@ -95,12 +95,9 @@ jobs:
           expected = {
               # Add the Windows CLI archive together with its entry in build-cli.yml.
               f'sandpost-{version}-macos-arm64.tar.gz',
-              f'sandpost-{version}-macos-x86_64.tar.gz',
               f'sandpost-{version}-linux-x86_64.tar.gz',
               f'sandpost-desktop-{version}-macos-arm64.dmg',
               f'sandpost-desktop-{version}-macos-arm64.zip',
-              f'sandpost-desktop-{version}-macos-x64.dmg',
-              f'sandpost-desktop-{version}-macos-x64.zip',
               f'sandpost-desktop-{version}-windows-x64-setup.exe',
           }
           archives = sorted(destination.iterdir())
