@@ -490,6 +490,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
 
     <BusyDialog
       :open="Boolean(regenerateTarget)"
+      size="sm"
       :title="t('admin.smtp.passwordConfirmTitle', { name: regenerateTarget?.name ?? t('admin.smtp.thisAccess') })"
       :description="t('admin.smtp.passwordConfirmDescription')"
       :busy="regenerating"
@@ -506,6 +507,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
 
     <BusyDialog
       :open="Boolean(deleteTarget)"
+      size="sm"
       :title="t('admin.smtp.deleteTitle', { name: deleteTarget?.name ?? t('admin.smtp.access') })"
       :description="t('admin.smtp.deleteDescription')"
       :busy="deleting"

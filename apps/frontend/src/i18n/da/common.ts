@@ -37,7 +37,7 @@ export default {
   "common.deleteAll": "Slet alle mails",
   "common.deleteAllMenu": "Slet alle mails…",
   "common.deleteAllTitle": "Slet alle mails?",
-  "common.deleteAllHint": "Alle mails, du kan læse på Web, fjernes permanent fra dine Web- og Mirror-konti. Mapper og adresseindbakker bevares, men er tomme. Dette kan ikke fortrydes.",
+  "common.deleteAllHint": "Alle mails, du kan læse på Web, fjernes permanent fra dine Web- og Mirror-konti.\nMapper og adresseindbakker bevares, men er tomme.\nDette kan ikke fortrydes.",
   "common.preparing": "Forbereder…",
   "common.deleteProgress": "Sletter {deleted} af {total}…",
   "common.unreadOverflow": "mere end 999 ulæste",

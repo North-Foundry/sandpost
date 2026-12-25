@@ -424,7 +424,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
       </CardFooter>
     </Card>
 
-    <BusyDialog :open="Boolean(pending)" :title="t('admin.scopes.unsavedTitle')" :description="t('admin.scopes.unsavedDescription')" @update:open="!$event && (pending = null)">
+    <BusyDialog :open="Boolean(pending)" size="sm" :title="t('admin.scopes.unsavedTitle')" :description="t('admin.scopes.unsavedDescription')" @update:open="!$event && (pending = null)">
       <DialogFooter>
         <Button variant="outline" @click="pending = null">{{ t('admin.scopes.keepEditing') }}</Button>
         <Button variant="destructive" @click="pending && apply(pending)">{{ t('admin.scopes.discard') }}</Button>
@@ -433,6 +433,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
 
     <BusyDialog
       :open="Boolean(deleteTarget)"
+      size="sm"
       :title="t('admin.scopes.deleteTitle', { name: deleteTarget?.name ?? t('admin.scopes.title') })"
       :description="t('admin.scopes.deleteDescription')"
       :busy="deleting"

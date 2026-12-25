@@ -160,6 +160,7 @@ function openMessage(persona: Persona | null, id: string): void {
   <PersonaActivitySheet v-if="workspace.personasAvailable" v-model:open="activityOpen" :persona="activityPersona" @open-message="(id) => openMessage(activityPersona, id)" />
   <BusyDialog
     :open="Boolean(deleteTarget)"
+    size="sm"
     :title="t('personas.deleteTitle', { name: deleteTarget?.name ?? '' })"
     :description="t('personas.deleteHint')"
     :busy="deleting"

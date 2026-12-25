@@ -145,7 +145,7 @@ export default {
   'outbound.routing.relayHint': 'Ai destinatari originali della busta',
   'outbound.routing.toggle': 'Attiva azione di instradamento',
   'outbound.routing.edit': 'Modifica azione di instradamento',
-  'outbound.routing.delete': 'Elimina azione di instradamento',
+  'outbound.routing.delete': 'Elimina azione',
   'outbound.routing.addRelay': 'Aggiungi inoltro originale',
   'outbound.routing.addForward': 'Aggiungi inoltro',
   'outbound.routing.editTitle': 'Modifica azione di instradamento',

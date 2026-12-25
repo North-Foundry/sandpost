@@ -37,7 +37,7 @@ export default {
   "common.deleteAll": "Elimina tutte le email",
   "common.deleteAllMenu": "Elimina tutte le email…",
   "common.deleteAllTitle": "Eliminare tutte le email?",
-  "common.deleteAllHint": "Tutte le email che puoi leggere nel Web verranno eliminate definitivamente dai tuoi account Web e Mirror. Le cartelle e le caselle per indirizzo rimarranno vuote. L’operazione è irreversibile.",
+  "common.deleteAllHint": "Tutte le email che puoi leggere nel Web verranno eliminate definitivamente dai tuoi account Web e Mirror.\nLe cartelle e le caselle per indirizzo rimarranno vuote.\nL’operazione è irreversibile.",
   "common.preparing": "Preparazione…",
   "common.deleteProgress": "Eliminazione di {deleted} su {total}…",
   "common.unreadOverflow": "oltre 999 non letti",

@@ -102,7 +102,6 @@ watch(open, (isOpen) => {
     :title="editing ? t('personas.dialog.editTitle') : t('personas.dialog.createTitle')"
     :description="t('personas.dialog.description')"
     :busy="saving"
-    size="lg"
   >
     <form class="contents" @submit.prevent="save">
       <DialogBody class="flex flex-col gap-4">

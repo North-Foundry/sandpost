@@ -1,20 +1,16 @@
 /**
- * CodeMirror setup for PersonaScript: a stream language that highlights statements and, inside `if (...)`, the
- * Sandpost query words with the query editor's classification; statement completion; and inline diagnostics
- * reported by the server.
+ * What the shared code editor needs for PersonaScript: a stream language that highlights statements and, inside
+ * `if (...)`, the Sandpost query words with the query editor's classification; statement completion; and inline
+ * diagnostics reported by the server.
  */
-import { autocompletion, closeBrackets, closeBracketsKeymap, type CompletionContext, type CompletionResult } from '@codemirror/autocomplete'
-import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
-import { HighlightStyle, StreamLanguage, bracketMatching, indentUnit, syntaxHighlighting, type StringStream } from '@codemirror/language'
-import { setDiagnostics, type Diagnostic } from '@codemirror/lint'
-import { Compartment, EditorState } from '@codemirror/state'
-import { EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, placeholder, tooltips } from '@codemirror/view'
+import { autocompletion, type CompletionContext, type CompletionResult } from '@codemirror/autocomplete'
+import { StreamLanguage, indentUnit, type StringStream } from '@codemirror/language'
+import type { Diagnostic } from '@codemirror/lint'
+import type { Extension } from '@codemirror/state'
 import { tags } from '@lezer/highlight'
 import { characterIndexForByteOffset } from '@/api/admin'
 import type { PersonaScriptDiagnostic } from '@/api/contracts'
 import { asSentence } from '@/utils/errors'
-import { editorTheme } from '@/features/query/editor'
-import { QUERY_TOKEN_CLASSES } from '@/features/query/tokenClasses'
 import { classifyQueryWord } from '@/features/query/vocabulary'
 
 type ScriptTokenKind = 'keyword' | 'field' | 'operator' | 'string' | 'number' | 'punctuation' | 'comment'
@@ -50,15 +46,6 @@ const TOKEN_TAGS = {
   punctuation: tags.bracket,
   comment: tags.comment,
 } satisfies Record<ScriptTokenKind, unknown>
-const TOKEN_CLASSES: Record<ScriptTokenKind, string> = {
-  keyword: QUERY_TOKEN_CLASSES.keyword,
-  field: QUERY_TOKEN_CLASSES.field,
-  operator: QUERY_TOKEN_CLASSES.operator,
-  string: QUERY_TOKEN_CLASSES.string,
-  number: QUERY_TOKEN_CLASSES.number,
-  punctuation: QUERY_TOKEN_CLASSES.punctuation,
-  comment: 'text-muted-foreground italic',
-}
 
 /**
  * Read the rest of a string literal, which may continue on later lines.
@@ -126,9 +113,6 @@ const scriptLanguage = StreamLanguage.define<ScriptState>({
   languageData: { closeBrackets: { brackets: ['(', '{', '"'] }, commentTokens: { line: '//', block: { open: '/*', close: '*/' } } },
   tokenTable: TOKEN_TAGS,
 })
-
-const scriptHighlighting = HighlightStyle.define((Object.keys(TOKEN_TAGS) as ScriptTokenKind[])
-  .map((kind) => ({ tag: TOKEN_TAGS[kind], class: TOKEN_CLASSES[kind] })))
 
 /**
  * Statement templates offered at the start of a statement.
@@ -214,152 +198,11 @@ export function scriptDiagnostics(source: string, error: PersonaScriptDiagnostic
   return [{ from, to: Math.max(to, from + (source.length ? 1 : 0)), severity: 'error', message: asSentence(error.message) }]
 }
 
-export interface ScriptEditorOptions {
-  doc: string
-  placeholder: string
-  disabled: boolean
-
-  /**
-   * Attributes for the editable element, such as its id and ARIA references.
-   */
-  attributes: Record<string, string>
-
-  /**
-   * Receives the full source whenever the document changes.
-   */
-  onChange(doc: string): void
-
-  /**
-   * Receives the 1-based line and column of the main cursor whenever it moves.
-   */
-  onCursor(line: number, column: number): void
-}
-
 /**
- * A mounted script editor and the operations its Vue wrapper needs.
+ * PersonaScript for the shared code editor.
  */
-export interface ScriptEditorHandle {
-  view: EditorView
-
-  /**
-   * Replace the document only when its text differs.
-   */
-  setDoc(doc: string): void
-
-  /**
-   * Update editability and the read-only state together.
-   */
-  setDisabled(disabled: boolean): void
-
-  /**
-   * Replace the editable element's attributes.
-   */
-  setAttributes(attributes: Record<string, string>): void
-
-  /**
-   * Replace the visible diagnostics.
-   */
-  showDiagnostics(diagnostics: Diagnostic[]): void
-
-  /**
-   * Destroy the editor and its tooltip layer.
-   */
-  destroy(): void
-}
-
-/**
- * Mount a PersonaScript editor into `parent`.
- */
-export function createScriptEditor(parent: HTMLElement, options: ScriptEditorOptions): ScriptEditorHandle {
-  const editable = new Compartment()
-  const attributes = new Compartment()
-  /*
-   * As in the query editor, tooltips live in their own body-level layer so dialogs neither clip nor dismiss them.
-   */
-  const tooltipLayer = document.body.appendChild(document.createElement('div'))
-  tooltipLayer.setAttribute('data-dismissable-layer', '')
-  Object.assign(tooltipLayer.style, { position: 'relative', zIndex: '60', pointerEvents: 'auto' })
-
-  /**
-   * Keep CodeMirror's editable and read-only facets in sync.
-   */
-  const editability = (disabled: boolean) => [EditorView.editable.of(!disabled), EditorState.readOnly.of(disabled)]
-
-  /**
-   * Report the main cursor as a 1-based line and column.
-   */
-  const reportCursor = (state: EditorState) => {
-    const head = state.selection.main.head
-    const line = state.doc.lineAt(head)
-    options.onCursor(line.number, head - line.from + 1)
-  }
-  const view = new EditorView({
-    parent,
-    state: EditorState.create({
-      doc: options.doc,
-      extensions: [
-        history(),
-        closeBrackets(),
-        bracketMatching(),
-        indentUnit.of('    '),
-        scriptLanguage,
-        syntaxHighlighting(scriptHighlighting),
-        lineNumbers(),
-        highlightActiveLine(),
-        highlightActiveLineGutter(),
-        placeholder(options.placeholder),
-        autocompletion({ override: [completeStatement], icons: false }),
-        tooltips({ parent: tooltipLayer }),
-        keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
-        editable.of(editability(options.disabled)),
-        attributes.of(EditorView.contentAttributes.of(options.attributes)),
-        EditorView.updateListener.of((update) => {
-          if (update.docChanged) options.onChange(update.state.doc.toString())
-          if (update.docChanged || update.selectionSet) reportCursor(update.state)
-        }),
-        editorTheme,
-        EditorView.theme({ '.cm-content': { minHeight: '10rem' }, '&': { maxHeight: '22rem' } }),
-      ],
-    }),
-  })
-  reportCursor(view.state)
-  return {
-    view,
-
-    /**
-     * Replace the document only when its text differs.
-     */
-    setDoc(doc) {
-      if (doc !== view.state.doc.toString()) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: doc } })
-    },
-
-    /**
-     * Update editability and the read-only state together.
-     */
-    setDisabled(disabled) {
-      view.dispatch({ effects: editable.reconfigure(editability(disabled)) })
-    },
-
-    /**
-     * Replace the editable element's attributes.
-     */
-    setAttributes(next) {
-      view.dispatch({ effects: attributes.reconfigure(EditorView.contentAttributes.of(next)) })
-    },
-
-    /**
-     * Replace the visible diagnostics.
-     */
-    showDiagnostics(diagnostics) {
-      view.dispatch(setDiagnostics(view.state, diagnostics))
-    },
-
-    /**
-     * Destroy the editor and remove its tooltip layer.
-     */
-    destroy() {
-      view.destroy()
-      tooltipLayer.remove()
-    },
-  }
-}
+export const scriptExtensions: Extension = [
+  scriptLanguage,
+  indentUnit.of('    '),
+  autocompletion({ override: [completeStatement], icons: false }),
+]

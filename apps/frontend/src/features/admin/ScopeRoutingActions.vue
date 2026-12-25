@@ -337,6 +337,7 @@ watch(() => [loading.value, actions.value.length] as const, ([busy, count]) => {
 
     <BusyDialog
       :open="Boolean(deleteTarget)"
+      size="sm"
       :title="t('outbound.routing.deleteTitle')"
       :description="t('outbound.routing.deleteDescription')"
       :busy="deleting"

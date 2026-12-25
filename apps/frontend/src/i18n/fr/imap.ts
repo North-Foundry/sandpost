@@ -107,6 +107,7 @@ export default {
   'imap.dialogs.regenerateTitle': 'Régénérer le mot de passe de {account} ?',
   'imap.dialogs.regenerating': 'Régénération…',
   'imap.dialogs.restore': 'Restaurer les messages masqués',
+  'imap.dialogs.restoreConfirm': 'Restaurer',
   'imap.dialogs.restoreDescription': 'Restaure les anciennes exclusions de messages masqués. Les emplacements actuels et les messages définitivement supprimés sont conservés.',
   'imap.dialogs.restoreTitle': 'Restaurer les messages masqués de {account} ?',
   'imap.dialogs.restoring': 'Restauration…',

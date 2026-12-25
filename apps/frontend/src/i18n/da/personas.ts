@@ -52,6 +52,7 @@ export default {
   "personas.script.summary": "{statements} sætninger · venter op til {wait}",
   "personas.script.invalid": "Scriptet er ikke gyldigt.",
   "personas.script.checkFailed": "Scriptet kunne ikke kontrolleres.",
+  "personas.script.tabHint": "Tab indrykker scriptet. Tryk på Control M for at få den til at gå til næste felt.",
   "personas.reference.title": "PersonaScript-reference",
   "personas.reference.open": "Åbn beskeden, og indlæs dens eksterne billeder, som et mailprogram ville gøre.",
   "personas.reference.wait": "Vent før næste sætning; enhederne er ms, s og m.",

@@ -203,7 +203,7 @@ export default {
   'mail.delete.emptyDescription': '{subject} im Papierkorb werden dauerhaft aus deinen Web- und Mirror-Konten entfernt. Diese Aktion kann nicht rückgängig gemacht werden.',
   'mail.delete.andMore': 'und {count} weitere',
   'mail.delete.deletingOne': 'Wird gelöscht…',
-  'mail.delete.deletingMany': '{deleted} von {count} werden gelöscht…',
+  'mail.delete.deletingMany': '{deleted} von {count} gelöscht…',
   'mail.delete.deleteMany': '{count} E-Mails löschen',
   'mail.delete.emptyTitle': 'Papierkorb leeren?',
   'mail.delete.emptying': 'Wird geleert…',

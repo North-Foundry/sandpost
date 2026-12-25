@@ -1,26 +1,21 @@
 /**
- * CodeMirror setup for the query editor: a stream language sharing the tokenizer's word classification,
- * grammar-aware completion, hover documentation, inline diagnostics, and a theme drawn from the application's
- * CSS tokens.
+ * What the shared code editor needs for queries: a stream language sharing the tokenizer's word classification,
+ * grammar-aware completion, hover documentation and inline diagnostics.
  */
 import {
-  autocompletion, closeBrackets, closeBracketsKeymap, acceptCompletion, insertBracket, pickedCompletion, startCompletion,
+  autocompletion, acceptCompletion, insertBracket, pickedCompletion, startCompletion,
   type Completion, type CompletionContext, type CompletionResult,
 } from '@codemirror/autocomplete'
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
-import { HighlightStyle, StreamLanguage, bracketMatching, syntaxHighlighting, type StringStream } from '@codemirror/language'
-import { setDiagnostics, type Diagnostic } from '@codemirror/lint'
-import { Compartment, EditorState, Prec } from '@codemirror/state'
-import {
-  EditorView, highlightActiveLine, highlightActiveLineGutter, hoverTooltip, keymap, lineNumbers, placeholder, tooltips,
-} from '@codemirror/view'
+import { StreamLanguage, type StringStream } from '@codemirror/language'
+import type { Diagnostic } from '@codemirror/lint'
+import { Prec, type Extension } from '@codemirror/state'
+import { EditorView, hoverTooltip, keymap } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
 import { characterIndexForByteOffset } from '@/api/admin'
 import type { QueryDiagnostic } from '@/api/contracts'
 import { asSentence } from '@/utils/errors'
 import { i18n } from '@/i18n'
 import { completionContext, describeTokenAt, positionedTokens, suggestionsFor, type QuerySuggestion } from './completion'
-import { QUERY_TOKEN_CLASSES } from './tokenClasses'
 import { classifyQueryWord, type QueryTokenKind } from './vocabulary'
 
 /**
@@ -117,9 +112,6 @@ const queryLanguage = StreamLanguage.define<{ inString: boolean }>({
   tokenTable: TOKEN_TAGS,
 })
 
-const queryHighlighting = HighlightStyle.define((Object.keys(TOKEN_TAGS) as StyledTokenKind[])
-  .map((kind) => ({ tag: TOKEN_TAGS[kind], class: QUERY_TOKEN_CLASSES[kind] })))
-
 /**
  * Convert a suggestion into a completion that inserts its text, opens its brackets, and may chain.
  */
@@ -195,236 +187,42 @@ const documentation = hoverTooltip((view, pos, side) => {
   }
 }, { hoverTime: 350 })
 
-/*
- * Tooltips render outside the editor element, so their rules must not require `.cm-editor`.
- */
-const TOOLTIP = '& .cm-tooltip'
 /**
- * The editor theme shared by every CodeMirror editor drawn from the application's CSS tokens.
+ * Styles of what only the query editor has: suggestions colored by kind, unless their row is the picked one,
+ * and the hover documentation.
  */
-export const editorTheme = EditorView.theme({
-  '&': { fontSize: '13px', color: 'var(--foreground)', backgroundColor: 'transparent', maxHeight: '20rem' },
-  '&.cm-focused': { outline: 'none' },
-  '.cm-scroller': { fontFamily: 'var(--font-family-mono)', lineHeight: '1.625' },
-  '.cm-content': { padding: '8px 0', minHeight: '7.5rem', caretColor: 'var(--foreground)' },
-  '.cm-line': { padding: '0 12px 0 10px' },
-  '.cm-gutters': {
-    backgroundColor: 'transparent', color: 'color-mix(in oklab, var(--muted-foreground) 70%, transparent)',
-    borderRight: '1px solid var(--border)', fontSize: '12px',
-  },
-  '.cm-lineNumbers .cm-gutterElement': { padding: '0 10px 0 12px', minWidth: '2.25rem' },
-  '.cm-activeLine': { backgroundColor: 'color-mix(in oklab, var(--foreground) 4%, transparent)' },
-  '.cm-activeLineGutter': { backgroundColor: 'color-mix(in oklab, var(--foreground) 4%, transparent)', color: 'var(--foreground)' },
-  '&:not(.cm-focused) .cm-activeLine, &:not(.cm-focused) .cm-activeLineGutter': { backgroundColor: 'transparent' },
-  /*
-   * Rules under each line and its number; a shadow draws them without changing the measured line height.
-   */
-  '.cm-line, .cm-lineNumbers .cm-gutterElement': { boxShadow: 'inset 0 -1px 0 color-mix(in oklab, var(--border) 70%, transparent)' },
-  '.cm-placeholder': { color: 'var(--muted-foreground)' },
-  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--foreground)' },
-  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
-    backgroundColor: 'color-mix(in oklab, var(--primary) 18%, transparent)',
-  },
-  '&.cm-focused .cm-matchingBracket': { backgroundColor: 'color-mix(in oklab, var(--primary) 14%, transparent)', outline: 'none' },
-  '&.cm-focused .cm-nonmatchingBracket': { backgroundColor: 'color-mix(in oklab, var(--destructive) 18%, transparent)' },
-  [TOOLTIP]: {
-    border: 'none',
-    borderRadius: 'var(--radius)',
-    backgroundColor: 'var(--popover)',
-    color: 'var(--popover-foreground)',
-    boxShadow: '0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 4px 12px -2px rgb(0 0 0 / 0.12)',
-    fontFamily: 'var(--font-family-sans)',
-    fontSize: '12px',
-  },
-  [`${TOOLTIP}.cm-tooltip-autocomplete > ul`]: { fontFamily: 'var(--font-family-sans)', maxHeight: '16rem', minWidth: '16rem', padding: '4px' },
-  [`${TOOLTIP}.cm-tooltip-autocomplete > ul > li`]: {
-    display: 'flex', alignItems: 'center', gap: '12px', padding: '4px 8px', borderRadius: 'var(--radius-sm)', lineHeight: '1.4',
-  },
-  [`${TOOLTIP}.cm-tooltip-autocomplete > ul > li[aria-selected]`]: { backgroundColor: 'var(--accent)', color: 'var(--accent-foreground)' },
-  '.cm-completionLabel': { fontFamily: 'var(--font-family-mono)' },
-  '.cm-completionMatchedText': { textDecoration: 'none', fontWeight: '600' },
-  '.cm-completionDetail': { marginLeft: 'auto', fontStyle: 'normal', color: 'var(--muted-foreground)' },
-  '.cm-query-field .cm-completionLabel': { color: 'var(--color-syntax-field)' },
-  '.cm-query-operator .cm-completionLabel': { color: 'var(--color-syntax-operator)' },
-  '.cm-query-keyword .cm-completionLabel, .cm-query-value .cm-completionLabel': { color: 'var(--color-syntax-keyword)', fontWeight: '500' },
-  [`${TOOLTIP}.cm-completionInfo`]: { padding: '6px 8px', maxWidth: '18rem', lineHeight: '1.45', color: 'var(--muted-foreground)' },
+const queryStyles = EditorView.theme({
+  '& .cm-query-field:not([aria-selected]) .cm-completionLabel': { color: 'var(--syntax-property)' },
+  '& .cm-query-operator:not([aria-selected]) .cm-completionLabel': { color: 'var(--syntax-operator)' },
+  '& :is(.cm-query-keyword, .cm-query-value):not([aria-selected]) .cm-completionLabel': { color: 'var(--syntax-keyword)' },
   '.cm-query-doc': { display: 'flex', flexDirection: 'column', gap: '2px', padding: '6px 8px', maxWidth: '20rem', lineHeight: '1.45' },
   '.cm-query-doc-heading': { display: 'flex', alignItems: 'baseline', gap: '8px' },
   '.cm-query-doc-heading > code': { fontFamily: 'var(--font-family-mono)', fontWeight: '500' },
   '.cm-query-doc-heading > span, .cm-query-doc > p': { color: 'var(--muted-foreground)', margin: '0' },
-  '.cm-lintRange-error, .cm-lintRange-warning': { backgroundImage: 'none', textDecorationLine: 'underline', textDecorationStyle: 'wavy', textUnderlineOffset: '3px' },
-  '.cm-lintRange-error': { textDecorationColor: 'var(--destructive)' },
-  '.cm-lintRange-warning': { textDecorationColor: 'var(--warning)' },
-  [`${TOOLTIP}.cm-tooltip-lint`]: { padding: '2px 0' },
-  '.cm-diagnostic': { padding: '4px 8px', borderLeftWidth: '3px', marginLeft: '0' },
-  '.cm-diagnostic-error': { borderLeftColor: 'var(--destructive)' },
-  '.cm-diagnostic-warning': { borderLeftColor: 'var(--warning)' },
 })
 
-export interface QueryEditorOptions {
-  doc: string
-  placeholder: string
-  disabled: boolean
-
-  /**
-   * Attributes for the editable element, such as its id and ARIA references.
-   */
-  attributes: Record<string, string>
-
-  /**
-   * Receives the full source whenever the editor document changes.
-   */
-  onChange(doc: string): void
-
-  /**
-   * Receives the 1-based line and column of the main cursor whenever it moves.
-   */
-  onCursor(line: number, column: number): void
-}
-
 /**
- * A mounted query editor and the operations its Vue wrapper needs.
+ * The query language for the shared code editor.
  */
-export interface QueryEditorHandle {
-  view: EditorView
+export const queryExtensions: Extension = [
+  queryLanguage,
+  autocompletion({
+    override: [completeQuery],
+    icons: false,
+    /*
+     * Prefix matches only: field paths are long, and loose matching would mix unrelated fields in.
+     */
+    filterStrict: true,
 
-  /**
-   * Replaces the document only when its text differs from the current source.
-   */
-  setDoc(doc: string): void
-
-  /**
-   * Updates editability and the read-only state together.
-   */
-  setDisabled(disabled: boolean): void
-
-  /**
-   * Replaces the editable element's attributes.
-   */
-  setAttributes(attributes: Record<string, string>): void
-
-  /**
-   * Replaces the visible lint diagnostics.
-   */
-  showDiagnostics(diagnostics: Diagnostic[]): void
-
-  /**
-   * Destroys the editor and removes its separately mounted tooltip layer.
-   */
-  destroy(): void
-}
-
-/**
- * Mount a query editor into `parent`.
- */
-export function createQueryEditor(parent: HTMLElement, options: QueryEditorOptions): QueryEditorHandle {
-  const editable = new Compartment()
-  const attributes = new Compartment()
+    /**
+     * Select the suggestion's styling class, using the value style when its type is absent.
+     */
+    optionClass: (completion) => `cm-query-${completion.type ?? 'value'}`,
+  }),
+  documentation,
+  queryStyles,
   /*
-   * Forms and dialogs clip overflow, and field groups are CSS containers that capture fixed positioning, so
-   * tooltips live in their own layer at the end of the body. Reka treats a later `data-dismissable-layer` as
-   * nested in an open dialog, so clicking a suggestion neither dismisses the dialog nor is blocked by it.
+   * Tab accepts an open suggestion; otherwise it keeps moving focus, as in any form field.
    */
-  const tooltipLayer = document.body.appendChild(document.createElement('div'))
-  tooltipLayer.setAttribute('data-dismissable-layer', '')
-  Object.assign(tooltipLayer.style, { position: 'relative', zIndex: '60', pointerEvents: 'auto' })
-
-  /**
-   * Keeps CodeMirror's editable and read-only facets in sync.
-   */
-  const editability = (disabled: boolean) => [EditorView.editable.of(!disabled), EditorState.readOnly.of(disabled)]
-
-  /**
-   * Reports the main cursor as a 1-based line and column to the wrapper.
-   */
-  const reportCursor = (state: EditorState) => {
-    const head = state.selection.main.head
-    const line = state.doc.lineAt(head)
-    options.onCursor(line.number, head - line.from + 1)
-  }
-  const view = new EditorView({
-    parent,
-    state: EditorState.create({
-      doc: options.doc,
-      extensions: [
-        history(),
-        closeBrackets(),
-        bracketMatching(),
-        queryLanguage,
-        syntaxHighlighting(queryHighlighting),
-        lineNumbers(),
-        highlightActiveLine(),
-        highlightActiveLineGutter(),
-        EditorView.lineWrapping,
-        placeholder(options.placeholder),
-        autocompletion({
-          override: [completeQuery],
-          icons: false,
-          /*
-           * Prefix matches only: field paths are long, and loose matching would mix unrelated fields in.
-           */
-          filterStrict: true,
-
-          /**
-           * Select the suggestion's styling class, using the value style when its type is absent.
-           */
-          optionClass: (completion) => `cm-query-${completion.type ?? 'value'}`,
-        }),
-        documentation,
-        tooltips({ parent: tooltipLayer }),
-        /*
-         * Tab accepts an open suggestion; otherwise it keeps moving focus, as in any form field.
-         */
-        Prec.high(keymap.of([{ key: 'Tab', run: acceptCompletion }])),
-        keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap]),
-        editable.of(editability(options.disabled)),
-        attributes.of(EditorView.contentAttributes.of(options.attributes)),
-        EditorView.updateListener.of((update) => {
-          if (update.docChanged) options.onChange(update.state.doc.toString())
-          if (update.docChanged || update.selectionSet) reportCursor(update.state)
-        }),
-        editorTheme,
-      ],
-    }),
-  })
-  reportCursor(view.state)
-  return {
-    view,
-
-    /**
-     * Replaces the document only when its text differs from the current source.
-     */
-    setDoc(doc) {
-      if (doc !== view.state.doc.toString()) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: doc } })
-    },
-
-    /**
-     * Updates editability and the read-only state together.
-     */
-    setDisabled(disabled) {
-      view.dispatch({ effects: editable.reconfigure(editability(disabled)) })
-    },
-
-    /**
-     * Replaces the editable element's attributes.
-     */
-    setAttributes(next) {
-      view.dispatch({ effects: attributes.reconfigure(EditorView.contentAttributes.of(next)) })
-    },
-
-    /**
-     * Replaces the visible lint diagnostics.
-     */
-    showDiagnostics(diagnostics) {
-      view.dispatch(setDiagnostics(view.state, diagnostics))
-    },
-
-    /**
-     * Destroys the editor and removes its separately mounted tooltip layer.
-     */
-    destroy() {
-      view.destroy()
-      tooltipLayer.remove()
-    },
-  }
-}
+  Prec.high(keymap.of([{ key: 'Tab', run: acceptCompletion }])),
+]

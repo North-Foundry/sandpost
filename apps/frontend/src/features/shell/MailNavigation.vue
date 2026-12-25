@@ -327,6 +327,7 @@ async function deleteFolder(): Promise<void> {
   <WebFolderDialog v-model:open="manualFolderOpen" :folder="editingManualFolder" @saved="(folder) => router.push({ name: 'mail', query: { folder: folder.id } })" />
   <BusyDialog
     v-model:open="deleteAllOpen"
+    size="sm"
     :title="t('common.deleteAllTitle')"
     :description="t('common.deleteAllHint')"
     :busy="deletingAll"
@@ -341,6 +342,7 @@ async function deleteFolder(): Promise<void> {
   </BusyDialog>
   <BusyDialog
     v-model:open="emptyTrashOpen"
+    size="sm"
     :title="t('mail.delete.emptyTitle')"
     :description="t('mail.delete.emptyDescription', { subject: t('mail.delete.allEmails') })"
     :busy="emptyingTrash"
@@ -355,6 +357,7 @@ async function deleteFolder(): Promise<void> {
   </BusyDialog>
   <BusyDialog
     :open="Boolean(deleteTarget)"
+    size="sm"
     :title="t('common.deleteFolderTitle', { name: deleteTarget?.name ?? t('common.folder') })"
     :description="deleteTarget?.kind === 'folder' ? t('common.deleteManualHint') : t('common.deleteViewHint')"
     :busy="deleting"

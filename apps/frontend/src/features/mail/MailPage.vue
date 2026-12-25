@@ -761,7 +761,7 @@ onBeforeUnmount(() => {
       @set-seen="detail && updateSeen([detail.id], $event)"
     />
 
-    <BusyDialog v-model:open="deleteOpen" :title="deleteTitle" :description="deleteDescription" :busy="deleting">
+    <BusyDialog v-model:open="deleteOpen" size="sm" :title="deleteTitle" :description="deleteDescription" :busy="deleting">
       <DialogBody class="flex flex-col gap-4">
         <ul class="flex flex-col gap-1 rounded border bg-muted/40 px-3 py-2">
           <li v-for="(subject, index) in deleteSubjects" :key="index" :class="deleteIds.length === 1 ? 'break-words' : 'truncate'">{{ subject }}</li>
@@ -777,7 +777,7 @@ onBeforeUnmount(() => {
         </Button>
       </DialogFooter>
     </BusyDialog>
-    <BusyDialog v-model:open="emptyTrashOpen" :title="t('mail.delete.emptyTitle')" :description="emptyTrashDescription" :busy="emptyingTrash">
+    <BusyDialog v-model:open="emptyTrashOpen" size="sm" :title="t('mail.delete.emptyTitle')" :description="emptyTrashDescription" :busy="emptyingTrash">
       <Alert v-if="emptyTrashError" variant="destructive" role="alert"><AlertDescription>{{ emptyTrashError }}</AlertDescription></Alert>
       <DialogFooter>
         <Button variant="outline" :disabled="emptyingTrash" @click="emptyTrashOpen = false">{{ t('mail.common.cancel') }}</Button>

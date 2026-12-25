@@ -22,6 +22,7 @@ const {
 <template>
   <BusyDialog
     :open="Boolean(regenerateTarget)"
+    size="sm"
     :title="t('imap.dialogs.regenerateTitle', { account: regenerateTarget?.name ?? t('imap.common.thisAccount') })"
     :description="t('imap.dialogs.regenerateDescription')"
     :busy="regenerating"
@@ -38,6 +39,7 @@ const {
 
   <BusyDialog
     :open="Boolean(restoreTarget)"
+    size="sm"
     :title="t('imap.dialogs.restoreTitle', { account: restoreTarget?.name ?? t('imap.common.thisAccount') })"
     :description="t('imap.dialogs.restoreDescription')"
     :busy="restoring"
@@ -47,13 +49,14 @@ const {
     <DialogFooter>
       <Button variant="outline" :disabled="restoring" @click="restoreTarget = null">{{ t('imap.common.cancel') }}</Button>
       <Button :disabled="restoring" @click="actions.restore()">
-        <Spinner v-if="restoring" aria-hidden="true" />{{ restoring ? t('imap.dialogs.restoring') : t('imap.dialogs.restore') }}
+        <Spinner v-if="restoring" aria-hidden="true" />{{ restoring ? t('imap.dialogs.restoring') : t('imap.dialogs.restoreConfirm') }}
       </Button>
     </DialogFooter>
   </BusyDialog>
 
   <BusyDialog
     :open="Boolean(deleteTarget)"
+    size="sm"
     :title="t('imap.dialogs.deleteTitle', { account: deleteTarget?.name ?? t('imap.common.imapAccount') })"
     :description="t('imap.dialogs.deleteDescription')"
     :busy="deleting"

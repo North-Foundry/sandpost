@@ -37,7 +37,7 @@ export default {
   "common.deleteAll": "Alle E-Mails löschen",
   "common.deleteAllMenu": "Alle E-Mails löschen…",
   "common.deleteAllTitle": "Alle E-Mails löschen?",
-  "common.deleteAllHint": "Alle im Web lesbaren E-Mails werden dauerhaft aus Ihren Web- und Mirror-Konten entfernt. Ordner und Adresspostfächer bleiben leer bestehen. Dies kann nicht rückgängig gemacht werden.",
+  "common.deleteAllHint": "Alle im Web lesbaren E-Mails werden dauerhaft aus Ihren Web- und Mirror-Konten entfernt.\nOrdner und Adresspostfächer bleiben leer bestehen.\nDies kann nicht rückgängig gemacht werden.",
   "common.preparing": "Vorbereitung…",
   "common.deleteProgress": "{deleted} von {total} werden gelöscht…",
   "common.unreadOverflow": "mehr als 999 ungelesen",

@@ -480,7 +480,7 @@ onMounted(load)
       </form>
     </BusyDialog>
 
-    <BusyDialog :open="Boolean(deleteTarget)" :title="t('admin.users.deleteTitle', { name: deleteTarget?.name ?? t('admin.users.title') })" :description="t('admin.users.deleteDescription')" :busy="deleting" @update:open="!$event && (deleteTarget = null)">
+    <BusyDialog :open="Boolean(deleteTarget)" size="sm" :title="t('admin.users.deleteTitle', { name: deleteTarget?.name ?? t('admin.users.title') })" :description="t('admin.users.deleteDescription')" :busy="deleting" @update:open="!$event && (deleteTarget = null)">
       <Alert v-if="deleteError" variant="destructive" role="alert"><AlertDescription>{{ deleteError }}</AlertDescription></Alert>
       <DialogFooter>
           <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('admin.users.cancel') }}</Button>

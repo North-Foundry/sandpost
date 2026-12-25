@@ -203,7 +203,7 @@ export default {
   'mail.delete.emptyDescription': '{subject} de la corbeille seront supprimés définitivement de vos comptes Web et Mirror. Cette action est irréversible.',
   'mail.delete.andMore': 'et {count} de plus',
   'mail.delete.deletingOne': 'Suppression…',
-  'mail.delete.deletingMany': 'Suppression de {deleted} sur {count}…',
+  'mail.delete.deletingMany': '{deleted} supprimés sur {count}…',
   'mail.delete.deleteMany': 'Supprimer {count} courriels',
   'mail.delete.emptyTitle': 'Vider la corbeille ?',
   'mail.delete.emptying': 'Vidage…',

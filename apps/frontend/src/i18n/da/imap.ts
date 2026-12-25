@@ -107,6 +107,7 @@ export default {
   'imap.dialogs.regenerateTitle': 'Generér adgangskoden til {account} igen?',
   'imap.dialogs.regenerating': 'Genererer…',
   'imap.dialogs.restore': 'Gendan skjulte meddelelser',
+  'imap.dialogs.restoreConfirm': 'Gendan',
   'imap.dialogs.restoreDescription': 'Gendanner tidligere udelukkede, skjulte meddelelser. Nuværende mappeplaceringer og permanent slettede meddelelser bevares.',
   'imap.dialogs.restoreTitle': 'Gendan skjulte meddelelser i {account}?',
   'imap.dialogs.restoring': 'Gendanner…',

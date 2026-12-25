@@ -52,6 +52,7 @@ export default {
   "personas.script.summary": "{statements} statements · waits up to {wait}",
   "personas.script.invalid": "The script is not valid.",
   "personas.script.checkFailed": "The script could not be checked.",
+  "personas.script.tabHint": "Tab indents the script. Press Control M to make it move to the next control.",
   "personas.reference.title": "PersonaScript reference",
   "personas.reference.open": "Open the message and load its remote images, as a mail client would.",
   "personas.reference.wait": "Pause before the next statement; units are ms, s, and m.",

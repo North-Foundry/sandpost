@@ -107,6 +107,7 @@ export default {
   'imap.dialogs.regenerateTitle': 'Passwort für {account} neu erzeugen?',
   'imap.dialogs.regenerating': 'Wird neu erzeugt…',
   'imap.dialogs.restore': 'Ausgeblendete Nachrichten wiederherstellen',
+  'imap.dialogs.restoreConfirm': 'Wiederherstellen',
   'imap.dialogs.restoreDescription': 'Stellt ältere Ausschlüsse ausgeblendeter Nachrichten wieder her. Aktuelle Ordnerzuordnungen und endgültig gelöschte Nachrichten bleiben erhalten.',
   'imap.dialogs.restoreTitle': 'Ausgeblendete Nachrichten in {account} wiederherstellen?',
   'imap.dialogs.restoring': 'Wird wiederhergestellt…',

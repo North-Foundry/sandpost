@@ -145,7 +145,7 @@ export default {
   'outbound.routing.relayHint': 'A los destinatarios originales del sobre',
   'outbound.routing.toggle': 'Activar acción de enrutamiento',
   'outbound.routing.edit': 'Editar acción de enrutamiento',
-  'outbound.routing.delete': 'Eliminar acción de enrutamiento',
+  'outbound.routing.delete': 'Eliminar acción',
   'outbound.routing.addRelay': 'Añadir retransmisión',
   'outbound.routing.addForward': 'Añadir reenvío',
   'outbound.routing.editTitle': 'Editar acción de enrutamiento',

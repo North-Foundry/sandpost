@@ -37,7 +37,7 @@ export default {
   "common.deleteAll": "Delete all emails",
   "common.deleteAllMenu": "Delete all emails…",
   "common.deleteAllTitle": "Delete all emails?",
-  "common.deleteAllHint": "Every email you can read in Web will be permanently removed from your Web and Mirror accounts. Folders and address inboxes stay, but they will be empty. This cannot be undone.",
+  "common.deleteAllHint": "Every email you can read in Web will be permanently removed from your Web and Mirror accounts.\nFolders and address inboxes stay, but they will be empty.\nThis cannot be undone.",
   "common.preparing": "Preparing…",
   "common.deleteProgress": "Deleting {deleted} of {total}…",
   "common.unreadOverflow": "more than 999 unread",

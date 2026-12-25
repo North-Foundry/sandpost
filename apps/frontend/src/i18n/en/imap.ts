@@ -107,6 +107,7 @@ export default {
   'imap.dialogs.regenerateTitle': 'Regenerate the password of {account}?',
   'imap.dialogs.regenerating': 'Regenerating…',
   'imap.dialogs.restore': 'Restore hidden messages',
+  'imap.dialogs.restoreConfirm': 'Restore',
   'imap.dialogs.restoreDescription': 'This restores older hidden-message exclusions. Current folder placements and permanently deleted messages are preserved.',
   'imap.dialogs.restoreTitle': 'Restore hidden messages in {account}?',
   'imap.dialogs.restoring': 'Restoring…',

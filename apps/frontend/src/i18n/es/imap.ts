@@ -107,6 +107,7 @@ export default {
   'imap.dialogs.regenerateTitle': '¿Generar otra contraseña para {account}?',
   'imap.dialogs.regenerating': 'Generando…',
   'imap.dialogs.restore': 'Restaurar mensajes ocultos',
+  'imap.dialogs.restoreConfirm': 'Restaurar',
   'imap.dialogs.restoreDescription': 'Restaura las exclusiones antiguas de mensajes ocultos. Se conservan las ubicaciones actuales de las carpetas y los mensajes eliminados definitivamente.',
   'imap.dialogs.restoreTitle': '¿Restaurar los mensajes ocultos de {account}?',
   'imap.dialogs.restoring': 'Restaurando…',

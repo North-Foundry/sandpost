@@ -186,7 +186,6 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
     :title="editing ? t('outbound.form.editTitle', { name: props.outbound?.name ?? '' }) : t('outbound.form.createTitle')"
     :description="t('outbound.form.description')"
     :busy="busy"
-    size="lg"
   >
     <form class="contents" novalidate @submit.prevent="save">
       <DialogBody class="flex flex-col gap-4">

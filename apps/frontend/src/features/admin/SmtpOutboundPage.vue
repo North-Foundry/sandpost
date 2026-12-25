@@ -329,6 +329,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
 
     <BusyDialog
       :open="Boolean(deleteTarget)"
+      size="sm"
       :title="t('outbound.page.deleteTitle', { name: deleteTarget?.name ?? '' })"
       :description="t('outbound.page.deleteDescription')"
       :busy="deleting"

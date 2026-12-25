@@ -145,7 +145,7 @@ export default {
   'outbound.routing.relayHint': 'Aux destinataires d’origine de l’enveloppe',
   'outbound.routing.toggle': 'Activer l’action de routage',
   'outbound.routing.edit': 'Modifier l’action de routage',
-  'outbound.routing.delete': 'Supprimer l’action de routage',
+  'outbound.routing.delete': 'Supprimer l’action',
   'outbound.routing.addRelay': 'Ajouter un relais',
   'outbound.routing.addForward': 'Ajouter un transfert',
   'outbound.routing.editTitle': 'Modifier l’action de routage',

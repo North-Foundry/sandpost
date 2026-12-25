@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { BookOpenIcon, ChevronDownIcon, CircleAlertIcon, CircleCheckIcon } from '@lucide/vue'
+import type { Diagnostic } from '@codemirror/lint'
+import { CircleAlertIcon, CircleCheckIcon } from '@lucide/vue'
 import type { PersonaScriptValidation } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { asSentence, describeError } from '@/utils/errors'
-import { cn } from '@/lib/utils'
-import { Button } from '@north-foundry/web-ui/button'
+import { CodeEditor } from '@north-foundry/web-ui/code-editor'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/web-ui/collapsible'
 import { Spinner } from '@north-foundry/web-ui/spinner'
 import { formatDuration } from './format'
-import { createScriptEditor, scriptDiagnostics, type ScriptEditorHandle } from './scriptEditor'
+import { scriptDiagnostics, scriptExtensions } from './scriptEditor'
 
 const props = defineProps<{
   id: string
@@ -25,14 +25,9 @@ const source = defineModel<string>({ required: true })
 const valid = defineModel<boolean | null>('valid', { default: null })
 const { t, locale } = useI18n()
 const client = useSandpostClient()
-const host = useTemplateRef<HTMLElement>('host')
 const validation = ref<PersonaScriptValidation | null>(null)
+const diagnostics = shallowRef<Diagnostic[]>([])
 const failure = ref('')
-const referenceOpen = ref(false)
-const cursor = ref({ line: 1, column: 1 })
-let editor: ScriptEditorHandle | null = null
-let label: HTMLLabelElement | null = null
-const labelId = ref('')
 let timer: ReturnType<typeof setTimeout> | null = null
 let request = 0
 
@@ -61,21 +56,6 @@ const summary = computed(() => {
 })
 
 /**
- * Attributes of the editable element: the field's id, its label, and what describes it.
- */
-const contentAttributes = computed((): Record<string, string> => ({
-  id: props.id,
-  role: 'textbox',
-  'aria-multiline': 'true',
-  'aria-invalid': String(valid.value === false),
-  'aria-describedby': [props.describedBy, `${props.id}-status`].filter(Boolean).join(' '),
-  ...(labelId.value ? { 'aria-labelledby': labelId.value } : {}),
-  spellcheck: 'false',
-  autocapitalize: 'off',
-  autocorrect: 'off',
-}))
-
-/**
  * Validate on the server after typing pauses, then mark the first problem inline.
  */
 function scheduleValidation(): void {
@@ -90,71 +70,40 @@ function scheduleValidation(): void {
       validation.value = result
       failure.value = ''
       valid.value = result.valid
-      editor?.showDiagnostics(scriptDiagnostics(checked, result.error))
+      diagnostics.value = scriptDiagnostics(checked, result.error)
     } catch (error) {
       if (current !== request) return
       failure.value = describeError(error, t('personas.script.checkFailed'))
       valid.value = false
-      editor?.showDiagnostics([])
+      diagnostics.value = []
     }
   }, 250)
 }
 
-/**
- * A `<label for>` cannot target the editable element, so clicking it focuses the editor instead.
- */
-function focusEditor(): void {
-  editor?.view.focus()
-}
-
-onMounted(() => {
-  label = document.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(props.id)}"]`)
-  if (label) {
-    label.id ||= `${props.id}-label`
-    labelId.value = label.id
-    label.addEventListener('click', focusEditor)
-  }
-  editor = createScriptEditor(host.value!, {
-    doc: source.value,
-    placeholder: PLACEHOLDER,
-    disabled: props.disabled,
-    attributes: contentAttributes.value,
-
-    /**
-     * Publish editor changes through the model.
-     */
-    onChange: (doc) => { source.value = doc },
-
-    /**
-     * Show the cursor position in the status bar.
-     */
-    onCursor: (line, column) => { cursor.value = { line, column } },
-  })
-})
-
-watch(source, (doc) => { editor?.setDoc(doc); scheduleValidation() }, { immediate: true })
-watch(() => props.disabled, (disabled) => editor?.setDisabled(disabled))
-watch(contentAttributes, (attributes) => editor?.setAttributes(attributes))
+watch(source, scheduleValidation, { immediate: true })
 onBeforeUnmount(() => {
   request += 1
   if (timer) clearTimeout(timer)
-  label?.removeEventListener('click', focusEditor)
-  editor?.destroy()
-  editor = null
 })
 </script>
 
 <template>
   <div class="flex flex-col gap-2">
-    <div
-      :class="cn(
-        'flex min-w-0 flex-col rounded border border-input bg-transparent transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30',
-        valid === false && 'border-destructive ring-3 ring-destructive/20 focus-within:border-destructive focus-within:ring-destructive/20 dark:border-destructive/50',
-        props.disabled && 'cursor-not-allowed bg-input/50 opacity-50 dark:bg-input/80',
-      )"
+    <CodeEditor
+      :id="props.id"
+      v-model="source"
+      :extensions="scriptExtensions"
+      :diagnostics="diagnostics"
+      :placeholder="PLACEHOLDER"
+      :disabled="props.disabled"
+      :rows="7"
+      :max-rows="15"
+      indent-with-tab
+      :tab-hint="t('personas.script.tabHint')"
+      :aria-invalid="valid === false"
+      :aria-describedby="[props.describedBy, `${props.id}-status`].filter(Boolean).join(' ')"
     >
-      <div ref="host" class="min-w-0" />
-      <div class="flex h-7 min-w-0 items-center gap-3 rounded-b-[inherit] border-t bg-muted/50 px-2.5 text-xs text-muted-foreground">
+      <template #status="{ line, column }">
         <div :id="`${props.id}-status`" class="flex min-w-0 items-center gap-1.5" aria-live="polite">
           <template v-if="valid === null"><Spinner size="xs" aria-hidden="true" /><span>{{ t('personas.script.checking') }}</span></template>
           <template v-else-if="valid"><CircleCheckIcon class="size-3.5 shrink-0 text-success" aria-hidden="true" /><span class="truncate">{{ summary }}</span></template>
@@ -165,25 +114,19 @@ onBeforeUnmount(() => {
             </span>
           </template>
         </div>
-        <span class="ml-auto shrink-0 font-mono text-[11px] tabular-nums">{{ t('query.status.position', cursor) }}</span>
-      </div>
-    </div>
-    <Collapsible v-model:open="referenceOpen">
-      <CollapsibleTrigger as-child>
-        <Button variant="ghost" size="sm" class="-ml-2 w-fit text-muted-foreground">
-          <BookOpenIcon />{{ t('personas.reference.title') }}<ChevronDownIcon :class="referenceOpen && 'rotate-180'" />
-        </Button>
-      </CollapsibleTrigger>
-      <CollapsibleContent>
-        <div class="flex flex-col gap-3 rounded border bg-muted/30 p-3 text-xs text-foreground">
-          <dl class="flex flex-col gap-2.5">
-            <div v-for="[syntax, meaning] in REFERENCE" :key="syntax" class="flex min-w-0 flex-col gap-0.5">
-              <dt class="font-mono break-words">{{ syntax }}</dt>
-              <dd class="text-muted-foreground">{{ meaning }}</dd>
-            </div>
-          </dl>
-          <p class="border-t pt-2.5 text-muted-foreground">{{ t('personas.reference.limits') }}</p>
-        </div>
+        <span class="ml-auto shrink-0 font-mono tabular-nums">{{ t('query.status.position', { line, column }) }}</span>
+      </template>
+    </CodeEditor>
+    <Collapsible>
+      <CollapsibleTrigger>{{ t('personas.reference.title') }}</CollapsibleTrigger>
+      <CollapsibleContent class="flex flex-col gap-3">
+        <dl class="flex flex-col gap-2.5 text-sm">
+          <div v-for="[syntax, meaning] in REFERENCE" :key="syntax" class="flex min-w-0 flex-col gap-0.5">
+            <dt class="font-mono break-words">{{ syntax }}</dt>
+            <dd class="text-muted-foreground">{{ meaning }}</dd>
+          </div>
+        </dl>
+        <p class="text-xs text-muted-foreground">{{ t('personas.reference.limits') }}</p>
       </CollapsibleContent>
     </Collapsible>
   </div>

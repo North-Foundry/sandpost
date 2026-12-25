@@ -12,8 +12,12 @@ Components come from the shared library `@north-foundry/web-ui`, imported by com
 - `components/BusyDialog.vue` and `components/SelectField.vue` adapt the library's dialog and
   select to the app: translated labels, blocked closing while busy, focus on the first field, and
   options with an empty value.
-- `src/style.css` imports the library and adds only what is Sandpost's own, such as the query
-  colours (`syntax-*`) and the window's drag regions: never a rule that restyles the library.
+- Text in a language of its own, such as queries and PersonaScript, is edited in the library's
+  `CodeEditor`. The app passes only its language, completions and problems, as CodeMirror extensions;
+  the frame, the colours (`--syntax-*`, `text-syntax-*`) and the tooltips are the library's. Tab moves
+  to the next field; only the script editor sets `indent-with-tab`, where Control M frees it.
+- `src/style.css` imports the library and adds only what is Sandpost's own, such as the delay of
+  placeholders and the window's drag regions: never a rule that restyles the library.
 - Fonts come from the library, which bundles those of every theme: the app declares and downloads
   none.
 - The themes come from the library's catalog, `@north-foundry/web-ui/themes`: names, accents, which
@@ -68,7 +72,8 @@ Group settings by concern so each screen shows as few fields as possible.
   which scrolls between a fixed header and footer. The tab panels share a fixed
   height from the `sm` breakpoint and scroll inside it, so switching tabs never
   resizes the dialog. A tab containing an invalid field shows a red dot; submitting an invalid form switches
-  to the first tab with an error.
+  to the first tab with an error. Give a dialog a `size` only when its content needs one:
+  the default is 40rem wide, and confirmations are `sm`.
 - **In detail views** the active tab is kept in the URL (`?tab=…`, omitted for
   the first tab). On large screens the view has a fixed height: the tab bar stays
   in place and only the tab panel scrolls, so switching tabs never changes the

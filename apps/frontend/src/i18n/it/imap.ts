@@ -107,6 +107,7 @@ export default {
   'imap.dialogs.regenerateTitle': 'Rigenerare la password di {account}?',
   'imap.dialogs.regenerating': 'Rigenerazione…',
   'imap.dialogs.restore': 'Ripristina messaggi nascosti',
+  'imap.dialogs.restoreConfirm': 'Ripristina',
   'imap.dialogs.restoreDescription': 'Ripristina le vecchie esclusioni dei messaggi nascosti. Le posizioni attuali delle cartelle e i messaggi eliminati definitivamente restano invariati.',
   'imap.dialogs.restoreTitle': 'Ripristinare i messaggi nascosti in {account}?',
   'imap.dialogs.restoring': 'Ripristino…',

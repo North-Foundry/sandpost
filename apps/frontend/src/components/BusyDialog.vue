@@ -31,7 +31,7 @@ function focusFirstControl(event: Event): void {
     >
       <DialogHeader>
         <DialogTitle>{{ title }}</DialogTitle>
-        <DialogDescription>{{ description }}</DialogDescription>
+        <DialogDescription class="whitespace-pre-line">{{ description }}</DialogDescription>
       </DialogHeader>
       <slot />
     </DialogContent>

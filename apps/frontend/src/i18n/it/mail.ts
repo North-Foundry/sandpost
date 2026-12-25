@@ -203,7 +203,7 @@ export default {
   'mail.delete.emptyDescription': '{subject} nel Cestino verranno rimosse definitivamente dagli account Web e Mirror. Non puoi annullare questa operazione.',
   'mail.delete.andMore': 'e altre {count}',
   'mail.delete.deletingOne': 'Eliminazione…',
-  'mail.delete.deletingMany': 'Eliminazione di {deleted} su {count}…',
+  'mail.delete.deletingMany': 'Eliminate {deleted} di {count}…',
   'mail.delete.deleteMany': 'Elimina {count} email',
   'mail.delete.emptyTitle': 'Svuotare il Cestino?',
   'mail.delete.emptying': 'Svuotamento…',

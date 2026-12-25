@@ -52,6 +52,7 @@ export default {
   "personas.script.summary": "{statements} instructions · attentes jusqu’à {wait}",
   "personas.script.invalid": "Le script n’est pas valide.",
   "personas.script.checkFailed": "Le script n’a pas pu être vérifié.",
+  "personas.script.tabHint": "Tab indente le script. Appuyez sur Contrôle M pour qu’elle passe au contrôle suivant.",
   "personas.reference.title": "Référence PersonaScript",
   "personas.reference.open": "Ouvrir le message et charger ses images distantes, comme un client de messagerie.",
   "personas.reference.wait": "Faire une pause avant l’instruction suivante ; unités ms, s et m.",

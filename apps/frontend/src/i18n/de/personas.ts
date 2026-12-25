@@ -52,6 +52,7 @@ export default {
   "personas.script.summary": "{statements} Anweisungen · wartet bis zu {wait}",
   "personas.script.invalid": "Das Skript ist ungültig.",
   "personas.script.checkFailed": "Das Skript konnte nicht geprüft werden.",
+  "personas.script.tabHint": "Tab rückt das Skript ein. Mit Strg M wechselt die Taste wieder zum nächsten Element.",
   "personas.reference.title": "PersonaScript-Referenz",
   "personas.reference.open": "Öffnet die Nachricht und lädt ihre externen Bilder wie ein Mailprogramm.",
   "personas.reference.wait": "Wartet vor der nächsten Anweisung; Einheiten ms, s und m.",

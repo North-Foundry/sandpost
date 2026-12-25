@@ -37,7 +37,7 @@ export default {
   "common.deleteAll": "Eliminar todos los correos",
   "common.deleteAllMenu": "Eliminar todos los correos…",
   "common.deleteAllTitle": "¿Eliminar todos los correos?",
-  "common.deleteAllHint": "Todos los correos que puedes leer en Web se eliminarán permanentemente de tus cuentas Web y Mirror. Las carpetas y bandejas por dirección se conservarán vacías. Esta acción es irreversible.",
+  "common.deleteAllHint": "Todos los correos que puedes leer en Web se eliminarán permanentemente de tus cuentas Web y Mirror.\nLas carpetas y bandejas por dirección se conservarán vacías.\nEsta acción es irreversible.",
   "common.preparing": "Preparando…",
   "common.deleteProgress": "Eliminando {deleted} de {total}…",
   "common.unreadOverflow": "más de 999 sin leer",

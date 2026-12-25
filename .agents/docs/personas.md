@@ -212,9 +212,10 @@ The Vue sidebar shows a **Personas** section below Mail. Each Persona is a filte
 readable mail whose envelope includes its address (filed mail included, Trash and deleted mail
 excluded, like Smart Folders), using the ordinary list and viewer. Its header shows the address,
 disabled state and an access hint, with **Activity** (a side sheet of runs and their steps,
-refreshed while runs are unfinished) and **Edit**. The editor is CodeMirror with PersonaScript
-highlighting (query highlighting inside conditions), line numbers, statement completion and server
-validation underlining the reported position. Creation and editing reuse the searchable folder
+refreshed while runs are unfinished) and **Edit**. The editor is the shared library's
+`CodeEditor` (CodeMirror) with PersonaScript highlighting (query highlighting inside conditions),
+line numbers, statement completion and server validation underlining the reported position. Tab
+indents the script; Control M makes it move to the next control. Creation and editing reuse the searchable folder
 icon picker, including reset to the default mask. The chosen icon is persisted and used in the
 sidebar; a disabled Persona keeps the pause indicator until re-enabled.
 
