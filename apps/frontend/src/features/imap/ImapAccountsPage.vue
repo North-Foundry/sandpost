@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
-  ArchiveRestoreIcon, CheckIcon, CopyIcon, EllipsisIcon, MailboxIcon, PlusIcon, PowerIcon, PowerOffIcon, RefreshCwIcon, Settings2Icon,
+  ArchiveRestoreIcon, CheckIcon, CopyIcon, EllipsisIcon, MailboxIcon, PencilIcon, PlusIcon, PowerIcon, PowerOffIcon, RefreshCwIcon,
   Trash2Icon, XIcon,
 } from '@lucide/vue'
 import type { ImapAccount, ImapServer, IssuedImapCredentials } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { formatFullDate, formatListDate } from '@/utils/format'
-import { Alert, AlertAction, AlertDescription } from '@north-foundry/web-ui/alert'
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@north-foundry/web-ui/alert'
 import { Badge } from '@north-foundry/web-ui/badge'
 import { Button } from '@north-foundry/web-ui/button'
 import {
@@ -22,6 +22,7 @@ import { Spinner } from '@north-foundry/web-ui/spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHeader } from '@north-foundry/web-ui/table'
 import ImapAccountCreateDialog from '@/features/imap/ImapAccountCreateDialog.vue'
 import ImapAccountDialogs from '@/features/imap/ImapAccountDialogs.vue'
+import ImapAccountEditDialog from '@/features/imap/ImapAccountEditDialog.vue'
 import ImapServerNotice from '@/features/imap/ImapServerNotice.vue'
 import { describeRestoration, useImapAccountActions } from '@/features/imap/accountActions'
 import { imapSecurityLabel, mailboxCountLabel } from '@/features/imap/security'
@@ -30,6 +31,7 @@ import { useWorkspace } from '@/features/shell/workspace'
 
 const client = useSandpostClient()
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const workspace = useWorkspace()
 const canMutate = computed(() => Boolean(workspace.user.value && workspace.user.value.role !== 'viewer'))
@@ -41,6 +43,32 @@ const rowError = ref('')
 const createOpen = ref(false)
 const toggling = ref<string | null>(null)
 const { copied: copiedUsername, copy } = useCopy()
+
+/**
+ * The account named by the address, whose edit dialog is open; links and reloads reopen it.
+ */
+const editing = computed(() => route.name === 'imap-account' ? accounts.value.find((account) => account.id === route.params.id) ?? null : null)
+
+/**
+ * The last account edited, which the dialog keeps showing while it fades out.
+ */
+const lastEditing = ref<ImapAccount | null>(null)
+watch(editing, (account) => { if (account) lastEditing.value = account }, { immediate: true, flush: 'sync' })
+const editingMissing = computed(() => route.name === 'imap-account' && !loading.value && !error.value && !editing.value)
+
+/**
+ * Open the edit dialog of one account through its address.
+ */
+function edit(account: ImapAccount): void {
+  void router.push({ name: 'imap-account', params: { id: account.id } })
+}
+
+/**
+ * Return to the list address, which closes the edit dialog.
+ */
+function closeEditing(): void {
+  void router.replace({ name: 'imap' })
+}
 
 /**
  * Replace one account in the list with the server's latest representation.
@@ -148,6 +176,14 @@ onMounted(load)
             <Button variant="ghost" size="icon-xs" :aria-label="t('imap.common.dismiss')" @click="actions.restoreResult.value = null"><XIcon /></Button>
           </AlertAction>
         </Alert>
+        <Alert v-if="editingMissing" role="status">
+          <MailboxIcon />
+          <AlertTitle>{{ t('imap.account.notFoundTitle') }}</AlertTitle>
+          <AlertDescription>{{ t('imap.account.notFoundDescription') }}</AlertDescription>
+          <AlertAction>
+            <Button variant="ghost" size="icon-xs" :aria-label="t('imap.common.dismiss')" @click="closeEditing"><XIcon /></Button>
+          </AlertAction>
+        </Alert>
         <Alert v-if="rowError" variant="destructive" role="alert"><AlertDescription>{{ rowError }}</AlertDescription></Alert>
 
         <Empty v-if="!accounts.length" variant="outline">
@@ -170,7 +206,7 @@ onMounted(load)
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="account in accounts" :key="account.id" class="cursor-pointer" @click="router.push({ name: 'imap-account', params: { id: account.id } })">
+            <TableRow v-for="account in accounts" :key="account.id" class="cursor-pointer" @click="edit(account)">
               <TableRowHeader class="max-w-48">
                 <RouterLink
                   :to="{ name: 'imap-account', params: { id: account.id } }"
@@ -180,7 +216,7 @@ onMounted(load)
                 <span class="block truncate text-xs font-normal text-muted-foreground">{{ account.mode === 'mirror' ? t('imap.account.mirrorMode') : t('imap.account.independentMode') }}</span>
               </TableRowHeader>
               <TableCell class="max-w-56 max-sm:hidden"><span class="block truncate font-mono text-xs">{{ account.username }}</span></TableCell>
-              <TableCell v-if="canMutate">
+              <TableCell>
                 <Badge :variant="account.enabled ? 'secondary' : 'outline'">{{ account.enabled ? t('imap.accounts.active') : t('imap.accounts.disabled') }}</Badge>
               </TableCell>
               <TableCell class="text-muted-foreground max-md:hidden" :title="account.mailboxes.map((mailbox) => mailbox.name).join(', ')">
@@ -189,7 +225,7 @@ onMounted(load)
               <TableCell class="text-muted-foreground max-md:hidden" :title="account.lastUsedAt ? formatFullDate(account.lastUsedAt) : undefined">
                 {{ account.lastUsedAt ? formatListDate(account.lastUsedAt) : t('imap.common.never') }}
               </TableCell>
-              <TableCell @click.stop>
+              <TableCell v-if="canMutate" @click.stop>
                 <div class="flex justify-end">
                   <DropdownMenu>
                     <DropdownMenuTrigger as-child>
@@ -200,7 +236,7 @@ onMounted(load)
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" class="w-60">
                       <DropdownMenuGroup>
-                        <DropdownMenuItem @select="router.push({ name: 'imap-account', params: { id: account.id } })"><Settings2Icon />{{ t('imap.accounts.configure') }}…</DropdownMenuItem>
+                        <DropdownMenuItem @select="edit(account)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
                         <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copyUsername(account) }">
                           <CheckIcon v-if="copiedUsername === account.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedUsername === account.id ? t('imap.common.copied') : t('imap.accounts.copyUsername') }}
                         </DropdownMenuItem>
@@ -225,6 +261,17 @@ onMounted(load)
     </div>
 
     <ImapAccountCreateDialog v-if="canMutate" v-model:open="createOpen" @created="created" />
-    <ImapAccountDialogs v-if="canMutate" :actions="actions" />
+    <!-- Mounted together, in this order, so the confirmations open above the edit dialog. -->
+    <template v-if="server">
+      <ImapAccountEditDialog
+        :open="Boolean(editing)"
+        :account="lastEditing"
+        :server="server"
+        @update:open="!$event && closeEditing()"
+        @changed="replace"
+        @regenerate="actions.confirmRegenerate"
+      />
+      <ImapAccountDialogs v-if="canMutate" :actions="actions" />
+    </template>
   </section>
 </template>

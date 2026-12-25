@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ImapAccount, ImapAccountInput, ImapAccountMode, ImapAccountUpdate, ImapFolderInput, ImapLocalFolder, SandpostClient, SandpostEvent } from '@/api/contracts'
 import { i18n } from '@/i18n'
 
-const harness = vi.hoisted(() => ({ client: {} as SandpostClient, receive: null as null | ((event: SandpostEvent) => void), query: {} as Record<string, string> }))
+const harness = vi.hoisted(() => ({ client: {} as SandpostClient, receive: null as null | ((event: SandpostEvent) => void), role: 'owner', route: { name: 'imap-account', params: { id: 'account-id' } } as { name: string; params: { id?: string } } }))
 const { primitive, primitives } = vi.hoisted(() => {
 
   /**
@@ -28,19 +28,30 @@ const { primitive, primitives } = vi.hoisted(() => {
     primitives: (names: string) => Object.fromEntries(names.split(' ').map((name) => [name, primitive(name)])),
   }
 })
-vi.mock('vue-router', () => ({
+vi.mock('vue-router', async () => {
+  const { reactive } = await import('vue')
+  harness.route = reactive(harness.route)
+  return {
 
   /**
- * Supply the fixed account route consumed by the page.
+ * Supply the reactive address that decides which account is being edited.
  */
-  useRoute: () => ({ params: { id: 'account-id' }, query: harness.query }),
+  useRoute: () => harness.route,
 
   /**
- * Supply a router double with a callable replace method.
+ * Supply a router double that moves the reactive address.
  */
-  useRouter: () => ({ replace: vi.fn() }),
+  useRouter: () => {
+
+    /**
+     * Apply a navigation to the shared address.
+     */
+    const navigate = (target: { name: string; params?: { id?: string } }) => { Object.assign(harness.route, { name: target.name, params: target.params ?? {} }) }
+    return { push: navigate, replace: navigate }
+  },
   RouterLink: primitive('a'),
-}))
+  }
+})
 vi.mock('@/runtime/client', () => ({
 
   /**
@@ -54,7 +65,7 @@ vi.mock('@/features/shell/workspace', () => ({
  * Expose the event-subscription contract used by the account page.
  */
   useWorkspace: () => ({
-    user: { value: { role: 'owner' } },
+    user: { value: { role: harness.role } },
 
     /**
  * Capture the page listener and clear it when the returned disposer runs.
@@ -62,10 +73,9 @@ vi.mock('@/features/shell/workspace', () => ({
     onMailEvent: (receive: (event: SandpostEvent) => void) => { harness.receive = receive; return () => { harness.receive = null } },
   }),
 }))
-vi.mock('@north-foundry/web-ui/alert', () => primitives('Alert AlertAction AlertDescription'))
+vi.mock('@north-foundry/web-ui/alert', () => primitives('Alert AlertAction AlertDescription AlertTitle'))
 vi.mock('@north-foundry/web-ui/badge', () => primitives('Badge'))
 vi.mock('@north-foundry/web-ui/button', () => ({ Button: primitive('button') }))
-vi.mock('@north-foundry/web-ui/card', () => primitives('Card CardAction CardContent CardDescription CardFooter CardHeader CardTitle'))
 vi.mock('@north-foundry/web-ui/choice-card', () => primitives('ChoiceCard'))
 vi.mock('@north-foundry/web-ui/collapsible', () => primitives('Collapsible CollapsibleContent CollapsibleTrigger'))
 vi.mock('@north-foundry/web-ui/dialog', () => primitives('DialogBody DialogFooter'))
@@ -80,15 +90,16 @@ vi.mock('@north-foundry/web-ui/separator', () => primitives('Separator'))
 vi.mock('@north-foundry/web-ui/skeleton', () => primitives('Skeleton'))
 vi.mock('@north-foundry/web-ui/spinner', () => primitives('Spinner'))
 // Render every tab panel so assertions can reach controls on all account tabs.
+vi.mock('@north-foundry/web-ui/table', () => primitives('Table TableBody TableCell TableHead TableHeader TableRow TableRowHeader'))
 vi.mock('@north-foundry/web-ui/tabs', () => primitives('Tabs TabsContent TabsList TabsTrigger'))
 vi.mock('@/components/BusyDialog.vue', () => ({
   default: defineComponent({
     props: ['open', 'title', 'description', 'busy'],
 
     /**
-   * Render dialog details and slot content only while the stub is open.
+   * Render dialog details and slot content while open; once closed, keep what would fade out as props.
    */
-    setup: (props, { slots }) => () => props.open ? h('dialog', {}, [h('h2', props.title), h('p', props.description), slots.default?.()]) : null,
+    setup: (props, { slots }) => () => props.open ? h('dialog', {}, [h('h2', props.title), h('p', props.description), slots.default?.()]) : h('closing', { title: props.title, content: slots.default?.() }),
   })
 }))
 vi.mock('@/features/query/QueryEditor.vue', () => ({
@@ -105,12 +116,14 @@ vi.mock('@/features/imap/ImapCredentialsDialog.vue', () => ({ default: primitive
 vi.mock('@/features/imap/ImapServerNotice.vue', () => ({ default: primitive('server') }))
 vi.mock('@/features/imap/ImapSetupInstructions.vue', () => ({ default: primitive('instructions') }))
 
-import ImapAccountPage from './ImapAccountPage.vue'
-import pageSource from './ImapAccountPage.vue?raw'
+import ImapAccountsPage from './ImapAccountsPage.vue'
+import pageSource from './ImapAccountsPage.vue?raw'
+import EditDialog from '@/features/imap/ImapAccountEditDialog.vue'
+import editSource from '@/features/imap/ImapAccountEditDialog.vue?raw'
 import CreateDialog from '@/features/imap/ImapAccountCreateDialog.vue'
 import createSource from '@/features/imap/ImapAccountCreateDialog.vue?raw'
-import FolderDialog from '@/features/imap/ImapFolderDialog.vue'
-import folderSource from '@/features/imap/ImapFolderDialog.vue?raw'
+import FolderForm from '@/features/imap/ImapFolderForm.vue'
+import folderSource from '@/features/imap/ImapFolderForm.vue?raw'
 import AccountDialogs from '@/features/imap/ImapAccountDialogs.vue'
 import dialogsSource from '@/features/imap/ImapAccountDialogs.vue?raw'
 
@@ -128,7 +141,7 @@ function attachRender(component: Component, source: string): void {
     .replace('export function render', 'return function render'))(VueRuntime)
   Object.assign(component, { render })
 }
-for (const [component, source] of [[ImapAccountPage, pageSource], [CreateDialog, createSource], [FolderDialog, folderSource], [AccountDialogs, dialogsSource]] as const) attachRender(component, source)
+for (const [component, source] of [[ImapAccountsPage, pageSource], [EditDialog, editSource], [CreateDialog, createSource], [FolderForm, folderSource], [AccountDialogs, dialogsSource]] as const) attachRender(component, source)
 
 interface HostNode { type: string; props: Record<string, any>; children: HostNode[]; parent: HostNode | null; text?: string }
 
@@ -255,7 +268,7 @@ async function flush(): Promise<void> { for (let index = 0; index < 8; index += 
 /**
  * Mount the actual page template against the lightweight renderer.
  */
-function mount(component: Component = ImapAccountPage): void {
+function mount(component: Component = ImapAccountsPage): void {
   root = node('root'); const app = renderer.createApp(component); app.use(i18n); app.provide(ssrContextKey, { modules: new Set() }); app.mount(root); unmount = () => app.unmount()
 }
 
@@ -271,7 +284,7 @@ beforeEach(() => {
   }
   harness.client = {
     imap: {
-      server: vi.fn(async () => server), get: vi.fn(async () => details()),
+      server: vi.fn(async () => server), list: vi.fn(async () => [details()]), get: vi.fn(async () => details()),
       update: vi.fn(async (_id: string, changes: ImapAccountUpdate) => { Object.assign(account, changes); return details() }),
       create: vi.fn(async (input: ImapAccountInput) => ({ account: { ...details(), mode: input.mode ?? 'mirror' }, password: 'issued-once', server })),
       folders: {
@@ -282,9 +295,60 @@ beforeEach(() => {
     }
   } as unknown as SandpostClient
 })
-afterEach(() => { unmount?.(); harness.receive = null; harness.query = {} })
+afterEach(() => { unmount?.(); harness.receive = null; harness.role = 'owner'; Object.assign(harness.route, { name: 'imap-account', params: { id: 'account-id' } }) })
+
+/**
+ * Show one tab of the edit dialog.
+ */
+async function openTab(tab: string): Promise<void> { find((item) => item.type === 'Tabs')!.props['onUpdate:modelValue'](tab); await flush() }
+
+/**
+ * Report whether the edit dialog is on screen.
+ */
+function editorOpen(): boolean { return Boolean(find((item) => item.type === 'Tabs')) }
 
 describe('IMAP account mode UI', () => {
+  it('opens the edit dialog from the row and the menu, through the address, and closes it back to the list', async () => {
+    Object.assign(harness.route, { name: 'imap', params: {} })
+    mount(); await flush()
+    expect(editorOpen()).toBe(false)
+    find((item) => item.type === 'TableRow' && Boolean(item.props.onClick))!.props.onClick(); await flush()
+    expect(harness.route).toMatchObject({ name: 'imap-account', params: { id: 'account-id' } })
+    expect(text()).toContain('Edit Mail')
+    button('Cancel').props.onClick(); await flush()
+    expect(harness.route.name).toBe('imap')
+    expect(editorOpen()).toBe(false)
+    menuItem('Edit').props.onSelect(); await flush()
+    expect(editorOpen()).toBe(true)
+  })
+
+  it('keeps its content while the closed dialog fades out', async () => {
+    mount(); await flush(); await openTab('connection')
+    button('Cancel').props.onClick(); await flush()
+    const closing = find((item) => item.type === 'closing' && item.props.title === 'Edit Mail')
+    expect(closing?.props.content[0].type).not.toBe(VueRuntime.Comment)
+    menuItem('Edit').props.onSelect(); await flush()
+    expect(find((item) => item.type === 'Tabs')!.props.modelValue).toBe('general')
+  })
+
+  it('explains an address whose account is gone', async () => {
+    harness.route.params.id = 'deleted-id'
+    mount(); await flush()
+    expect(editorOpen()).toBe(false)
+    expect(text()).toContain('IMAP account not found')
+  })
+
+  it('shows viewers the account without any way to change it', async () => {
+    harness.role = 'viewer'; account.mode = 'independent'
+    mount(); await flush()
+    expect(find((item) => item.props.id === 'imap-account-edit-name')!.props.disabled).toBe(true)
+    expect(button('Save changes')).toBeUndefined()
+    expect(button('Add Smart Folder')).toBeUndefined()
+    expect(find((item) => item.type === 'DropdownMenuItem')).toBeUndefined()
+    button('Close').props.onClick(); await flush()
+    expect(editorOpen()).toBe(false)
+  })
+
   it('saves explicit mode, preserves drafts across events, and gates Smart Folder editing', async () => {
     mount(); await flush()
     expect(button('Add Smart Folder')).toBeUndefined()
@@ -292,58 +356,59 @@ describe('IMAP account mode UI', () => {
     modes.props['onUpdate:modelValue']('independent'); await flush()
     harness.receive?.({ type: 'resync' }); await flush()
     expect(modes.props.modelValue).toBe('independent')
-    find((item) => item.props.id === 'imap-account-general-form')!.props.onSubmit({
-
-      /**
-       * Provide the event method expected by Vue form submission handling.
-       */
-      preventDefault() { }
-    }); await flush()
-    expect(harness.client.imap.update).toHaveBeenCalledWith('account-id', { mode: 'independent' })
-    expect(button('Add Smart Folder')).toBeDefined()
+    expect(text()).toContain('Save the new mode to manage its folders')
     expect(text()).toContain('Reconnect them')
-    expect(text()).not.toContain('Include in INBOX')
-    expect(text()).not.toContain('Selected folders')
-    menuItem('Delete account…').props.onSelect(); await flush()
+    submit('imap-account-edit-name'); await flush()
+    expect(harness.client.imap.update).toHaveBeenCalledWith('account-id', { mode: 'independent' })
+    expect(editorOpen()).toBe(false)
+    menuItem('Edit').props.onSelect(); await flush()
+    expect(button('Add Smart Folder')).toBeDefined()
+    menuItem('Delete…').props.onSelect(); await flush()
     expect(text()).toContain('Independent retained history')
     expect(text()).toContain('permanently removed')
   })
 
-  it('creates, edits and deletes Smart Folders only through the Independent account endpoints', async () => {
+  it('creates, edits and deletes Smart Folders inside the Mailboxes tab', async () => {
     account.mode = 'independent'
-    mount(); await flush()
+    mount(); await flush(); await openTab('mailboxes')
     button('Add Smart Folder').props.onClick(); await flush()
-    fill('imap-folder-name', 'New local'); submit('imap-folder-name'); await flush()
+    expect(button('Save changes')).toBeUndefined()
+    fill('imap-folder-name', 'Discarded'); button('Back to folders').props.onClick(); await flush()
+    expect(harness.client.imap.folders.create).not.toHaveBeenCalled()
+    button('Add Smart Folder').props.onClick(); await flush()
+    fill('imap-folder-name', 'New local'); await flush()
+    expect(button('Create folder').props).toMatchObject({ type: 'submit', form: 'imap-folder-form', disabled: false })
+    submit('imap-folder-name'); await flush()
     expect(harness.client.imap.folders.create).toHaveBeenCalledWith('account-id', { name: 'New local', filter: '' })
     find((item) => item.type === 'Item' && text(item).startsWith('New local'))!.props.onClick(); await flush()
     fill('imap-folder-name', 'Changed local'); submit('imap-folder-name'); await flush()
     expect(harness.client.imap.folders.update).toHaveBeenCalledWith('account-id', 'new-smart', { name: 'Changed local', filter: '' })
+    expect(button('Save changes')).toBeDefined()
     menuItem('Delete').props.onSelect(); await flush()
     button('Delete folder').props.onClick(); await flush()
     expect(harness.client.imap.folders.delete).toHaveBeenCalledWith('account-id', 'new-smart')
+    expect(editorOpen()).toBe(true)
   })
 
-  it('saves General changes from another tab, where its form is not on the page', async () => {
-    harness.query = { tab: 'connection' }
-    mount(); await flush()
+  it('returns to an unfinished folder instead of closing when the account is saved', async () => {
+    account.mode = 'independent'
+    mount(); await flush(); await openTab('mailboxes')
+    button('Add Smart Folder').props.onClick(); await flush()
+    fill('imap-folder-name', 'Unfinished'); await openTab('general')
     fill('imap-account-edit-name', 'Office laptop'); await flush()
-    expect(button('Save changes').props.type).toBe('button')
     button('Save changes').props.onClick(); await flush()
     expect(harness.client.imap.update).toHaveBeenCalledWith('account-id', { name: 'Office laptop' })
+    expect(find((item) => item.type === 'Tabs')!.props.modelValue).toBe('mailboxes')
+    expect(find((item) => item.props.id === 'imap-folder-name')!.props.modelValue).toBe('Unfinished')
   })
 
-  it('keeps Smart Folder controls hidden after a failed mode save', async () => {
+  it('stays open on General after a failed save from another tab', async () => {
     mount(); await flush()
-    find((item) => item.type === 'RadioGroup')!.props['onUpdate:modelValue']('independent'); await flush()
+    find((item) => item.type === 'RadioGroup')!.props['onUpdate:modelValue']('independent'); await openTab('connection')
     vi.mocked(harness.client.imap.update).mockRejectedValueOnce(new Error('Mode update failed'))
-    find((item) => item.props.id === 'imap-account-general-form')!.props.onSubmit({
-
-      /**
-       * Provide the event method expected by Vue form submission handling.
-       */
-      preventDefault() { }
-    }); await flush()
+    button('Save changes').props.onClick(); await flush()
     expect(text()).toContain('Mode update failed')
+    expect(find((item) => item.type === 'Tabs')!.props.modelValue).toBe('general')
     expect(button('Add Smart Folder')).toBeUndefined()
   })
 

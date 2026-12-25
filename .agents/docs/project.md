@@ -389,7 +389,7 @@ restores mail. Deleting in Trash uses explicit permanent DELETE after confirmati
 Empty Trash (`DELETE /api/v1/trash`) releases the primary view. Independent references
 retain content separately. Electron mirrors the same operations through trusted IPC.
 
-Use the account page's host/port, username/password, and displayed security. Default loopback is `127.0.0.1:1143`, no TLS (Apple Mail: uncheck Use TLS/SSL; Thunderbird: Connection security None, Authentication Normal password); otherwise choose SSL/TLS or STARTTLS as configured. Self-signed certificates require manual trust.
+Use the host/port, username/password, and security shown in the account's Connection tab. Default loopback is `127.0.0.1:1143`, no TLS (Apple Mail: uncheck Use TLS/SSL; Thunderbird: Connection security None, Authentication Normal password); otherwise choose SSL/TLS or STARTTLS as configured. Self-signed certificates require manual trust.
 
 ## HTTP API and frontend behavior
 
@@ -492,9 +492,10 @@ Administration pages: `/admin/scopes` is a master-detail editor: the hierarchy t
 `/admin/smtp-outbound` has Outbounds and Deliveries tabs. Outbounds lists SMTP Outbounds with enable switches and recipient-policy summaries and creates and edits them in a dialog with Connection (name, enabled, host, port, security, TLS verification), Authentication, Sender and recipients (recipient allowlist, where empty delivers nowhere, and override/envelope From) and Advanced (timeouts, HELO, connections) tabs; a rejected save or test opens the first tab with a problem. It tests saved or unsaved connections and confirms deletion; Deliveries shows recent deliveries with attempt history and retry. The scope editor's Routing tab adds relay or forward actions using an existing outbound. Owners see a Delivery tab in the message viewer only when the message has deliveries. See [outbound.md](outbound.md).
 
 `/imap` lists the caller's accounts with Mirror/Independent mode and supports create,
-configure, password rotation, enable/disable and confirmed deletion. `/imap/<id>`
-shows connection setup, non-destructive mode switching, mailbox previews and account-local
-smart folder CRUD only in Independent. Mirror shares primary organization; Independent
+configure (clicking the row), password rotation, enable/disable and confirmed deletion. `/imap/<id>`
+has General (name and non-destructive mode switching, saved together), Connection (setup values
+and instructions) and Mailboxes (mailbox previews and account-local smart folder CRUD only in
+Independent) tabs, in a dialog over the list; account actions are in the row's menu. Mirror shares primary organization; Independent
 preserves local folders, read state and deletions. Mode transitions require client
 reconnection; deleting a credential permanently removes its Independent state.
 One-time credentials remain ephemeral. Notices explain disabled service, clear-text

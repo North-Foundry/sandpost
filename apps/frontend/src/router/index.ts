@@ -88,9 +88,9 @@ export function createAppRouter(client: SandpostClient, history: RouterHistory =
             name: 'imap-account',
 
             /**
-             * Load the editor for the selected IMAP account.
+             * Load the same account list with the selected account's edit dialog open.
              */
-            component: () => import('@/features/imap/ImapAccountPage.vue')
+            component: () => import('@/features/imap/ImapAccountsPage.vue')
           },
           /*
            * Appearance and language are saved on the device, so every signed-in user has them.
