@@ -299,7 +299,7 @@ async function copyAllHeaders(): Promise<void> {
             </TabsList>
 
             <TabsContent v-if="hasHtml" value="html">
-              <div class="overflow-hidden rounded-lg border">
+              <div class="overflow-hidden rounded-md border">
                 <HtmlMessagePreview :document="htmlDocument" :message-identifier="renderedMessage.id" :link-results="linkCheck.results.value" :now="linkCheck.now.value" />
                 <div class="flex min-h-7 items-center gap-3 border-t bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
                   <p class="flex min-w-0 flex-1 items-center gap-1.5">
@@ -319,7 +319,7 @@ async function copyAllHeaders(): Promise<void> {
             </TabsContent>
 
             <TabsContent value="text">
-              <pre class="min-h-90 rounded-lg border bg-muted/30 p-4 font-mono text-[0.8125rem]/relaxed whitespace-pre-wrap break-words">{{ renderedMessage.text || t('mail.detail.noBody') }}</pre>
+              <pre class="min-h-90 rounded-md border bg-muted/30 p-4 font-mono text-[0.8125rem]/relaxed whitespace-pre-wrap break-words">{{ renderedMessage.text || t('mail.detail.noBody') }}</pre>
             </TabsContent>
 
             <TabsContent value="headers" class="flex flex-col gap-3">
@@ -333,7 +333,7 @@ async function copyAllHeaders(): Promise<void> {
                 </div>
               </div>
               <Alert v-if="copyError" variant="destructive" role="alert"><AlertDescription>{{ copyError }}</AlertDescription></Alert>
-              <dl v-if="headerEntries.length" class="divide-y overflow-hidden rounded-lg border">
+              <dl v-if="headerEntries.length" class="divide-y overflow-hidden rounded-md border">
                 <div v-for="[name, values] in headerEntries" :key="name" class="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(8rem,25%)_minmax(0,1fr)] sm:gap-4">
                   <dt class="text-xs font-medium text-muted-foreground break-all">{{ name }}</dt>
                   <dd class="font-mono text-xs/relaxed whitespace-pre-wrap break-all">{{ values.join(', ') }}</dd>

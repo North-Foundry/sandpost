@@ -64,7 +64,7 @@ function percent(value: number): string {
 </script>
 
 <template>
-  <Collapsible class="rounded-lg border">
+  <Collapsible class="rounded-md border">
     <CollapsibleTrigger class="w-full px-3 py-2.5">
       <span class="min-w-0 flex-1 truncate font-medium">{{ feature.title }}</span>
       <Badge variant="secondary">{{ categoryLabel(feature.category) }}</Badge>

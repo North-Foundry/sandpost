@@ -92,7 +92,7 @@ function matches(user: UserAccount, query: string): boolean {
       </template>
     </Combobox>
 
-    <p v-if="!members.length" class="rounded-lg border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">{{ t('admin.scopes.noAssigned') }}</p>
+    <p v-if="!members.length" class="rounded-md border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">{{ t('admin.scopes.noAssigned') }}</p>
     <ItemGroup v-else :aria-label="t('admin.scopes.assignedUsers')">
       <Item v-for="user in members" :key="user.id" variant="outline" size="sm">
         <Avatar :name="user.name" />

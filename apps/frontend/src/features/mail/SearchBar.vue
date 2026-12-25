@@ -246,7 +246,7 @@ defineExpose({ focus: focusSearch })
     <div
       v-if="open"
       id="mail-search-panel"
-      class="absolute inset-x-0 top-[calc(100%+0.375rem)] z-40 flex max-h-[min(560px,calc(100dvh-4.5rem))] flex-col overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 animate-in fade-in-0 duration-75"
+      class="absolute inset-x-0 top-[calc(100%+0.375rem)] z-40 flex max-h-[min(560px,calc(100dvh-4.5rem))] flex-col overflow-hidden rounded-md bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 animate-in fade-in-0 duration-75"
     >
       <!--
         Shortcut completions for the token at the caret.

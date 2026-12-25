@@ -119,7 +119,7 @@ defineExpose({ load })
           <EmptyDescription>{{ t('outbound.deliveries.emptyDescription') }}</EmptyDescription>
         </EmptyHeader>
       </Empty>
-      <ul v-else class="flex flex-col overflow-hidden rounded-lg border">
+      <ul v-else class="flex flex-col overflow-hidden rounded-md border">
         <li v-for="delivery in deliveries" :key="delivery.id" class="border-b last:border-b-0">
           <button
             type="button"

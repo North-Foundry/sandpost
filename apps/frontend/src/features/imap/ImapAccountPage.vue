@@ -499,7 +499,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
                   <FieldSet class="min-w-0">
                     <FieldLegend variant="label" class="flex items-center gap-2"><InboxIcon class="size-4 text-muted-foreground" aria-hidden="true" />{{ t('imap.account.exposedMailboxes') }}</FieldLegend>
                     <FieldDescription>{{ t('imap.account.exposedMailboxesDescription') }}</FieldDescription>
-                    <ul class="flex flex-col divide-y rounded-lg border" :aria-label="t('imap.account.exposedMailboxes')">
+                    <ul class="flex flex-col divide-y rounded-md border" :aria-label="t('imap.account.exposedMailboxes')">
                       <li v-for="mailbox in account.mailboxes" :key="`${mailbox.source}:${mailbox.name}`" class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-3 py-2 text-sm">
                         <span class="truncate font-mono">{{ mailbox.name }}</span>
                         <span class="truncate text-xs text-muted-foreground">{{ mailboxSource(mailbox) }}</span>

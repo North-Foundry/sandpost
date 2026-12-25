@@ -198,7 +198,7 @@ function platformLabel(group: PlatformGroup): string {
     </Empty>
 
     <template v-else-if="report && summary">
-      <section class="flex flex-col gap-3 rounded-lg border p-4" :aria-label="t('mail.compatibility.summaryLabel')">
+      <section class="flex flex-col gap-3 rounded-md border p-4" :aria-label="t('mail.compatibility.summaryLabel')">
         <p class="text-base font-semibold tabular-nums">
           {{ t('mail.compatibility.worksIn', { works: summary.identical + summary.withDifferences, clients: summary.clients }) }}
         </p>
@@ -237,7 +237,7 @@ function platformLabel(group: PlatformGroup): string {
 
       <section v-if="summary.clients" class="flex flex-col gap-2" :aria-label="t('mail.compatibility.problemFeatures')">
         <h3 class="text-xs font-medium text-muted-foreground">{{ t('mail.compatibility.problemFeatures') }}</h3>
-        <p v-if="!problemFeatures.length" class="rounded-lg border border-dashed px-3 py-4 text-center text-muted-foreground">{{ t('mail.compatibility.noProblems') }}</p>
+        <p v-if="!problemFeatures.length" class="rounded-md border border-dashed px-3 py-4 text-center text-muted-foreground">{{ t('mail.compatibility.noProblems') }}</p>
         <HtmlCompatibilityFeature v-for="entry in problemFeatures" :key="entry.feature.slug" v-bind="entry" />
       </section>
 
