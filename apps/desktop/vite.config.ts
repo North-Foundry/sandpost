@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import electron from 'vite-plugin-electron/simple'
 import { defineConfig, mergeConfig } from 'vite'
@@ -11,6 +12,14 @@ const frontendRoot = path.resolve(desktopRoot, '../frontend')
  * Smoke tests take a free port and leave alone the server the developer may already have running.
  */
 const smoke = process.env.SANDPOST_DESKTOP_ELECTRON_SMOKE === '1'
+
+/**
+ * Name the commit being built for the About panel; empty outside a Git checkout.
+ */
+function currentCommit(): string {
+  const result = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: desktopRoot, encoding: 'utf8' })
+  return result.status === 0 ? result.stdout.trim() : ''
+}
 
 /**
  * The shared frontend's configuration, with Electron's main process and preload built beside it.
@@ -49,6 +58,7 @@ export default defineConfig((environment) => {
           },
           vite: {
             root: desktopRoot,
+            define: { __SANDPOST_COMMIT__: JSON.stringify(currentCommit()) },
             build: { minify: false, sourcemap: true },
           },
         },

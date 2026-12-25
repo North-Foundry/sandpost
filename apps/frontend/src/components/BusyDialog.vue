@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, type DialogContentVariants } from '@north-foundry/web-ui/dialog'
+import { useMenuModal } from '@/runtime/menuCommands'
 
 defineProps<{ title: string; description: string; busy?: boolean; size?: DialogContentVariants['size'] }>()
 const { t } = useI18n()
 const open = defineModel<boolean>('open', { required: true })
+useMenuModal(() => open.value)
 
 /**
  * Focus the first form control on open, rather than a tab or button that precedes it.

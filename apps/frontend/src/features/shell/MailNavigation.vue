@@ -26,6 +26,7 @@ import { folderIcon } from '@/features/mail/folderIcons'
 import SidebarNavItem from './SidebarNavItem.vue'
 import { DEFAULT_INBOX, TRASH_FOLDER_ID, UNREAD_COUNT_LIMIT, useWorkspace, type MailFolder } from './workspace'
 import { useCopy } from '@/composables/useCopy'
+import { useMenuCommands } from '@/runtime/menuCommands'
 
 const { t, n } = useI18n()
 
@@ -115,6 +116,12 @@ function editSmartFolder(view: SavedView | null, address: string | null = null):
   editingAddress.value = address
   smartOpen.value = true
 }
+
+useMenuCommands(() => canDeleteMail.value ? {
+  'new-smart-folder': () => editSmartFolder(null),
+  'new-address-inbox': () => { addressOpen.value = true },
+  'new-folder': () => editManualFolder(null),
+} : {})
 
 /**
  * Copy an address inbox's receiving address and briefly confirm it in the open menu.

@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { MessageDetail, MessageFlagOperation, MessageFlags, MessageSummary } from '@/api/contracts';
 import { useSandpostClient } from '@/runtime/client';
+import { useMenuCommands } from '@/runtime/menuCommands';
 import { cn } from '@/lib/utils';
 import { describeError, isConflictError } from '@/utils/errors';
 import { Alert, AlertDescription } from '@north-foundry/web-ui/alert';
@@ -602,6 +603,40 @@ function retryInspection(): void {
   else if (detail.value && typeof failedDownload.value === 'number') void downloadAttachment(failedDownload.value);
   else void loadDetail(selectedId.value);
 }
+
+/**
+ * The messages the desktop menu acts on: the selection, or else the open message.
+ */
+const menuIdentifiers = computed(() => multipleSelected.value ? selectedInOrder.value : detail.value ? [detail.value.id] : []);
+
+/*
+ * The menu offers what the toolbar of the open message or of the selection offers, under the same conditions.
+ */
+useMenuCommands(() => {
+  const identifiers = menuIdentifiers.value;
+  if (!onMailRoute.value || !identifiers.length) return {};
+
+  const several = multipleSelected.value;
+  const flags = several ? selectedFlags.value : selectedMessage.value?.flags ? [selectedMessage.value.flags] : [];
+  const seen = several ? flags.every((current) => current.seen) : selectedMessage.value?.seen ?? detailSeen.value;
+  const flagged = flags.length > 0 && flags.every((current) => current.flagged);
+  const canPlace = canMutateMail.value && !(deleting.value || trashing.value || copying.value || pendingFlagRequests.value);
+  const canMark = canMutateMail.value && !pendingSeenRequests.value;
+  const flag: MessageFlags = { seen: false, answered: false, flagged: true, draft: false, deleted: false, keywords: [] };
+
+  return {
+    'message-mark-seen': canMark && !seen && (() => { void updateSeen(identifiers, true); }),
+    'message-mark-unseen': canMark && seen && (() => { void updateSeen(identifiers, false); }),
+    'message-flag': canPlace && flags.length > 0 && !flagged && (() => { void updateFlags(identifiers, 'add', flag); }),
+    'message-unflag': canPlace && flagged && (() => { void updateFlags(identifiers, 'remove', flag); }),
+    'message-move-inbox': canPlace && copySource.value !== null && (() => { void moveMessages(identifiers, null); }),
+    'message-trash': canPlace && !inTrash.value && (() => requestDelete(identifiers)),
+    'message-delete': canPlace && inTrash.value && (() => requestDelete(identifiers)),
+    ...(several
+      ? { 'message-check-links': !checkingLinks.value && (() => { void checkSelectedLinks(identifiers); }) }
+      : { 'message-download': () => { void downloadRaw(); } }),
+  };
+});
 
 watch(listKey, () => {
   if (!onMailRoute.value) return;

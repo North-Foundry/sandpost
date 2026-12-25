@@ -31,12 +31,14 @@ function setup(answers: Record<string, unknown> = {}) {
   })
   const subscribers = new Map<unknown, number>()
   const clipboard: string[] = []
+  const menuStates: unknown[] = []
   registerDesktopIpc(
     { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) },
     () => runtime,
     (sender: unknown, frame: unknown) => sender === trustedSender && frame === trustedFrame,
     subscribers,
     (text: string) => clipboard.push(text),
+    (state: unknown) => menuStates.push(state),
   )
 
   /**
@@ -45,24 +47,25 @@ function setup(answers: Record<string, unknown> = {}) {
   const invoke = (name: string, values: unknown[] = [], source: unknown = trustedEvent): Promise<unknown> => (
     handlers.get(`sandpost:${name}`)!(source, ...values)
   )
-  return { handlers, calls, runtime, subscribers, clipboard, invoke }
+  return { handlers, calls, runtime, subscribers, clipboard, menuStates, invoke }
 }
 
 test('every channel refuses other senders and frames before reaching the runtime', async () => {
-  const { handlers, calls, clipboard } = setup()
+  const { handlers, calls, clipboard, menuStates } = setup()
   for (const [channel, handler] of handlers) {
     await assert.rejects(handler({ sender: {}, senderFrame: trustedFrame }, id), /Untrusted IPC sender/, channel)
     await assert.rejects(handler({ sender: trustedSender, senderFrame: null }, id), /Untrusted IPC sender/, channel)
   }
   assert.deepEqual(calls, [])
   assert.deepEqual(clipboard, [])
+  assert.deepEqual(menuStates, [])
 })
 
 test('channels report a runtime that is not ready', async () => {
   const handlers = new Map<string, Handler>()
   registerDesktopIpc(
     { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) },
-    () => undefined, () => true, new Map(), () => {},
+    () => undefined, () => true, new Map(), () => {}, () => {},
   )
   await assert.rejects(handlers.get('sandpost:session')!({}), /runtime is not ready/)
 })

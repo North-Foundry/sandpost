@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { SandpostDesktopBridge, WireDesktopEvent } from '../../../frontend/src/api/desktop.js'
+import type { DesktopMenuCommand, SandpostDesktopBridge, WireDesktopEvent } from '../../../frontend/src/api/desktop.js'
 
 type DesktopListener = (event: WireDesktopEvent) => void
 
@@ -40,6 +40,14 @@ const desktop: SandpostDesktopBridge = deepFreeze({
       return () => ipcRenderer.removeListener('sandpost:preview:link', receive)
     },
     linkPopover: (input) => ipcRenderer.invoke('sandpost:preview:popover', input),
+  },
+  menu: {
+    update: (state) => ipcRenderer.invoke('sandpost:menu:update', state),
+    subscribe: (listener) => {
+      const receive = (_event: IpcRendererEvent, command: DesktopMenuCommand) => listener(command)
+      ipcRenderer.on('sandpost:menu:command', receive)
+      return () => ipcRenderer.removeListener('sandpost:menu:command', receive)
+    },
   },
   instanceStatus: () => ipcRenderer.invoke('sandpost:instance-status'),
   setup: (input) => ipcRenderer.invoke('sandpost:setup', input),

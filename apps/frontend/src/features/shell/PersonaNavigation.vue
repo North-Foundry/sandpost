@@ -22,6 +22,7 @@ import PersonaActivitySheet from '@/features/personas/PersonaActivitySheet.vue'
 import PersonaDialog from '@/features/personas/PersonaDialog.vue'
 import { folderIcon } from '@/features/mail/folderIcons'
 import { useCopy } from '@/composables/useCopy'
+import { useMenuCommands } from '@/runtime/menuCommands'
 import SidebarNavItem from './SidebarNavItem.vue'
 import { useWorkspace } from './workspace'
 
@@ -53,6 +54,8 @@ function edit(persona: Persona | null): void {
   editing.value = persona
   dialogOpen.value = true
 }
+
+useMenuCommands(() => ({ 'new-persona': workspace.personasAvailable && canManage.value && (() => edit(null)) }))
 
 /**
  * Show a Persona's run history.

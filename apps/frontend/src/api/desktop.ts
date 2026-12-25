@@ -52,6 +52,24 @@ export type WireDesktopEvent =
   | { type: 'message'; id: string; seq: number }
 
 /**
+ * Commands of the native menu that the interface carries out.
+ */
+export type DesktopMenuCommand =
+  | 'settings' | 'search'
+  | 'new-smart-folder' | 'new-address-inbox' | 'new-folder' | 'new-persona'
+  | 'go-inbox' | 'go-trash' | 'go-imap' | 'go-users' | 'go-scopes' | 'go-smtp-access' | 'go-smtp-outbound'
+  | 'message-mark-seen' | 'message-mark-unseen' | 'message-flag' | 'message-unflag'
+  | 'message-check-links' | 'message-download' | 'message-move-inbox' | 'message-trash' | 'message-delete'
+
+/**
+ * What the native menu shows: its language and the commands that can run now.
+ */
+export interface DesktopMenuState {
+  locale: string
+  commands: DesktopMenuCommand[]
+}
+
+/**
  * Narrow renderer API exposed by Electron's context-isolated preload.
  */
 export interface SandpostDesktopBridge {
@@ -62,6 +80,17 @@ export interface SandpostDesktopBridge {
    */
   titleBar?: 'inset' | 'native'
   preview?: SandpostEmailPreviewBridge
+  menu?: {
+    /**
+     * Report the interface's language and available commands to the native menu.
+     */
+    update(state: DesktopMenuState): Promise<void>
+
+    /**
+     * Receive the commands chosen in the native menu; returns how to stop.
+     */
+    subscribe(listener: (command: DesktopMenuCommand) => void): () => void
+  }
 
   /**
    * Read whether initial setup is complete and whether a setup key is required.

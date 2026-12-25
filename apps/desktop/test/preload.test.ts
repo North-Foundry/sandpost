@@ -38,7 +38,7 @@ async function loadPreload(argv: string[] = []) {
 
 test('preload exposes narrow immutable APIs and orders ready after subscribe acknowledgement', async () => {
   const { api, ipc, invoked } = await loadPreload()
-  assert.deepEqual(Object.keys(api).sort(), ['admin', 'clipboard', 'events', 'folders', 'imap', 'inboxes', 'instanceStatus', 'login', 'logout', 'messages', 'personas', 'preview', 'runtime', 'session', 'setup', 'titleBar', 'trash', 'views'])
+  assert.deepEqual(Object.keys(api).sort(), ['admin', 'clipboard', 'events', 'folders', 'imap', 'inboxes', 'instanceStatus', 'login', 'logout', 'menu', 'messages', 'personas', 'preview', 'runtime', 'session', 'setup', 'titleBar', 'trash', 'views'])
   assert.equal(Object.isFrozen(api), true)
   for (const namespace of [api.admin, api.admin.scopes, api.admin.smtp, api.admin.users]) {
     assert.equal('endpoints' in api.admin || 'members' in api.admin, false)
@@ -203,4 +203,17 @@ test('preload forwards SMTP Outbound, routing and delivery operations to their d
     ['sandpost:admin:deliveries:list', { limit: 5 }],
     ['sandpost:admin:deliveries:message', 'message-id'],
   ])
+})
+
+test('the preload reports the menu state and hands over only the chosen command', async () => {
+  const { api, ipc, invoked } = await loadPreload()
+  const commands: unknown[][] = []
+  const state = { locale: 'it', commands: ['settings'] }
+  await api.menu.update(state)
+  const stop = api.menu.subscribe((...values: unknown[]) => commands.push(values))
+  ipc.emit('sandpost:menu:command', { sender: 'hidden' }, 'settings')
+  stop()
+  ipc.emit('sandpost:menu:command', {}, 'search')
+  assert.deepEqual(invoked, [['sandpost:menu:update', state]])
+  assert.deepEqual(commands, [['settings']])
 })

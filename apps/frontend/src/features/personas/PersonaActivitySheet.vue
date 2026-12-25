@@ -14,6 +14,7 @@ import { Badge } from '@north-foundry/web-ui/badge'
 import { Button } from '@north-foundry/web-ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@north-foundry/web-ui/empty'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/web-ui/item'
+import { useMenuModal } from '@/runtime/menuCommands'
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@north-foundry/web-ui/sheet'
 import { Skeleton } from '@north-foundry/web-ui/skeleton'
 import { Spinner } from '@north-foundry/web-ui/spinner'
@@ -22,6 +23,7 @@ import { useWorkspace } from '@/features/shell/workspace'
 import { TONE_DOT, actionTone, executionTone, formatDuration, isUnfinished, requestTone, responded } from './format'
 
 const open = defineModel<boolean>('open', { required: true })
+useMenuModal(() => open.value)
 const props = defineProps<{ persona: Persona | null }>()
 const emit = defineEmits<{ (event: 'open-message', id: string): void }>()
 const { t, locale } = useI18n()

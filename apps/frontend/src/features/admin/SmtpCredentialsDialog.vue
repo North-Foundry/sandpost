@@ -7,6 +7,7 @@ import { credentialProtection } from '@/features/admin/encryption'
 import { Alert, AlertDescription, AlertTitle } from '@north-foundry/web-ui/alert'
 import { Button } from '@north-foundry/web-ui/button'
 import { Checkbox } from '@north-foundry/web-ui/checkbox'
+import { useMenuModal } from '@/runtime/menuCommands'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@north-foundry/web-ui/dialog'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/web-ui/field'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/web-ui/input-group'
@@ -20,6 +21,7 @@ import { useCopy } from '@/composables/useCopy'
  * password and can only be dismissed after the administrator confirms the credentials were saved.
  */
 const props = defineProps<{ credentials: IssuedSmtpCredentials | null; regenerated: boolean }>()
+useMenuModal(() => Boolean(props.credentials))
 const { t } = useI18n()
 const emit = defineEmits<{
   /**

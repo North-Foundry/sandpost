@@ -6,6 +6,7 @@ import { CornerDownLeftIcon, PaperclipIcon, SearchIcon, TriangleAlertIcon, XIcon
 import type { MessageSummary, QueryDiagnostic } from '@/api/contracts'
 import { characterIndexForByteOffset } from '@/api/admin'
 import { useSandpostClient } from '@/runtime/client'
+import { useMenuCommands } from '@/runtime/menuCommands'
 import { asSentence, describeError } from '@/utils/errors'
 import { formatListDate, sendersLabel } from '@/utils/format'
 import { cn } from '@/lib/utils'
@@ -190,6 +191,7 @@ function focusSearch(): void {
   open.value = true
 }
 
+useMenuCommands(() => ({ 'search': focusSearch }))
 useEventListener(window, 'keydown', (event: KeyboardEvent) => {
   const target = event.target as HTMLElement | null
   const editing = target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '')

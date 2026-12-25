@@ -30,12 +30,25 @@ export default {
     category: 'public.app-category.developer-tools',
   },
   win: {
+    // The About panel reads its icon from a file; Windows draws it at 48 pixels.
+    extraResources: [
+      {
+        from: '../../assets/brand/sandpost-icon-48.png',
+        to: 'icon.png',
+      },
+    ],
     icon: '../../assets/brand/sandpost-icon-1024.png',
     target: [
       'nsis',
     ],
   },
   linux: {
+    extraResources: [
+      {
+        from: '../../assets/brand/sandpost-dock-512.png',
+        to: 'icon.png',
+      },
+    ],
     icon: '../../assets/brand/sandpost-icon-1024.png',
     target: [
       'AppImage',

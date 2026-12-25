@@ -1,13 +1,20 @@
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { readFile } from 'node:fs/promises'
-import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, nativeTheme, protocol, session } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, nativeTheme, protocol, session, shell } from 'electron'
 import { contentType, isPermissionGranted, resolveAsset, resolveDevelopmentUrl } from './security.js'
 import { registerDesktopIpc, type DesktopRuntime } from './ipc/index.js'
+import { ApplicationMenu, helpPages } from './menu.js'
+import type { MenuLabels } from './menu-labels.js'
 import { runDesktopSmoke } from './smoke.js'
 import { EmailPreview, registerEmailPreviewIpc } from './email-preview.js'
 import { runEmailPreviewSmoke } from './preview-smoke.js'
 import type { WireDesktopEvent } from '../../../frontend/src/api/desktop.js'
+
+/**
+ * Short commit this build comes from, written in by Vite.
+ */
+declare const __SANDPOST_COMMIT__: string
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'sandpost', privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -29,6 +36,7 @@ let runtime: NativeRuntime | undefined
 let startingRuntime: Promise<NativeRuntime> | undefined
 let window: BrowserWindow | undefined
 let emailPreview: EmailPreview | undefined
+let menu: ApplicationMenu | undefined
 let opening: Promise<void> | undefined
 let eventLoop: Promise<void> | undefined
 let quitting = false
@@ -106,6 +114,60 @@ function showDevelopmentDockIcon(): void {
 }
 
 /**
+ * Describe the app in the native About panel; macOS shows the commit beside the version and takes the
+ * icon from the app itself.
+ */
+function describeApplication(labels: MenuLabels): void {
+  app.setAboutPanelOptions({
+    applicationName: 'SandPost',
+    applicationVersion: app.getVersion(),
+    version: __SANDPOST_COMMIT__,
+    copyright: '© 2026 North Foundry',
+    credits: `${labels.description}\n${labels.license}`,
+    authors: ['North Foundry'],
+    website: helpPages.repository,
+    iconPath: app.isPackaged
+      ? path.join(process.resourcesPath, 'icon.png')
+      : path.resolve(desktopRoot, '../../assets/brand/sandpost-dock-512.png'),
+  })
+}
+
+/**
+ * List the versions a problem report needs, with nothing about the user, their mail or their files.
+ */
+function diagnostics(): string {
+  return [
+    `SandPost ${app.getVersion()}${__SANDPOST_COMMIT__ && ` (${__SANDPOST_COMMIT__})`}`,
+    `Electron ${process.versions.electron}`,
+    `Chromium ${process.versions.chrome}`,
+    `${process.platform} ${process.getSystemVersion()} ${process.arch}`,
+  ].join('\n')
+}
+
+/**
+ * Create the native menu, whose commands the interface carries out.
+ */
+function createMenu(): ApplicationMenu {
+  return new ApplicationMenu({
+    platform: process.platform,
+    development: !app.isPackaged,
+    install: (template, labels) => {
+      Menu.setApplicationMenu(Menu.buildFromTemplate(template))
+      describeApplication(labels)
+    },
+    openWindow: () => { void openWindow().catch(fail) },
+    send: (command) => {
+      if (!window) return
+      // The email preview is a view of its own and may hold the focus the command needs.
+      window.webContents.focus()
+      window.webContents.send('sandpost:menu:command', command)
+    },
+    openPage: (page) => { void shell.openExternal(helpPages[page]).catch((error: unknown) => console.error('Page not opened:', error)) },
+    copyDiagnostics: () => clipboard.writeText(diagnostics()),
+  }, app.getLocale())
+}
+
+/**
  * Only the owned window's main frame may invoke the application bridge.
  */
 function trustedFrame(sender: Electron.WebContents, frame: Electron.WebFrameMain | null): boolean {
@@ -173,7 +235,7 @@ async function openWindow(): Promise<void> {
     window = created
     emailPreview = new EmailPreview(created)
     created.on('closed', () => {
-      if (window === created) { window = undefined; emailPreview = undefined }
+      if (window === created) { window = undefined; emailPreview = undefined; menu?.windowClosed() }
     })
     webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
     webContents.on('will-navigate', (event, target) => { if (!trustedLocation(target)) event.preventDefault() })
@@ -247,6 +309,7 @@ else {
   void app.whenReady().then(async () => {
     if (quitting) return
     showDevelopmentDockIcon()
+    menu = createMenu()
     if (smoke) console.log('[desktop-smoke] app ready; preparing runtime')
     if (!developmentUrl && !resolveAsset(frontendRoot, '/index.html')) throw new Error('Build the shared frontend before starting desktop')
     protocol.handle('sandpost', serveFrontend)
@@ -286,7 +349,7 @@ else {
     }
     if (smoke) console.log('[desktop-smoke] native runtime ready; registering IPC and opening window')
     if (quitting) { await shutdown(); return }
-    registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text))
+    registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text), (state) => menu?.update(state))
     registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)
     eventLoop = forwardEvents(running)
     void Promise.race([eventLoop, running.wait()]).then(() => {

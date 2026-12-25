@@ -21,7 +21,7 @@ Components come from the shared library `@north-foundry/web-ui`, imported by com
   the settings draw them with the library's `data-theme-sample` and `data-accent-sample`.
 - `composables/useTheme.ts` owns the appearance saved on the device and is the only writer of what
   the library reads from `<html>`: the class `paper` or `dark`, `data-theme` and `data-accent`. The
-  Settings page (`/settings`, in the user menu; `⌘,` or `Ctrl+,` in the desktop app) changes it at
+  Settings page (`/settings`, in the user menu; `⌘,` or `Ctrl+,` from the desktop app's native menu) changes it at
   once: mode, then theme, then its accent only when the theme has any.
 - Themes may fill the accent with a solid colour, so pair `bg-accent` with `on-accent`, and use
   `bg-muted` for tints. A menu trigger in the sidebar keeps its own `data-slot`, otherwise themes draw

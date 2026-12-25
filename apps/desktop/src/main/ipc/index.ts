@@ -4,6 +4,7 @@ import { trustedChannels } from './channel.js'
 import { registerClipboardChannels } from './clipboard.js'
 import { registerImapChannels } from './imap.js'
 import { registerMailboxChannels } from './mailbox.js'
+import { registerMenuChannels } from './menu.js'
 import { registerMessageChannels } from './messages.js'
 import { registerOutboundChannels } from './outbound.js'
 import { registerPersonaChannels } from './personas.js'
@@ -25,6 +26,7 @@ export function registerDesktopIpc(
   isTrusted: (sender: WebContents, frame: WebFrameMain | null) => boolean,
   subscribers: Map<WebContents, number>,
   writeClipboard: (text: string) => Promise<void>,
+  updateMenu: (state: unknown) => void,
 ): void {
   const register = trustedChannels(ipcMain, getRuntime, isTrusted)
   registerSessionChannels(register, subscribers)
@@ -36,4 +38,5 @@ export function registerDesktopIpc(
   registerSmtpChannels(register)
   registerOutboundChannels(register)
   registerClipboardChannels(register, writeClipboard)
+  registerMenuChannels(register, updateMenu)
 }

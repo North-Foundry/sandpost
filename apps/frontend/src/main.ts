@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import { createSandpostClient, sandpostClientKey } from '@/runtime/client'
 import { createAppRouter } from '@/router'
+import { connectMenu } from '@/runtime/menuCommands'
 import { insetTitleBar } from '@/runtime/windowChrome'
 import { useTheme } from '@/composables/useTheme'
 import { playSplash, shouldPlaySplash } from '@/features/splash/playSplash'
@@ -15,6 +16,7 @@ if (insetTitleBar) document.documentElement.dataset.titleBar = 'inset'
 
 const client = createSandpostClient()
 syncLocale()
+connectMenu(window.sandpost?.menu)
 const app = createApp(App)
   .use(i18n)
   .provide(sandpostClientKey, client)

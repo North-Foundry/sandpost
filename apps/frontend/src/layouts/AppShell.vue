@@ -3,13 +3,13 @@ import { onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import type { MessageSummary } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
-import { isSettingsShortcut } from '@/runtime/settingsShortcut'
+import { useMenuCommands } from '@/runtime/menuCommands'
 import { SidebarInset, SidebarProvider } from '@north-foundry/web-ui/sidebar'
 import { adminContextKey, createAdminContext } from '@/features/admin/context'
 import SearchBar from '@/features/mail/SearchBar.vue'
 import AppSidebar from '@/features/shell/AppSidebar.vue'
 import ShellHeader from '@/features/shell/ShellHeader.vue'
-import { createWorkspace, DEFAULT_INBOX, workspaceKey } from '@/features/shell/workspace'
+import { createWorkspace, DEFAULT_INBOX, TRASH_FOLDER_ID, workspaceKey } from '@/features/shell/workspace'
 
 const client = useSandpostClient()
 const route = useRoute()
@@ -78,17 +78,31 @@ function openResult(message: MessageSummary): void {
 watch(() => route.fullPath, () => { search.value = appliedSearch() }, { immediate: true })
 
 /**
- * Open the settings from anywhere in the desktop app.
+ * Go to a page from the desktop app's menu.
  */
-function openSettings(event: KeyboardEvent): void {
-  if (!isSettingsShortcut(event)) return
-  event.preventDefault()
-  void router.push({ name: 'settings' })
+function open(name: string, query = {}): void {
+  void router.push({ name, query })
 }
 
+/*
+ * Pages wait for the session, and administration for the Owner role, as in the sidebar.
+ */
+useMenuCommands(() => {
+  const owner = workspace.canAdminister.value
+
+  return workspace.user.value ? {
+    'settings': () => open('settings'),
+    'go-inbox': () => open('mail'),
+    'go-trash': () => open('mail', { folder: TRASH_FOLDER_ID }),
+    'go-imap': () => open('imap'),
+    'go-users': owner && (() => open('admin-users')),
+    'go-scopes': owner && (() => open('admin-scopes')),
+    'go-smtp-access': owner && (() => open('admin-smtp-access')),
+    'go-smtp-outbound': owner && (() => open('admin-smtp-outbound')),
+  } : {}
+})
+
 onMounted(start)
-onMounted(() => window.addEventListener('keydown', openSettings))
-onBeforeUnmount(() => window.removeEventListener('keydown', openSettings))
 onBeforeUnmount(stop)
 </script>
 

@@ -20,7 +20,7 @@ or forward copies to chosen recipients, delivered durably in the background ([ou
 
 The product name is **Sandpost**, one word with only the initial **S** capitalized. Use it in user-facing text, documentation, window titles, and distribution names. Technical names retain their required spelling: `sandpost` crates/packages, `sandpost://` URLs, `SANDPOST_*` variables, and existing paths such as `SandPost.app`.
 
-Logo and icon artwork lives in `assets/brand`. electron-builder takes the macOS icon from the layered `Sandpost.icon` (Icon Composer), which requires Xcode 26 or later on the packaging machine, and the Windows/Linux icon from `sandpost-icon-1024.png`.
+Logo and icon artwork lives in `assets/brand`. electron-builder takes the macOS icon from the layered `Sandpost.icon` (Icon Composer), which requires Xcode 26 or later on the packaging machine, and the Windows/Linux icon from `sandpost-icon-1024.png`. Windows and Linux packages also carry `sandpost-icon-48.png` or `sandpost-dock-512.png` as `icon.png`, which the About panel reads.
 
 ## Build and run
 
@@ -130,6 +130,8 @@ Both modes accept `--host`, `--port`, `--username`, and `--password-env`. AUTH L
 ### Security and native preview
 
 Electron enables renderer context isolation/sandboxing and disables Node integration. IPC validates the owned window, main frame and trusted origin; preload exposes no filesystem or shell access.
+
+The native menu is built in `apps/desktop/src/main/menu.ts`, with its texts for the six languages in `menu-labels.ts`: app menu (macOS), File with New, Edit, View, Go, Message, Window (macOS) and Help; on Windows/Linux Settings and Quit are in File and About is in Help. Reload and Developer Tools appear only in unpackaged runs. The interface decides what is available: components declare handlers with `useMenuCommands` (`apps/frontend/src/runtime/menuCommands.ts`) under the same conditions as their buttons, and `sandpost:menu:update` reports the language and the commands on offer; main accepts only known commands and sends the chosen one back on `sandpost:menu:command`. Every modal calls `useMenuModal`, which withholds all commands while it is open (`BusyDialog` already does). With the macOS window closed, Settings, Search, New and Go stay available: they reopen it and run once offered. Moving to Trash has no menu shortcut, because the list has its own and the same keys edit text. Help opens only the fixed GitHub pages listed in `menu.ts`; the interface cannot supply an address. "Copy Diagnostic Information" copies the app, Electron, Chromium and system versions only. The About panel is the native one: version, commit (macOS, written in by Vite), description, copyright and license.
 
 HTTP has no built-in TLS. Without SMTP/IMAP certificates, credentials and HTTP sessions are clear text; keep listeners on loopback or protect them with a trusted boundary/TLS-terminating proxy. SMTP AUTH defaults to optional on loopback and required elsewhere; TLS `auto` requires STARTTLS on non-loopback when a certificate exists. IMAP clear text is loopback-only unless explicitly opted out of TLS. See Configuration and [imap.md](imap.md) for exact protocol and mailbox behavior.
 

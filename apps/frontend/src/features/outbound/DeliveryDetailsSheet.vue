@@ -11,6 +11,7 @@ import { Alert, AlertAction, AlertDescription } from '@north-foundry/web-ui/aler
 import { Badge } from '@north-foundry/web-ui/badge'
 import { Button } from '@north-foundry/web-ui/button'
 import { Separator } from '@north-foundry/web-ui/separator'
+import { useMenuModal } from '@/runtime/menuCommands'
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@north-foundry/web-ui/sheet'
 import { Skeleton } from '@north-foundry/web-ui/skeleton'
 import { Spinner } from '@north-foundry/web-ui/spinner'
@@ -27,6 +28,7 @@ const props = defineProps<{
    */
   deliveryId: string | null
 }>()
+useMenuModal(() => Boolean(props.deliveryId))
 const emit = defineEmits<{
   /**
    * Ask the parent to close the sheet.

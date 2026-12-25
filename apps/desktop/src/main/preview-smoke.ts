@@ -1,4 +1,4 @@
-import { app, BrowserWindow, WebContentsView } from 'electron'
+import { app, BrowserWindow, Menu, WebContentsView } from 'electron'
 import { createInterface } from 'node:readline'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -85,15 +85,14 @@ async function chooseOption(contents: Electron.WebContents, select: string, opti
 }
 
 /**
- * Open the settings with the desktop shortcut and check that a theme applies and survives a reload.
+ * Open the settings from the native menu and check that a theme applies and survives a reload.
  */
 async function verifySettings(window: BrowserWindow): Promise<void> {
   const contents = window.webContents
-  contents.focus()
-  const modifiers: ('meta' | 'control')[] = [process.platform === 'darwin' ? 'meta' : 'control']
-  contents.sendInputEvent({ type: 'keyDown', keyCode: ',', modifiers })
-  contents.sendInputEvent({ type: 'keyUp', keyCode: ',', modifiers })
-  await waitFor(() => contents.executeJavaScript(`location.pathname === '/settings' && Boolean(document.querySelector('[role="combobox"][aria-label="Theme"]'))`), 'The shortcut did not open the settings')
+  // Synthetic key presses never reach the native menu, so its item is chosen directly.
+  await waitFor(async () => Boolean(Menu.getApplicationMenu()?.getMenuItemById('settings')?.enabled), 'The menu did not offer the settings')
+  Menu.getApplicationMenu()?.getMenuItemById('settings')?.click()
+  await waitFor(() => contents.executeJavaScript(`location.pathname === '/settings' && Boolean(document.querySelector('[role="combobox"][aria-label="Theme"]'))`), 'The menu did not open the settings')
   await chooseOption(contents, 'Theme', 'Windows XP')
   await waitFor(() => contents.executeJavaScript(`document.documentElement.dataset.theme === 'windows-xp' && !document.querySelector('[aria-label="Accent"]')`), 'A theme without accents did not apply')
   await chooseOption(contents, 'Theme', 'Nova')
@@ -104,7 +103,7 @@ async function verifySettings(window: BrowserWindow): Promise<void> {
   contents.reload()
   await reloaded
   await waitFor(() => contents.executeJavaScript(`document.documentElement.dataset.theme === 'nova' && document.documentElement.dataset.accent === 'mist'`), 'The saved theme was lost after a reload')
-  console.log('[preview-smoke] settings opened from the shortcut; theme and accent survived a reload')
+  console.log('[preview-smoke] settings opened from the menu; theme and accent survived a reload')
 }
 
 /**

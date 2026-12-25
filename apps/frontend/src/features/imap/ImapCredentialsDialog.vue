@@ -6,6 +6,7 @@ import type { IssuedImapCredentials } from '@/api/contracts'
 import { Alert, AlertDescription, AlertTitle } from '@north-foundry/web-ui/alert'
 import { Button } from '@north-foundry/web-ui/button'
 import { Checkbox } from '@north-foundry/web-ui/checkbox'
+import { useMenuModal } from '@/runtime/menuCommands'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@north-foundry/web-ui/dialog'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@north-foundry/web-ui/field'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@north-foundry/web-ui/input-group'
@@ -22,6 +23,7 @@ import { useCopy } from '@/composables/useCopy'
  * password and can only be dismissed after the user confirms the credentials were saved.
  */
 const props = defineProps<{ credentials: IssuedImapCredentials | null; regenerated: boolean }>()
+useMenuModal(() => Boolean(props.credentials))
 const emit = defineEmits<{
   /**
    * Tell the parent to discard the one-time credentials.

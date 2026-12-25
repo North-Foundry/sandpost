@@ -27,6 +27,7 @@ import { overallDeliveryStatus, deliveryTone } from '@/features/outbound/deliver
 import { TONE_DOT } from '@/features/personas/format'
 import { useCopy } from '@/composables/useCopy'
 import { useSandpostClient } from '@/runtime/client'
+import { useMenuCommands } from '@/runtime/menuCommands'
 
 const props = withDefaults(defineProps<{
   message: MessageDetail | null
@@ -127,6 +128,10 @@ watch(() => [props.message, props.loading], () => {
  * Stored link results of the shown message; they load on open, but a check only runs on request.
  */
 const linkCheck = useLinkCheck(useSandpostClient(), computed(() => props.message?.id ?? null))
+
+useMenuCommands(() => ({
+  'message-check-links': Boolean(linkCheck.report.value?.urls.length) && !linkCheck.running.value && (() => { void linkCheck.start() }),
+}))
 
 /**
  * Outbound deliveries of the shown message, requested only for Owners; the tab appears only when there is one.

@@ -4,6 +4,8 @@ import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MessageDetail, SandpostClient, SandpostEvent, SessionUser } from '@/api/contracts';
 import type { MailFolder, Workspace } from '@/features/shell/workspace';
+import { connectMenu } from '@/runtime/menuCommands';
+import type { DesktopMenuCommand } from '@/api/desktop';
 import { i18n } from '@/i18n';
 
 const harness = vi.hoisted(() => ({
@@ -413,6 +415,41 @@ describe('MailPage', () => {
     vi.runOnlyPendingTimers();
     vi.useRealTimers();
     vi.unstubAllGlobals();
+  });
+
+  it('offers the desktop menu the actions of the open message, then runs them', async () => {
+    let choose: (command: DesktopMenuCommand) => void = () => {};
+    const update = vi.fn(async () => {});
+    const disconnect = connectMenu({ update, subscribe: (listener) => { choose = listener; return () => {}; } });
+    vi.mocked(harness.client.messages.list).mockResolvedValue([{ ...summaries('message-1')[0]!, seen: true }]);
+    const app = mountPage();
+    await flushUi();
+    expect(update).toHaveBeenLastCalledWith({ locale: 'en', commands: [] });
+
+    Object.assign(harness.route, { name: 'mail-message', params: { id: 'message-1' } });
+    await flushUi();
+    expect(update).toHaveBeenLastCalledWith({ locale: 'en', commands: ['message-download', 'message-mark-unseen', 'message-trash'] });
+
+    choose('message-delete');
+    expect(harness.client.messages.trash).not.toHaveBeenCalled();
+    choose('message-trash');
+    await flushUi();
+    expect(harness.client.messages.trash).toHaveBeenCalledWith(['message-1']);
+    app.unmount();
+    disconnect();
+  });
+
+  it('offers viewers no menu action that changes mail', async () => {
+    harness.workspace.user.value!.role = 'viewer';
+    const update = vi.fn(async () => {});
+    const disconnect = connectMenu({ update, subscribe: () => () => {} });
+    vi.mocked(harness.client.messages.list).mockResolvedValue(summaries('message-1'));
+    Object.assign(harness.route, { name: 'mail-message', params: { id: 'message-1' } });
+    const app = mountPage();
+    await flushUi();
+    expect(update).toHaveBeenLastCalledWith({ locale: 'en', commands: ['message-download'] });
+    app.unmount();
+    disconnect();
   });
 
   it('reads the inbox, address inboxes, and smart folders through their own list filters', async () => {
