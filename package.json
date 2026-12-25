@@ -11,11 +11,14 @@
     "crates/sandpost"
   ],
   "devDependencies": {
+    "syncpack": "^15.6.0",
     "turbo": "^2.11.9"
   },
   "scripts": {
     "sandpost-cli:build": "turbo run build --filter=@sandpost/sandpost",
     "sandpost-cli:dev": "turbo run dev --filter=@sandpost/sandpost...",
+    "syncpack:list": "syncpack lint --dependency-types prod,dev,peer",
+    "syncpack:fix": "syncpack fix --dependency-types prod,dev,peer",
     "caniemail:update": "node scripts/update-caniemail.mts"
   }
 }
