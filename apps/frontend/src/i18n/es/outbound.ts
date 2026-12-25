@@ -162,6 +162,7 @@ export default {
   'outbound.routing.refusedRecipients': 'No permitidas por {name}: {addresses}',
   'outbound.routing.deleteTitle': '¿Eliminar esta acción de enrutamiento?',
   'outbound.routing.deleteDescription': 'El correo nuevo de este ámbito dejará de entregarse con ella. Las entregas existentes se conservan.',
+  'outbound.routing.menu': 'Más acciones',
   'outbound.deliveries.title': 'Entregas recientes',
   'outbound.deliveries.description': 'Entregas en segundo plano del correo enrutado, de la más reciente a la más antigua.',
   'outbound.deliveries.filter': 'Filtrar por estado',

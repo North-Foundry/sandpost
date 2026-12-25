@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Scope } from '@/api/contracts'
-import { ancestors, branchContinuations, flattenScopes, nextPosition, subtreeIds } from './scopeTree'
+import { ancestors, branchContinuations, flattenScopes, nestScopes, nextPosition, subtreeIds, type ScopeBranch } from './scopeTree'
 
 /**
  * Build a scope fixture containing the fields needed by the tree helpers.
@@ -16,6 +16,14 @@ describe('scope tree', () => {
     expect(flattenScopes(scopes).map(({ scope, depth }) => `${depth}:${scope.id}`)).toEqual([
       '0:clients', '1:bravo', '1:acme', '0:orphan', '0:eu', '1:it',
     ])
+  })
+
+  it('nests children below their parent in the same order', () => {
+    /**
+     * Reduce a branch to its identifier and children.
+     */
+    const outline = ({ scope, children }: ScopeBranch): unknown => children.length ? [scope.id, children.map(outline)] : scope.id
+    expect(nestScopes([...scopes, scope('deep', 'bravo')]).map(outline)).toEqual([['clients', [['bravo', ['deep']], 'acme']], 'orphan', ['eu', ['it']]])
   })
 
   it('lists ancestors from the root and stops at cycles', () => {

@@ -162,6 +162,7 @@ export default {
   'outbound.routing.refusedRecipients': 'Non autorisées par {name} : {addresses}',
   'outbound.routing.deleteTitle': 'Supprimer cette action de routage ?',
   'outbound.routing.deleteDescription': 'Le nouveau courrier de ce périmètre ne sera plus remis par elle. Les remises existantes sont conservées.',
+  'outbound.routing.menu': 'Plus d’actions',
   'outbound.deliveries.title': 'Remises récentes',
   'outbound.deliveries.description': 'Remises en arrière-plan du courrier routé, des plus récentes aux plus anciennes.',
   'outbound.deliveries.filter': 'Filtrer par statut',

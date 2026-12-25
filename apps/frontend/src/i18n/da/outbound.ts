@@ -162,6 +162,7 @@ export default {
   'outbound.routing.refusedRecipients': 'Ikke tilladt af {name}: {addresses}',
   'outbound.routing.deleteTitle': 'Slet denne routinghandling?',
   'outbound.routing.deleteDescription': 'Ny post i dette område leveres ikke længere af den. Eksisterende leveringer bevares.',
+  'outbound.routing.menu': 'Flere handlinger',
   'outbound.deliveries.title': 'Seneste leveringer',
   'outbound.deliveries.description': 'Baggrundsleveringer af routet post, nyeste først.',
   'outbound.deliveries.filter': 'Filtrer efter status',

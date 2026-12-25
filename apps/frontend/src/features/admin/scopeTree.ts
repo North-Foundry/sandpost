@@ -45,6 +45,29 @@ export function flattenScopes(scopes: Scope[]): ScopeRow[] {
 }
 
 /**
+ * One scope with its children nested below it.
+ */
+export interface ScopeBranch {
+  scope: Scope
+  children: ScopeBranch[]
+}
+
+/**
+ * Nest the hierarchy, keeping the order and the inconsistency handling of `flattenScopes`.
+ */
+export function nestScopes(scopes: Scope[]): ScopeBranch[] {
+  const roots: ScopeBranch[] = []
+  const path: ScopeBranch[] = []
+  for (const { scope, depth } of flattenScopes(scopes)) {
+    const branch: ScopeBranch = { scope, children: [] }
+    path.length = depth
+    ;(path[depth - 1]?.children ?? roots).push(branch)
+    path.push(branch)
+  }
+  return roots
+}
+
+/**
  * Return the ancestors of `parentId`, from the root down to the parent itself.
  */
 export function ancestors(scopes: Scope[], parentId: string | null): Scope[] {

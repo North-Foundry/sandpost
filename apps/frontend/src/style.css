@@ -41,6 +41,8 @@
 @import "@north-foundry/ui/radio-group.css";
 @import "@north-foundry/ui/choice-card.css";
 @import "@north-foundry/ui/collapsible.css";
+@import "@north-foundry/ui/combobox.css";
+@import "@north-foundry/ui/tree-view.css";
 
 @theme inline {
   --color-background: var(--background);

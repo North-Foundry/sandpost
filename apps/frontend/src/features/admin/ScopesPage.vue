@@ -42,7 +42,7 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6 lg:h-full">
     <div class="flex flex-col gap-1">
       <h1 class="text-lg font-semibold tracking-tight">{{ t('admin.scopes.title') }}</h1>
       <p class="text-sm text-muted-foreground">{{ t('admin.scopes.description') }}</p>

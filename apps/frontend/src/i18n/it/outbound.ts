@@ -162,6 +162,7 @@ export default {
   'outbound.routing.refusedRecipients': 'Non consentiti da {name}: {addresses}',
   'outbound.routing.deleteTitle': 'Eliminare questa azione di instradamento?',
   'outbound.routing.deleteDescription': 'La nuova posta di questo ambito non sarà più consegnata da questa azione. Le consegne esistenti vengono mantenute.',
+  'outbound.routing.menu': 'Altre azioni',
   'outbound.deliveries.title': 'Consegne recenti',
   'outbound.deliveries.description': 'Consegne in background della posta instradata, dalla più recente.',
   'outbound.deliveries.filter': 'Filtra per stato',

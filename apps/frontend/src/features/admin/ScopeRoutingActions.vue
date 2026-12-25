@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
-import { ForwardIcon, PencilIcon, PlusIcon, SendIcon, Trash2Icon, TriangleAlertIcon } from '@lucide/vue'
+import { EllipsisIcon, ForwardIcon, PencilIcon, PlusIcon, SendIcon, Trash2Icon, TriangleAlertIcon } from '@lucide/vue'
 import type { RoutingAction, RoutingActionType, SmtpOutbound } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
@@ -10,8 +10,12 @@ import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
 import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
-import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@north-foundry/ui/field'
-import { NativeSelect, NativeSelectOption } from '@north-foundry/ui/native-select'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@north-foundry/ui/dropdown-menu'
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
+import SelectField from '@/components/SelectField.vue'
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/ui/item'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { Switch } from '@north-foundry/ui/switch'
@@ -27,6 +31,12 @@ import {
  * scope is this one; child scopes do not inherit them.
  */
 const props = defineProps<{ scopeId: string; disabled?: boolean }>()
+const emit = defineEmits<{
+  /**
+   * Report how many routing actions the scope has whenever the list changes.
+   */
+  (event: 'count', count: number): void
+}>()
 const client = useSandpostClient()
 const { t } = useI18n()
 
@@ -51,6 +61,11 @@ let generation = 0
 
 const outboundsById = computed(() => new Map(outbounds.value.map((outbound) => [outbound.id, outbound])))
 const editorOutbound = computed(() => editor.value ? outboundsById.value.get(editor.value.smtpOutboundId) ?? null : null)
+const actionTypeOptions = computed(() => (['relay', 'forward'] as const).map((value) => ({ value, label: t(`outbound.action.${value}`) })))
+const outboundOptions = computed(() => outbounds.value.map((outbound) => ({
+  value: outbound.id,
+  label: outbound.enabled ? outbound.name : t('outbound.routing.disabledOption', { name: outbound.name }),
+})))
 const editorRecipients = computed(() => editor.value ? parseRecipientList(editor.value.recipients) : [])
 const recipientIssues = computed(() => forwardRecipientIssues(editorRecipients.value, editorOutbound.value?.allowedRecipients ?? []))
 const editorValid = computed(() => Boolean(editor.value && editorOutbound.value)
@@ -191,11 +206,15 @@ watch(() => props.scopeId, () => {
   rowError.value = ''
   void load()
 }, { immediate: true })
+
+/**
+ * Keep the parent's routing counter in step with the loaded list.
+ */
+watch(() => [loading.value, actions.value.length] as const, ([busy, count]) => { if (!busy) emit('count', count) }, { immediate: true })
 </script>
 
 <template>
-  <FieldSet>
-    <FieldLegend variant="label">{{ t('outbound.routing.title') }}</FieldLegend>
+  <div class="flex flex-col gap-4">
     <FieldDescription>{{ t('outbound.routing.description') }}</FieldDescription>
 
     <Alert v-if="error" variant="destructive" role="alert">
@@ -209,31 +228,55 @@ watch(() => props.scopeId, () => {
         <RouterLink :to="{ name: 'admin-smtp-outbound' }" class="font-medium text-foreground underline underline-offset-4">{{ t('outbound.routing.openOutbounds') }}</RouterLink>
       </p>
       <p v-else-if="!actions.length" class="text-sm text-muted-foreground">{{ t('outbound.routing.none') }}</p>
-      <ul v-if="actions.length" class="flex flex-col overflow-hidden rounded-lg border">
-        <li v-for="action in actions" :key="action.id" class="flex min-w-0 items-center gap-3 border-b px-3 py-2 last:border-b-0">
-          <component :is="action.actionType === 'forward' ? ForwardIcon : SendIcon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span class="flex min-w-0 items-center gap-2">
-              <Badge variant="secondary">{{ t(`outbound.action.${action.actionType}`) }}</Badge>
-              <span class="truncate text-sm">{{ t('outbound.delivery.via', { name: outboundName(action) }) }}</span>
+      <ItemGroup v-if="actions.length" :aria-label="t('outbound.routing.title')">
+        <Item v-for="action in actions" :key="action.id" variant="outline" size="sm" class="relative">
+          <ItemMedia>
+            <component :is="action.actionType === 'forward' ? ForwardIcon : SendIcon" class="text-muted-foreground" aria-hidden="true" />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle class="flex flex-wrap items-center gap-2">
+              <!-- The button covers the whole row; the switch and the menu stay above it. -->
+              <button
+                type="button"
+                class="text-left outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+                :disabled="props.disabled"
+                :title="t('outbound.routing.edit')"
+                @click="edit(action)"
+              >
+                {{ t(`outbound.action.${action.actionType}`) }} {{ t('outbound.delivery.via', { name: outboundName(action) }) }}
+              </button>
               <Badge v-if="outboundsById.get(action.smtpOutboundId)?.enabled === false" variant="outline">{{ t('outbound.routing.outboundDisabled') }}</Badge>
-            </span>
-            <span v-if="action.actionType === 'forward'" class="truncate font-mono text-xs text-muted-foreground" :title="action.forwardRecipients.join('\n')">{{ action.forwardRecipients.join(', ') }}</span>
-            <span v-else class="text-xs text-muted-foreground">{{ t('outbound.routing.relayHint') }}</span>
-            <span v-if="allowlistCoverage(outboundsById.get(action.smtpOutboundId)?.allowedRecipients ?? []) === 'nobody'" class="inline-flex items-center gap-1 text-xs text-warning">
-              <TriangleAlertIcon class="size-3.5" aria-hidden="true" />{{ t('outbound.routing.outboundDeliversNobody') }}
-            </span>
-          </span>
-          <Switch
-            :model-value="action.enabled"
-            :disabled="props.disabled || toggling === action.id"
-            :aria-label="t('outbound.routing.toggle')"
-            @update:model-value="toggle(action, $event)"
-          />
-          <Button variant="ghost" size="icon-sm" type="button" :disabled="props.disabled" :aria-label="t('outbound.routing.edit')" @click="edit(action)"><PencilIcon /></Button>
-          <Button variant="ghost" size="icon-sm" type="button" :disabled="props.disabled" :aria-label="t('outbound.routing.delete')" @click="deleteError = ''; deleteTarget = action"><Trash2Icon /></Button>
-        </li>
-      </ul>
+            </ItemTitle>
+            <ItemDescription v-if="action.actionType === 'forward'" class="font-mono">{{ action.forwardRecipients.join(', ') }}</ItemDescription>
+            <ItemDescription v-else>{{ t('outbound.routing.relayHint') }}</ItemDescription>
+            <p v-if="allowlistCoverage(outboundsById.get(action.smtpOutboundId)?.allowedRecipients ?? []) === 'nobody'" class="flex items-center gap-1 text-xs text-warning">
+              <TriangleAlertIcon class="size-3.5 shrink-0" aria-hidden="true" />{{ t('outbound.routing.outboundDeliversNobody') }}
+            </p>
+          </ItemContent>
+          <ItemActions class="relative">
+            <Switch
+              :model-value="action.enabled"
+              :disabled="props.disabled || toggling === action.id"
+              :aria-label="t('outbound.routing.toggle')"
+              @update:model-value="toggle(action, $event)"
+            />
+            <DropdownMenu>
+              <DropdownMenuTrigger as-child>
+                <Button variant="ghost" size="icon-sm" type="button" :disabled="props.disabled" :aria-label="t('outbound.routing.menu')"><EllipsisIcon /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" class="w-48">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem @select="edit(action)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem variant="destructive" @select="deleteError = ''; deleteTarget = action"><Trash2Icon />{{ t('common.deleteMenu') }}</DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </ItemActions>
+        </Item>
+      </ItemGroup>
       <Alert v-if="rowError" variant="destructive" role="alert"><AlertDescription>{{ rowError }}</AlertDescription></Alert>
       <div v-if="outbounds.length" class="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" type="button" :disabled="props.disabled" @click="startNew('relay')"><PlusIcon />{{ t('outbound.routing.addRelay') }}</Button>
@@ -253,18 +296,11 @@ watch(() => props.scopeId, () => {
           <FieldGroup>
             <Field :data-disabled="saving">
               <FieldLabel for="routing-action-type">{{ t('outbound.routing.type') }}</FieldLabel>
-              <NativeSelect id="routing-action-type" v-model="editor.actionType" :disabled="saving">
-                <NativeSelectOption value="relay">{{ t('outbound.action.relay') }}</NativeSelectOption>
-                <NativeSelectOption value="forward">{{ t('outbound.action.forward') }}</NativeSelectOption>
-              </NativeSelect>
+              <SelectField id="routing-action-type" v-model="editor.actionType" :options="actionTypeOptions" class="w-full" :disabled="saving" />
             </Field>
             <Field :data-disabled="saving">
               <FieldLabel for="routing-action-outbound">{{ t('outbound.routing.outbound') }}</FieldLabel>
-              <NativeSelect id="routing-action-outbound" v-model="editor.smtpOutboundId" :disabled="saving">
-                <NativeSelectOption v-for="outbound in outbounds" :key="outbound.id" :value="outbound.id">
-                  {{ outbound.enabled ? outbound.name : t('outbound.routing.disabledOption', { name: outbound.name }) }}
-                </NativeSelectOption>
-              </NativeSelect>
+              <SelectField id="routing-action-outbound" v-model="editor.smtpOutboundId" :options="outboundOptions" class="w-full" :disabled="saving" />
               <FieldDescription v-if="editorOutbound && allowlistCoverage(editorOutbound.allowedRecipients) === 'nobody'" class="text-warning">{{ t('outbound.routing.outboundDeliversNobody') }}</FieldDescription>
             </Field>
             <Field v-if="editor.actionType === 'forward'" :data-invalid="Boolean(recipientProblem)" :data-disabled="saving">
@@ -314,5 +350,5 @@ watch(() => props.scopeId, () => {
         </Button>
       </DialogFooter>
     </BusyDialog>
-  </FieldSet>
+  </div>
 </template>

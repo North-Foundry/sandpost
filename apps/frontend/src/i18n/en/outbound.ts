@@ -162,6 +162,7 @@ export default {
   'outbound.routing.refusedRecipients': 'Not allowed by {name}: {addresses}',
   'outbound.routing.deleteTitle': 'Delete this routing action?',
   'outbound.routing.deleteDescription': 'New mail of this scope is no longer delivered by it. Existing deliveries are kept.',
+  'outbound.routing.menu': 'More actions',
   'outbound.deliveries.title': 'Recent deliveries',
   'outbound.deliveries.description': 'Background deliveries of routed mail, newest first.',
   'outbound.deliveries.filter': 'Filter by status',

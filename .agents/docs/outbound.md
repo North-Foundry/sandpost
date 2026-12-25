@@ -205,7 +205,7 @@ with the same bodies.
 The Vue interface adds **Administration → SMTP Outbound** (an Outbounds tab with enable switches,
 a create/edit dialog with Connection, Authentication, Sender and recipients and Advanced tabs,
 connection tests and confirmed deletion, and a Deliveries tab with history and retry), a **Routing**
-section in the scope editor (add relay/forward, choose an existing outbound, edit, enable, delete), and, for Owners
+tab in the scope editor (add relay/forward, choose an existing outbound, edit, enable, delete), and, for Owners
 only, a **Delivery** tab in the message viewer that appears only when the message has deliveries.
 
 ## Storage

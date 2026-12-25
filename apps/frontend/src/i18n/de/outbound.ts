@@ -162,6 +162,7 @@ export default {
   'outbound.routing.refusedRecipients': 'Von {name} nicht erlaubt: {addresses}',
   'outbound.routing.deleteTitle': 'Diese Routing-Aktion löschen?',
   'outbound.routing.deleteDescription': 'Neue Mails dieses Bereichs werden nicht mehr über sie zugestellt. Bestehende Zustellungen bleiben erhalten.',
+  'outbound.routing.menu': 'Weitere Aktionen',
   'outbound.deliveries.title': 'Letzte Zustellungen',
   'outbound.deliveries.description': 'Hintergrundzustellungen gerouteter Mails, neueste zuerst.',
   'outbound.deliveries.filter': 'Nach Status filtern',

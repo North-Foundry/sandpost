@@ -76,7 +76,7 @@ onBeforeUnmount(() => { request += 1; if (timer) clearTimeout(timer) })
         </template>
       </span>
       <Spinner v-if="loading" size="xs" aria-hidden="true" />
-      <Button variant="ghost" size="icon-xs" class="ml-auto" :aria-label="t('admin.preview.refresh')" :disabled="props.valid !== true || loading" @click="schedule(0)"><RefreshCwIcon /></Button>
+      <Button variant="ghost" size="icon-xs" type="button" class="ml-auto" :aria-label="t('admin.preview.refresh')" :disabled="props.valid !== true || loading" @click="schedule(0)"><RefreshCwIcon /></Button>
     </div>
     <p class="text-xs text-muted-foreground">{{ t('admin.preview.description') }}</p>
     <FieldError v-if="error">{{ error }}</FieldError>
