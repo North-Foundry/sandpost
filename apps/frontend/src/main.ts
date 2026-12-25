@@ -14,6 +14,11 @@ import './style.css'
  */
 if (insetTitleBar) document.documentElement.dataset.titleBar = 'inset'
 
+/*
+ * Lets `style.css` apply rules to the desktop app alone.
+ */
+if (window.sandpost) document.documentElement.dataset.runtime = window.sandpost.runtime
+
 const client = createSandpostClient()
 syncLocale()
 connectMenu(window.sandpost?.menu)

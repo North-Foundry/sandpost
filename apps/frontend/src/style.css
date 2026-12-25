@@ -83,3 +83,10 @@
 :root[data-title-bar="inset"] :is(a, button, input, textarea, select, [role="button"], [role="combobox"], [contenteditable], [data-slot$="-overlay"], [data-slot$="-content"]) {
   -webkit-app-region: no-drag;
 }
+
+/*
+ * Folders and pages of the desktop app are links, but dragging one out only carries an internal address.
+ */
+:root[data-runtime="electron"] a:not([draggable="true"]) {
+  -webkit-user-drag: none;
+}

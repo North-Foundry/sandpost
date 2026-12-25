@@ -135,6 +135,8 @@ right-click menu.
   to its source and then fades out; with reduced motion it disappears at once.
 - Messages can be dropped on Inbox, Trash and manual folders, except the one already open. Address
   inboxes, smart folders and Personas only filter mail, so they refuse them.
+- In the desktop app links cannot be dragged, unless they set `draggable="true"`: they only carry an
+  internal address.
 
 ## Creating
 
