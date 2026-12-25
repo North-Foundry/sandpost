@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node", "vite-plugin-electron/electron-env"],
+    "noEmit": true
+  },
+  "include": ["*.ts", "scripts/**/*.mts", "src/**/*.ts", "test/**/*.ts", "vite-plugins/**/*.ts"]
+}

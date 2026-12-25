@@ -231,7 +231,7 @@ mailbox definition. Committed mail/visibility/account changes wake IDLE without
 polling. TLS/mailbox/service contracts: [imap.md](imap.md).
 
 Vue shares navigation/search/admin behavior. Browser uses HTTP; Electron uses
-preload/validated IPC/contextBridge/addon. Preserve sandboxing, renderer isolation,
+preload/trusted IPC/contextBridge/addon. Preserve sandboxing, renderer isolation,
 trusted origins/restricted navigation and captured-HTML isolation. Search shortcuts
 become canonical DSL before requests.
 

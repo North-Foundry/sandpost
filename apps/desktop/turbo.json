@@ -1,0 +1,21 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "cache": false,
+      "passThroughEnv": ["SANDPOST_*", "CARGO_*", "RUST*", "APPLE_*", "CSC_*", "WIN_CSC_*"]
+    },
+    "check": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/frontend/src/**",
+        "$TURBO_ROOT$/apps/frontend/*.ts",
+        "$TURBO_ROOT$/packages/vite-plugin-hot-file/*.ts"
+      ]
+    },
+    "test": {},
+    "dev": {
+      "passThroughEnv": ["SANDPOST_*", "CARGO_*", "RUST*"]
+    }
+  }
+}

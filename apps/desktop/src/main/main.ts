@@ -1,0 +1,297 @@
+import { createRequire } from 'node:module'
+import path from 'node:path'
+import { readFile } from 'node:fs/promises'
+import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, nativeTheme, protocol, session } from 'electron'
+import { contentType, isPermissionGranted, resolveAsset, resolveDevelopmentUrl } from './security.js'
+import { registerDesktopIpc, type DesktopRuntime } from './ipc/index.js'
+import { runDesktopSmoke } from './smoke.js'
+import { EmailPreview, registerEmailPreviewIpc } from './email-preview.js'
+import { runEmailPreviewSmoke } from './preview-smoke.js'
+import type { WireDesktopEvent } from '../../../frontend/src/api/desktop.js'
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'sandpost', privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  { scheme: 'sandpost-email', privileges: { standard: true, secure: true } },
+])
+app.setName('SandPost')
+const smoke = process.env.SANDPOST_DESKTOP_ELECTRON_SMOKE === '1'
+if (smoke && process.env.SANDPOST_DESKTOP_SMOKE_DATA_DIR) {
+  app.setPath('userData', path.resolve(process.env.SANDPOST_DESKTOP_SMOKE_DATA_DIR))
+}
+const developmentUrl = resolveDevelopmentUrl(app.isPackaged, process.env.SANDPOST_DESKTOP_DEV_URL)
+const desktopRoot = path.resolve(import.meta.dirname, '..')
+const resourceRoot = app.isPackaged ? process.resourcesPath : desktopRoot
+const frontendRoot = app.isPackaged ? path.join(resourceRoot, 'frontend') : path.resolve(desktopRoot, '../frontend/dist')
+const loadNative = createRequire(import.meta.url)
+const subscribers = new Map<Electron.WebContents, number>()
+const contentPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+let runtime: NativeRuntime | undefined
+let startingRuntime: Promise<NativeRuntime> | undefined
+let window: BrowserWindow | undefined
+let emailPreview: EmailPreview | undefined
+let opening: Promise<void> | undefined
+let eventLoop: Promise<void> | undefined
+let quitting = false
+let exitCode = 0
+
+/**
+ * The whole Rust runtime: what IPC exposes, plus sessions, events and shutdown, which stay in this process.
+ */
+interface NativeRuntime extends DesktopRuntime {
+  rememberedSessionToken(): Promise<string | null>
+  restoreSession(token: string): Promise<unknown>
+  nextEvent(): Promise<WireDesktopEvent | null>
+  cancelEvents(): void
+  shutdown(): Promise<void>
+  wait(): Promise<void>
+  readonly smtpAddress: string | null
+  readonly httpAddress: string
+}
+
+/**
+ * macOS draws the traffic lights over the renderer header; other platforms keep the native frame.
+ */
+const titleBar = process.platform === 'darwin' ? 'inset' : 'native'
+const rememberedSessionCookieName = 'sandpost-session'
+
+/**
+ * Persist a native session token in Electron's persistent, HTTP-only cookie jar.
+ */
+async function writeRememberedSession(running: NativeRuntime, token: string | null): Promise<void> {
+  const url = `http://${running.httpAddress}`
+  if (token === null) {
+    await session.defaultSession.cookies.remove(url, rememberedSessionCookieName)
+  } else {
+    await session.defaultSession.cookies.set({
+      url, name: rememberedSessionCookieName, value: token, httpOnly: true,
+      sameSite: 'strict', expirationDate: Date.now() / 1000 + 400 * 24 * 60 * 60,
+    })
+  }
+  await session.defaultSession.cookies.flushStore()
+}
+
+/**
+ * Persist only the native login and logout operations, retaining their original receiver.
+ */
+function persistentRuntime(running: NativeRuntime): NativeRuntime {
+  const login = running.login.bind(running)
+  const logout = running.logout.bind(running)
+  running.login = async (input) => {
+    const credentials = input as { rememberMe?: boolean }
+    const user = await login({ ...credentials, rememberMe: credentials.rememberMe ?? true })
+    await writeRememberedSession(running, await running.rememberedSessionToken())
+    return user
+  }
+  running.logout = async () => {
+    try { await logout() } finally { await writeRememberedSession(running, null) }
+  }
+  return running
+}
+
+/**
+ * Window chrome options matching `titleBar`; the light position centers them in the 48 px shell header.
+ */
+function windowChrome(): Electron.BrowserWindowConstructorOptions {
+  if (titleBar !== 'inset') return {}
+  return { titleBarStyle: 'hidden', trafficLightPosition: { x: 18, y: 17 } }
+}
+
+/**
+ * Give the unpackaged app its own Dock icon: it runs inside Electron's bundle, which has another one.
+ */
+function showDevelopmentDockIcon(): void {
+  if (app.isPackaged || smoke || !app.dock) return
+  const icon = nativeImage.createFromPath(path.resolve(desktopRoot, '../../assets/brand/sandpost-dock-512.png'))
+  if (!icon.isEmpty()) app.dock.setIcon(icon)
+}
+
+/**
+ * Only the owned window's main frame may invoke the application bridge.
+ */
+function trustedFrame(sender: Electron.WebContents, frame: Electron.WebFrameMain | null): boolean {
+  if (!window || window.isDestroyed() || sender.isDestroyed() || sender !== window.webContents || !frame || frame !== sender.mainFrame) return false
+  return trustedLocation(frame.url)
+}
+
+/**
+ * Match the local app origin or the explicitly validated Vite origin.
+ */
+function trustedLocation(location: string): boolean {
+  try {
+    const url = new URL(location)
+    return developmentUrl ? url.origin === new URL(developmentUrl).origin : url.protocol === 'sandpost:' && url.host === 'app'
+  } catch { return false }
+}
+
+/**
+ * Serve only contained frontend assets, with a SPA fallback and restrictive policy.
+ */
+async function serveFrontend(request: Request): Promise<Response> {
+  const url = new URL(request.url)
+  if (url.host !== 'app' || !['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 404 })
+  const asset = resolveAsset(frontendRoot, url.pathname)
+  if (!asset) return new Response(null, { status: 404 })
+  try {
+    const body = await readFile(asset)
+    return new Response(request.method === 'HEAD' ? null : new Uint8Array(body), {
+      headers: { 'Content-Type': contentType(asset), 'Content-Security-Policy': contentPolicy },
+    })
+  } catch { return new Response(null, { status: 404 }) }
+}
+
+/**
+ * Surface operational failures, preserving a failing exit status for scripts and CI.
+ */
+function fail(error: unknown): void {
+  exitCode = 1
+  console.error('SandPost desktop failed:', error)
+  if (!smoke) dialog.showErrorBox('SandPost failed', error instanceof Error ? error.message : String(error))
+  app.quit()
+}
+
+/**
+ * Serialize window creation and retain a single Rust runtime across macOS activation.
+ */
+async function openWindow(): Promise<void> {
+  if (quitting || !runtime) return
+  if (opening) return opening
+  if (window) { window.show(); window.focus(); return }
+  opening = (async () => {
+    if (smoke) console.log('[desktop-smoke] creating hidden Electron window')
+    const created = new BrowserWindow({
+      show: !smoke, width: 1380, height: 880, minWidth: 760, minHeight: 560,
+      ...windowChrome(),
+      // Shown until the page paints: the blue the opening animation starts from.
+      backgroundColor: '#0e1b37',
+      webPreferences: {
+        preload: path.join(import.meta.dirname, 'preload.cjs'), contextIsolation: true,
+        sandbox: true, nodeIntegration: false, webSecurity: true,
+        additionalArguments: [`--sandpost-title-bar=${titleBar}`],
+      },
+    })
+    const webContents = created.webContents
+    window = created
+    emailPreview = new EmailPreview(created)
+    created.on('closed', () => {
+      if (window === created) { window = undefined; emailPreview = undefined }
+    })
+    webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+    webContents.on('will-navigate', (event, target) => { if (!trustedLocation(target)) event.preventDefault() })
+    webContents.on('will-redirect', (event, target) => { if (!trustedLocation(target)) event.preventDefault() })
+    webContents.on('will-attach-webview', (event) => event.preventDefault())
+    webContents.on('did-start-navigation', (_event, _url, inPlace, isMainFrame) => {
+      if (isMainFrame && !inPlace) subscribers.delete(webContents)
+    })
+    webContents.on('destroyed', () => subscribers.delete(webContents))
+    if (smoke) console.log('[desktop-smoke] loading renderer URL')
+    await created.loadURL(developmentUrl ?? 'sandpost://app/')
+    created.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#0a0d11' : '#eef1f5')
+    if (smoke) {
+      console.log('[desktop-smoke] renderer URL loaded; starting smoke sequence')
+      if (process.env.SANDPOST_DESKTOP_PREVIEW_SMOKE === '1') await runEmailPreviewSmoke(created, runtime!, developmentUrl)
+      else await runDesktopSmoke(created, runtime!, developmentUrl)
+      console.log('[desktop-smoke] smoke sequence returned; requesting app shutdown')
+      app.quit()
+    }
+  })()
+  try { await opening } finally { opening = undefined }
+}
+
+/**
+ * Await committed application notifications, with no polling or renderer HTTP requests.
+ */
+async function forwardEvents(running: NativeRuntime): Promise<void> {
+  while (!quitting) {
+    const event = await running.nextEvent()
+    if (!event) return
+    for (const subscriber of subscribers.keys()) {
+      if (subscriber.isDestroyed()) { subscribers.delete(subscriber); continue }
+      try {
+        if (!await running.session()) throw new Error('Authentication required')
+        if (subscribers.has(subscriber) && !subscriber.isDestroyed()) subscriber.send('sandpost:event', event)
+      } catch {
+        subscribers.delete(subscriber)
+        if (!subscriber.isDestroyed()) subscriber.send('sandpost:event', { type: 'disconnected' })
+      }
+    }
+  }
+}
+
+/**
+ * Cancel event delivery and await the shared bounded Rust shutdown before exiting.
+ */
+async function shutdown(): Promise<void> {
+  const running = runtime ?? await startingRuntime
+  if (!running) return
+  running.cancelEvents()
+  try { await running.shutdown() } finally {
+    await eventLoop?.catch(() => {})
+    runtime = undefined
+  }
+}
+
+if (!app.requestSingleInstanceLock()) app.quit()
+else {
+  app.on('second-instance', () => { void openWindow().catch(fail) })
+  app.on('activate', () => { void openWindow().catch(fail) })
+  app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
+  app.on('before-quit', (event) => {
+    if (quitting) return
+    event.preventDefault()
+    quitting = true
+    void shutdown().catch((error: unknown) => { exitCode = 1; console.error('SandPost shutdown failed:', error) })
+      .finally(() => app.exit(exitCode))
+  })
+  process.once('SIGINT', () => app.quit())
+  process.once('SIGTERM', () => app.quit())
+  void app.whenReady().then(async () => {
+    if (quitting) return
+    showDevelopmentDockIcon()
+    if (smoke) console.log('[desktop-smoke] app ready; preparing runtime')
+    if (!developmentUrl && !resolveAsset(frontendRoot, '/index.html')) throw new Error('Build the shared frontend before starting desktop')
+    protocol.handle('sandpost', serveFrontend)
+    session.defaultSession.setPermissionRequestHandler((_contents, permission, callback, details) => {
+      callback(isPermissionGranted(permission, details.requestingUrl, developmentUrl))
+    })
+    session.defaultSession.setPermissionCheckHandler((_contents, permission, requestingOrigin) => {
+      return isPermissionGranted(permission, requestingOrigin, developmentUrl)
+    })
+    session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
+      const url = new URL(details.url)
+      const allowed = ['sandpost:', 'data:', 'blob:', 'about:'].includes(url.protocol)
+        || Boolean(developmentUrl && (url.origin === new URL(developmentUrl).origin || url.origin === new URL(developmentUrl).origin.replace('http:', 'ws:')))
+      callback({ cancel: !allowed })
+    })
+    if (developmentUrl) {
+      session.defaultSession.webRequest.onHeadersReceived({ urls: [`${new URL(developmentUrl).origin}/*`] }, (details, callback) => {
+        callback({ responseHeaders: { ...details.responseHeaders,
+          'Content-Security-Policy': [contentPolicy.replace("connect-src 'self'", `connect-src 'self' ${new URL(developmentUrl).origin.replace('http:', 'ws:')}`)],
+        } })
+      })
+    }
+    const addon = loadNative(path.join(resourceRoot, 'native', `${process.platform}-${process.arch}`, 'sandpost.node')) as {
+      NativeRuntime: { start(): Promise<NativeRuntime> }
+    }
+    startingRuntime = addon.NativeRuntime.start()
+    const running = await startingRuntime
+    runtime = persistentRuntime(running)
+    if (!smoke) {
+      const rememberedCookie = await session.defaultSession.cookies.get({
+        url: `http://${running.httpAddress}`, name: rememberedSessionCookieName,
+      })
+      if (rememberedCookie[0]) {
+        const restored = await running.restoreSession(rememberedCookie[0].value)
+        await writeRememberedSession(running, restored === null ? null : rememberedCookie[0].value)
+      }
+    }
+    if (smoke) console.log('[desktop-smoke] native runtime ready; registering IPC and opening window')
+    if (quitting) { await shutdown(); return }
+    registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text))
+    registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)
+    eventLoop = forwardEvents(running)
+    void Promise.race([eventLoop, running.wait()]).then(() => {
+      if (!quitting) fail(new Error('SandPost listener stopped unexpectedly'))
+    }, (error: unknown) => { if (!quitting) fail(error) })
+    await openWindow()
+  }).catch(fail)
+}

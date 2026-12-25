@@ -1,0 +1,31 @@
+{
+  "name": "@sandpost/desktop",
+  "private": true,
+  "version": "0.3.0-alpha.1",
+  "description": "SandPost development email catcher desktop host",
+  "author": "North Foundry",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && electron-builder",
+    "build:dir": "vite build && electron-builder --dir",
+    "native:build": "tsx scripts/build-native.mts",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "smoke": "tsx scripts/smoke.mts",
+    "smoke:preview": "tsx scripts/smoke.mts --preview"
+  },
+  "devDependencies": {
+    "@sandpost/frontend": "workspace:*",
+    "@types/node": "^24.19.5",
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-electron": "^1.2.0",
+    "vitest": "^5.1.2"
+  }
+}

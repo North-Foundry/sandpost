@@ -758,6 +758,66 @@ async fn native_imap_operations_reject_invalid_identifiers_and_inputs() {
     );
 }
 
+/// Reject malformed input in every other area: the desktop main process forwards it unchecked.
+#[tokio::test]
+async fn native_operations_reject_malformed_inputs_without_transport_validation() {
+    let (runtime, _application, _storage, _completion_sender, _directory) =
+        authenticated_test_host().await;
+    login_owner(&runtime).await;
+    let identifier = "00000000-0000-4000-8000-000000000001".to_owned();
+    let too_long = "x".repeat(16 * 1024 + 1);
+
+    let mut outcomes = vec![
+        ("search length", runtime.messages_search("x".repeat(257), None, None).await),
+        ("list query length", runtime.messages_list(None, None, None, None, Some(too_long.clone())).await),
+        ("inbox address", runtime.inbox_create("QA".into(), "a@exa\r\nmple.test".into()).await),
+        ("batch size", runtime.messages_trash(json!({ "identifiers": vec![identifier.clone(); 257] })).await),
+        ("seen type", runtime.messages_set_seen(json!({ "identifiers": [identifier], "seen": "true" })).await),
+        ("move folder", runtime.messages_move(json!({ "identifiers": [identifier], "folderIdentifier": "bad" })).await),
+        ("scope position", runtime.scope_save(json!({ "id": identifier, "name": "EU", "filter": "", "position": 1.5, "policy_version": 0 })).await),
+        ("scope filter", runtime.scope_save(json!({ "id": identifier, "name": "EU", "filter": too_long, "position": 0, "policy_version": 0 })).await),
+        ("preview size", runtime.scope_preview(json!({ "filter": "", "limit": 101 })).await),
+        ("view icon", runtime.view_save(json!({ "identifier": identifier, "name": "Receipts", "filter": "", "icon": "BadIcon" })).await),
+        ("folder icon", runtime.folder_create(json!({ "name": "Review", "icon": "a--b" })).await),
+        ("user role", runtime.user_create(json!({ "name": "Reader", "email": "reader@example.test", "password": "long enough password", "role": "root" })).await),
+        ("SMTP mechanism", runtime.smtp_access_create(json!({ "name": "CI", "allowed_mechanisms": ["cram-md5"] })).await),
+        ("SMTP username", runtime.smtp_access_create(json!({ "name": "CI", "username": "has space" })).await),
+        ("persona field", runtime.persona_create(json!({ "name": "Alice", "address": "alice@example.test", "script": "open;", "owner_id": "x" })).await),
+        ("persona script", runtime.persona_create(json!({ "name": "Alice", "address": "alice@example.test", "script": too_long })).await),
+        ("routing action", runtime.routing_create(identifier.clone(), json!({ "smtp_outbound_id": identifier, "action_type": "bounce" })).await),
+        ("delivery status", runtime.deliveries_list(json!({ "status": "lost" })).await),
+    ];
+    let outbound = json!({
+        "name": "Relay", "host": "smtp.example.com", "port": 587, "security": "starttls", "auth_type": "none",
+    });
+    for (field, value) in [
+        ("port", json!(0)),
+        ("security", json!("ssl")),
+        ("allowed_recipients", json!("everyone")),
+        ("connect_timeout", json!(301)),
+    ] {
+        let mut input = outbound.clone();
+        input[field] = value;
+        outcomes.push((field, runtime.outbound_create(input).await));
+    }
+    let flags = json!({ "flagged": true });
+    for (field, value) in [
+        ("deleted", json!(true)),
+        ("seen", json!(0)),
+        ("keywords", json!(["has space"])),
+    ] {
+        let mut flags = flags.clone();
+        flags[field] = value;
+        let input = json!({ "identifiers": [identifier], "operation": "add", "flags": flags });
+        outcomes.push((field, runtime.messages_set_flags(input).await));
+    }
+
+    for (input, outcome) in outcomes {
+        let error = outcome.expect_err(input);
+        assert_eq!(error.status, napi::Status::InvalidArg, "{input}: {error}");
+    }
+}
+
 /// Keep IMAP accounts private to their owner and reject Viewer configuration mutations.
 #[tokio::test]
 async fn native_imap_accounts_are_private_to_their_owner() {

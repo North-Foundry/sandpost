@@ -1,0 +1,249 @@
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import type { SandpostDesktopBridge, WireDesktopEvent } from '../../../frontend/src/api/desktop.js'
+
+type DesktopListener = (event: WireDesktopEvent) => void
+
+/**
+ * Main passes the window chrome mode so the renderer can reserve space for native window controls.
+ */
+const titleBar = process.argv.includes('--sandpost-title-bar=inset') ? 'inset' : 'native'
+
+/**
+ * Freeze an object and every object inside it.
+ */
+function deepFreeze<Value extends object>(value: Value): Value {
+  for (const nested of Object.values(value)) {
+    if (nested && typeof nested === 'object') deepFreeze(nested)
+  }
+  return Object.freeze(value)
+}
+
+/**
+ * The narrow API the renderer sees; every call goes through a validated IPC channel.
+ */
+const desktop: SandpostDesktopBridge = deepFreeze({
+  runtime: 'electron',
+  titleBar,
+  preview: {
+    show: (input) => ipcRenderer.invoke('sandpost:preview:show', input),
+    layout: (input) => ipcRenderer.invoke('sandpost:preview:layout', input),
+    inspect: (input) => ipcRenderer.invoke('sandpost:preview:inspect', input),
+    release: (id) => ipcRenderer.invoke('sandpost:preview:release', id),
+    subscribe: (listener) => {
+      const receive = (_event: IpcRendererEvent, state: Parameters<typeof listener>[0]) => listener(state)
+      ipcRenderer.on('sandpost:preview:state', receive)
+      return () => ipcRenderer.removeListener('sandpost:preview:state', receive)
+    },
+    subscribeLinks: (listener) => {
+      const receive = (_event: IpcRendererEvent, link: Parameters<typeof listener>[0]) => listener(link)
+      ipcRenderer.on('sandpost:preview:link', receive)
+      return () => ipcRenderer.removeListener('sandpost:preview:link', receive)
+    },
+    linkPopover: (input) => ipcRenderer.invoke('sandpost:preview:popover', input),
+  },
+  instanceStatus: () => ipcRenderer.invoke('sandpost:instance-status'),
+  setup: (input) => ipcRenderer.invoke('sandpost:setup', input),
+  login: (input) => ipcRenderer.invoke('sandpost:login', input),
+  session: () => ipcRenderer.invoke('sandpost:session'),
+  logout: () => ipcRenderer.invoke('sandpost:logout'),
+  inboxes: {
+    list: () => ipcRenderer.invoke('sandpost:inboxes:list'),
+    create: (name, address) => ipcRenderer.invoke('sandpost:inboxes:create', name, address),
+  },
+  views: {
+    list: () => ipcRenderer.invoke('sandpost:views:list'),
+    save: (input) => ipcRenderer.invoke('sandpost:views:save', input),
+    delete: (id) => ipcRenderer.invoke('sandpost:views:delete', id),
+  },
+  folders: {
+    list: () => ipcRenderer.invoke('sandpost:folders:list'),
+    create: (input) => ipcRenderer.invoke('sandpost:folders:create', input),
+    update: (id, input) => ipcRenderer.invoke('sandpost:folders:update', id, input),
+    delete: (id) => ipcRenderer.invoke('sandpost:folders:delete', id),
+    listMessages: (id, options) => ipcRenderer.invoke('sandpost:folders:messages', id, options),
+  },
+  messages: {
+    list: (options) => ipcRenderer.invoke('sandpost:messages:list', options),
+    search: (query, before, limit) => ipcRenderer.invoke('sandpost:messages:search', query, before, limit),
+    setSeen: (input) => ipcRenderer.invoke('sandpost:messages:seen', input),
+    copy: (input) => ipcRenderer.invoke('sandpost:messages:copy', input),
+    setFlags: (input) => ipcRenderer.invoke('sandpost:messages:flags', input),
+    get: (id) => ipcRenderer.invoke('sandpost:messages:get', id),
+    getRaw: async (id) => new Uint8Array(await ipcRenderer.invoke('sandpost:messages:raw', id)),
+    htmlCheck: (id) => ipcRenderer.invoke('sandpost:messages:html-check', id),
+    linkCheck: (id) => ipcRenderer.invoke('sandpost:messages:link-check', id),
+    linkCheckStart: (id) => ipcRenderer.invoke('sandpost:messages:link-check:start', id),
+    checkLinks: (input) => ipcRenderer.invoke('sandpost:messages:check-links', input),
+    getAttachment: async (id, index) => new Uint8Array(await ipcRenderer.invoke('sandpost:messages:attachment', id, index)),
+    delete: (id) => ipcRenderer.invoke('sandpost:messages:delete', id),
+    move: (input) => ipcRenderer.invoke('sandpost:messages:move', input),
+    trash: (input) => ipcRenderer.invoke('sandpost:messages:trash', input),
+  },
+  trash: {
+    listMessages: (options) => ipcRenderer.invoke('sandpost:trash:messages', options),
+    empty: () => ipcRenderer.invoke('sandpost:trash:empty'),
+  },
+  imap: {
+    server: () => ipcRenderer.invoke('sandpost:imap:server'),
+    list: () => ipcRenderer.invoke('sandpost:imap:accounts:list'),
+    get: (id) => ipcRenderer.invoke('sandpost:imap:accounts:get', id),
+    create: (input) => ipcRenderer.invoke('sandpost:imap:accounts:create', input),
+    update: (id, input) => ipcRenderer.invoke('sandpost:imap:accounts:update', id, input),
+    delete: (id) => ipcRenderer.invoke('sandpost:imap:accounts:delete', id),
+    regenerate: (id) => ipcRenderer.invoke('sandpost:imap:accounts:regenerate', id),
+    restore: (id) => ipcRenderer.invoke('sandpost:imap:accounts:restore', id),
+    folders: {
+      create: (accountId, input) => ipcRenderer.invoke('sandpost:imap:folders:create', accountId, input),
+      update: (accountId, folderId, input) => ipcRenderer.invoke('sandpost:imap:folders:update', accountId, folderId, input),
+      delete: (accountId, folderId) => ipcRenderer.invoke('sandpost:imap:folders:delete', accountId, folderId),
+    },
+  },
+  personas: {
+    list: () => ipcRenderer.invoke('sandpost:personas:list'),
+    get: (id) => ipcRenderer.invoke('sandpost:personas:get', id),
+    create: (input) => ipcRenderer.invoke('sandpost:personas:create', input),
+    update: (id, input) => ipcRenderer.invoke('sandpost:personas:update', id, input),
+    setEnabled: (id, enabled) => ipcRenderer.invoke('sandpost:personas:enabled', id, enabled),
+    delete: (id) => ipcRenderer.invoke('sandpost:personas:delete', id),
+    validate: (script) => ipcRenderer.invoke('sandpost:personas:validate', script),
+    messages: (id, options) => ipcRenderer.invoke('sandpost:personas:messages', id, options),
+    executions: (id, options) => ipcRenderer.invoke('sandpost:personas:executions', id, options),
+    execution: (id, executionId) => ipcRenderer.invoke('sandpost:personas:execution', id, executionId),
+  },
+  admin: {
+    scopes: {
+      list: () => ipcRenderer.invoke('sandpost:admin:scopes:list'),
+      save: (input) => ipcRenderer.invoke('sandpost:admin:scopes:save', input),
+      delete: (id) => ipcRenderer.invoke('sandpost:admin:scopes:delete', id),
+      preview: (input) => ipcRenderer.invoke('sandpost:admin:scopes:preview', input),
+      assignments: (scopeId) => ipcRenderer.invoke('sandpost:admin:scopes:assignments', scopeId),
+      assign: (scopeId, userId) => ipcRenderer.invoke('sandpost:admin:scopes:assign', scopeId, userId),
+      unassign: (scopeId, userId) => ipcRenderer.invoke('sandpost:admin:scopes:unassign', scopeId, userId),
+    },
+    users: {
+      list: () => ipcRenderer.invoke('sandpost:admin:users:list'),
+      create: (input) => ipcRenderer.invoke('sandpost:admin:users:create', input),
+      update: (id, input) => ipcRenderer.invoke('sandpost:admin:users:update', id, input),
+      delete: (id) => ipcRenderer.invoke('sandpost:admin:users:delete', id),
+    },
+    smtp: {
+      server: () => ipcRenderer.invoke('sandpost:admin:smtp:server:get'),
+      list: () => ipcRenderer.invoke('sandpost:admin:smtp:accesses:list'),
+      create: (input) => ipcRenderer.invoke('sandpost:admin:smtp:accesses:create', input),
+      regenerate: (id) => ipcRenderer.invoke('sandpost:admin:smtp:accesses:regenerate', id),
+      update: (id, input) => ipcRenderer.invoke('sandpost:admin:smtp:accesses:update', id, input),
+      delete: (id) => ipcRenderer.invoke('sandpost:admin:smtp:accesses:delete', id),
+    },
+    outbound: {
+      policy: () => ipcRenderer.invoke('sandpost:admin:outbound:policy'),
+      list: () => ipcRenderer.invoke('sandpost:admin:outbound:list'),
+      get: (id) => ipcRenderer.invoke('sandpost:admin:outbound:get', id),
+      create: (input) => ipcRenderer.invoke('sandpost:admin:outbound:create', input),
+      update: (id, input) => ipcRenderer.invoke('sandpost:admin:outbound:update', id, input),
+      setEnabled: (id, enabled) => ipcRenderer.invoke('sandpost:admin:outbound:enabled', id, enabled),
+      delete: (id) => ipcRenderer.invoke('sandpost:admin:outbound:delete', id),
+      test: (id) => ipcRenderer.invoke('sandpost:admin:outbound:test', id),
+      testDraft: (input, id) => ipcRenderer.invoke('sandpost:admin:outbound:test-draft', input, id ?? null),
+    },
+    routing: {
+      list: (scopeId) => ipcRenderer.invoke('sandpost:admin:routing:list', scopeId),
+      create: (scopeId, input) => ipcRenderer.invoke('sandpost:admin:routing:create', scopeId, input),
+      update: (id, input) => ipcRenderer.invoke('sandpost:admin:routing:update', id, input),
+      delete: (id) => ipcRenderer.invoke('sandpost:admin:routing:delete', id),
+    },
+    deliveries: {
+      list: (options) => ipcRenderer.invoke('sandpost:admin:deliveries:list', options),
+      get: (id) => ipcRenderer.invoke('sandpost:admin:deliveries:get', id),
+      retry: (id) => ipcRenderer.invoke('sandpost:admin:deliveries:retry', id),
+      message: (messageId) => ipcRenderer.invoke('sandpost:admin:deliveries:message', messageId),
+    },
+    validateQuery: (query) => ipcRenderer.invoke('sandpost:admin:query:validate', query),
+  },
+  clipboard: {
+    writeText: (text) => ipcRenderer.invoke('sandpost:clipboard:write', text),
+  },
+  events: {
+    subscribe: async (listener) => {
+      if (typeof listener !== 'function') throw new TypeError('Event listener must be a function')
+      return addSubscription(listener)
+    },
+  },
+})
+
+const listeners = new Set<DesktopListener>()
+const queuedEvents: WireDesktopEvent[] = []
+let subscribePromise: Promise<void> | undefined
+let mainSubscribed = false
+
+/**
+ * Hand an event to every listener, so that one failing does not stop the others.
+ */
+function dispatch(event: WireDesktopEvent): void {
+  for (const listener of [...listeners]) {
+    try { listener(event) } catch (error) { console.error('SandPost event listener failed:', error) }
+  }
+}
+
+/**
+ * Accept only well-formed events, keeping them until the subscription is acknowledged.
+ */
+function receive(_event: IpcRendererEvent, payload: unknown): void {
+  if (!payload || typeof payload !== 'object' || !('type' in payload)) return
+  const value = payload as { type: unknown, id?: unknown, seq?: unknown }
+  let normalized: WireDesktopEvent | null = null
+  if (value.type === 'message' && typeof value.id === 'string' && typeof value.seq === 'number' && Number.isSafeInteger(value.seq) && value.seq >= 0) {
+    normalized = { type: 'message', id: value.id, seq: value.seq }
+  } else if (value.type === 'resync' || value.type === 'ready' || value.type === 'disconnected') {
+    normalized = { type: value.type }
+  }
+  if (!normalized) return
+  if (mainSubscribed) dispatch(normalized)
+  else queuedEvents.push(normalized)
+}
+
+/**
+ * Subscribe one listener, sharing a single main process subscription, and return how to stop it.
+ */
+async function addSubscription(listener: DesktopListener): Promise<() => void> {
+  const first = listeners.size === 0
+  listeners.add(listener)
+  if (mainSubscribed) {
+    listener({ type: 'ready' })
+  } else {
+    if (first) ipcRenderer.on('sandpost:event', receive)
+    if (!subscribePromise) {
+      subscribePromise = ipcRenderer.invoke('sandpost:events:subscribe').then(() => {
+        mainSubscribed = true
+        if (listeners.size === 0) {
+          mainSubscribed = false
+          return ipcRenderer.invoke('sandpost:events:unsubscribe')
+        }
+        dispatch({ type: 'ready' })
+        for (const event of queuedEvents.splice(0)) dispatch(event)
+      }).finally(() => { subscribePromise = undefined })
+    }
+    try {
+      await subscribePromise
+    } catch (error) {
+      listeners.delete(listener)
+      if (listeners.size === 0) ipcRenderer.removeListener('sandpost:event', receive)
+      throw error
+    }
+  }
+
+  let active = true
+  return () => {
+    if (!active) return
+    active = false
+    listeners.delete(listener)
+    if (listeners.size !== 0) return
+    ipcRenderer.removeListener('sandpost:event', receive)
+    queuedEvents.length = 0
+    if (mainSubscribed) {
+      mainSubscribed = false
+      void ipcRenderer.invoke('sandpost:events:unsubscribe').catch(() => {})
+    }
+  }
+}
+
+contextBridge.exposeInMainWorld('sandpost', desktop)
