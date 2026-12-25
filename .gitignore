@@ -13,6 +13,7 @@ dist/
 .turbo/
 /.vite-hot-file
 /.vite-hot-file.*.tmp
+/.taste-skill/
 /apps/frontend/.library/
 *.local
 /apps/frontend/vendor/*.tgz
