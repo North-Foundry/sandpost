@@ -24,7 +24,7 @@ Logo and icon artwork lives in `assets/brand`. electron-builder takes the macOS 
 
 ## Build and run
 
-Requirements: Rust 1.99+, Cargo, a C compiler (bundled SQLite), Node.js 24 LTS, and Yarn 4. Use `nvm use` to select the version declared in `.nvmrc`. Install JavaScript dependencies at the repository root; Rust crates share the root workspace and lockfile.
+Requirements: Rust 1.100+, Cargo, a C compiler (bundled SQLite), Node.js 24 LTS, and Yarn 4. Use `nvm use` to select the version declared in `.nvmrc`. Install JavaScript dependencies at the repository root; Rust crates share the root workspace and lockfile.
 
 ```sh
 yarn install
