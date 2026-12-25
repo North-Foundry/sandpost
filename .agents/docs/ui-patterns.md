@@ -67,13 +67,14 @@ Group settings by concern so each screen shows as few fields as possible.
 - The **first tab is enough to create** the entity; other tabs have sensible
   defaults. Collection tabs that need a saved entity are disabled, with a hint,
   until it exists.
-- **In dialogs** the footer (Cancel/Save) stays outside the tabs, is always
-  visible and saves every tab. Dialogs without tabs put their fields in `DialogBody`,
-  which scrolls between a fixed header and footer. The tab panels share a fixed
-  height from the `sm` breakpoint and scroll inside it, so switching tabs never
-  resizes the dialog. A tab containing an invalid field shows a red dot; submitting an invalid form switches
-  to the first tab with an error. Give a dialog a `size` only when its content needs one:
-  the default is 40rem wide, and confirmations are `sm`.
+- **In dialogs** the tab bar and the footer (Cancel/Save) stay in place while the open tab scrolls
+  between them, and the footer saves every form tab. `Tabs` takes the class `contents` and holds, in
+  order, the `TabsList`, a `DialogBody` with the panels and the messages about the whole form, and the
+  `DialogFooter`; never put the `TabsList` inside the `DialogBody`. Dialogs without tabs put their fields in `DialogBody`,
+  which scrolls between a fixed header and footer. The dialog is as tall as the
+  open tab, up to the library's limit, and the library animates the change, at once
+  with reduced motion. Do not give a dialog a fixed height of its own, nor a `size`
+  unless its content needs one: the default is 40rem wide, and confirmations are `sm`, as wide as the library's alert dialog (32rem). A confirmation that also lists what it affects, such as deleting a shared folder, takes the default. A tab containing an invalid field shows a red dot; submitting an invalid form switches to the first tab with an error.
 - **In detail views** the active tab is kept in the URL (`?tab=…`, omitted for
   the first tab). On large screens the view has a fixed height: the tab bar stays
   in place and only the tab panel scrolls, so switching tabs never changes the

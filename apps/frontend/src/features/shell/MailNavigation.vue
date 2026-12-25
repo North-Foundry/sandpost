@@ -357,7 +357,6 @@ async function deleteFolder(): Promise<void> {
   </BusyDialog>
   <BusyDialog
     :open="Boolean(deleteTarget)"
-    size="sm"
     :title="t('common.deleteFolderTitle', { name: deleteTarget?.name ?? t('common.folder') })"
     :description="deleteTarget?.kind === 'folder' ? t('common.deleteManualHint') : t('common.deleteViewHint')"
     :busy="deleting"

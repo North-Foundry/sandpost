@@ -379,18 +379,18 @@ onMounted(load)
       @update:open="!$event && (editing = null)"
     >
       <form class="contents" @submit.prevent="save">
-        <DialogBody class="flex flex-col gap-4">
-          <Tabs v-model="activeTab" variant="border">
-            <TabsList :aria-label="t('admin.users.sections')">
-              <TabsTrigger value="account">
-                <UserIcon aria-hidden="true" />{{ t('admin.users.tab.account') }}
-                <span v-if="emailInvalid || passwordTooShort" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
-              </TabsTrigger>
-              <TabsTrigger value="access">
-                <MailIcon aria-hidden="true" />{{ t('admin.users.mailAccess') }}
-                <span v-if="accessInvalid" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
-              </TabsTrigger>
-            </TabsList>
+        <Tabs v-model="activeTab" variant="border" class="contents">
+          <TabsList :aria-label="t('admin.users.sections')">
+            <TabsTrigger value="account">
+              <UserIcon aria-hidden="true" />{{ t('admin.users.tab.account') }}
+              <span v-if="emailInvalid || passwordTooShort" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+            </TabsTrigger>
+            <TabsTrigger value="access">
+              <MailIcon aria-hidden="true" />{{ t('admin.users.mailAccess') }}
+              <span v-if="accessInvalid" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+            </TabsTrigger>
+          </TabsList>
+          <DialogBody class="flex flex-col gap-4">
             <TabsContent value="account">
               <FieldGroup>
                 <Field :data-disabled="saving">
@@ -467,16 +467,16 @@ onMounted(load)
                 </Field>
               </FieldGroup>
             </TabsContent>
-          </Tabs>
-          <Alert v-if="editingSelf"><AlertDescription>{{ t('admin.users.selfEdit') }}</AlertDescription></Alert>
-          <FieldError v-if="formError" role="alert">{{ formError }}</FieldError>
-        </DialogBody>
-        <DialogFooter>
-          <Button variant="outline" type="button" :disabled="saving" @click="editing = null">{{ t('admin.users.cancel') }}</Button>
-          <Button type="submit" :disabled="saving || !formValid">
-            <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('admin.users.saving') : editing === 'new' ? t('admin.users.new') : t('admin.users.save') }}
-          </Button>
-        </DialogFooter>
+            <Alert v-if="editingSelf"><AlertDescription>{{ t('admin.users.selfEdit') }}</AlertDescription></Alert>
+            <FieldError v-if="formError" role="alert">{{ formError }}</FieldError>
+          </DialogBody>
+          <DialogFooter>
+            <Button variant="outline" type="button" :disabled="saving" @click="editing = null">{{ t('admin.users.cancel') }}</Button>
+            <Button type="submit" :disabled="saving || !formValid">
+              <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('admin.users.saving') : editing === 'new' ? t('admin.users.new') : t('admin.users.save') }}
+            </Button>
+          </DialogFooter>
+        </Tabs>
       </form>
     </BusyDialog>
 

@@ -104,18 +104,18 @@ watch(open, (isOpen) => {
     :busy="saving"
   >
     <form class="contents" @submit.prevent="save">
-      <DialogBody class="flex flex-col gap-4">
-        <Tabs v-model="activeTab" variant="border">
-          <TabsList :aria-label="t('personas.dialog.sections')">
-            <TabsTrigger value="general">
-              <Settings2Icon aria-hidden="true" />{{ t('personas.dialog.tab.general') }}
-              <span v-if="addressInvalid" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
-            </TabsTrigger>
-            <TabsTrigger value="script">
-              <CodeIcon aria-hidden="true" />{{ t('personas.field.script') }}
-              <span v-if="scriptValid === false" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
-            </TabsTrigger>
-          </TabsList>
+      <Tabs v-model="activeTab" variant="border" class="contents">
+        <TabsList :aria-label="t('personas.dialog.sections')">
+          <TabsTrigger value="general">
+            <Settings2Icon aria-hidden="true" />{{ t('personas.dialog.tab.general') }}
+            <span v-if="addressInvalid" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+          </TabsTrigger>
+          <TabsTrigger value="script">
+            <CodeIcon aria-hidden="true" />{{ t('personas.field.script') }}
+            <span v-if="scriptValid === false" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+          </TabsTrigger>
+        </TabsList>
+        <DialogBody class="flex flex-col gap-4">
           <TabsContent value="general">
             <FieldGroup>
               <div class="grid gap-4 sm:grid-cols-2">
@@ -153,15 +153,15 @@ watch(open, (isOpen) => {
               <PersonaScriptEditor id="persona-script" v-model="script" v-model:valid="scriptValid" :disabled="saving" />
             </Field>
           </TabsContent>
-        </Tabs>
-        <FieldError v-if="error" role="alert">{{ error }}</FieldError>
-      </DialogBody>
-      <DialogFooter>
-        <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('common.cancel') }}</Button>
-        <Button type="submit" :disabled="saving || !formValid">
-          <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('personas.saving') : editing ? t('personas.save') : t('personas.create') }}
-        </Button>
-      </DialogFooter>
+          <FieldError v-if="error" role="alert">{{ error }}</FieldError>
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('common.cancel') }}</Button>
+          <Button type="submit" :disabled="saving || !formValid">
+            <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('personas.saving') : editing ? t('personas.save') : t('personas.create') }}
+          </Button>
+        </DialogFooter>
+      </Tabs>
     </form>
   </BusyDialog>
 </template>

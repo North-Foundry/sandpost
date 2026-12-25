@@ -188,27 +188,26 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
     :busy="busy"
   >
     <form class="contents" novalidate @submit.prevent="save">
-      <DialogBody class="flex flex-col gap-4">
-        <Tabs v-model="activeTab" variant="border">
-          <TabsList class="shrink-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" :aria-label="t('outbound.form.sections')">
-            <TabsTrigger value="connection">
-              <PlugIcon aria-hidden="true" />{{ t('outbound.form.tab.connection') }}
-              <span v-if="tabInvalid('connection')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
-            </TabsTrigger>
-            <TabsTrigger value="authentication">
-              <KeyRoundIcon aria-hidden="true" />{{ t('outbound.form.authentication') }}
-              <span v-if="tabInvalid('authentication')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
-            </TabsTrigger>
-            <TabsTrigger value="addresses">
-              <AtSignIcon aria-hidden="true" />{{ t('outbound.form.tab.addresses') }}
-              <span v-if="tabInvalid('addresses')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
-            </TabsTrigger>
-            <TabsTrigger value="advanced">
-              <SlidersHorizontalIcon aria-hidden="true" />{{ t('outbound.form.tab.advanced') }}
-              <span v-if="tabInvalid('advanced')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
-            </TabsTrigger>
-          </TabsList>
-
+      <Tabs v-model="activeTab" variant="border" class="contents">
+        <TabsList class="shrink-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" :aria-label="t('outbound.form.sections')">
+          <TabsTrigger value="connection">
+            <PlugIcon aria-hidden="true" />{{ t('outbound.form.tab.connection') }}
+            <span v-if="tabInvalid('connection')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+          </TabsTrigger>
+          <TabsTrigger value="authentication">
+            <KeyRoundIcon aria-hidden="true" />{{ t('outbound.form.authentication') }}
+            <span v-if="tabInvalid('authentication')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+          </TabsTrigger>
+          <TabsTrigger value="addresses">
+            <AtSignIcon aria-hidden="true" />{{ t('outbound.form.tab.addresses') }}
+            <span v-if="tabInvalid('addresses')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+          </TabsTrigger>
+          <TabsTrigger value="advanced">
+            <SlidersHorizontalIcon aria-hidden="true" />{{ t('outbound.form.tab.advanced') }}
+            <span v-if="tabInvalid('advanced')" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+          </TabsTrigger>
+        </TabsList>
+        <DialogBody class="flex flex-col gap-4">
           <TabsContent value="connection">
             <FieldGroup>
               <div class="grid gap-4 sm:grid-cols-2">
@@ -370,25 +369,25 @@ watch(form, () => { testResult.value = null; testError.value = '' }, { deep: tru
               </Field>
             </FieldGroup>
           </TabsContent>
-        </Tabs>
 
-        <OutboundTestResult v-if="testResult" :result="testResult" />
-        <Alert v-if="testError" variant="destructive" role="alert"><AlertDescription>{{ testError }}</AlertDescription></Alert>
-        <Alert v-if="saveError" variant="destructive" role="alert"><AlertDescription>{{ saveError }}</AlertDescription></Alert>
-      </DialogBody>
-      <DialogFooter>
-        <Button variant="outline" type="button" :disabled="busy" @click="test">
-          <Spinner v-if="testing" aria-hidden="true" /><PlugZapIcon v-else />
-          {{ testing ? t('outbound.test.testing') : t('outbound.test.action') }}
-        </Button>
-        <div class="flex flex-col-reverse gap-2 sm:flex-row">
-          <Button variant="outline" type="button" :disabled="busy" @click="open = false">{{ t('outbound.common.cancel') }}</Button>
-          <Button type="submit" :disabled="busy || (submitted && !valid)">
-            <Spinner v-if="saving" aria-hidden="true" />
-            {{ saving ? t('outbound.common.saving') : editing ? t('outbound.common.save') : t('outbound.form.create') }}
+          <OutboundTestResult v-if="testResult" :result="testResult" />
+          <Alert v-if="testError" variant="destructive" role="alert"><AlertDescription>{{ testError }}</AlertDescription></Alert>
+          <Alert v-if="saveError" variant="destructive" role="alert"><AlertDescription>{{ saveError }}</AlertDescription></Alert>
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="outline" type="button" :disabled="busy" @click="test">
+            <Spinner v-if="testing" aria-hidden="true" /><PlugZapIcon v-else />
+            {{ testing ? t('outbound.test.testing') : t('outbound.test.action') }}
           </Button>
-        </div>
-      </DialogFooter>
+          <div class="flex flex-col-reverse gap-2 sm:flex-row">
+            <Button variant="outline" type="button" :disabled="busy" @click="open = false">{{ t('outbound.common.cancel') }}</Button>
+            <Button type="submit" :disabled="busy || (submitted && !valid)">
+              <Spinner v-if="saving" aria-hidden="true" />
+              {{ saving ? t('outbound.common.saving') : editing ? t('outbound.common.save') : t('outbound.form.create') }}
+            </Button>
+          </div>
+        </DialogFooter>
+      </Tabs>
     </form>
   </BusyDialog>
 </template>
