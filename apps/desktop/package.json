@@ -11,6 +11,7 @@
     "dev": "vite",
     "build": "vite build && electron-builder",
     "build:dir": "vite build && electron-builder --dir",
+    "installer:artwork": "electron scripts/render-installer-artwork.mts",
     "native:build": "tsx scripts/build-native.mts",
     "check": "tsc --noEmit",
     "test": "vitest run",

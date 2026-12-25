@@ -1,4 +1,5 @@
 # Binary brand assets are stored in Git LFS. SVG sources stay in Git so they can be diffed.
+assets/**/*.bmp filter=lfs diff=lfs merge=lfs -text
 assets/**/*.gif filter=lfs diff=lfs merge=lfs -text
 assets/**/*.icns filter=lfs diff=lfs merge=lfs -text
 assets/**/*.ico filter=lfs diff=lfs merge=lfs -text
