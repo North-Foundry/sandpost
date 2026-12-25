@@ -23,7 +23,7 @@ use tokio::{
 };
 use tokio_rustls::{
     TlsConnector,
-    rustls::{ClientConfig, RootCertStore, crypto::ring, pki_types::ServerName},
+    rustls::{ClientConfig, RootCertStore, crypto::aws_lc_rs, pki_types::ServerName},
 };
 
 const UPSTREAM_WAIT: Duration = Duration::from_secs(30);
@@ -108,7 +108,7 @@ impl FrontendProxy {
                 .into());
             }
             let configuration =
-                ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
+                ClientConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
                     .with_safe_default_protocol_versions()
                     .map_err(std::io::Error::other)?
                     .with_root_certificates(roots)

@@ -232,7 +232,7 @@ async fn verifies_https_before_forwarding() {
     let private_key =
         PrivateKeyDer::from_pem_slice(certified.signing_key.serialize_pem().as_bytes()).unwrap();
     let server_configuration =
-        ServerConfig::builder_with_provider(Arc::new(ring::default_provider()))
+        ServerConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
             .with_safe_default_protocol_versions()
             .unwrap()
             .with_no_client_auth()
@@ -263,7 +263,7 @@ async fn verifies_https_before_forwarding() {
     let mut roots = RootCertStore::empty();
     roots.add(certified.cert.der().clone()).unwrap();
     let connector = TlsConnector::from(Arc::new(
-        ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
+        ClientConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
             .with_safe_default_protocol_versions()
             .unwrap()
             .with_root_certificates(roots)
@@ -304,7 +304,7 @@ async fn verifies_https_before_forwarding() {
     let mut untrusted =
         FrontendProxy::from_url(&format!("https://localhost:{}", address.port())).unwrap();
     untrusted.tls = Some(TlsConnector::from(Arc::new(
-        ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
+        ClientConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
             .with_safe_default_protocol_versions()
             .unwrap()
             .with_root_certificates(RootCertStore::empty())

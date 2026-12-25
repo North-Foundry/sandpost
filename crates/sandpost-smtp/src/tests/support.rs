@@ -261,7 +261,7 @@ pub(super) struct TestCertificate {
 
 /// Generate a fresh self-signed certificate for `localhost`.
 pub(super) fn test_certificate() -> TestCertificate {
-    use tokio_rustls::rustls::{ClientConfig, RootCertStore, crypto::ring};
+    use tokio_rustls::rustls::{ClientConfig, RootCertStore, crypto::aws_lc_rs};
     let certified = rcgen::generate_simple_self_signed(vec!["localhost".to_owned()]).unwrap();
     let certificate_pem = certified.cert.pem();
     let private_key_pem = certified.signing_key.serialize_pem();
@@ -270,7 +270,7 @@ pub(super) fn test_certificate() -> TestCertificate {
             .unwrap();
     let mut roots = RootCertStore::empty();
     roots.add(certified.cert.der().clone()).unwrap();
-    let client = ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
+    let client = ClientConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
         .with_safe_default_protocol_versions()
         .unwrap()
         .with_root_certificates(roots)

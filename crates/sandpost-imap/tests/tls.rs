@@ -8,7 +8,7 @@ use support::{RunningServer, backend::PASSWORD, client::TestClient, test_limits}
 use tokio::net::TcpStream;
 use tokio_rustls::{
     TlsConnector,
-    rustls::{ClientConfig, RootCertStore, crypto::ring, pki_types::ServerName},
+    rustls::{ClientConfig, RootCertStore, crypto::aws_lc_rs, pki_types::ServerName},
 };
 
 /// A self-signed certificate for localhost and a client trusting only it.
@@ -22,7 +22,7 @@ fn certificate() -> (TlsConfiguration, TlsConnector) {
     let mut roots = RootCertStore::empty();
     roots.add(certified.cert.der().clone()).unwrap();
     let connector = TlsConnector::from(Arc::new(
-        ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
+        ClientConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
             .with_safe_default_protocol_versions()
             .unwrap()
             .with_root_certificates(roots)

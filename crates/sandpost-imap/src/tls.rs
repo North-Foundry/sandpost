@@ -13,7 +13,7 @@ use tokio_rustls::{
     TlsAcceptor,
     rustls::{
         ServerConfig,
-        crypto::ring,
+        crypto::aws_lc_rs,
         pki_types::{CertificateDer, PrivateKeyDer, pem::PemObject},
     },
     server::TlsStream,
@@ -49,12 +49,13 @@ impl TlsConfiguration {
         }
         let private_key = PrivateKeyDer::from_pem_slice(private_key)
             .map_err(|error| TlsConfigurationError::InvalidPrivateKey(error.to_string()))?;
-        let configuration = ServerConfig::builder_with_provider(Arc::new(ring::default_provider()))
-            .with_safe_default_protocol_versions()
-            .map_err(|error| TlsConfigurationError::Rejected(error.to_string()))?
-            .with_no_client_auth()
-            .with_single_cert(certificates, private_key)
-            .map_err(|error| TlsConfigurationError::Rejected(error.to_string()))?;
+        let configuration =
+            ServerConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
+                .with_safe_default_protocol_versions()
+                .map_err(|error| TlsConfigurationError::Rejected(error.to_string()))?
+                .with_no_client_auth()
+                .with_single_cert(certificates, private_key)
+                .map_err(|error| TlsConfigurationError::Rejected(error.to_string()))?;
         Ok(Self {
             acceptor: TlsAcceptor::from(Arc::new(configuration)),
         })

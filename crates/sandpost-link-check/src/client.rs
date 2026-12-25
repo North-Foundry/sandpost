@@ -16,7 +16,7 @@ use tokio::net::TcpStream;
 use tokio::sync::{OnceCell, Semaphore};
 use tokio::task::{JoinHandle, JoinSet};
 use tokio_rustls::TlsConnector;
-use tokio_rustls::rustls::{ClientConfig, RootCertStore, crypto::ring, pki_types::ServerName};
+use tokio_rustls::rustls::{ClientConfig, RootCertStore, crypto::aws_lc_rs, pki_types::ServerName};
 use url::{Host, Position, Url};
 
 /// Identifies Sandpost's checks to destination servers and their logs.
@@ -776,7 +776,7 @@ impl LinkChecker {
                     .map_err(|error| Failure::new(LinkCheckErrorKind::Tls, error))?,
                 };
                 let mut configuration =
-                    ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
+                    ClientConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
                         .with_safe_default_protocol_versions()
                         .map_err(|error| Failure::new(LinkCheckErrorKind::Tls, error))?
                         .with_root_certificates(roots)

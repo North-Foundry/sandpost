@@ -93,7 +93,7 @@ async fn start_tls_upgrades_the_session_and_mail_flows_encrypted() {
 async fn tls_12_and_tls_13_complete_handshake_and_smtp() {
     use tokio_rustls::rustls::{
         ClientConfig, RootCertStore,
-        crypto::ring,
+        crypto::aws_lc_rs,
         pki_types::CertificateDer,
         pki_types::pem::PemObject,
         version::{TLS12, TLS13},
@@ -110,7 +110,7 @@ async fn tls_12_and_tls_13_complete_handshake_and_smtp() {
 
     for version in [&TLS12, &TLS13] {
         let client_configuration =
-            ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
+            ClientConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
                 .with_protocol_versions(&[version])
                 .unwrap()
                 .with_root_certificates(roots.clone())

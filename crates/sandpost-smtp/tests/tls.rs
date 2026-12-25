@@ -17,7 +17,7 @@ use tokio::{
 };
 use tokio_rustls::{
     TlsConnector,
-    rustls::{ClientConfig, RootCertStore, crypto::ring, pki_types::ServerName},
+    rustls::{ClientConfig, NamedGroup, RootCertStore, crypto::aws_lc_rs, pki_types::ServerName},
 };
 
 /// Handler that accepts one credential and records delivered messages.
@@ -92,7 +92,7 @@ async fn required_start_tls_over_tcp_delivers_authenticated_mail() {
     let mut roots = RootCertStore::empty();
     roots.add(certified.cert.der().clone()).unwrap();
     let connector = TlsConnector::from(Arc::new(
-        ClientConfig::builder_with_provider(Arc::new(ring::default_provider()))
+        ClientConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
             .with_safe_default_protocol_versions()
             .unwrap()
             .with_root_certificates(roots)
@@ -142,6 +142,16 @@ async fn required_start_tls_over_tcp_delivers_authenticated_mail() {
             .connect(server_name, plaintext.into_inner())
             .await
             .unwrap(),
+    );
+    let key_exchange = encrypted
+        .get_ref()
+        .get_ref()
+        .1
+        .negotiated_key_exchange_group();
+    assert_eq!(
+        key_exchange.unwrap().name(),
+        NamedGroup::X25519MLKEM768,
+        "clients that support it get a post-quantum key exchange"
     );
     assert_eq!(
         command(&mut encrypted, "EHLO client").await,
