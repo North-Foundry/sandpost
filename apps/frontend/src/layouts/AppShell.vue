@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import type { MessageSummary } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
+import { isSettingsShortcut } from '@/runtime/settingsShortcut'
 import { SidebarInset, SidebarProvider } from '@north-foundry/ui/sidebar'
 import { adminContextKey, createAdminContext } from '@/features/admin/context'
 import SearchBar from '@/features/mail/SearchBar.vue'
@@ -76,7 +77,18 @@ function openResult(message: MessageSummary): void {
 
 watch(() => route.fullPath, () => { search.value = appliedSearch() }, { immediate: true })
 
+/**
+ * Open the settings from anywhere in the desktop app.
+ */
+function openSettings(event: KeyboardEvent): void {
+  if (!isSettingsShortcut(event)) return
+  event.preventDefault()
+  void router.push({ name: 'settings' })
+}
+
 onMounted(start)
+onMounted(() => window.addEventListener('keydown', openSettings))
+onBeforeUnmount(() => window.removeEventListener('keydown', openSettings))
 onBeforeUnmount(stop)
 </script>
 

@@ -92,6 +92,18 @@ export function createAppRouter(client: SandpostClient, history: RouterHistory =
              */
             component: () => import('@/features/imap/ImapAccountPage.vue')
           },
+          /*
+           * Appearance and language are saved on the device, so every signed-in user has them.
+           */
+          {
+            path: 'settings',
+            name: 'settings',
+
+            /**
+             * Load the appearance and language settings of this device.
+             */
+            component: () => import('@/features/settings/SettingsPage.vue')
+          },
           {
             path: 'admin',
 

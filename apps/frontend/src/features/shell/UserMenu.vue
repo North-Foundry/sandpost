@@ -1,22 +1,25 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
-import { ChevronsUpDownIcon, LanguagesIcon, LogOutIcon, MoonIcon, SunIcon } from '@lucide/vue'
+import { useRouter } from 'vue-router'
+import { ChevronsUpDownIcon, LanguagesIcon, LogOutIcon, MoonIcon, SettingsIcon, SunIcon } from '@lucide/vue'
 import { describeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@north-foundry/ui/avatar'
 import {
-  DropdownMenu, DropdownMenuAccount, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuAccount, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger,
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger,
 } from '@north-foundry/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@north-foundry/ui/sidebar'
 import { Spinner } from '@north-foundry/ui/spinner'
 import { LOCALE_NAMES, SUPPORTED_LOCALES, setLocale } from '@/i18n'
 import { useTheme } from '@/composables/useTheme'
+import { settingsShortcutLabel } from '@/runtime/settingsShortcut'
 import { useWorkspace } from './workspace'
 
 const { t, locale } = useI18n()
 
+const router = useRouter()
 const workspace = useWorkspace()
 const { isDark, toggleTheme } = useTheme()
 const loggingOut = ref(false)
@@ -89,6 +92,10 @@ async function logout(): Promise<void> {
             </DropdownMenuSub>
             <DropdownMenuItem @select="toggleTheme()">
               <SunIcon v-if="isDark" /><MoonIcon v-else />{{ isDark ? t('common.lightAppearance') : t('common.darkAppearance') }}
+            </DropdownMenuItem>
+            <DropdownMenuItem @select="router.push({ name: 'settings' })">
+              <SettingsIcon />{{ t('settings.title') }}
+              <DropdownMenuShortcut v-if="settingsShortcutLabel">{{ settingsShortcutLabel }}</DropdownMenuShortcut>
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
