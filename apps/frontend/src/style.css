@@ -85,6 +85,17 @@
 }
 
 /*
+ * The desktop app is not a page: only fields and values marked `select-text` can be selected, such
+ * as a message's text, addresses and headers. Labels stay out of a selection dragged across them.
+ */
+:root[data-runtime="electron"] body {
+  user-select: none;
+}
+:root[data-runtime="electron"] :is(input, textarea, [contenteditable="true"]) {
+  user-select: text;
+}
+
+/*
  * Folders and pages of the desktop app are links, but dragging one out only carries an internal address.
  */
 :root[data-runtime="electron"] a:not([draggable="true"]) {

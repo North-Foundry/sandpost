@@ -3,6 +3,7 @@ import App from './App.vue'
 import { createSandpostClient, sandpostClientKey } from '@/runtime/client'
 import { createAppRouter } from '@/router'
 import { connectMenu } from '@/runtime/menuCommands'
+import { limitTextSelection } from '@/runtime/textSelection'
 import { insetTitleBar } from '@/runtime/windowChrome'
 import { useTheme } from '@/composables/useTheme'
 import { playSplash, shouldPlaySplash } from '@/features/splash/playSplash'
@@ -15,9 +16,9 @@ import './style.css'
 if (insetTitleBar) document.documentElement.dataset.titleBar = 'inset'
 
 /*
- * Lets `style.css` apply rules to the desktop app alone.
+ * The desktop app limits text selection to what is worth copying; see `style.css`.
  */
-if (window.sandpost) document.documentElement.dataset.runtime = window.sandpost.runtime
+if (window.sandpost) limitTextSelection()
 
 const client = createSandpostClient()
 syncLocale()

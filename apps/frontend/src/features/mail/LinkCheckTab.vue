@@ -87,7 +87,7 @@ const rows = computed(() => {
       <li v-for="row in rows" :key="row.url" class="flex flex-col gap-2 px-3 py-2.5">
         <div class="flex items-start gap-2.5">
           <span :class="cn('mt-1.5 size-1.5 shrink-0 rounded-full', row.result ? TONE_DOTS[row.tone!] : TONE_DOTS.muted)" aria-hidden="true" />
-          <span class="min-w-0 flex-1 font-mono text-xs/relaxed break-all">{{ row.url }}</span>
+          <span class="min-w-0 flex-1 font-mono text-xs/relaxed break-all select-text">{{ row.url }}</span>
           <span v-if="row.result" class="shrink-0 text-xs font-medium tabular-nums">{{ row.status }}</span>
         </div>
         <dl v-if="row.result" class="ml-4 grid grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs">

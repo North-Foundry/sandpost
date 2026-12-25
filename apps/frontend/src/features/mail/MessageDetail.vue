@@ -217,7 +217,7 @@ async function copyAllHeaders(): Promise<void> {
       </Empty>
       <header v-show="props.message" class="flex h-11 shrink-0 items-center gap-1 border-b px-2 sm:px-3">
         <Button v-if="props.mobile" class="lg:hidden" variant="ghost" size="icon-sm" :aria-label="t('mail.detail.back')" @click="emit('back')"><ArrowLeftIcon /></Button>
-        <span class="min-w-0 flex-1 truncate px-1 text-xs text-muted-foreground">{{ formattedDate }}</span>
+        <span class="min-w-0 flex-1 truncate px-1 text-xs text-muted-foreground select-text">{{ formattedDate }}</span>
         <Button v-if="props.canMutate" variant="ghost" size="icon-sm" :disabled="props.seenBusy" :aria-label="props.seen ? t('mail.detail.markUnread') : t('mail.detail.markRead')" :title="props.seen ? t('mail.detail.markUnread') : t('mail.detail.markRead')" @click="emit('set-seen', !props.seen)">
           <MailOpenIcon v-if="props.seen" /><MailIcon v-else />
         </Button>
@@ -252,17 +252,17 @@ async function copyAllHeaders(): Promise<void> {
         -->
         <div class="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6">
           <div class="flex flex-col gap-4">
-            <h2 class="text-lg/snug font-semibold tracking-tight break-words">{{ renderedMessage.subject || t('mail.detail.noSubject') }}</h2>
+            <h2 :class="cn('text-lg/snug font-semibold tracking-tight break-words', renderedMessage.subject && 'select-text')">{{ renderedMessage.subject || t('mail.detail.noSubject') }}</h2>
 
             <div class="flex items-start gap-3">
               <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground" aria-hidden="true">{{ senderInitial(renderedMessage.from) }}</span>
               <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                  <span class="truncate font-medium">{{ senderName }}</span>
-                  <span v-if="senderAddress && senderAddress !== senderName" class="truncate text-xs text-muted-foreground">{{ senderAddress }}</span>
+                  <span class="truncate font-medium select-text">{{ senderName }}</span>
+                  <span v-if="senderAddress && senderAddress !== senderName" class="truncate text-xs text-muted-foreground select-text">{{ senderAddress }}</span>
                 </div>
                 <div class="flex min-w-0 items-start gap-1 text-xs text-muted-foreground">
-                  <span class="min-w-0 break-all"><span class="text-muted-foreground/70">{{ t('mail.detail.to') }}</span> {{ recipient }}<template v-if="carbonCopy"> · <span class="text-muted-foreground/70">{{ t('mail.detail.cc') }}</span> {{ carbonCopy }}</template></span>
+                  <span class="min-w-0 break-all"><span class="text-muted-foreground/70">{{ t('mail.detail.to') }}</span> <span class="select-text">{{ recipient }}</span><template v-if="carbonCopy"> · <span class="text-muted-foreground/70">{{ t('mail.detail.cc') }}</span> <span class="select-text">{{ carbonCopy }}</span></template></span>
                   <button
                     class="flex shrink-0 items-center gap-0.5 rounded-sm px-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                     type="button"
@@ -276,7 +276,7 @@ async function copyAllHeaders(): Promise<void> {
                 <dl v-if="metadataExpanded" id="message-metadata" class="mt-2 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 rounded border bg-muted/30 px-3 py-2 text-xs">
                   <template v-for="[label, value] in metadata" :key="label">
                     <dt class="text-muted-foreground">{{ label }}</dt>
-                    <dd class="break-all">{{ value }}</dd>
+                    <dd class="break-all select-text">{{ value }}</dd>
                   </template>
                 </dl>
               </div>
@@ -324,7 +324,7 @@ async function copyAllHeaders(): Promise<void> {
             </TabsContent>
 
             <TabsContent value="text">
-              <pre class="min-h-90 rounded border bg-muted/30 p-4 font-mono text-[0.8125rem]/relaxed whitespace-pre-wrap break-words">{{ renderedMessage.text || t('mail.detail.noBody') }}</pre>
+              <pre :class="cn('min-h-90 rounded border bg-muted/30 p-4 font-mono text-[0.8125rem]/relaxed whitespace-pre-wrap break-words', renderedMessage.text && 'select-text')">{{ renderedMessage.text || t('mail.detail.noBody') }}</pre>
             </TabsContent>
 
             <TabsContent value="headers" class="flex flex-col gap-3">
@@ -341,7 +341,7 @@ async function copyAllHeaders(): Promise<void> {
               <dl v-if="headerEntries.length" class="divide-y overflow-hidden rounded border">
                 <div v-for="[name, values] in headerEntries" :key="name" class="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(8rem,25%)_minmax(0,1fr)] sm:gap-4">
                   <dt class="text-xs font-medium text-muted-foreground break-all">{{ name }}</dt>
-                  <dd class="font-mono text-xs/relaxed whitespace-pre-wrap break-all">{{ values.join(', ') }}</dd>
+                  <dd class="font-mono text-xs/relaxed whitespace-pre-wrap break-all select-text">{{ values.join(', ') }}</dd>
                 </div>
               </dl>
               <p v-else class="py-6 text-center text-muted-foreground">{{ t('mail.detail.noHeaders') }}</p>

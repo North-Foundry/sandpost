@@ -138,6 +138,14 @@ right-click menu.
 - In the desktop app links cannot be dragged, unless they set `draggable="true"`: they only carry an
   internal address.
 
+## Selecting text
+
+In the desktop app only fields and copyable values can be selected; the browser keeps its usual
+selection. `style.css` turns selection off under `data-runtime="electron"`. Mark a value with
+`select-text`: the message's subject, sender, recipients, dates, plain text, header values and link
+addresses have it. Put the class on the value alone, never on its label, so a selection dragged
+across several rows copies no labels. The HTML preview is a document of its own and stays selectable.
+
 ## Creating
 
 - List pages: a primary button at the top right, repeated in the empty state.
