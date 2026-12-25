@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { renameSync, writeFileSync } from 'node:fs'
 import { access, mkdir, mkdtemp, rm, stat } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -32,14 +33,14 @@ function run(executable: string, args: string[]): Promise<void> {
  */
 function runElectron(executable: string, args: string[], environment: NodeJS.ProcessEnv): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(executable, args, { cwd: desktopRoot, env: environment, stdio: ['pipe', 'pipe', 'pipe'] })
+    const child = spawn(executable, args, { cwd: desktopRoot, env: environment, stdio: ['ignore', 'pipe', 'pipe'] })
     let output = ''
     let settled = false
     let timedOut = false
     let secretCaptured = false
     let forcedStop: NodeJS.Timeout | undefined
     /**
-     * Keep and show the output, and answer the bootstrap secret once.
+     * Keep and show the output, and leave the bootstrap secret in the user data folder once, whole.
      */
     const append = (chunk: Buffer): void => {
       const text = chunk.toString()
@@ -49,8 +50,9 @@ function runElectron(executable: string, args: string[], environment: NodeJS.Pro
         const match = /Bootstrap secret:\s*\r?\n([A-Z0-9-]{20,})/.exec(output)
         if (match) {
           secretCaptured = true
-          child.stdin.write(`${match[1]}\n`)
-          child.stdin.end()
+          const secretFile = path.join(userDataDirectory, 'bootstrap-secret')
+          writeFileSync(`${secretFile}.partial`, match[1])
+          renameSync(`${secretFile}.partial`, secretFile)
         }
       }
     }

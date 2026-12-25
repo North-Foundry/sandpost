@@ -1,9 +1,8 @@
 import { app, BrowserWindow, Menu, WebContentsView } from 'electron'
-import { createInterface } from 'node:readline'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { sendSmtpMessage } from './smoke'
+import { readBootstrapSecret, sendSmtpMessage } from './smoke'
 
 /**
  * Await an observable condition without relying on a fixed rendering delay.
@@ -178,12 +177,9 @@ async function selectFixture(window: BrowserWindow, address: string, subject: st
 export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smtpAddress: string | null }, developmentUrl?: string): Promise<void> {
   if (!runtime.smtpAddress) throw new Error('SMTP is not bound')
   window.show()
-  const lines = createInterface({ input: process.stdin })[Symbol.asyncIterator]()
-  const secret = await lines.next()
-  lines.return?.()
-  if (secret.done || !secret.value.trim()) throw new Error('Bootstrap secret missing')
+  const bootstrapSecret = await readBootstrapSecret()
   await window.webContents.executeJavaScript(`(async () => {
-    await window.sandpost.setup({ bootstrapSecret: ${JSON.stringify(secret.value.trim())}, name: 'Preview Owner', email: 'preview@example.test', password: 'preview-smoke-password' });
+    await window.sandpost.setup({ bootstrapSecret: ${JSON.stringify(bootstrapSecret)}, name: 'Preview Owner', email: 'preview@example.test', password: 'preview-smoke-password' });
     await window.sandpost.login({ email: 'preview@example.test', password: 'preview-smoke-password' });
   })()`)
   await window.loadURL(new URL('/mail', developmentUrl ?? 'sandpost://app/').href)

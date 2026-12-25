@@ -1,6 +1,8 @@
 import { createConnection } from 'node:net'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
-import { session, type BrowserWindow } from 'electron'
+import { app, session, type BrowserWindow } from 'electron'
 import type { WireDesktopEvent } from '../../../frontend/src/api/desktop'
 
 /**
@@ -55,6 +57,21 @@ export async function sendSmtpMessage(address: string, source: Buffer, recipient
 }
 
 /**
+ * Wait for the bootstrap secret that the smoke script reads from the startup output and leaves in the
+ * temporary user data folder. A packaged Windows app has no usable standard input to receive it from.
+ */
+export async function readBootstrapSecret(): Promise<string> {
+  const file = join(app.getPath('userData'), 'bootstrap-secret')
+  const deadline = Date.now() + 15000
+  while (Date.now() < deadline) {
+    const secret = await readFile(file, 'utf8').catch(() => '')
+    if (secret.trim()) return secret.trim()
+    await new Promise((resolve) => setTimeout(resolve, 40))
+  }
+  throw new Error('Bootstrap secret was not captured from startup stdout')
+}
+
+/**
  * Exercise the real SMTP, preload IPC, notifications and mailbox UI in a loaded Electron window.
  */
 export async function runDesktopSmoke(
@@ -75,17 +92,7 @@ export async function runDesktopSmoke(
     blockedHttpRequests.push(details.url)
     callback({ cancel: true })
   })
-  const secretLines = createInterface({ input: process.stdin })[Symbol.asyncIterator]()
-  let secretTimer: NodeJS.Timeout | undefined
-  const secretLine = await Promise.race([
-    secretLines.next(),
-    new Promise<IteratorResult<string>>((_, reject) => {
-      secretTimer = setTimeout(() => reject(new Error('Bootstrap secret was not captured from startup stdout')), 15000)
-    }),
-  ]).finally(() => clearTimeout(secretTimer))
-  const bootstrapSecret = secretLine.done ? '' : secretLine.value.trim()
-  secretLines.return?.()
-  if (!bootstrapSecret) throw new Error('Bootstrap secret was not captured from startup stdout')
+  const bootstrapSecret = await readBootstrapSecret()
   await window.webContents.executeJavaScript(`(async () => {
     const api = window.sandpost;
     if (api?.runtime !== 'electron' || typeof process !== 'undefined') throw Error('isolated desktop bridge unavailable');
