@@ -6,12 +6,10 @@ import BrandMark from '@/components/BrandMark.vue'
 import { SidebarTrigger, useSidebar } from '@north-foundry/ui/sidebar'
 import { insetTitleBar } from '@/runtime/windowChrome'
 import { cn } from '@/lib/utils'
-import { useTheme } from '@/composables/useTheme'
 
 const { t } = useI18n()
 
 const { isMobile, state } = useSidebar()
-const { isDark } = useTheme()
 
 /**
  * Without the docked sidebar the leading section keeps only the window controls and the toggle.
@@ -29,7 +27,7 @@ const compact = computed(() => isMobile.value || state.value === 'collapsed')
         'flex h-full shrink-0 items-center overflow-hidden border-r transition-[width,background-color,border-color] duration-200 ease-linear',
         compact
           ? 'w-[calc(max(0.5rem,var(--window-controls-inset))+var(--sidebar-width-icon)-0.5rem)] border-transparent pr-2 pl-[max(0.5rem,var(--window-controls-inset))]'
-          : ['w-(--sidebar-width) border-sidebar-border bg-sidebar! pr-3 pl-[max(0.75rem,var(--window-controls-inset))]', isDark ? 'dark' : 'paper'],
+          : 'w-(--sidebar-width) border-sidebar-border bg-sidebar pr-3 pl-[max(0.75rem,var(--window-controls-inset))]',
       )"
     >
       <!--
