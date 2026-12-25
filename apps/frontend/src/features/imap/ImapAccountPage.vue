@@ -343,7 +343,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
           <AlertDescription>{{ t('imap.account.disabledDescription') }}</AlertDescription>
         </Alert>
         <Alert v-if="statusError" variant="destructive" role="alert"><AlertDescription>{{ statusError }}</AlertDescription></Alert>
-        <Alert v-if="actions.restoreResult.value" role="status">
+        <Alert v-if="actions.restoreResult.value" :variant="actions.restoreResult.value.restored ? 'success' : 'default'" role="status">
           <ArchiveRestoreIcon />
           <AlertDescription>{{ describeRestoration(actions.restoreResult.value.restored) }}</AlertDescription>
           <AlertAction>

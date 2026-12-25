@@ -25,8 +25,8 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <Alert :variant="props.result.success ? 'default' : 'destructive'" role="status">
-    <CircleCheckIcon v-if="props.result.success" class="text-success!" />
+  <Alert :variant="props.result.success ? 'success' : 'destructive'" role="status">
+    <CircleCheckIcon v-if="props.result.success" />
     <CircleXIcon v-else />
     <AlertTitle>{{ props.result.success ? t('outbound.test.success') : t('outbound.test.failed') }}</AlertTitle>
     <AlertDescription class="flex flex-col gap-2">

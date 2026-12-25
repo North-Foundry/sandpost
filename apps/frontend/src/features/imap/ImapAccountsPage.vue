@@ -141,7 +141,7 @@ onMounted(load)
           {{ t('imap.accounts.serverConnection', { address: `${server.host}:${server.port}`, security: imapSecurityLabel(server.security) }) }}
         </p>
 
-        <Alert v-if="actions.restoreResult.value" role="status">
+        <Alert v-if="actions.restoreResult.value" :variant="actions.restoreResult.value.restored ? 'success' : 'default'" role="status">
           <ArchiveRestoreIcon />
           <AlertDescription>{{ describeRestoration(actions.restoreResult.value.restored, actions.restoreResult.value.accountName) }}</AlertDescription>
           <AlertAction>
