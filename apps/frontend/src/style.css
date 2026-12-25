@@ -3,8 +3,6 @@
 @import "@fontsource/ibm-plex-mono/600.css";
 
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn-vue/tailwind.css";
 @import "@north-foundry/ui/core.css";
 @import "@north-foundry/ui/sidebar.css";
 @import "@north-foundry/ui/dropdown-menu.css";
@@ -50,22 +48,11 @@
   --color-syntax-string: var(--syntax-string);
   --color-syntax-number: var(--syntax-number);
 
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-
   --font-sans: var(--font-family-sans);
   --font-mono: var(--font-family-mono);
 }
 
 :root {
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
   /*
    * Query-language highlighting: low-chroma hues that stay legible on muted surfaces.
    */
@@ -77,11 +64,6 @@
 }
 
 :root.dark {
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
   --syntax-field: oklch(0.75 0.11 250);
   --syntax-operator: oklch(0.74 0.13 25);
   --syntax-keyword: oklch(0.76 0.12 300);
