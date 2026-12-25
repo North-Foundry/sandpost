@@ -15,7 +15,6 @@ use crate::{
     },
     tls::SessionStream,
 };
-use mail_parser::decoders::base64::base64_decode;
 use tokio::{
     io::{AsyncRead, AsyncWrite},
     time::timeout,
@@ -138,7 +137,7 @@ where
         let decoded = if encoded == "=" {
             Some(Vec::new())
         } else if is_base64_response(encoded.as_bytes()) {
-            base64_decode(encoded.as_bytes())
+            encodify::base64::LENIENT.decode(encoded).ok()
         } else {
             None
         };

@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use mail_parser::{MessageParser, MimeHeaders};
+use mail_parser::{MessageParser, MessagePart};
 
 /// Insert missing nested multipart closing delimiters before enclosing delimiters.
 ///
@@ -104,13 +104,8 @@ fn header_block_end(raw: &[u8], start: usize) -> Option<usize> {
 
 /// Parse a header block and return its multipart boundary parameter, if present.
 fn multipart_boundary(header_block: &[u8]) -> Option<Vec<u8>> {
-    let parsed_headers = MessageParser::default()
-        .with_mime_headers()
-        .parse_headers(header_block)?;
-    if parsed_headers
-        .content_transfer_encoding()
-        .is_some_and(|encoding| !identity_transfer_encoding(encoding))
-    {
+    let parsed_headers = MessageParser::new().parse_headers(header_block)?;
+    if !has_identity_encoding(&parsed_headers.root_part()) {
         return None;
     }
     let content_type = parsed_headers.content_type()?;
@@ -134,19 +129,14 @@ fn embedded_multipart_boundary(
         if let Some(boundary) = multipart_boundary(headers) {
             return Some(boundary);
         }
-        let parsed = MessageParser::default()
-            .with_mime_headers()
-            .parse_headers(headers)?;
+        let parsed = MessageParser::new().parse_headers(headers)?;
         let content_type = parsed.content_type()?;
         if content_type.ctype() != "message"
             || !matches!(content_type.subtype(), Some("rfc822" | "global"))
         {
             return None;
         }
-        if parsed
-            .content_transfer_encoding()
-            .is_some_and(|encoding| !identity_transfer_encoding(encoding))
-        {
+        if !has_identity_encoding(&parsed.root_part()) {
             return None;
         }
         header_start = header_end;
@@ -204,10 +194,12 @@ fn closing_delimiter(boundary: &[u8]) -> Vec<u8> {
 }
 
 /// Recognize unencoded entity bodies while ignoring MIME comments around the encoding token.
-fn identity_transfer_encoding(encoding: &str) -> bool {
-    crate::parsing::transfer_encoding_token(encoding).is_some_and(|token| {
-        ["7bit", "8bit", "binary"]
-            .iter()
-            .any(|known| token.eq_ignore_ascii_case(known))
+fn has_identity_encoding(part: &MessagePart<'_>) -> bool {
+    part.content_transfer_encoding().is_none_or(|encoding| {
+        crate::parsing::transfer_encoding_token(encoding).is_some_and(|token| {
+            ["7bit", "8bit", "binary"]
+                .iter()
+                .any(|known| token.eq_ignore_ascii_case(known))
+        })
     })
 }

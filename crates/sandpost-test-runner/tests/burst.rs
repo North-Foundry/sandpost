@@ -1,4 +1,3 @@
-use mail_parser::MimeHeaders;
 use std::{
     fs::{self, File},
     io::{BufRead, BufReader, Read, Write},

@@ -131,3 +131,59 @@ fn recovery_preserves_lf_only_multipart_attachment_octets() {
     );
     assert_eq!(RawMessage::new(raw).parse().unwrap().raw_message, raw);
 }
+
+/// A text representation stays the body, also when an alternative marks it as a named attachment.
+#[test]
+fn alternative_representations_ignore_disposition_and_name() {
+    let raw = b"Content-Type: multipart/alternative; boundary=alt\r\n\r\n--alt\r\nContent-Type: text/plain; name=body.txt\r\nContent-Disposition: attachment\r\n\r\nplain\r\n--alt\r\nContent-Type: text/html; name=body.html\r\nContent-Disposition: attachment; filename=body.html\r\n\r\n<b>html</b>\r\n--alt--\r\n";
+    let message = RawMessage::new(raw).parse().unwrap();
+    assert_eq!(message.facts.text, "plain");
+    assert_eq!(message.facts.markup_body, "<b>html</b>");
+    assert!(message.attachments.is_empty());
+}
+
+/// Media that a client can show inside the message is still listed as an attachment.
+#[test]
+fn inline_media_remains_an_attachment() {
+    let raw = b"Content-Type: multipart/mixed; boundary=mix\r\n\r\n--mix\r\nContent-Type: text/plain\r\n\r\nbody\r\n--mix\r\nContent-Type: image/png\r\nContent-Disposition: inline\r\nContent-Transfer-Encoding: base64\r\n\r\nAP8=\r\n--mix--\r\n";
+    let message = RawMessage::new(raw).parse().unwrap();
+    assert_eq!(message.facts.text, "body");
+    assert_eq!(message.attachments.len(), 1);
+    assert_eq!(message.attachments[0].content_type, "image/png");
+    assert_eq!(attachment_bytes(raw, 0).unwrap(), b"\0\xff");
+}
+
+/// A field name containing whitespace is not mistaken for the sender of the message.
+#[test]
+fn malformed_field_names_do_not_add_senders() {
+    let raw = b"From: good@example.test\r\nFr om: evil@example.test\r\n\r\nbody";
+    let message = RawMessage::new(raw).parse().unwrap();
+    assert_eq!(message.facts.from.len(), 1);
+    assert_eq!(message.facts.from[0].address, "good@example.test");
+}
+
+/// Text converted from HTML keeps adjacent blocks apart and escapes ampersands the other way.
+#[test]
+fn converted_bodies_separate_blocks_and_escape_markup() {
+    let html = b"Content-Type: text/html\r\n\r\n<div>one</div><div>two</div>";
+    let message = RawMessage::new(html).parse().unwrap();
+    assert_eq!(
+        message.facts.text.split_whitespace().collect::<Vec<_>>(),
+        ["one", "two"]
+    );
+    let text = b"Content-Type: text/plain\r\n\r\na & b";
+    let message = RawMessage::new(text).parse().unwrap();
+    assert!(message.facts.markup_body.contains("a &amp; b"));
+}
+
+/// Hostile nesting of embedded messages is captured quickly and keeps the original bytes.
+#[test]
+fn excessive_message_nesting_is_bounded() {
+    let mut raw = "Content-Type: message/rfc822\r\n\r\n".repeat(100_000);
+    raw.push_str("Subject: innermost\r\n\r\nbody");
+    let started = std::time::Instant::now();
+    let message = RawMessage::new(raw.as_bytes()).parse().unwrap();
+    assert!(started.elapsed() < std::time::Duration::from_secs(5));
+    assert_eq!(message.raw_message, raw.as_bytes());
+    assert_eq!(message.attachments.len(), 1);
+}

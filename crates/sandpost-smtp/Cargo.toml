@@ -7,6 +7,7 @@ license.workspace = true
 
 [dependencies]
 mail-parser.workspace = true
+encodify.workspace = true
 sandpost-core.workspace = true
 sandpost-mime.workspace = true
 thiserror.workspace = true

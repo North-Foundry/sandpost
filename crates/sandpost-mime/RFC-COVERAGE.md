@@ -16,6 +16,8 @@ message. Unknown transfer encodings and unsupported or unknown text charsets
 are represented as opaque attachment data rather than decoded text. Multipart
 handling includes nested-boundary recovery, related-root selection through
 `start`, and choosing the last supported body in `multipart/alternative`.
+Containers and embedded messages are opened up to 1,024 levels deep; deeper ones
+stay opaque attachments, and the captured bytes are always complete.
 Content references decode percent-escaped identifiers and return decoded
 content bytes; a `mid:` reference can return the original whole message.
 
@@ -56,9 +58,9 @@ Evidence: `rfc_conformance.rs::rfc2046_mixed_multipart_nests_and_discards_preamb
 
 Source: [RFC 2046](https://www.rfc-editor.org/rfc/rfc2046).
 
-Evidence: `receiver_rules.rs::outer_boundaries_recover_inside_embedded_messages`.
+Evidence: `receiver_rules.rs::outer_boundaries_recover_inside_embedded_messages`, `receiver_rules.rs::excessive_message_nesting_is_bounded`.
 
-Evidence: `rfc_conformance.rs::rfc2046_digest_defaults_each_part_to_an_embedded_message`, `receiver_rules.rs::alternatives_choose_the_last_supported_body_of_each_kind`, `receiver_rules.rs::recovery_does_not_insert_bytes_into_multipart_attachments`, `receiver_rules.rs::deeply_nested_multipart_keeps_its_body_and_raw_bytes`, `boundaries.rs::recovers_one_missing_inner_close_before_outer_opening_delimiter`, `boundaries.rs::recovers_two_missing_nested_closes_before_outer_closing_delimiter`, `boundaries.rs::distinguishes_prefix_collisions_and_accepts_delimiter_trailing_whitespace`, `boundaries.rs::does_not_discover_multipart_headers_inside_a_text_body`.
+Evidence: `rfc_conformance.rs::rfc2046_digest_defaults_each_part_to_an_embedded_message`, `receiver_rules.rs::alternatives_choose_the_last_supported_body_of_each_kind`, `receiver_rules.rs::alternative_representations_ignore_disposition_and_name`, `receiver_rules.rs::recovery_does_not_insert_bytes_into_multipart_attachments`, `receiver_rules.rs::deeply_nested_multipart_keeps_its_body_and_raw_bytes`, `boundaries.rs::recovers_one_missing_inner_close_before_outer_opening_delimiter`, `boundaries.rs::recovers_two_missing_nested_closes_before_outer_closing_delimiter`, `boundaries.rs::distinguishes_prefix_collisions_and_accepts_delimiter_trailing_whitespace`, `boundaries.rs::does_not_discover_multipart_headers_inside_a_text_body`.
 
 ## RFC 2047 — MIME Part Three: Message Header Extensions for Non-ASCII Text
 
@@ -142,7 +144,7 @@ Message-ID preservation in the captured representation, and original-byte
 retention. SMTP envelope handling is separate. This does not claim complete
 header grammar validation or all obsolete syntax behavior.
 
-Evidence: `raw_message.rs::parse_normalizes_addresses_preserves_headers_and_hashes_attachments`, `raw_message.rs::non_utf8_header_values_do_not_shift_later_headers`, `message_format.rs::quoted_address_headers_preserve_embedded_separators_and_groups`, `message_format.rs::repeated_address_headers_and_nested_comments_keep_mailbox_order`.
+Evidence: `raw_message.rs::parse_normalizes_addresses_preserves_headers_and_hashes_attachments`, `raw_message.rs::non_utf8_header_values_do_not_shift_later_headers`, `message_format.rs::quoted_address_headers_preserve_embedded_separators_and_groups`, `receiver_rules.rs::malformed_field_names_do_not_add_senders`, `message_format.rs::repeated_address_headers_and_nested_comments_keep_mailbox_order`.
 
 Source: [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322).
 

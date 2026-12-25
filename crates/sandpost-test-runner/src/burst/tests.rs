@@ -1,5 +1,4 @@
 use super::*;
-use mail_parser::MimeHeaders;
 
 /// Build native CLI arguments without changing process environment during parallel tests.
 fn arguments(values: &[&str]) -> Vec<OsString> {

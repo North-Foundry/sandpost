@@ -3,9 +3,11 @@ use crate::{
     Envelope, MimeError,
     attachments::attachment_metadata,
     headers::{collect_headers, header_mailboxes},
+    parsing::CapturedMessage,
 };
-use mail_parser::{HeaderName, Message as ParsedMessage};
+use mail_parser::{HeaderName, PartId, PartKind, html_to_text, text_to_html};
 use sandpost_core::{Message, MessageFacts, MessageIdentifier};
+use std::borrow::Cow;
 
 /// The largest message [`RawMessage::parse`] accepts unless another limit is set: 10 MiB.
 pub const DEFAULT_SIZE_LIMIT: usize = 10 * 1024 * 1024;
@@ -97,7 +99,7 @@ impl RawMessage {
             received_at: received_at.unwrap_or_else(current_unix_seconds),
             size: bytes.len() as u64,
             attachment_count: attachments.len() as u64,
-            headers: collect_headers(&parsed, parsed.raw_message.as_ref()),
+            headers: collect_headers(&parsed),
         };
         drop(parsed);
         Ok(Message {
@@ -109,18 +111,33 @@ impl RawMessage {
     }
 }
 
-/// Join every decoded plain-text body part with newlines.
-fn text_bodies(parsed: &ParsedMessage<'_>) -> String {
-    (0..parsed.text_body_count())
-        .filter_map(|body_part_index| parsed.body_text(body_part_index))
-        .collect::<Vec<_>>()
-        .join("\n")
+/// Join every decoded plain-text body part with newlines, converting HTML-only bodies.
+fn text_bodies(parsed: &CapturedMessage<'_>) -> String {
+    joined_bodies(parsed, &parsed.text_body, |kind, text| match kind {
+        PartKind::Html => html_to_text(&text),
+        _ => text.into_owned(),
+    })
 }
 
-/// Join every decoded HTML body part with newlines.
-fn markup_bodies(parsed: &ParsedMessage<'_>) -> String {
-    (0..parsed.html_body_count())
-        .filter_map(|body_part_index| parsed.body_html(body_part_index))
+/// Join every decoded HTML body part with newlines, converting plain-text-only bodies.
+fn markup_bodies(parsed: &CapturedMessage<'_>) -> String {
+    joined_bodies(parsed, &parsed.html_body, |kind, text| match kind {
+        PartKind::Text => text_to_html(&text),
+        _ => text.into_owned(),
+    })
+}
+
+/// Decode the selected body parts, convert each to the wanted format and join them with newlines.
+fn joined_bodies(
+    parsed: &CapturedMessage<'_>,
+    body: &[PartId],
+    convert: impl Fn(PartKind<'_>, Cow<'_, str>) -> String,
+) -> String {
+    body.iter()
+        .filter_map(|id| {
+            let part = parsed.part(*id)?;
+            Some(convert(part.kind(), part.text()?))
+        })
         .collect::<Vec<_>>()
         .join("\n")
 }

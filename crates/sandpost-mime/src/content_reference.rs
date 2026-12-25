@@ -2,7 +2,6 @@
 use crate::{
     MimeError, ParsedMessage, attachments::decoded_attachment_bytes, parsing::CapturedMessage,
 };
-use mail_parser::MimeHeaders;
 
 /// Resolve a cid: URL or a mid: URL within the supplied message and return original decoded octets.
 ///
@@ -43,18 +42,15 @@ pub(crate) fn content_reference_bytes_from_parsed(
     } else {
         return Err(invalid());
     };
-    let reachable = crate::parsing::reachable_parts(parsed);
+    let reachable = parsed.reachable_parts();
     let part = parsed
-        .parts
-        .iter()
-        .enumerate()
+        .parts()
         .rev()
-        .find(|(index, part)| {
-            reachable.contains(&(*index as u32)) && part.content_id() == Some(content_id.as_str())
+        .find(|part| {
+            reachable.contains(&part.id()) && part.content_id() == Some(content_id.as_str())
         })
-        .map(|(_, part)| part)
         .ok_or_else(missing)?;
-    Ok(decoded_attachment_bytes(part, parsed.original_body(part)))
+    Ok(decoded_attachment_bytes(&part, parsed.original_body(&part)))
 }
 
 /// Decode URI escapes without form semantics and reject empty, bracketed or control-containing IDs.

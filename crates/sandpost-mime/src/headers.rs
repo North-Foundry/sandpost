@@ -1,35 +1,56 @@
 //! Header extraction: every header line, decoded where possible and unfolded.
 use crate::{MimeError, normalize_mailbox};
-use mail_parser::{HeaderName, Message as ParsedMessage, parsers::MessageStream};
+use mail_parser::{Header, HeaderForm, HeaderName, Message as ParsedMessage};
 use sandpost_core::Mailbox;
-use std::{borrow::Cow, collections::BTreeMap};
+use std::collections::BTreeMap;
 
 /// Collect the root part's headers by lowercase name, keeping repeated values in order.
 ///
-/// The parsed header list is walked directly: `headers_raw()` skips headers whose raw bytes are
-/// not UTF-8, so pairing it with `headers()` by index would shift later values onto the wrong
-/// names. The decoded text is preferred; otherwise the raw value is kept with invalid UTF-8
-/// replaced, so no header line is dropped.
-pub(crate) fn collect_headers(
-    parsed: &ParsedMessage<'_>,
-    raw_message: &[u8],
-) -> BTreeMap<String, Vec<String>> {
+/// The decoded text is preferred; otherwise the raw value is kept with invalid UTF-8 replaced, so
+/// no header line is dropped.
+pub(crate) fn collect_headers(parsed: &ParsedMessage<'_>) -> BTreeMap<String, Vec<String>> {
     let mut headers = BTreeMap::<String, Vec<String>>::new();
     for header in parsed.headers() {
-        let value = match header.value().as_text() {
-            Some(text) => Cow::Borrowed(text),
-            None => String::from_utf8_lossy(
-                raw_message
-                    .get(header.offset_start as usize..header.offset_end as usize)
-                    .unwrap_or_default(),
-            ),
-        };
         headers
-            .entry(header.name.as_str().to_ascii_lowercase())
+            .entry(header.name().as_str().to_ascii_lowercase())
             .or_default()
-            .push(unfold_header(&value));
+            .push(unfold_header(&header_text(&header)));
     }
     headers
+}
+
+/// Read one header line as text according to how its name is interpreted.
+///
+/// Message identifiers keep the last identifier without angle brackets. Address and content-type
+/// fields keep their written syntax. Every other field is decoded as unstructured text, also when
+/// the parser has a structured form for it, such as Date, Received and the List fields.
+fn header_text(header: &Header<'_>) -> String {
+    let decoded = match header.name() {
+        HeaderName::MessageId
+        | HeaderName::InReplyTo
+        | HeaderName::References
+        | HeaderName::ResentMessageId
+        | HeaderName::ContentId => header.value().as_text().map(str::to_owned),
+        HeaderName::From
+        | HeaderName::Sender
+        | HeaderName::ReplyTo
+        | HeaderName::To
+        | HeaderName::Cc
+        | HeaderName::Bcc
+        | HeaderName::ResentFrom
+        | HeaderName::ResentSender
+        | HeaderName::ResentTo
+        | HeaderName::ResentCc
+        | HeaderName::ResentBcc
+        | HeaderName::ContentType
+        | HeaderName::ContentDisposition => None,
+        _ => header
+            .parse_as(HeaderForm::Text)
+            .value()
+            .as_text()
+            .map(str::to_owned),
+    };
+    decoded.unwrap_or_else(|| String::from_utf8_lossy(header.raw_value()).into_owned())
 }
 
 /// Replace folded header line breaks with spaces and trim surrounding whitespace.
@@ -56,23 +77,17 @@ pub(crate) fn header_mailboxes(
     header_name: HeaderName<'_>,
 ) -> Result<Vec<Mailbox>, MimeError> {
     let mut mailboxes = Vec::new();
-    for header in parsed
-        .headers()
-        .iter()
-        .filter(|header| header.name == header_name)
-    {
-        let value = String::from_utf8_lossy(
-            parsed
-                .raw_message
-                .get(header.offset_start as usize..header.offset_end as usize)
-                .unwrap_or_default(),
-        );
+    for header in parsed.headers().all(header_name) {
+        let value = String::from_utf8_lossy(header.raw_value());
         // The dependency treats an unbracketed quoted local part as a display name.
         // Supplying equivalent angle-address syntax fixes extraction without changing stored bytes.
         let value = format!("{}\r\n", bracket_quoted_addresses(&unfold_header(&value)));
-        let addresses = MessageStream::new(value.as_bytes()).parse_address();
-        if let Some(addresses) = addresses.as_address() {
-            for address in addresses.iter().filter_map(|address| address.address()) {
+        let addresses = HeaderForm::Addresses.parse(value.as_bytes());
+        if let Some(addresses) = addresses.value().as_address() {
+            for address in addresses
+                .mailboxes()
+                .filter_map(|mailbox| mailbox.address())
+            {
                 mailboxes.push(normalize_mailbox(address)?);
             }
         }

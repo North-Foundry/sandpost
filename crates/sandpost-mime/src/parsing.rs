@@ -1,16 +1,31 @@
 //! Shared MIME interpretation for message facts, attachment metadata and downloads.
-use crate::{MimeError, attachments::decoded_attachment_bytes};
+use crate::MimeError;
 use mail_parser::{
-    ContentType, HeaderName, HeaderValue, Message, MessageParser, MimeHeaders, PartType,
-    decoders::charsets::map::charset_decoder,
+    Charset, HeaderForm, HeaderName, Message, MessageParser, MessagePart, PartId, PartKind,
 };
-use std::borrow::Cow;
+use std::{
+    borrow::Cow,
+    collections::{BTreeMap, BTreeSet},
+};
 
-/// Parsed MIME view together with the unchanged source and synthetic delimiter offset mapping.
+/// Containers and embedded messages opened below each other; deeper ones stay opaque attachments.
+const MAXIMUM_NESTING_DEPTH: usize = 1024;
+
+/// Parsed MIME view together with the unchanged source, the synthetic delimiter offset mapping and
+/// the receiver's own selection of bodies and attachments.
+///
+/// The dependency's view is read-only, so parts that the receiver treats as opaque binary data are
+/// recorded here. Read part types through [`Self::kind`] and [`Self::multipart_subtype`], which
+/// apply that rule.
 pub(crate) struct CapturedMessage<'a> {
     message: Message<'a>,
     original: &'a [u8],
     insertions: Vec<(usize, usize)>,
+    opaque_parts: BTreeSet<PartId>,
+    displayed_text_parts: BTreeSet<PartId>,
+    pub(crate) text_body: Vec<PartId>,
+    pub(crate) html_body: Vec<PartId>,
+    pub(crate) attachments: Vec<PartId>,
 }
 
 impl<'a> std::ops::Deref for CapturedMessage<'a> {
@@ -28,8 +43,43 @@ impl CapturedMessage<'_> {
     }
 
     /// Return the source body without synthetic recovery delimiters, before transfer decoding.
-    pub(crate) fn original_body(&self, part: &mail_parser::MessagePart<'_>) -> &[u8] {
+    pub(crate) fn original_body(&self, part: &MessagePart<'_>) -> &[u8] {
         original_body(self.original, &self.insertions, part)
+    }
+
+    /// Report whether a part is opaque: its transfer encoding or charset is not supported.
+    pub(crate) fn is_opaque(&self, part: &MessagePart<'_>) -> bool {
+        self.opaque_parts.contains(&part.id())
+    }
+
+    /// Return what a part contains, treating opaque parts as binary data.
+    pub(crate) fn kind<'m>(&self, part: &MessagePart<'m>) -> PartKind<'m> {
+        if self.is_opaque(part) {
+            PartKind::Binary
+        } else {
+            part.kind()
+        }
+    }
+
+    /// Return the subtype of a multipart whose children were interpreted.
+    fn multipart_subtype<'m>(&self, part: &MessagePart<'m>) -> Option<&'m str> {
+        matches!(self.kind(part), PartKind::Multipart)
+            .then(|| part.content_type()?.subtype())
+            .flatten()
+    }
+
+    /// List structurally reachable parts, excluding children of opaque multipart entities.
+    ///
+    /// Parts of nested messages belong to those messages and are not listed.
+    pub(crate) fn reachable_parts(&self) -> BTreeSet<PartId> {
+        let mut pending = vec![self.root_part()];
+        let mut reachable = BTreeSet::new();
+        while let Some(part) = pending.pop() {
+            if reachable.insert(part.id()) && matches!(self.kind(&part), PartKind::Multipart) {
+                pending.extend(part.children());
+            }
+        }
+        reachable
     }
 }
 
@@ -49,10 +99,10 @@ fn original_offset(position: usize, insertions: &[(usize, usize)]) -> usize {
 fn original_body<'a>(
     original: &'a [u8],
     insertions: &[(usize, usize)],
-    part: &mail_parser::MessagePart<'_>,
+    part: &MessagePart<'_>,
 ) -> &'a [u8] {
-    let start = original_offset(part.raw_body_offset() as usize, insertions);
-    let view_end = part.raw_end_offset() as usize;
+    let start = original_offset(part.offset_body() as usize, insertions);
+    let view_end = part.offset_end() as usize;
     let mut end = original_offset(view_end, insertions);
     if insertions
         .iter()
@@ -69,99 +119,142 @@ fn original_body<'a>(
 
 /// Parse a captured message and apply receiver rules not handled by the dependency.
 pub(crate) fn parse_message(raw_message: &[u8]) -> Result<CapturedMessage<'_>, MimeError> {
+    // Nested messages cost time proportional to the square of their depth, so depth stays bounded.
+    // The capture size limit already bounds the number of parts.
     let parser = MessageParser::new()
-        .with_mime_headers()
-        .with_address_headers()
-        .with_message_ids()
-        .default_header_text();
-    let mut captured = parse_mime_view(raw_message, &parser)?;
-    preserve_opaque_parts(&mut captured.message, raw_message, &captured.insertions);
-    select_body_representations(&mut captured.message);
-    classify_related_resources_and_finalize_attachments(&mut captured.message);
+        .unknown_headers(HeaderForm::Text)
+        .max_depth(MAXIMUM_NESTING_DEPTH)
+        .max_parts(usize::MAX);
+    let (recovered, insertions) = crate::boundaries::recover_outer_boundaries(raw_message);
+    let mut message = match recovered {
+        Cow::Borrowed(original) => parser.parse(original),
+        Cow::Owned(recovered) => parser.parse_owned(recovered),
+    }
+    // Text without any header field or blank line is captured as a message without a body.
+    .or_else(|| (!raw_message.is_empty()).then(Message::default))
+    .ok_or(MimeError::MissingHeaders)?;
+    if let Some(normalized) = normalize_transfer_encoding_comments(&message) {
+        message = parser
+            .parse_owned(normalized)
+            .ok_or(MimeError::MissingHeaders)?;
+    }
+    let mut captured = CapturedMessage {
+        opaque_parts: opaque_parts(&message),
+        displayed_text_parts: displayed_text_parts(&message),
+        message,
+        original: raw_message,
+        insertions,
+        text_body: Vec::new(),
+        html_body: Vec::new(),
+        attachments: Vec::new(),
+    };
+    select_body_representations(&mut captured);
+    captured.attachments = attachment_parts(&captured);
     Ok(captured)
 }
 
-/// Recover enclosing MIME boundaries, parse the view, and normalize transfer-encoding comments.
-fn parse_mime_view<'a>(
-    raw_message: &'a [u8],
-    parser: &MessageParser,
-) -> Result<CapturedMessage<'a>, MimeError> {
-    let (recovered, insertions) = crate::boundaries::recover_outer_boundaries(raw_message);
-    let mut parsed = match recovered {
-        Cow::Borrowed(original) => parser.parse(original),
-        Cow::Owned(recovered) => parser.parse(&recovered).map(Message::into_owned),
-    }
-    .ok_or(MimeError::MissingHeaders)?;
-    if let Some(normalized) = normalize_transfer_encoding_comments(&parsed) {
-        parsed = parser
-            .parse(&normalized)
-            .map(Message::into_owned)
-            .ok_or(MimeError::MissingHeaders)?;
-    }
-    Ok(CapturedMessage {
-        message: parsed,
-        original: raw_message,
-        insertions,
-    })
+/// Find parts with unsupported transfer encodings or charsets, which the receiver keeps as binary data.
+fn opaque_parts(message: &Message<'_>) -> BTreeSet<PartId> {
+    message
+        .root()
+        .parts()
+        .filter(|part| {
+            let unknown_charset = part
+                .content_type()
+                .filter(|content_type| content_type.ctype() == "text")
+                .and_then(|content_type| content_type.attribute("charset"))
+                .is_some_and(|charset| Charset::from_label(charset.as_bytes()).is_none());
+            !part.has_known_transfer_encoding() || unknown_charset
+        })
+        .map(|part| part.id())
+        .collect()
 }
 
-/// Replace parts with unsupported encodings or charsets by opaque decoded binary parts.
-fn preserve_opaque_parts(
-    parsed: &mut Message<'_>,
-    raw_message: &[u8],
-    insertions: &[(usize, usize)],
-) {
-    for (index, part) in parsed.parts.iter_mut().enumerate() {
-        let unknown_encoding = part.content_transfer_encoding().is_some_and(|encoding| {
-            !["7bit", "8bit", "binary", "base64", "quoted-printable"]
-                .iter()
-                .any(|known| encoding.eq_ignore_ascii_case(known))
-        });
-        let unknown_charset = part
-            .content_type()
-            .filter(|content_type| content_type.ctype() == "text")
-            .and_then(|content_type| content_type.attribute("charset"))
-            .is_some_and(|charset| {
-                !charset.eq_ignore_ascii_case("utf-8")
-                    && !charset.eq_ignore_ascii_case("us-ascii")
-                    && charset_decoder(charset.as_bytes()).is_none()
-            });
-        if unknown_encoding || unknown_charset {
-            part.body = PartType::Binary(Cow::Owned(decoded_attachment_bytes(
-                part,
-                original_body(raw_message, insertions, part),
-            )));
-            let content_type = HeaderValue::ContentType(ContentType {
-                c_type: "application".into(),
-                c_subtype: Some("octet-stream".into()),
-                attributes: None,
-            });
-            if let Some(header) = part
-                .headers
-                .iter_mut()
-                .find(|header| header.name == HeaderName::ContentType)
-            {
-                header.value = content_type;
-            } else {
-                part.headers.push(mail_parser::Header {
-                    name: HeaderName::ContentType,
-                    value: content_type,
-                    offset_field: 0,
-                    offset_start: 0,
-                    offset_end: 0,
-                });
+/// Which body formats a container still accepts for its text parts.
+#[derive(Clone, Copy)]
+struct BodyFormats {
+    in_alternative: bool,
+    text: bool,
+    html: bool,
+}
+
+/// Find the text and HTML parts that belong to the message body rather than to its attachments.
+///
+/// Every plain-text or HTML child of a `multipart/alternative` is a representation of the body,
+/// whatever its name or disposition. Elsewhere a named text part or one marked as an attachment is
+/// not displayed, and only the first child of a `multipart/related` is. Inside an alternative, a
+/// container that already showed one format keeps later parts of the other format as attachments.
+fn displayed_text_parts(message: &Message<'_>) -> BTreeSet<PartId> {
+    let mut displayed = BTreeSet::new();
+    let mut containers = BTreeMap::new();
+    let mut root_formats = BodyFormats {
+        in_alternative: false,
+        text: true,
+        html: true,
+    };
+    // Parts are listed in document order, so a container precedes its children.
+    for part in message.root().parts() {
+        let parent = part.parent();
+        let formats = parent
+            .and_then(|parent| containers.get_mut(&parent.id()))
+            .unwrap_or(&mut root_formats);
+        let is_html = match part.kind() {
+            PartKind::Multipart => {
+                let formats = BodyFormats {
+                    in_alternative: formats.in_alternative
+                        || part.is_content_type("multipart", "alternative"),
+                    ..*formats
+                };
+                containers.insert(part.id(), formats);
+                continue;
             }
-            if !parsed.attachments.contains(&(index as u32)) {
-                parsed.attachments.push(index as u32);
+            PartKind::Html => true,
+            PartKind::Text
+                if part.content_type().is_none() || part.is_content_type("text", "plain") =>
+            {
+                false
+            }
+            _ => continue,
+        };
+        if parent.is_some_and(|parent| parent.is_content_type("multipart", "alternative")) {
+            displayed.insert(part.id());
+            continue;
+        }
+        let is_first = parent.is_none_or(|parent| {
+            parent
+                .children()
+                .next()
+                .is_some_and(|child| child.id() == part.id())
+        });
+        let is_related =
+            parent.is_some_and(|parent| parent.is_content_type("multipart", "related"));
+        let is_named = part
+            .content_type()
+            .is_some_and(|content_type| content_type.has_attribute("name"));
+        let is_marked_attachment = part
+            .content_disposition()
+            .is_some_and(|disposition| disposition.is_attachment());
+        if is_marked_attachment || !(is_first || !is_related && !is_named) {
+            continue;
+        }
+        if formats.in_alternative {
+            if is_html {
+                formats.text = false;
+            } else {
+                formats.html = false;
             }
         }
+        if if is_html { formats.html } else { formats.text } {
+            displayed.insert(part.id());
+        }
     }
+    displayed
 }
 
 /// Select supported text and HTML body parts, using the available form for both representations.
-fn select_body_representations(parsed: &mut Message<'_>) {
-    let mut text = body_parts(parsed, false);
-    let mut html = body_parts(parsed, true);
+fn select_body_representations(captured: &mut CapturedMessage<'_>) {
+    let mut text = body_parts(captured, false);
+    let mut html = body_parts(captured, true);
     // Keep the dependency's useful text/HTML conversion when only one representation exists.
     if text.is_empty() {
         text.clone_from(&html);
@@ -169,67 +262,57 @@ fn select_body_representations(parsed: &mut Message<'_>) {
     if html.is_empty() {
         html.clone_from(&text);
     }
-    parsed.text_body = text;
-    parsed.html_body = html;
+    captured.text_body = text;
+    captured.html_body = html;
 }
 
-/// Add non-root related resources, then retain only reachable non-body attachments in order.
-fn classify_related_resources_and_finalize_attachments(parsed: &mut Message<'_>) {
+/// List reachable non-body attachments in document order.
+///
+/// Media, other binary data and nested messages are always attachments, also when a client can show
+/// them inside the message. Attachment positions are stored with captured messages, so this list
+/// must not follow the dependency's RFC 8621 selection.
+fn attachment_parts(captured: &CapturedMessage<'_>) -> Vec<PartId> {
+    let reachable = captured.reachable_parts();
     // Related resources are attachments; the selected body root ignores its disposition.
-    for index in 0..parsed.parts.len() {
-        if parsed.parts[index]
-            .content_type()
-            .and_then(|content_type| content_type.subtype())
-            == Some("related")
-        {
-            let root = related_root_part(parsed, index as u32);
-            if let PartType::Multipart(children) = &parsed.parts[index].body {
-                for child in children {
-                    if Some(*child) != root
-                        && !matches!(parsed.parts[*child as usize].body, PartType::Multipart(_))
-                    {
-                        parsed.attachments.push(*child);
-                    }
-                }
+    let related_resources: BTreeSet<PartId> = captured
+        .root()
+        .parts()
+        .filter(|part| captured.multipart_subtype(part) == Some("related"))
+        .flat_map(|part| {
+            let root = related_root_part(captured, &part);
+            part.children()
+                .map(|child| child.id())
+                .filter(move |child| Some(*child) != root)
+        })
+        .collect();
+    captured
+        .root()
+        .parts()
+        .filter(|part| match captured.kind(part) {
+            PartKind::Multipart => false,
+            PartKind::Text | PartKind::Html => {
+                !captured.displayed_text_parts.contains(&part.id())
+                    || related_resources.contains(&part.id())
             }
-        }
-    }
-    let reachable = reachable_parts(parsed);
-    parsed.attachments.retain(|index| {
-        reachable.contains(index)
-            && !parsed.text_body.contains(index)
-            && !parsed.html_body.contains(index)
-    });
-    parsed.attachments.sort_unstable();
-    parsed.attachments.dedup();
-}
-
-/// List structurally reachable parts, excluding children of opaque recovered multipart entities.
-pub(crate) fn reachable_parts(parsed: &Message<'_>) -> std::collections::BTreeSet<u32> {
-    let mut pending = vec![0];
-    let mut reachable = std::collections::BTreeSet::new();
-    while let Some(index) = pending.pop() {
-        if reachable.insert(index)
-            && let Some(mail_parser::MessagePart {
-                body: PartType::Multipart(children),
-                ..
-            }) = parsed.parts.get(index as usize)
-        {
-            pending.extend(children);
-        }
-    }
-    reachable
+            _ => true,
+        })
+        .map(|part| part.id())
+        .filter(|id| {
+            reachable.contains(id)
+                && !captured.text_body.contains(id)
+                && !captured.html_body.contains(id)
+        })
+        .collect()
 }
 
 /// Remove MIME comments from actual transfer-encoding fields in a view with unchanged offsets.
+///
+/// The dependency ignores a comment after the token, but not one before it.
 fn normalize_transfer_encoding_comments(parsed: &Message<'_>) -> Option<Vec<u8>> {
     let mut normalized = None;
-    for part in &parsed.parts {
-        for header in &part.headers {
-            if header.name != HeaderName::ContentTransferEncoding {
-                continue;
-            }
-            let Some(value) = header.value.as_text() else {
+    for part in parsed.root().parts() {
+        for header in part.headers().all(HeaderName::ContentTransferEncoding) {
+            let Some(value) = header.value().as_text() else {
                 continue;
             };
             if !value.contains('(') {
@@ -238,15 +321,12 @@ fn normalize_transfer_encoding_comments(parsed: &Message<'_>) -> Option<Vec<u8>>
             let Some(token) = transfer_encoding_token(value) else {
                 continue;
             };
-            if !["7bit", "8bit", "binary", "base64", "quoted-printable"]
-                .iter()
-                .any(|known| token.eq_ignore_ascii_case(known))
-            {
+            if !is_supported_transfer_encoding(&token) {
                 continue;
             }
-            let bytes = normalized.get_or_insert_with(|| parsed.raw_message.to_vec());
+            let bytes = normalized.get_or_insert_with(|| parsed.raw().to_vec());
             let Some(range) =
-                bytes.get_mut(header.offset_start as usize..header.offset_end as usize)
+                bytes.get_mut(header.offset_start() as usize..header.offset_end() as usize)
             else {
                 continue;
             };
@@ -272,6 +352,13 @@ fn normalize_transfer_encoding_comments(parsed: &Message<'_>) -> Option<Vec<u8>>
     normalized
 }
 
+/// Recognize the RFC 2045 transfer encodings that the receiver decodes or keeps as they are.
+fn is_supported_transfer_encoding(token: &str) -> bool {
+    ["7bit", "8bit", "binary", "base64", "quoted-printable"]
+        .iter()
+        .any(|known| token.eq_ignore_ascii_case(known))
+}
+
 /// Strip nested MIME comments and surrounding whitespace from a transfer encoding token.
 pub(crate) fn transfer_encoding_token(value: &str) -> Option<String> {
     let mut token = String::new();
@@ -294,61 +381,58 @@ pub(crate) fn transfer_encoding_token(value: &str) -> Option<String> {
 }
 
 /// Select actual body representations, choosing the last supported alternative and the related root.
-fn body_parts(parsed: &Message<'_>, html: bool) -> Vec<u32> {
-    let mut related_roots = vec![false; parsed.parts.len()];
-    for (index, part) in parsed.parts.iter().enumerate() {
-        if let PartType::Multipart(children) = &part.body {
-            if part
-                .content_type()
-                .and_then(|content_type| content_type.subtype())
-                == Some("related")
-            {
-                if let Some(root) = related_root_part(parsed, index as u32) {
-                    related_roots[root as usize] = true;
-                }
-            } else if related_roots[index] {
-                for child in children {
-                    related_roots[*child as usize] = true;
-                }
+fn body_parts(captured: &CapturedMessage<'_>, html: bool) -> Vec<PartId> {
+    let part_count = captured.parts().len();
+    let mut related_roots = vec![false; part_count];
+    for part in captured.root().parts() {
+        if !matches!(captured.kind(&part), PartKind::Multipart) {
+            continue;
+        }
+        if captured.multipart_subtype(&part) == Some("related") {
+            if let Some(root) = related_root_part(captured, &part) {
+                related_roots[root as usize] = true;
+            }
+        } else if related_roots[part.id() as usize] {
+            for child in part.children() {
+                related_roots[child.id() as usize] = true;
             }
         }
     }
-    let native_bodies = if html {
-        &parsed.html_body
-    } else {
-        &parsed.text_body
-    };
-    let mut selected = vec![Vec::new(); parsed.parts.len()];
-    // The parser allocates parents before their children. Consume child selections in reverse
+    let mut selected = vec![Vec::new(); part_count];
+    // The parser numbers parents before their children. Consume child selections in reverse
     // order, avoiding recursion and repeated copies for deeply nested untrusted messages.
-    for (index, part) in parsed.parts.iter().enumerate().rev() {
-        selected[index] = match &part.body {
-            PartType::Text(_)
-                if !html && (related_roots[index] || native_bodies.contains(&(index as u32))) =>
+    let parts: Vec<MessagePart<'_>> = captured.root().parts().collect();
+    for part in parts.iter().rev() {
+        let id = part.id() as usize;
+        selected[id] = match captured.kind(part) {
+            PartKind::Text
+                if !html
+                    && (related_roots[id]
+                        || captured.displayed_text_parts.contains(&part.id())) =>
             {
-                vec![index as u32]
+                vec![part.id()]
             }
-            PartType::Html(_)
-                if html && (related_roots[index] || native_bodies.contains(&(index as u32))) =>
+            PartKind::Html
+                if html
+                    && (related_roots[id]
+                        || captured.displayed_text_parts.contains(&part.id())) =>
             {
-                vec![index as u32]
+                vec![part.id()]
             }
-            PartType::Multipart(children) => match part
-                .content_type()
-                .and_then(|content_type| content_type.subtype())
-            {
-                Some("alternative") => children
-                    .iter()
+            PartKind::Multipart => match captured.multipart_subtype(part) {
+                Some("alternative") => part
+                    .children()
                     .rev()
-                    .find(|child| !selected[**child as usize].is_empty())
-                    .map(|child| std::mem::take(&mut selected[*child as usize]))
+                    .map(|child| child.id() as usize)
+                    .find(|child| !selected[*child].is_empty())
+                    .map(|child| std::mem::take(&mut selected[child]))
                     .unwrap_or_default(),
-                Some("related") => related_root_part(parsed, index as u32)
+                Some("related") => related_root_part(captured, part)
                     .map(|child| std::mem::take(&mut selected[child as usize]))
                     .unwrap_or_default(),
-                _ => children
-                    .iter()
-                    .flat_map(|child| std::mem::take(&mut selected[*child as usize]))
+                _ => part
+                    .children()
+                    .flat_map(|child| std::mem::take(&mut selected[child.id() as usize]))
                     .collect(),
             },
             _ => Vec::new(),
@@ -358,21 +442,19 @@ fn body_parts(parsed: &Message<'_>, html: bool) -> Vec<u32> {
 }
 
 /// Resolve a multipart/related start parameter, defaulting to its first child.
-pub(crate) fn related_root_part(parsed: &Message<'_>, index: u32) -> Option<u32> {
-    let part = parsed.parts.get(index as usize)?;
-    let PartType::Multipart(children) = &part.body else {
+fn related_root_part(captured: &CapturedMessage<'_>, part: &MessagePart<'_>) -> Option<PartId> {
+    if !matches!(captured.kind(part), PartKind::Multipart) {
         return None;
-    };
+    }
     if let Some(start) = part
         .content_type()
         .and_then(|content_type| content_type.attribute("start"))
     {
         let start = start.trim().trim_start_matches('<').trim_end_matches('>');
-        children
-            .iter()
-            .copied()
-            .find(|child| parsed.parts[*child as usize].content_id() == Some(start))
+        part.children()
+            .find(|child| child.content_id() == Some(start))
+            .map(|child| child.id())
     } else {
-        children.first().copied()
+        part.children().next().map(|child| child.id())
     }
 }

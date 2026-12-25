@@ -44,7 +44,8 @@ sqlx = { version = "0.9", default-features = false, features = ["sqlite-bundled"
 async-trait = "0.1"
 dirs = "7"
 toml = { version = "1.1", default-features = false, features = ["std", "serde", "parse"] }
-mail-parser = "0.11"
+mail-parser = "1.1"
+encodify = "1.0"
 sha2 = "0.11"
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"

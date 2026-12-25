@@ -1,6 +1,8 @@
 //! Reusable MIME interpretation for reading several parts from one captured message.
 
-use mail_parser::PartType;
+use std::borrow::Cow;
+
+use mail_parser::PartKind;
 
 use crate::{
     MimeError,
@@ -87,7 +89,7 @@ impl<'a> ParsedMessage<'a> {
      */
     #[must_use]
     pub fn native_html_body(&self) -> Option<String> {
-        let bodies: Vec<&str> = self.native_html_parts().collect();
+        let bodies: Vec<Cow<'_, str>> = self.native_html_parts().collect();
         (!bodies.is_empty()).then(|| bodies.join("\n"))
     }
 
@@ -104,12 +106,12 @@ impl<'a> ParsedMessage<'a> {
     /**
      * Iterate the decoded selected body parts whose type is really `text/html`.
      */
-    fn native_html_parts(&self) -> impl Iterator<Item = &str> {
-        self.parsed.html_body.iter().filter_map(|index| {
-            match &self.parsed.parts.get(*index as usize)?.body {
-                PartType::Html(html) => Some(html.as_ref()),
-                _ => None,
-            }
+    fn native_html_parts(&self) -> impl Iterator<Item = Cow<'_, str>> {
+        self.parsed.html_body.iter().filter_map(|id| {
+            let part = self.parsed.part(*id)?;
+            matches!(self.parsed.kind(&part), PartKind::Html)
+                .then(|| part.text())
+                .flatten()
         })
     }
 }

@@ -8,13 +8,7 @@
 use crate::message::headers::{HeaderField, unfold};
 use crate::message::structure::{Children, Entity, parse_message};
 use crate::protocol::datetime::CivilDate;
-use mail_parser::{
-    decoders::{
-        base64::base64_decode, charsets::map::charset_decoder,
-        quoted_printable::quoted_printable_decode,
-    },
-    parsers::MessageStream,
-};
+use mail_parser::{Charset, HeaderForm};
 use std::{borrow::Cow, cell::OnceCell};
 
 /// One message prepared for repeated SEARCH criteria, decoding lazily.
@@ -94,10 +88,10 @@ impl<'message> SearchableMessage<'message> {
             .fields
             .iter()
             .find(|field| field.name.eq_ignore_ascii_case("date"))?;
-        let mut value = self.raw[field.value.clone()].to_vec();
-        value.extend_from_slice(b"\r\n");
-        let parsed = MessageStream::new(&value).parse_date();
-        let date = parsed.as_datetime()?;
+        let date = HeaderForm::Date
+            .parse(&self.raw[field.value.clone()])
+            .value()
+            .as_datetime()?;
         CivilDate::parse(&format!(
             "{}-{}-{:04}",
             date.day,
@@ -139,21 +133,18 @@ fn collect_body_texts(raw: &[u8], entity: &Entity, texts: &mut Vec<String>) {
         Children::None if entity.media_type == "text" => {
             let body = &raw[entity.body.clone()];
             let decoded = match entity.transfer_encoding.as_str() {
-                "base64" => base64_decode(body).map(Cow::Owned),
-                "quoted-printable" => quoted_printable_decode(body).map(Cow::Owned),
+                "base64" => encodify::base64::MIME.decode(body).ok().map(Cow::Owned),
+                "quoted-printable" => encodify::qp::BODY.decode(body).ok(),
                 _ => Some(Cow::Borrowed(body)),
             };
             if let Some(decoded) = decoded {
-                let decoder = entity
+                let charset = entity
                     .parameters
                     .iter()
                     .find(|(name, _)| name == "charset")
-                    .and_then(|(_, value)| charset_decoder(value));
-                let text = decoder.map_or_else(
-                    || String::from_utf8_lossy(&decoded).into_owned(),
-                    |decoder| decoder(&decoded),
-                );
-                texts.push(text.to_lowercase());
+                    .and_then(|(_, value)| Charset::from_label(value))
+                    .unwrap_or_default();
+                texts.push(charset.decode(&decoded).to_lowercase());
             }
         }
         Children::None => {}
@@ -162,10 +153,8 @@ fn collect_body_texts(raw: &[u8], entity: &Entity, texts: &mut Vec<String>) {
 
 /// Decode RFC 2047 encoded words in one folded header value.
 fn decode_header_value(folded: &[u8]) -> String {
-    let mut value = folded.to_vec();
-    value.extend_from_slice(b"\r\n");
-    match MessageStream::new(&value).parse_unstructured().into_text() {
-        Some(text) => text.into_owned(),
+    match HeaderForm::Text.parse(folded).value().as_text() {
+        Some(text) => text.to_owned(),
         None => String::from_utf8_lossy(&unfold(folded)).into_owned(),
     }
 }

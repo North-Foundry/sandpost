@@ -173,7 +173,7 @@ fn parse_recovers_incomplete_multipart_and_malformed_encoding() {
     let recovered_message = RawMessage::new(incomplete_multipart.as_slice())
         .parse()
         .unwrap();
-    assert!(recovered_message.facts.text.is_empty());
+    assert_eq!(recovered_message.facts.text, "recovered body");
     assert_eq!(recovered_message.raw_message, incomplete_multipart);
 
     let malformed_encoding =

@@ -7,7 +7,6 @@ use crate::{
     framing::{ReceivedLine, is_line_too_long, read_line_with_limit, write_reply},
     limits::MAXIMUM_AUTHENTICATION_LINE_SIZE,
 };
-use mail_parser::decoders::base64::base64_decode;
 use sandpost_core::SmtpAuthenticationMechanism;
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite, BufReader};
@@ -174,7 +173,7 @@ fn decode_response(encoded: &str) -> Option<Vec<u8>> {
     if !valid_base64(encoded.as_bytes()) {
         return None;
     }
-    base64_decode(encoded.as_bytes())
+    encodify::base64::STANDARD.decode(encoded).ok()
 }
 
 /// Validate standard padded base64, including final-block position and unused bits.
