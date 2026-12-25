@@ -66,8 +66,6 @@ export default {
   'admin.users.scopesLoadError': 'No se pudieron cargar los ámbitos.',
   'admin.users.scopesSaveError': 'No se pudieron guardar algunas asignaciones de ámbitos. Revisa la selección e inténtalo de nuevo.',
   'admin.users.selectedScopes': '{count} seleccionado | {count} seleccionados',
-  'admin.users.expandScope': 'Expandir {name}',
-  'admin.users.collapseScope': 'Contraer {name}',
   'admin.users.you': '(tú)',
   'admin.users.allMail': 'Todo el correo',
   'admin.users.scoped': 'Por ámbito',

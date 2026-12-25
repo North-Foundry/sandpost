@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ChevronDownIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
-import { Alert, AlertDescription } from '@north-foundry/ui/alert'
-import { Button } from '@north-foundry/ui/button'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@north-foundry/ui/card'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
-import { Input } from '@north-foundry/ui/input'
-import { Spinner } from '@north-foundry/ui/spinner'
+import { Alert, AlertDescription } from '@north-foundry/web-ui/alert'
+import { Button } from '@north-foundry/web-ui/button'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@north-foundry/web-ui/card'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/web-ui/collapsible'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@north-foundry/web-ui/field'
+import { Input } from '@north-foundry/web-ui/input'
+import { Spinner } from '@north-foundry/web-ui/spinner'
 
 defineProps<{ busy: boolean; error: string; keyError: string }>()
 const setupKey = defineModel<string>({ required: true })

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { Button } from '@north-foundry/ui/button'
-import { DialogFooter } from '@north-foundry/ui/dialog'
-import { FieldError } from '@north-foundry/ui/field'
-import { Spinner } from '@north-foundry/ui/spinner'
+import { Button } from '@north-foundry/web-ui/button'
+import { DialogFooter } from '@north-foundry/web-ui/dialog'
+import { FieldError } from '@north-foundry/web-ui/field'
+import { Spinner } from '@north-foundry/web-ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
 import type { ImapAccountActions } from './accountActions'
 import ImapCredentialsDialog from './ImapCredentialsDialog.vue'

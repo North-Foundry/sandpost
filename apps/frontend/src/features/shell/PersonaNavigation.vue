@@ -7,16 +7,16 @@ import {
 } from '@lucide/vue'
 import type { Persona } from '@/api/contracts'
 import { describeError } from '@/utils/errors'
-import { Alert, AlertDescription } from '@north-foundry/ui/alert'
-import { Button } from '@north-foundry/ui/button'
-import { DialogFooter } from '@north-foundry/ui/dialog'
+import { Alert, AlertDescription } from '@north-foundry/web-ui/alert'
+import { Button } from '@north-foundry/web-ui/button'
+import { DialogFooter } from '@north-foundry/web-ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@north-foundry/ui/dropdown-menu'
+} from '@north-foundry/web-ui/dropdown-menu'
 import {
   SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuAction, SidebarMenuButton, SidebarMenuItem,
-} from '@north-foundry/ui/sidebar'
-import { Spinner } from '@north-foundry/ui/spinner'
+} from '@north-foundry/web-ui/sidebar'
+import { Spinner } from '@north-foundry/web-ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
 import PersonaActivitySheet from '@/features/personas/PersonaActivitySheet.vue'
 import PersonaDialog from '@/features/personas/PersonaDialog.vue'

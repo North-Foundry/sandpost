@@ -63,7 +63,7 @@ interface HostNode {
   getClientRects: () => DOMRect[]
 }
 
-vi.mock('@north-foundry/ui/button', () => ({
+vi.mock('@north-foundry/web-ui/button', () => ({
   Button: defineComponent({
     /**
      * Create the component stand-in render function used by the custom Vue test renderer.
@@ -76,7 +76,7 @@ vi.mock('@lucide/vue', () => ({
   GripHorizontalIcon: defineComponent(() => () => h('span')),
   Loader2Icon: defineComponent(() => () => h('span')),
 }))
-vi.mock('@north-foundry/ui/spinner', () => ({
+vi.mock('@north-foundry/web-ui/spinner', () => ({
   Spinner: defineComponent({
     /**
      * Create the component stand-in render function used by the custom Vue test renderer.
@@ -84,7 +84,7 @@ vi.mock('@north-foundry/ui/spinner', () => ({
     setup: (_, { attrs }) => () => h('span', attrs)
   }),
 }))
-vi.mock('@north-foundry/ui/skeleton', () => ({
+vi.mock('@north-foundry/web-ui/skeleton', () => ({
   Skeleton: defineComponent({
     /**
      * Create the component stand-in render function used by the custom Vue test renderer.

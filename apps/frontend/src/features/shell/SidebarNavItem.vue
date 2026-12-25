@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useSlots, type Component } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
-import { SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@north-foundry/ui/sidebar'
+import { SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@north-foundry/web-ui/sidebar'
 
 const props = defineProps<{
   to: RouteLocationRaw

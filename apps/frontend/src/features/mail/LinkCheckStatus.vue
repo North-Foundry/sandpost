@@ -5,9 +5,9 @@ import { ChevronRightIcon, LinkIcon, RotateCwIcon } from '@lucide/vue'
 import type { LinkCheckReport, LinkOutcome } from '@/api/contracts'
 import { cn } from '@/lib/utils'
 import { formatFullDate } from '@/utils/format'
-import { Button } from '@north-foundry/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@north-foundry/ui/popover'
-import { Spinner } from '@north-foundry/ui/spinner'
+import { Button } from '@north-foundry/web-ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@north-foundry/web-ui/popover'
+import { Spinner } from '@north-foundry/web-ui/spinner'
 import {
   OUTCOMES_BY_CONCERN,
   TONE_DOTS,

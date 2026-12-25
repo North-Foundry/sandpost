@@ -282,34 +282,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource-variable/geist-mono@npm:^5.3.0":
-  version: 5.3.1
-  resolution: "@fontsource-variable/geist-mono@npm:5.3.1"
-  checksum: 10c0/cba6ea25010edf12d17ca6a70470b1590589612042ba071d9af31e6af8be071279cdf3dbeaf290a46c0d220e8e31e7f8d6c6b952669abff3affdffa87c9d5ba0
-  languageName: node
-  linkType: hard
-
-"@fontsource-variable/geist@npm:^5.3.0":
-  version: 5.3.1
-  resolution: "@fontsource-variable/geist@npm:5.3.1"
-  checksum: 10c0/ece06014113901c9e8d2a7cbd6325459596647f1f2b69c824073591c38312ad18cac80d3bf3c57178931e1b90ce07e6b0dd72e72c80eb2edb5b73a8e3fa30147
-  languageName: node
-  linkType: hard
-
-"@fontsource-variable/instrument-sans@npm:^5.3.1":
-  version: 5.3.1
-  resolution: "@fontsource-variable/instrument-sans@npm:5.3.1"
-  checksum: 10c0/1d3ed75278f7fdb915a5b00af17540e0bd27efcb6f762f7731876a36ed36f25bb931a48b2a31ee903123ab8360abe0ed5f94e9c3785f093692af98b5aa5726d5
-  languageName: node
-  linkType: hard
-
-"@fontsource/ibm-plex-mono@npm:^5.3.2":
-  version: 5.3.2
-  resolution: "@fontsource/ibm-plex-mono@npm:5.3.2"
-  checksum: 10c0/4989f7b2275237a5312e8e6b694cc8d850eec541d2996bb32d75a922acf1024fd901260159c97050d50bfdc266ad84d503f935aae1e113b0118959b45edbf27a
-  languageName: node
-  linkType: hard
-
 "@internationalized/date@npm:^3.12.4, @internationalized/date@npm:^3.5.0":
   version: 3.12.4
   resolution: "@internationalized/date@npm:3.12.4"
@@ -475,9 +447,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@north-foundry/ui@file:./vendor/north-foundry-ui-0.1.0-nova.tgz::locator=%40sandpost%2Ffrontend%40workspace%3Aapps%2Ffrontend":
-  version: 0.3.1
-  resolution: "@north-foundry/ui@file:./vendor/north-foundry-ui-0.1.0-nova.tgz#./vendor/north-foundry-ui-0.1.0-nova.tgz::hash=104ee9&locator=%40sandpost%2Ffrontend%40workspace%3Aapps%2Ffrontend"
+"@north-foundry/web-ui@file:./vendor/north-foundry-web-ui-0.3.5.tgz::locator=%40sandpost%2Ffrontend%40workspace%3Aapps%2Ffrontend":
+  version: 0.3.5
+  resolution: "@north-foundry/web-ui@file:./vendor/north-foundry-web-ui-0.3.5.tgz#./vendor/north-foundry-web-ui-0.3.5.tgz::hash=55ccb7&locator=%40sandpost%2Ffrontend%40workspace%3Aapps%2Ffrontend"
   dependencies:
     "@internationalized/date": "npm:^3.12.4"
     "@lucide/vue": "npm:^1.95.0"
@@ -491,7 +463,10 @@ __metadata:
   peerDependencies:
     tailwindcss: ^4.3.5
     vue: ^3.5.48
-  checksum: 10c0/faeec7ce86f123dd7c434a7496752c6cd118d53075f446c781745ac5b7f8cbc9330ed6f37a073f265404bde5108b281e1ef65f3d65ec4f77bfd1dfb8c88242e3
+  dependenciesMeta:
+    esbuild:
+      built: true
+  checksum: 10c0/4018f03fd6c6f184d99b25239ad3ad8c8c892728358d653f8877dc31d40ab7bc9eeb90f0f369477bee3cfec6b762d3afd66203b4d5517ddd2e9cb7468d5309c2
   languageName: node
   linkType: hard
 
@@ -635,13 +610,9 @@ __metadata:
     "@codemirror/lint": "npm:^6.9.7"
     "@codemirror/state": "npm:^6.7.6"
     "@codemirror/view": "npm:^6.43.14"
-    "@fontsource-variable/geist": "npm:^5.3.0"
-    "@fontsource-variable/geist-mono": "npm:^5.3.0"
-    "@fontsource-variable/instrument-sans": "npm:^5.3.1"
-    "@fontsource/ibm-plex-mono": "npm:^5.3.2"
     "@lezer/highlight": "npm:^1.2.5"
     "@lucide/vue": "npm:^1.95.0"
-    "@north-foundry/ui": "file:./vendor/north-foundry-ui-0.1.0-nova.tgz"
+    "@north-foundry/web-ui": "file:./vendor/north-foundry-web-ui-0.3.5.tgz"
     "@sandpost/typescript-config": "workspace:*"
     "@sandpost/vite-plugin-hot-file": "workspace:*"
     "@tailwindcss/vite": "npm:^4.3.5"

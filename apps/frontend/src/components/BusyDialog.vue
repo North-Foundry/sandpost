@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, type DialogContentVariants } from '@north-foundry/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, type DialogContentVariants } from '@north-foundry/web-ui/dialog'
 
 defineProps<{ title: string; description: string; busy?: boolean; size?: DialogContentVariants['size'] }>()
 const { t } = useI18n()

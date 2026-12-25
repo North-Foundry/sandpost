@@ -1,8 +1,7 @@
 <script setup lang="ts" generic="Value extends string, Option extends { value: Value; label: string; lang?: string; depth?: number }">
 import type { HTMLAttributes } from 'vue'
 import { computed, ref } from 'vue'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@north-foundry/ui/select'
-import { useExposedOverlay } from '@/composables/useExposedOverlay'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@north-foundry/web-ui/select'
 
 defineOptions({ inheritAttrs: false })
 
@@ -26,7 +25,6 @@ defineSlots<{
 const model = defineModel<Value>({ required: true })
 
 const open = ref(false)
-const overlay = useExposedOverlay(open)
 const current = computed(() => props.options.find((option) => option.value === model.value))
 const selected = computed({
   get: () => model.value || EMPTY,
@@ -39,7 +37,7 @@ const selected = computed({
     <SelectTrigger v-bind="$attrs" :size="size" :class="props.class">
       <SelectValue><slot v-if="current" name="option" :option="current">{{ current.label }}</slot></SelectValue>
     </SelectTrigger>
-    <SelectContent :data-overlay="overlay">
+    <SelectContent>
       <SelectItem
         v-for="option in options"
         :key="option.value"

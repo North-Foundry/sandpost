@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CircleOffIcon, ShieldAlertIcon, TriangleAlertIcon } from '@lucide/vue'
 import type { ImapServer } from '@/api/contracts'
-import { Alert, AlertDescription, AlertTitle } from '@north-foundry/ui/alert'
+import { Alert, AlertDescription, AlertTitle } from '@north-foundry/web-ui/alert'
 import { DEFAULT_IMAP_LISTEN, usesTls } from './security'
 
 /**

@@ -2,30 +2,29 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { ChevronRightIcon, EllipsisIcon, MailIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon, UserIcon, UsersIcon } from '@lucide/vue'
+import { EllipsisIcon, MailIcon, PencilIcon, PlusIcon, SearchIcon, Trash2Icon, UserIcon, UsersIcon } from '@lucide/vue'
 import type { GlobalRole, MailAccess, Scope, UserAccount, UserUpdate } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
-import { cn } from '@/lib/utils'
-import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
-import { Badge } from '@north-foundry/ui/badge'
-import { Button } from '@north-foundry/ui/button'
-import { Checkbox } from '@north-foundry/ui/checkbox'
-import { ancestors, branchContinuations, flattenScopes, siblings, subtreeIds } from './scopeTree'
-import { TreeItem, TreeRoot } from 'reka-ui'
-import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog'
+import { Alert, AlertAction, AlertDescription } from '@north-foundry/web-ui/alert'
+import { Badge } from '@north-foundry/web-ui/badge'
+import { Button } from '@north-foundry/web-ui/button'
+import { Checkbox } from '@north-foundry/web-ui/checkbox'
+import { ancestors, flattenScopes, siblings, subtreeIds } from './scopeTree'
+import { DialogBody, DialogFooter } from '@north-foundry/web-ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@north-foundry/ui/dropdown-menu'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/ui/field'
-import { Input } from '@north-foundry/ui/input'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@north-foundry/ui/input-group'
+} from '@north-foundry/web-ui/dropdown-menu'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/web-ui/empty'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/web-ui/field'
+import { Input } from '@north-foundry/web-ui/input'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@north-foundry/web-ui/input-group'
 import SelectField from '@/components/SelectField.vue'
-import { Skeleton } from '@north-foundry/ui/skeleton'
-import { Spinner } from '@north-foundry/ui/spinner'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHeader } from '@north-foundry/ui/table'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@north-foundry/ui/tabs'
+import { Skeleton } from '@north-foundry/web-ui/skeleton'
+import { Spinner } from '@north-foundry/web-ui/spinner'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHeader } from '@north-foundry/web-ui/table'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@north-foundry/web-ui/tabs'
+import { TreeView } from '@north-foundry/web-ui/tree-view'
 import BusyDialog from '@/components/BusyDialog.vue'
 import { useAdminContext } from '@/features/admin/context'
 
@@ -34,14 +33,6 @@ const MAIL_ACCESS: MailAccess[] = ['all', 'scoped']
 const MINIMUM_PASSWORD_BYTES = 12
 /** The least an email address needs, as the browser asks of an email field. */
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+$/
-/** Horizontal indentation added by each scope tree level, in pixels. */
-const SCOPE_INDENT = 24
-/** Space between a scope row's edge and its checkbox, in pixels. */
-const SCOPE_ROW_INSET = 8
-/** Distance from a scope row's start to the centre of its checkbox, in pixels. */
-const SCOPE_GUIDE_OFFSET = SCOPE_ROW_INSET + 8
-/** Width of the elbow joining a parent's guide to a child checkbox, leaving a small gap. */
-const SCOPE_ELBOW_WIDTH = SCOPE_INDENT + SCOPE_ROW_INSET - SCOPE_GUIDE_OFFSET - 3
 
 const client = useSandpostClient()
 const { t } = useI18n()
@@ -108,14 +99,6 @@ const scopeTreeScopes = computed(() => {
   return scopes.value.filter((scope) => visible.has(scope.id))
 })
 const scopeRoots = computed(() => flattenScopes(scopeTreeScopes.value).filter((row) => row.depth === 0).map((row) => row.scope))
-const scopeContinuations = computed(() => new Map(scopeTreeScopes.value.map((scope) => [scope.id, branchContinuations(scopeTreeScopes.value, scope)])))
-
-/**
- * Place a tree guide under the checkbox of the row at `level` (1 for roots).
- */
-function scopeGuideLeft(level: number): string {
-  return `${(level - 1) * SCOPE_INDENT + SCOPE_GUIDE_OFFSET}px`
-}
 
 /**
  * Identify a tree item without tying selection to its object identity.
@@ -146,13 +129,6 @@ function hasSelectedDescendant(scope: Scope): boolean {
  */
 function updateScopeSelection(selection: Scope[] | Scope | undefined): void {
   if (!saving.value && scopesLoaded.value) selectedScopeIdentifiers.value = Array.isArray(selection) ? selection.map((scope) => scope.id) : []
-}
-
-/**
- * Keep row selection separate from branch expansion; arrows retain native tree keyboard behavior.
- */
-function preventScopeClickToggle(event: CustomEvent<{ originalEvent: Event }>): void {
-  if (event.detail.originalEvent.type === 'click') event.preventDefault()
 }
 
 /**
@@ -188,16 +164,6 @@ async function loadUserScopes(account: UserAccount | 'new'): Promise<void> {
   } finally {
     if (request === scopeRequest && editing.value !== null) loadingScopes.value = false
   }
-}
-
-/**
- * Toggle one draft membership without saving until the account form is submitted.
- */
-function toggleScope(identifier: string, checked: boolean | 'indeterminate'): void {
-  if (saving.value || !scopesLoaded.value) return
-  selectedScopeIdentifiers.value = checked === true
-    ? [...new Set([...selectedScopeIdentifiers.value, identifier])]
-    : selectedScopeIdentifiers.value.filter((selected) => selected !== identifier)
 }
 
 /**
@@ -471,9 +437,8 @@ onMounted(load)
                       <InputGroupAddon><SearchIcon aria-hidden="true" /></InputGroupAddon>
                       <InputGroupInput id="user-scopes" v-model="scopeSearch" type="search" :placeholder="t('admin.users.searchScopes')" :disabled="saving" aria-describedby="user-scopes-hint" />
                     </InputGroup>
-                    <div class="rounded border bg-background/40">
-                      <TreeRoot
-                        v-slot="{ flattenItems }"
+                    <div class="rounded border">
+                      <TreeView
                         v-model:expanded="expandedScopeIdentifiers"
                         :items="scopeRoots"
                         :model-value="selectedScopes"
@@ -481,47 +446,20 @@ onMounted(load)
                         :get-children="scopeChildren"
                         :disabled="saving"
                         multiple
-                        selection-behavior="toggle"
-                        class="flex max-h-72 flex-col overflow-y-auto p-1"
+                        class="max-h-72 overflow-y-auto"
                         :aria-label="t('admin.users.scopes')"
                         @update:model-value="updateScopeSelection"
                       >
-                        <TransitionGroup
-                          enter-active-class="overflow-hidden"
-                          enter-from-class="h-0! opacity-0"
-                          leave-active-class="overflow-hidden"
-                          leave-to-class="h-0! opacity-0"
-                        >
-                          <TreeItem
-                            v-for="item in flattenItems"
-                            :key="item._id"
-                            v-slot="{ isExpanded, isSelected, handleToggle }"
-                            v-bind="item.bind"
-                            :aria-label="item.value.name"
-                            class="group/scope relative flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded pr-1 text-sm text-muted-foreground outline-none transition-[color,height,opacity] duration-200 ease-out motion-reduce:transition-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[selected]:text-foreground"
-                            :style="{ paddingInlineStart: `${(item.level - 1) * SCOPE_INDENT + SCOPE_ROW_INSET}px` }"
-                            @toggle="preventScopeClickToggle"
-                          >
-                            <template v-if="item.level > 1">
-                              <template v-for="(continues, column) in scopeContinuations.get(item.value.id)?.slice(1, -1)" :key="column">
-                                <span v-if="continues" class="pointer-events-none absolute inset-y-0 w-px bg-muted-foreground/30" :style="{ left: scopeGuideLeft(column + 1) }" aria-hidden="true" />
-                              </template>
-                              <span class="pointer-events-none absolute top-0 h-1/2 rounded-bl-[5px] border-b border-l border-muted-foreground/30" :style="{ left: scopeGuideLeft(item.level - 1), width: `${SCOPE_ELBOW_WIDTH}px` }" aria-hidden="true" />
-                              <span v-if="scopeContinuations.get(item.value.id)?.at(-1)" class="pointer-events-none absolute top-1/2 bottom-0 w-px bg-muted-foreground/30" :style="{ left: scopeGuideLeft(item.level - 1) }" aria-hidden="true" />
-                            </template>
-                            <span v-if="item.hasChildren" :class="cn('pointer-events-none absolute bottom-0 top-[calc(50%+11px)] w-px bg-muted-foreground/30 transition-opacity duration-150', !isExpanded && 'opacity-0')" :style="{ left: scopeGuideLeft(item.level) }" aria-hidden="true" />
-                            <Checkbox :id="`user-scope-${item.value.id}`" :model-value="isSelected" :disabled="saving" :tabindex="-1" aria-hidden="true" class="pointer-events-none" @update:model-value="toggleScope(item.value.id, $event)" />
-                            <span :class="cn('min-w-0 flex-1 truncate', item.hasChildren && 'font-medium')" :title="scopeParentPath(item.value)">{{ item.value.name }}</span>
-                            <span v-if="item.hasChildren && !isExpanded" class="flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground" aria-hidden="true">
-                              <span v-if="hasSelectedDescendant(item.value)" class="size-1.5 rounded-full bg-primary" data-selected-descendant />
-                              {{ scopeChildren(item.value)?.length }}
-                            </span>
-                            <Button v-if="item.hasChildren" type="button" variant="ghost" size="icon-xs" class="shrink-0" :tabindex="-1" :disabled="saving" :aria-label="t(isExpanded ? 'admin.users.collapseScope' : 'admin.users.expandScope', { name: item.value.name })" @click.stop="handleToggle">
-                              <ChevronRightIcon :class="cn('transition-transform duration-150', isExpanded && 'rotate-90')" aria-hidden="true" />
-                            </Button>
-                          </TreeItem>
-                        </TransitionGroup>
-                      </TreeRoot>
+                        <template #item="{ item: scope, hasChildren, isExpanded, isSelected }">
+                          <!-- The row is the control; the checkbox only shows its state. -->
+                          <Checkbox :id="`user-scope-${scope.id}`" :model-value="isSelected" :disabled="saving" :tabindex="-1" aria-hidden="true" class="pointer-events-none" />
+                          <span class="min-w-0 flex-1 truncate" :title="scopeParentPath(scope)">{{ scope.name }}</span>
+                          <span v-if="hasChildren && !isExpanded" class="flex items-center gap-1.5 text-xs tabular-nums" aria-hidden="true">
+                            <span v-if="hasSelectedDescendant(scope)" class="size-1.5 rounded-full bg-primary" data-selected-descendant />
+                            {{ scopeChildren(scope)?.length }}
+                          </span>
+                        </template>
+                      </TreeView>
                       <p v-if="!filteredScopes.length" class="px-3 py-4 text-center text-sm text-muted-foreground" role="status">{{ t(scopes.length ? 'admin.users.noMatchingScopes' : 'admin.users.noScopes') }}</p>
                     </div>
                   </template>

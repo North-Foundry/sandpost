@@ -3,9 +3,9 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { PlusIcon, UsersIcon } from '@lucide/vue'
 import type { Scope } from '@/api/contracts'
-import { Badge } from '@north-foundry/ui/badge'
-import { Button } from '@north-foundry/ui/button'
-import { TreeView } from '@north-foundry/ui/tree-view'
+import { Badge } from '@north-foundry/web-ui/badge'
+import { Button } from '@north-foundry/web-ui/button'
+import { TreeView } from '@north-foundry/web-ui/tree-view'
 import { ancestors, nestScopes, type ScopeBranch } from './scopeTree'
 
 /**

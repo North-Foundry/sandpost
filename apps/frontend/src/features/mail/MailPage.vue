@@ -6,10 +6,10 @@ import type { MessageDetail, MessageFlagOperation, MessageFlags, MessageSummary 
 import { useSandpostClient } from '@/runtime/client';
 import { cn } from '@/lib/utils';
 import { describeError, isConflictError } from '@/utils/errors';
-import { Alert, AlertDescription } from '@north-foundry/ui/alert';
-import { Button } from '@north-foundry/ui/button';
-import { DialogBody, DialogFooter } from '@north-foundry/ui/dialog';
-import { Spinner } from '@north-foundry/ui/spinner';
+import { Alert, AlertDescription } from '@north-foundry/web-ui/alert';
+import { Button } from '@north-foundry/web-ui/button';
+import { DialogBody, DialogFooter } from '@north-foundry/web-ui/dialog';
+import { Spinner } from '@north-foundry/web-ui/spinner';
 import BusyDialog from '@/components/BusyDialog.vue';
 import MessageList from '@/features/mail/MessageList.vue';
 import MessageDetailPane from '@/features/mail/MessageDetail.vue';

@@ -30,7 +30,7 @@ vi.mock('@/runtime/client', () => ({
 /*
  * Render the real form SFCs with small stand-ins for visual UI primitives.
  */
-vi.mock('@north-foundry/ui/alert', async () => {
+vi.mock('@north-foundry/web-ui/alert', async () => {
   const { defineComponent, h } = await import('vue')
 
   /**
@@ -44,7 +44,7 @@ vi.mock('@north-foundry/ui/alert', async () => {
   })
   return { Alert: part('div'), AlertDescription: part('div'), AlertTitle: part('h2') }
 })
-vi.mock('@north-foundry/ui/button', async () => {
+vi.mock('@north-foundry/web-ui/button', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     Button: defineComponent({
@@ -55,7 +55,7 @@ vi.mock('@north-foundry/ui/button', async () => {
     })
   }
 })
-vi.mock('@north-foundry/ui/card', async () => {
+vi.mock('@north-foundry/web-ui/card', async () => {
   const { defineComponent, h } = await import('vue')
 
   /**
@@ -71,7 +71,7 @@ vi.mock('@north-foundry/ui/card', async () => {
   })
   return { Card: part('section'), CardContent: part('div'), CardDescription: part('p'), CardFooter: part('div'), CardHeader: part('header'), CardTitle: part('div') }
 })
-vi.mock('@north-foundry/ui/collapsible', async () => {
+vi.mock('@north-foundry/web-ui/collapsible', async () => {
   const { defineComponent, h } = await import('vue')
 
   /**
@@ -85,7 +85,7 @@ vi.mock('@north-foundry/ui/collapsible', async () => {
   })
   return { Collapsible: part('div'), CollapsibleContent: part('div'), CollapsibleTrigger: part('div') }
 })
-vi.mock('@north-foundry/ui/field', async () => {
+vi.mock('@north-foundry/web-ui/field', async () => {
   const { defineComponent, h } = await import('vue')
 
   /**
@@ -99,7 +99,7 @@ vi.mock('@north-foundry/ui/field', async () => {
   })
   return { Field: part('div'), FieldError: part('p'), FieldGroup: part('div'), FieldLabel: part('label'), FieldDescription: part('p') }
 })
-vi.mock('@north-foundry/ui/input', async () => {
+vi.mock('@north-foundry/web-ui/input', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     Input: defineComponent({
@@ -119,7 +119,7 @@ vi.mock('@north-foundry/ui/input', async () => {
     })
   }
 })
-vi.mock('@north-foundry/ui/spinner', async () => {
+vi.mock('@north-foundry/web-ui/spinner', async () => {
   const { defineComponent, h } = await import('vue')
   return {
     Spinner: defineComponent({

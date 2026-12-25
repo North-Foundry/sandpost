@@ -66,8 +66,6 @@ export default {
   'admin.users.scopesLoadError': 'Områderne kunne ikke indlæses.',
   'admin.users.scopesSaveError': 'Nogle områdetildelinger kunne ikke gemmes. Gennemgå valget, og prøv igen.',
   'admin.users.selectedScopes': '{count} område valgt | {count} områder valgt',
-  'admin.users.expandScope': 'Udvid {name}',
-  'admin.users.collapseScope': 'Fold {name} sammen',
   'admin.users.you': '(dig)',
   'admin.users.allMail': 'Al mail',
   'admin.users.scoped': 'Afgrænset',

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { Sidebar, SidebarContent, SidebarFooter, SidebarRail, SidebarSeparator } from '@north-foundry/ui/sidebar'
+import { Sidebar, SidebarContent, SidebarFooter, SidebarRail, SidebarSeparator } from '@north-foundry/web-ui/sidebar'
 import AdministrationNav from './AdministrationNav.vue'
 import MailNavigation from './MailNavigation.vue'
 import PersonaNavigation from './PersonaNavigation.vue'

@@ -66,8 +66,6 @@ export default {
   'admin.users.scopesLoadError': 'Impossibile caricare gli ambiti.',
   'admin.users.scopesSaveError': 'Non è stato possibile salvare alcune assegnazioni di ambiti. Rivedi la selezione e riprova.',
   'admin.users.selectedScopes': '{count} selezionato | {count} selezionati',
-  'admin.users.expandScope': 'Espandi {name}',
-  'admin.users.collapseScope': 'Comprimi {name}',
   'admin.users.you': '(tu)',
   'admin.users.allMail': 'Tutta la posta',
   'admin.users.scoped': 'Per ambito',

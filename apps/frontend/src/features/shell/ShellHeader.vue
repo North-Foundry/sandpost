@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import BrandMark from '@/components/BrandMark.vue'
-import { SidebarTrigger, useSidebar } from '@north-foundry/ui/sidebar'
+import { SidebarTrigger, useSidebar } from '@north-foundry/web-ui/sidebar'
 import { insetTitleBar } from '@/runtime/windowChrome'
 import { cn } from '@/lib/utils'
 

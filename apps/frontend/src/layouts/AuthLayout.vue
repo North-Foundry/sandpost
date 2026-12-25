@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { MoonIcon, SunIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
-import { Button } from '@north-foundry/ui/button'
+import { Button } from '@north-foundry/web-ui/button'
 import BrandMark from '@/components/BrandMark.vue'
 import LanguageSelector from '@/components/LanguageSelector.vue'
 import { useTheme } from '@/composables/useTheme'

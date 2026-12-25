@@ -66,8 +66,6 @@ export default {
   'admin.users.scopesLoadError': 'Impossible de charger les périmètres.',
   'admin.users.scopesSaveError': 'Certaines attributions de périmètres n’ont pas pu être enregistrées. Vérifiez la sélection et réessayez.',
   'admin.users.selectedScopes': '{count} sélectionné | {count} sélectionnés',
-  'admin.users.expandScope': 'Développer {name}',
-  'admin.users.collapseScope': 'Réduire {name}',
   'admin.users.you': '(vous)',
   'admin.users.allMail': 'Tous les messages',
   'admin.users.scoped': 'Par périmètre',

@@ -119,14 +119,14 @@ vi.mock('vue-i18n', () => ({
   useI18n: () => ({ t: (key: string, values?: Record<string, string>) => values?.icon ? `${key}:${values.icon}` : key }),
 }))
 
-vi.mock('@north-foundry/ui/button', () => ({
+vi.mock('@north-foundry/web-ui/button', () => ({
   Button: defineComponent({
     inheritAttrs: false,
     setup: (_, { attrs, slots }) => () => h('button', attrs, slots.default?.()),
   }),
 }))
 
-vi.mock('@north-foundry/ui/input', () => ({
+vi.mock('@north-foundry/web-ui/input', () => ({
   Input: defineComponent({
     props: { modelValue: String },
     emits: ['update:modelValue'],
@@ -138,7 +138,7 @@ vi.mock('@north-foundry/ui/input', () => ({
   }),
 }))
 
-vi.mock('@north-foundry/ui/popover', () => ({
+vi.mock('@north-foundry/web-ui/popover', () => ({
   Popover: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }),
   PopoverContent: defineComponent({ setup: (_, { slots }) => () => h('section', slots.default?.()) }),
   PopoverTrigger: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }),

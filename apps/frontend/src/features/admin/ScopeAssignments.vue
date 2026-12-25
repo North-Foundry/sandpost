@@ -5,12 +5,12 @@ import { UserPlusIcon, XIcon } from '@lucide/vue'
 import type { UserAccount } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
-import { Avatar } from '@north-foundry/ui/avatar'
-import { Button } from '@north-foundry/ui/button'
-import { Combobox } from '@north-foundry/ui/combobox'
-import { FieldDescription, FieldError } from '@north-foundry/ui/field'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@north-foundry/ui/item'
-import { Spinner } from '@north-foundry/ui/spinner'
+import { Avatar } from '@north-foundry/web-ui/avatar'
+import { Button } from '@north-foundry/web-ui/button'
+import { Combobox } from '@north-foundry/web-ui/combobox'
+import { FieldDescription, FieldError } from '@north-foundry/web-ui/field'
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@north-foundry/web-ui/item'
+import { Spinner } from '@north-foundry/web-ui/spinner'
 
 /**
  * Users assigned to one saved scope. Lists only the assigned users and adds others through a

@@ -66,8 +66,6 @@ export default {
   'admin.users.scopesLoadError': 'Bereiche konnten nicht geladen werden.',
   'admin.users.scopesSaveError': 'Einige Bereichszuweisungen konnten nicht gespeichert werden. Überprüfen Sie die Auswahl und versuchen Sie es erneut.',
   'admin.users.selectedScopes': '{count} Bereich ausgewählt | {count} Bereiche ausgewählt',
-  'admin.users.expandScope': '{name} aufklappen',
-  'admin.users.collapseScope': '{name} zuklappen',
   'admin.users.you': '(Sie)',
   'admin.users.allMail': 'Alle E-Mails',
   'admin.users.scoped': 'Bereichsbeschränkt',

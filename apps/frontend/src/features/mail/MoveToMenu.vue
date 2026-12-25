@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { CopyIcon, FolderInputIcon, InboxIcon, Trash2Icon } from '@lucide/vue'
-import { Button } from '@north-foundry/ui/button'
+import { Button } from '@north-foundry/web-ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@north-foundry/ui/dropdown-menu'
+} from '@north-foundry/web-ui/dropdown-menu'
 import type { MailFolder } from '@/features/shell/workspace'
 import { folderIcon } from './folderIcons'
 

@@ -58,105 +58,56 @@ vi.mock('@/features/admin/context', () => ({
 }))
 
 vi.mock('@lucide/vue', () => ({
-  ChevronRightIcon: primitive('svg'), EllipsisIcon: primitive('svg'), MailIcon: primitive('svg'), PencilIcon: primitive('svg'), PlusIcon: primitive('svg'),
+  EllipsisIcon: primitive('svg'), MailIcon: primitive('svg'), PencilIcon: primitive('svg'), PlusIcon: primitive('svg'),
   SearchIcon: primitive('svg'), Trash2Icon: primitive('svg'), UserIcon: primitive('svg'), UsersIcon: primitive('svg'),
 }))
-vi.mock('@north-foundry/ui/alert', () => primitives('Alert AlertAction AlertDescription'))
-vi.mock('@north-foundry/ui/badge', () => primitives('Badge'))
-vi.mock('@north-foundry/ui/button', () => ({ Button: primitive('button') }))
-vi.mock('@north-foundry/ui/checkbox', () => ({ Checkbox: primitive('input') }))
-vi.mock('@north-foundry/ui/dialog', () => ({ DialogBody: primitive('div'), DialogFooter: primitive('div') }))
-vi.mock('@north-foundry/ui/dropdown-menu', () => primitives('DropdownMenu DropdownMenuContent DropdownMenuGroup DropdownMenuItem DropdownMenuSeparator DropdownMenuTrigger'))
-vi.mock('@north-foundry/ui/empty', () => primitives('Empty EmptyDescription EmptyHeader EmptyMedia EmptyTitle'))
-vi.mock('@north-foundry/ui/field', () => primitives('Field FieldContent FieldDescription FieldError FieldGroup FieldLabel FieldLegend FieldSet'))
-vi.mock('@north-foundry/ui/input', () => ({ Input: primitive('input') }))
-vi.mock('@north-foundry/ui/input-group', () => ({ InputGroup: primitive('div'), InputGroupAddon: primitive('div'), InputGroupInput: primitive('input') }))
+vi.mock('@north-foundry/web-ui/alert', () => primitives('Alert AlertAction AlertDescription'))
+vi.mock('@north-foundry/web-ui/badge', () => primitives('Badge'))
+vi.mock('@north-foundry/web-ui/button', () => ({ Button: primitive('button') }))
+vi.mock('@north-foundry/web-ui/checkbox', () => ({ Checkbox: primitive('input') }))
+vi.mock('@north-foundry/web-ui/dialog', () => ({ DialogBody: primitive('div'), DialogFooter: primitive('div') }))
+vi.mock('@north-foundry/web-ui/dropdown-menu', () => primitives('DropdownMenu DropdownMenuContent DropdownMenuGroup DropdownMenuItem DropdownMenuSeparator DropdownMenuTrigger'))
+vi.mock('@north-foundry/web-ui/empty', () => primitives('Empty EmptyDescription EmptyHeader EmptyMedia EmptyTitle'))
+vi.mock('@north-foundry/web-ui/field', () => primitives('Field FieldContent FieldDescription FieldError FieldGroup FieldLabel FieldLegend FieldSet'))
+vi.mock('@north-foundry/web-ui/input', () => ({ Input: primitive('input') }))
+vi.mock('@north-foundry/web-ui/input-group', () => ({ InputGroup: primitive('div'), InputGroupAddon: primitive('div'), InputGroupInput: primitive('input') }))
 vi.mock('@/components/SelectField.vue', () => ({ default: primitive('select') }))
-vi.mock('reka-ui', async () => {
-  const { computed, defineComponent, h, inject, provide } = await import('vue')
-  const treeContextKey = Symbol('test-tree-context')
-
+vi.mock('@north-foundry/web-ui/tree-view', () => ({
   /**
-   * Render Reka's flattened tree slot and expose controlled selection and expansion to TreeItems.
+   * Render the visible rows of a tree with several choices: a row selects and its chevron opens.
    */
-  const TreeRoot = defineComponent({
+  TreeView: defineComponent({
     inheritAttrs: false,
-    props: ['items', 'getKey', 'getChildren', 'expanded', 'modelValue', 'multiple', 'selectionBehavior', 'disabled'],
+    props: ['items', 'getKey', 'getChildren', 'expanded', 'modelValue', 'multiple', 'disabled'],
     emits: ['update:modelValue', 'update:expanded'],
-    setup: (props, { attrs, emit, slots }) => {
-      const expanded = computed(() => props.expanded ?? [])
-      const selected = computed(() => Array.isArray(props.modelValue) ? props.modelValue : props.modelValue ? [props.modelValue] : [])
-      const context = {
-        getKey: props.getKey,
-        getChildren: props.getChildren,
-        isExpanded: (value: any) => expanded.value.includes(props.getKey(value)),
-        isSelected: (value: any) => selected.value.some((item: any) => props.getKey(item) === props.getKey(value)),
-        toggle: (value: any) => {
-          const key = props.getKey(value)
-          emit('update:expanded', expanded.value.includes(key) ? expanded.value.filter((identifier: string) => identifier !== key) : [...expanded.value, key])
-        },
-        select: (value: any) => {
-          const key = props.getKey(value)
-          const next = context.isSelected(value)
-            ? selected.value.filter((item: any) => props.getKey(item) !== key)
-            : [...selected.value, value]
-          emit('update:modelValue', props.multiple ? next : next[0])
-        },
-      }
-      provide(treeContextKey, context)
+    setup: (props, { emit, slots }) => {
+      /**
+       * Add a key to a list or take it out.
+       */
+      const flip = (keys: string[], key: string) => keys.includes(key) ? keys.filter((other) => other !== key) : [...keys, key]
 
       /**
-       * Flatten only expanded branches while retaining each scope's hierarchy level.
+       * Render a level of rows, followed by the children of each open branch.
        */
-      function flattenItems(items: any[], level = 1): any[] {
-        return items.flatMap((value, index) => {
-          const key = props.getKey(value)
-          const children = props.getChildren(value)
-          const row = { _id: key, index, value, level, hasChildren: Boolean(children), bind: { value, level, 'aria-setsize': items.length, 'aria-posinset': index + 1 } }
-          return children && context.isExpanded(value) ? [row, ...flattenItems(children, level + 1)] : [row]
-        })
-      }
-
-      return () => h('ul', { ...attrs, role: 'tree' }, slots.default?.({ flattenItems: flattenItems(props.items ?? []) }))
+      const rows = (items: any[], level = 1): any[] => items.flatMap((item) => {
+        const key = props.getKey(item), children = props.getChildren(item), isExpanded = props.expanded.includes(key)
+        const isSelected = props.modelValue.some((other: any) => props.getKey(other) === key)
+        const select = () => emit('update:modelValue', isSelected ? props.modelValue.filter((other: any) => props.getKey(other) !== key) : [...props.modelValue, item])
+        const row = h('li', { key, role: 'treeitem', onClick: select }, [
+          children && h('span', { 'data-toggle': key, onClick: () => emit('update:expanded', flip(props.expanded, key)) }),
+          slots.item?.({ item, level, hasChildren: Boolean(children), isExpanded, isSelected }),
+        ])
+        return children && isExpanded ? [row, ...rows(children, level + 1)] : [row]
+      })
+      return () => h('ul', { role: 'tree' }, rows(props.items))
     },
-  })
-
-  /**
-   * Render a tree row with the selection, expansion, and toggle-slot state used by UsersPage.
-   */
-  const TreeItem = defineComponent({
-    inheritAttrs: false,
-    props: ['value', 'level'],
-    setup: (props, { attrs, slots }) => {
-      const context = inject<any>(treeContextKey)!
-      return () => {
-        const children = context.getChildren(props.value)
-        return h('li', {
-          ...attrs,
-          role: 'treeitem',
-          'aria-level': props.level,
-          'aria-expanded': children ? context.isExpanded(props.value) : undefined,
-          'aria-selected': context.isSelected(props.value),
-          onClick: () => context.select(props.value),
-        }, slots.default?.({
-          isExpanded: context.isExpanded(props.value),
-          isSelected: context.isSelected(props.value),
-          isIndeterminate: undefined,
-          isDisabled: false,
-          handleToggle: () => context.toggle(props.value),
-          handleSelect: () => context.select(props.value),
-        }))
-      }
-    },
-  })
-
-  return { TreeRoot, TreeItem }
-})
-vi.mock('@north-foundry/ui/skeleton', () => ({ Skeleton: primitive('div') }))
-vi.mock('@north-foundry/ui/spinner', () => ({ Spinner: primitive('span') }))
-vi.mock('@north-foundry/ui/table', () => primitives('Table TableBody TableCell TableHead TableHeader TableRow TableRowHeader'))
+  }),
+}))
+vi.mock('@north-foundry/web-ui/skeleton', () => ({ Skeleton: primitive('div') }))
+vi.mock('@north-foundry/web-ui/spinner', () => ({ Spinner: primitive('span') }))
+vi.mock('@north-foundry/web-ui/table', () => primitives('Table TableBody TableCell TableHead TableHeader TableRow TableRowHeader'))
 // Render every tab panel so assertions can reach fields on both dialog tabs.
-vi.mock('@north-foundry/ui/tabs', () => primitives('Tabs TabsContent TabsList TabsTrigger'))
+vi.mock('@north-foundry/web-ui/tabs', () => primitives('Tabs TabsContent TabsList TabsTrigger'))
 vi.mock('@/components/BusyDialog.vue', () => ({
   default: defineComponent({
     props: ['open', 'title', 'description', 'busy'],
@@ -172,11 +123,6 @@ import UsersPage from './UsersPage.vue'
 import pageSource from './UsersPage.vue?raw'
 
 /**
- * Render transition-group children directly because the custom test renderer has no DOM classes.
- */
-const passthroughTransitionGroup = defineComponent({ setup: (_props, { slots }) => () => slots.default?.() })
-
-/**
  * Compile the UsersPage template with the script setup bindings for the custom renderer.
  */
 function attachRender(component: Component, source: string): void {
@@ -190,7 +136,7 @@ function attachRender(component: Component, source: string): void {
   const render = new Function('VueRuntime', compiled.code
     .replace(/^import \{([\s\S]*?)\} from "vue"\s*;?\s*/m, (_statement, bindings: string) =>
       `const {${bindings.replace(/\s+as\s+/g, ': ')}} = VueRuntime;`)
-    .replace('export function render', 'return function render'))({ ...VueRuntime, TransitionGroup: passthroughTransitionGroup })
+    .replace('export function render', 'return function render'))(VueRuntime)
   Object.assign(component, { render })
 }
 attachRender(UsersPage, pageSource)
@@ -307,6 +253,11 @@ function editButton(name: string): HostNode | undefined { return find((item) => 
 function scopeCheckbox(identifier: string): HostNode | undefined { return find((item) => item.props.id === `user-scope-${identifier}`) }
 
 /**
+ * Click the row of a scope, which adds it to the memberships or takes it out.
+ */
+function clickScope(identifier: string): void { scopeCheckbox(identifier)!.parent!.props.onClick() }
+
+/**
  * Drive the model update handler attached to the input with the requested placeholder.
  */
 function fillPlaceholder(placeholder: string, value: string): void { find((item) => item.type === 'input' && item.props.placeholder === placeholder)!.props.onInput({ target: { value } }) }
@@ -386,7 +337,7 @@ describe('UsersPage scoped access editing', () => {
     expect(harness.client.admin.scopes.assignments).toHaveBeenCalledTimes(scopes.length)
     expect(textOf()).toContain('Alpha Team')
     expect(scopeCheckbox('scope-two')).toBeDefined()
-    find((item) => item.type === 'button' && item.props['aria-label'] === 'Collapse Alpha Team')!.props.onClick({ stopPropagation() {} })
+    find((item) => item.props['data-toggle'] === 'scope-one')!.props.onClick()
     await flush()
     expect(scopeCheckbox('scope-two')).toBeUndefined()
 
@@ -395,10 +346,10 @@ describe('UsersPage scoped access editing', () => {
     expect(scopeCheckbox('scope-two')).toBeDefined()
     expect(scopeCheckbox('scope-one')).toBeDefined()
     expect(scopeCheckbox('scope-three')).toBeUndefined()
-    scopeCheckbox('scope-two')!.props.onChange({ target: { checked: true } })
+    clickScope('scope-two')
     fillPlaceholder('Search scopes by name…', 'Alpha'); await flush()
     expect(scopeCheckbox('scope-one')!.props.checked).toBe(true)
-    scopeCheckbox('scope-one')!.props.onChange({ target: { checked: false } })
+    clickScope('scope-one')
     fillPlaceholder('Search scopes by name…', 'Beta'); await flush()
     expect(scopeCheckbox('scope-two')!.props.checked).toBe(true)
   })
@@ -407,12 +358,12 @@ describe('UsersPage scoped access editing', () => {
     assignments.get('scope-two')!.add(existingUser.id)
     mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
     expect(scopeCheckbox('scope-two')!.props.checked).toBe(true)
-    find((item) => item.type === 'button' && item.props['aria-label'] === 'Collapse Alpha Team')!.props.onClick({ stopPropagation() {} })
+    find((item) => item.props['data-toggle'] === 'scope-one')!.props.onClick()
     await flush()
     expect(scopeCheckbox('scope-two')).toBeUndefined()
     expect(textOf()).toContain('2 scopes selected')
     expect(find((item) => item.props['data-selected-descendant'] !== undefined)).toBeDefined()
-    find((item) => item.type === 'button' && item.props['aria-label'] === 'Expand Alpha Team')!.props.onClick({ stopPropagation() {} })
+    find((item) => item.props['data-toggle'] === 'scope-one')!.props.onClick()
     await flush()
     expect(scopeCheckbox('scope-two')!.props.checked).toBe(true)
   })
@@ -421,11 +372,11 @@ describe('UsersPage scoped access editing', () => {
     mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
     expect(scopeCheckbox('scope-one')!.props.checked).toBe(true)
     expect(scopeCheckbox('scope-two')!.props.checked).toBe(false)
-    scopeCheckbox('scope-two')!.props.onChange({ target: { checked: true } })
+    clickScope('scope-two')
     await flush()
     expect(scopeCheckbox('scope-one')!.props.checked).toBe(true)
     expect(scopeCheckbox('scope-two')!.props.checked).toBe(true)
-    scopeCheckbox('scope-one')!.props.onChange({ target: { checked: false } })
+    clickScope('scope-one')
     await flush()
     expect(scopeCheckbox('scope-one')!.props.checked).toBe(false)
     expect(scopeCheckbox('scope-two')!.props.checked).toBe(true)
@@ -479,7 +430,7 @@ describe('UsersPage scoped access editing', () => {
     harness.router.replace.mockImplementation(async () => { order.push('logout') })
     mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
     find((item) => item.props.id === 'user-name')!.props.onInput({ target: { value: 'Member updated' } })
-    scopeCheckbox('scope-two')!.props.onChange({ target: { checked: true } })
+    clickScope('scope-two')
     submitForm(); await flush()
     expect(order).toEqual(['assign', 'update', 'logout'])
   })
@@ -489,7 +440,7 @@ describe('UsersPage scoped access editing', () => {
     find((item) => item.props.id === 'user-name')!.props.onInput({ target: { value: 'New member' } })
     find((item) => item.props.id === 'user-email')!.props.onInput({ target: { value: 'new@example.test' } })
     find((item) => item.props.id === 'user-password')!.props.onInput({ target: { value: 'long-enough-password' } })
-    scopeCheckbox('scope-two')!.props.onChange({ target: { checked: true } })
+    clickScope('scope-two')
     submitForm(); await flush()
     expect(harness.client.admin.users.create).toHaveBeenCalledOnce()
     expect(assignments.get('scope-two')).toContain('created-id')
@@ -506,8 +457,8 @@ describe('UsersPage scoped access editing', () => {
     find((item) => item.props.id === 'user-name')!.props.onInput({ target: { value: 'New member' } })
     find((item) => item.props.id === 'user-email')!.props.onInput({ target: { value: 'new@example.test' } })
     find((item) => item.props.id === 'user-password')!.props.onInput({ target: { value: 'long-enough-password' } })
-    scopeCheckbox('scope-two')!.props.onChange({ target: { checked: true } })
-    scopeCheckbox('scope-three')!.props.onChange({ target: { checked: true } })
+    clickScope('scope-two'); await flush()
+    clickScope('scope-three')
     submitForm(); await flush()
     expect(harness.client.admin.users.create).toHaveBeenCalledOnce()
     expect(textOf()).toContain('Offline')
@@ -521,8 +472,8 @@ describe('UsersPage scoped access editing', () => {
 
   it('does not update account fields when only memberships change', async () => {
     mount(); await flush(); editButton('Member')!.props.onClick({ stopPropagation() {} }); await flush()
-    scopeCheckbox('scope-two')!.props.onChange({ target: { checked: true } })
-    scopeCheckbox('scope-one')!.props.onChange({ target: { checked: false } })
+    clickScope('scope-two'); await flush()
+    clickScope('scope-one')
     submitForm(); await flush()
     expect(harness.client.admin.scopes.assign).toHaveBeenCalledWith('scope-two', existingUser.id)
     expect(harness.client.admin.scopes.unassign).toHaveBeenCalledWith('scope-one', existingUser.id)

@@ -1,6 +1,6 @@
 import { computed, watch } from 'vue'
 import { createSharedComposable, useColorMode, useStorage } from '@vueuse/core'
-import { accentFor, drawnScheme, themeFor, type Theme, type ThemeAccent } from '@north-foundry/ui/themes'
+import { accentFor, drawnScheme, themeFor, type Theme, type ThemeAccent } from '@north-foundry/web-ui/themes'
 
 export const COLOR_MODES = ['light', 'dark', 'auto'] as const
 export type ColorMode = typeof COLOR_MODES[number]

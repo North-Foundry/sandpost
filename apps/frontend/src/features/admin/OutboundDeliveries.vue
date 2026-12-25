@@ -7,15 +7,15 @@ import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { formatFullDate, formatListDate } from '@/utils/format'
 import { cn } from '@/lib/utils'
-import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
-import { Badge } from '@north-foundry/ui/badge'
-import { Button } from '@north-foundry/ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@north-foundry/ui/card'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/ui/item'
+import { Alert, AlertAction, AlertDescription } from '@north-foundry/web-ui/alert'
+import { Badge } from '@north-foundry/web-ui/badge'
+import { Button } from '@north-foundry/web-ui/button'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@north-foundry/web-ui/card'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/web-ui/empty'
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/web-ui/item'
 import SelectField from '@/components/SelectField.vue'
-import { Skeleton } from '@north-foundry/ui/skeleton'
-import { Spinner } from '@north-foundry/ui/spinner'
+import { Skeleton } from '@north-foundry/web-ui/skeleton'
+import { Spinner } from '@north-foundry/web-ui/spinner'
 import { TONE_DOT } from '@/features/personas/format'
 import DeliveryDetailsSheet from '@/features/outbound/DeliveryDetailsSheet.vue'
 import { DELIVERY_STATUSES, deliveryTone, recipientCounts } from '@/features/outbound/delivery'
@@ -120,7 +120,7 @@ defineExpose({ load })
           <EmptyDescription>{{ t('outbound.deliveries.emptyDescription') }}</EmptyDescription>
         </EmptyHeader>
       </Empty>
-      <ItemGroup v-else>
+      <ItemGroup v-else joined>
         <div v-for="delivery in deliveries" :key="delivery.id" role="listitem">
           <Item as="button" type="button" variant="outline" size="sm" @click="openId = delivery.id">
             <ItemMedia>

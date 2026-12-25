@@ -22,7 +22,7 @@ vi.mock('@vueuse/core', async () => {
     },
   }
 })
-vi.mock('@north-foundry/ui/themes', () => {
+vi.mock('@north-foundry/web-ui/themes', () => {
   const themes = [
     { value: 'plain', name: 'Plain' },
     { value: 'metal', name: 'Metal', accents: [{ value: 'silver', name: 'Silver' }, { value: 'black', name: 'Black', scheme: 'dark' }], schemes: false, load },

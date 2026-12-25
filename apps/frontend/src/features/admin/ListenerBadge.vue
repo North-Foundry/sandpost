@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { SmtpServer } from '@/api/contracts'
 import { cn } from '@/lib/utils'
-import { Badge } from '@north-foundry/ui/badge'
+import { Badge } from '@north-foundry/web-ui/badge'
 
 const props = defineProps<{ server: SmtpServer }>()
 const { t } = useI18n()

@@ -66,8 +66,6 @@ export default {
   'admin.users.scopesLoadError': 'Scopes could not be loaded.',
   'admin.users.scopesSaveError': 'Some scope assignments could not be saved. Review the selection and retry.',
   'admin.users.selectedScopes': '{count} scope selected | {count} scopes selected',
-  'admin.users.expandScope': 'Expand {name}',
-  'admin.users.collapseScope': 'Collapse {name}',
   'admin.users.you': '(you)',
   'admin.users.allMail': 'All mail',
   'admin.users.scoped': 'Scoped',

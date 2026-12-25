@@ -2,10 +2,10 @@
 import { useI18n } from 'vue-i18n'
 import { ArrowDownIcon, ArrowUpIcon, EllipsisIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
 import type { Scope } from '@/api/contracts'
-import { Button } from '@north-foundry/ui/button'
+import { Button } from '@north-foundry/web-ui/button'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@north-foundry/ui/dropdown-menu'
+} from '@north-foundry/web-ui/dropdown-menu'
 
 /**
  * The actions of the scope open in the editor.

@@ -9,14 +9,14 @@ import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { formatBytes, formatFullDate, formatStamp } from '@/utils/format'
 import { cn } from '@/lib/utils'
-import { Alert, AlertDescription } from '@north-foundry/ui/alert'
-import { Badge } from '@north-foundry/ui/badge'
-import { Button } from '@north-foundry/ui/button'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@north-foundry/ui/empty'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/ui/item'
-import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@north-foundry/ui/sheet'
-import { Skeleton } from '@north-foundry/ui/skeleton'
-import { Spinner } from '@north-foundry/ui/spinner'
+import { Alert, AlertDescription } from '@north-foundry/web-ui/alert'
+import { Badge } from '@north-foundry/web-ui/badge'
+import { Button } from '@north-foundry/web-ui/button'
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@north-foundry/web-ui/empty'
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/web-ui/item'
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@north-foundry/web-ui/sheet'
+import { Skeleton } from '@north-foundry/web-ui/skeleton'
+import { Spinner } from '@north-foundry/web-ui/spinner'
 import { displayUrl } from '@/features/mail/linkCheck'
 import { useWorkspace } from '@/features/shell/workspace'
 import { TONE_DOT, actionTone, executionTone, formatDuration, isUnfinished, requestTone, responded } from './format'
@@ -278,9 +278,9 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
               <EmptyDescription>{{ t('personas.activity.empty', { address: props.persona?.address ?? '' }) }}</EmptyDescription>
             </EmptyHeader>
           </Empty>
-          <ItemGroup v-else>
+          <ItemGroup v-else joined>
             <div v-for="execution in executions" :key="execution.id" role="listitem">
-              <Item as="button" type="button" variant="outline" size="sm" :disabled="detailsLoading" @click="showDetails(execution)">
+              <Item as="button" type="button" size="sm" :disabled="detailsLoading" @click="showDetails(execution)">
                 <ItemMedia>
                   <span :class="cn('size-2 rounded-full', TONE_DOT[executionTone(execution.status)])" aria-hidden="true" />
                 </ItemMedia>

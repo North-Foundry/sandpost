@@ -4,9 +4,9 @@ import { onMounted, ref } from 'vue'
 import type { Scope, UserAccount } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
-import { Alert, AlertAction, AlertDescription } from '@north-foundry/ui/alert'
-import { Button } from '@north-foundry/ui/button'
-import { Skeleton } from '@north-foundry/ui/skeleton'
+import { Alert, AlertAction, AlertDescription } from '@north-foundry/web-ui/alert'
+import { Button } from '@north-foundry/web-ui/button'
+import { Skeleton } from '@north-foundry/web-ui/skeleton'
 import ScopesPanel from '@/features/admin/ScopesPanel.vue'
 
 const client = useSandpostClient()

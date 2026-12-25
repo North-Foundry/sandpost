@@ -1,1 +1,1 @@
-export { cn } from '@north-foundry/ui/utils'
+export { cn } from '@north-foundry/web-ui/utils'

@@ -2,9 +2,9 @@
 import { useI18n } from 'vue-i18n'
 import { RouterLink, RouterView } from 'vue-router'
 import { InboxIcon, ShieldOffIcon } from '@lucide/vue'
-import { Button } from '@north-foundry/ui/button'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
-import { Skeleton } from '@north-foundry/ui/skeleton'
+import { Button } from '@north-foundry/web-ui/button'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/web-ui/empty'
+import { Skeleton } from '@north-foundry/web-ui/skeleton'
 import { useWorkspace } from '@/features/shell/workspace'
 
 const { t } = useI18n()

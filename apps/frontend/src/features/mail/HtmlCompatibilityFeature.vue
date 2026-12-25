@@ -3,8 +3,8 @@ import { useI18n } from 'vue-i18n'
 import { ExternalLinkIcon } from '@lucide/vue'
 import type { CompatibilityFeature } from '@/api/contracts'
 import { cn } from '@/lib/utils'
-import { Badge } from '@north-foundry/ui/badge'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/ui/collapsible'
+import { Badge } from '@north-foundry/web-ui/badge'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@north-foundry/web-ui/collapsible'
 import { markdownSegments, type FeatureClientResult, type FeatureCounts } from './htmlCompatibility'
 
 const props = defineProps<{

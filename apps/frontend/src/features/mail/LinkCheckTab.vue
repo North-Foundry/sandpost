@@ -5,9 +5,9 @@ import { LinkIcon, RotateCwIcon } from '@lucide/vue'
 import type { LinkCheckReport } from '@/api/contracts'
 import { cn } from '@/lib/utils'
 import { formatFullDate } from '@/utils/format'
-import { Alert, AlertDescription } from '@north-foundry/ui/alert'
-import { Button } from '@north-foundry/ui/button'
-import { Spinner } from '@north-foundry/ui/spinner'
+import { Alert, AlertDescription } from '@north-foundry/web-ui/alert'
+import { Button } from '@north-foundry/web-ui/button'
+import { Spinner } from '@north-foundry/web-ui/spinner'
 import {
   TONE_DOTS,
   destination,

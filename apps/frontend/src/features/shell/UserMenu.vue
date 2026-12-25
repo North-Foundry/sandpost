@@ -5,13 +5,13 @@ import { useRouter } from 'vue-router'
 import { ChevronsUpDownIcon, LanguagesIcon, LogOutIcon, MoonIcon, SettingsIcon, SunIcon } from '@lucide/vue'
 import { describeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
-import { Avatar } from '@north-foundry/ui/avatar'
+import { Avatar } from '@north-foundry/web-ui/avatar'
 import {
   DropdownMenu, DropdownMenuAccount, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger,
   DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger,
-} from '@north-foundry/ui/dropdown-menu'
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@north-foundry/ui/sidebar'
-import { Spinner } from '@north-foundry/ui/spinner'
+} from '@north-foundry/web-ui/dropdown-menu'
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@north-foundry/web-ui/sidebar'
+import { Spinner } from '@north-foundry/web-ui/spinner'
 import { LOCALE_NAMES, SUPPORTED_LOCALES, setLocale } from '@/i18n'
 import { useTheme } from '@/composables/useTheme'
 import { settingsShortcutLabel } from '@/runtime/settingsShortcut'
