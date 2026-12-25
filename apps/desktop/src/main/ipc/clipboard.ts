@@ -1,4 +1,4 @@
-import type { RegisterChannel } from './channel.js'
+import type { RegisterChannel } from './channel'
 
 /**
  * Upper bound on clipboard text the renderer may write, in UTF-16 units.

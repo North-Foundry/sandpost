@@ -14,6 +14,10 @@ build directories; do not check it in or maintain it as a second source copy.
 Where the supported runtime loads TypeScript directly, use that capability and
 keep a separate TypeScript check because direct execution does not type-check.
 
+Import project TypeScript files without an extension (`./menu`, `./ipc`), never as `.js`.
+Where the tool needs an explicit extension, as in Vite configuration files and sources Node.js
+runs directly, write the real one, `.ts`, and enable `allowImportingTsExtensions`.
+
 ## Naming
 
 Use complete, domain-specific English names for project-defined identifiers.

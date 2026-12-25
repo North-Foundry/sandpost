@@ -1,7 +1,7 @@
 import { createConnection } from 'node:net'
 import { createInterface } from 'node:readline'
 import { session, type BrowserWindow } from 'electron'
-import type { WireDesktopEvent } from '../../../frontend/src/api/desktop.js'
+import type { WireDesktopEvent } from '../../../frontend/src/api/desktop'
 
 /**
  * The smoke run explicitly configures the SMTP listener, so it must be bound.

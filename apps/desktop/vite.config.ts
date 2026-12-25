@@ -2,8 +2,8 @@ import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import electron from 'vite-plugin-electron/simple'
 import { defineConfig, mergeConfig } from 'vite'
-import frontend from '../frontend/vite.config.js'
-import nativeAddon from './vite-plugins/native-addon.js'
+import frontend from '../frontend/vite.config.ts'
+import nativeAddon from './vite-plugins/native-addon.ts'
 
 const desktopRoot = import.meta.dirname
 const frontendRoot = path.resolve(desktopRoot, '../frontend')

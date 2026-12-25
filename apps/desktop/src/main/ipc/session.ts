@@ -1,5 +1,5 @@
 import type { WebContents } from 'electron'
-import type { RegisterChannel } from './channel.js'
+import type { RegisterChannel } from './channel'
 
 /**
  * Register setup, sign-in and the live event subscription, which ends with the session.

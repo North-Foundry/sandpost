@@ -3,9 +3,9 @@ import { existsSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import type { MenuItemConstructorOptions } from 'electron'
 import { test } from 'vitest'
-import configuration from '../electron-builder.js'
-import { ApplicationMenu, helpPages, type ApplicationMenuHost } from '../src/main/menu.js'
-import { menuLabels, resolveMenuLocale } from '../src/main/menu-labels.js'
+import configuration from '../electron-builder'
+import { ApplicationMenu, helpPages, type ApplicationMenuHost } from '../src/main/menu'
+import { menuLabels, resolveMenuLocale } from '../src/main/menu-labels'
 
 /**
  * List every item of a menu, submenus included.

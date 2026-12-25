@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { DesktopMenuCommand, SandpostDesktopBridge, WireDesktopEvent } from '../../../frontend/src/api/desktop.js'
+import type { DesktopMenuCommand, SandpostDesktopBridge, WireDesktopEvent } from '../../../frontend/src/api/desktop'
 
 type DesktopListener = (event: WireDesktopEvent) => void
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { test } from 'vitest'
-import { registerDesktopIpc as registerTypedIpc } from '../src/main/ipc/index.js'
+import { registerDesktopIpc as registerTypedIpc } from '../src/main/ipc'
 
 type Handler = (event: unknown, ...values: unknown[]) => Promise<unknown>
 

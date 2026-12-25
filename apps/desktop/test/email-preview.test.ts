@@ -58,7 +58,7 @@ vi.doMock('electron', () => ({
 const {
   EmailPreview, registerEmailPreviewIpc: registerTypedIpc, validatePreviewInput, isLayoutInput, isInspectInput, isReleaseInput,
   isLinkPopoverInput, renderLinkPopover,
-} = await import('../src/main/email-preview.js')
+} = await import('../src/main/email-preview')
 
 /*
  * The preview is given stand-ins that implement only what each test calls.

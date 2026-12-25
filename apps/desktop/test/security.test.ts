@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, realpathSync, symlinkSync, writeFileSync, rmSyn
 import os from 'node:os'
 import path from 'node:path'
 import { onTestFinished, test } from 'vitest'
-import { contentType, isPermissionGranted, resolveAsset, resolveDevelopmentUrl } from '../src/main/security.js'
+import { contentType, isPermissionGranted, resolveAsset, resolveDevelopmentUrl } from '../src/main/security'
 
 test('development origin is local and cannot override a packaged renderer', () => {
   assert.equal(resolveDevelopmentUrl(true, 'https://untrusted.test/'), undefined)

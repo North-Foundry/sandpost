@@ -1,4 +1,4 @@
-import type { RegisterChannel } from './channel.js'
+import type { RegisterChannel } from './channel'
 
 /**
  * Register scopes, their assignments, users and query validation.

@@ -1,4 +1,4 @@
-import type { RegisterChannel } from './channel.js'
+import type { RegisterChannel } from './channel'
 
 /**
  * Register SMTP Outbounds, the routing actions that use them and their deliveries.

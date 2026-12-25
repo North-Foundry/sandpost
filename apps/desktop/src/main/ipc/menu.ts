@@ -1,4 +1,4 @@
-import type { RegisterChannel } from './channel.js'
+import type { RegisterChannel } from './channel'
 
 /**
  * Register the interface's reports of what the native menu may offer; the menu checks their content.

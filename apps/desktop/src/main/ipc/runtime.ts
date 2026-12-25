@@ -1,4 +1,4 @@
-import type { WireCompatibilityReport, WireInbox, WireMessageDetail, WireMessageSummary } from '../../../../frontend/src/api/wire.js'
+import type { WireCompatibilityReport, WireInbox, WireMessageDetail, WireMessageSummary } from '../../../../frontend/src/api/wire'
 
 /**
  * Paging and filtering a message or execution listing accepts.

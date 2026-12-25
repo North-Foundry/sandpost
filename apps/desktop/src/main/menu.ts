@@ -1,6 +1,6 @@
 import type { MenuItemConstructorOptions } from 'electron'
-import type { DesktopMenuCommand } from '../../../frontend/src/api/desktop.js'
-import { menuLabels, resolveMenuLocale, type MenuLabels, type MenuLocale } from './menu-labels.js'
+import type { DesktopMenuCommand } from '../../../frontend/src/api/desktop'
+import { menuLabels, resolveMenuLocale, type MenuLabels, type MenuLocale } from './menu-labels'
 
 /**
  * Every command the menu can ask of the interface, and whether it still makes sense with no window

@@ -1,5 +1,5 @@
 import type { IpcMain, WebContents, WebFrameMain } from 'electron'
-import type { DesktopRuntime } from './runtime.js'
+import type { DesktopRuntime } from './runtime'
 
 /**
  * What every channel handler receives before the renderer's arguments.

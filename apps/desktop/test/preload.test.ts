@@ -32,7 +32,7 @@ async function loadPreload(argv: string[] = []) {
   process.argv = argv
   vi.resetModules()
   vi.doMock('electron', () => electron)
-  try { await import('../src/preload/preload.js') } finally { process.argv = argumentsBefore }
+  try { await import('../src/preload/preload') } finally { process.argv = argumentsBefore }
   return { api: exposed.sandpost, ipc, invoked }
 }
 

@@ -1,4 +1,4 @@
-import type { RegisterChannel } from './channel.js'
+import type { RegisterChannel } from './channel'
 
 /**
  * Register the SMTP server details and the accesses applications send mail with.

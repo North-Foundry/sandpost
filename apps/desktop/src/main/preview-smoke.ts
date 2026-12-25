@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { sendSmtpMessage } from './smoke.js'
+import { sendSmtpMessage } from './smoke'
 
 /**
  * Await an observable condition without relying on a fixed rendering delay.

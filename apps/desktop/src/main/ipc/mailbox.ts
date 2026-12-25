@@ -1,5 +1,5 @@
-import type { RegisterChannel } from './channel.js'
-import type { PageOptions } from './runtime.js'
+import type { RegisterChannel } from './channel'
+import type { PageOptions } from './runtime'
 
 /**
  * Register the places mail is organized in: inboxes, Smart Folders, Web folders and Trash.

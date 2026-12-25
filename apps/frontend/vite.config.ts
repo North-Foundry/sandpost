@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import hotFile from '@sandpost/vite-plugin-hot-file'
 import { defineConfig, loadEnv } from 'vite'
-import { liveLibrary } from './liveLibrary.js'
+import { liveLibrary } from './liveLibrary.ts'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 
