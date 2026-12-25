@@ -69,5 +69,5 @@ export default {
   "common.loading": "Chargement",
   "common.roles.owner": "Propriétaire",
   "common.roles.member": "Membre",
-  "common.roles.viewer": "Lecteur"
+  "common.roles.viewer": "Lecteur",
 }

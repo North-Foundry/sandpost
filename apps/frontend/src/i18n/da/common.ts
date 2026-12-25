@@ -69,5 +69,5 @@ export default {
   "common.loading": "Indlæser",
   "common.roles.owner": "Ejer",
   "common.roles.member": "Medlem",
-  "common.roles.viewer": "Læser"
+  "common.roles.viewer": "Læser",
 }
