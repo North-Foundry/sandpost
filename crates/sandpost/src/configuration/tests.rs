@@ -1883,3 +1883,67 @@ fn outbound_settings_follow_toml_and_environment() {
     let error = listener_sources("[outbound]\nretry = 1", &[]).unwrap_err();
     assert!(matches!(error, ConfigurationError::File { .. }), "{error}");
 }
+
+/// The public URL is normalized to a browser origin, and the environment overrides TOML.
+#[test]
+fn public_url_is_normalized_and_overridden_by_the_environment() {
+    let public_origin = |configuration: Configuration| {
+        configuration
+            .public_origin
+            .map(|origin| (origin.as_str().to_owned(), origin.is_secure()))
+    };
+    assert_eq!(
+        public_origin(Configuration::from_values(|_| None).unwrap()),
+        None
+    );
+    let directory = ConfigurationDirectory::new();
+    let path = directory.configuration_path();
+    std::fs::write(
+        &path,
+        "[http]\npublic_url = 'https://Mail.Example.com:443/'\n",
+    )
+    .unwrap();
+    assert_eq!(
+        public_origin(
+            Configuration::from_sources(|_| None, Some(shared_file(path.clone()))).unwrap()
+        ),
+        Some(("https://mail.example.com".into(), true))
+    );
+    let environment =
+        |name: &str| (name == "SANDPOST_HTTP_PUBLIC_URL").then(|| "http://box.test:8080".into());
+    assert_eq!(
+        public_origin(Configuration::from_sources(environment, Some(shared_file(path))).unwrap()),
+        Some(("http://box.test:8080".into(), false))
+    );
+}
+
+/// Values that are not a plain origin stop startup instead of weakening the origin check.
+#[test]
+fn invalid_public_urls_are_rejected() {
+    for url in [
+        "mail.example.com",
+        "ftp://mail.example.com",
+        "https://",
+        "https://user@mail.example.com",
+        "https://mail.example.com/sandpost",
+        "https://mail.example.com/?a=b",
+        "https://mail.example.com#top",
+        "https://mail.example.com:0",
+        "https://mail.example.com:",
+        "https://mail.example.com:70000",
+    ] {
+        let result = Configuration::from_values(|name| {
+            (name == "SANDPOST_HTTP_PUBLIC_URL").then(|| url.into())
+        });
+        assert!(
+            matches!(
+                result,
+                Err(ConfigurationError::Invalid {
+                    setting_name: "SANDPOST_HTTP_PUBLIC_URL",
+                    ..
+                })
+            ),
+            "{url}"
+        );
+    }
+}

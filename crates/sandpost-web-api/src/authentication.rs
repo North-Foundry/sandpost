@@ -1,7 +1,7 @@
 //! Session authentication, origin checks, and instance setup endpoints.
 
 use crate::{
-    ApplicationState,
+    ApplicationState, PublicOrigin,
     error::{HttpError, auth_error, map_instance_error},
 };
 use axum::{
@@ -20,7 +20,10 @@ pub(super) async fn authenticate(
     mut request: Request<axum::body::Body>,
     next: Next,
 ) -> Response {
-    let secure = request.uri().scheme_str() == Some("https");
+    let direct_secure = request.uri().scheme_str() == Some("https");
+    let public_origin = request.extensions().get::<PublicOrigin>().cloned();
+    // Behind a TLS-terminating proxy the request itself arrives as plain HTTP.
+    let secure = direct_secure || public_origin.as_ref().is_some_and(PublicOrigin::is_secure);
     request.extensions_mut().insert(secure);
     let path = request.uri().path();
     let method = request.method();
@@ -52,7 +55,7 @@ pub(super) async fn authenticate(
     };
     if bearer.is_none()
         && !matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS)
-        && !same_origin(request.headers(), secure)
+        && !allowed_origin(request.headers(), direct_secure, public_origin.as_ref())
     {
         return auth_error(StatusCode::FORBIDDEN, "same_origin_required");
     }
@@ -145,6 +148,28 @@ fn same_origin(headers: &HeaderMap, secure: bool) -> bool {
     };
     let scheme = if secure { "https" } else { "http" };
     origin == format!("{scheme}://{host}")
+}
+
+/// Accept the operator-configured public origin, or the origin of a direct request.
+///
+/// A request naming the public host must come from the public origin itself, so a clear-text page
+/// spoofing an HTTPS host cannot act on its sessions.
+fn allowed_origin(
+    headers: &HeaderMap,
+    direct_secure: bool,
+    public_origin: Option<&PublicOrigin>,
+) -> bool {
+    let Some(public_origin) = public_origin else {
+        return same_origin(headers, direct_secure);
+    };
+    let names = |header_name, expected: &str| {
+        headers
+            .get(header_name)
+            .and_then(|value| value.to_str().ok())
+            .is_some_and(|value| value.eq_ignore_ascii_case(expected))
+    };
+    names(header::ORIGIN, public_origin.as_str())
+        || (!names(header::HOST, public_origin.authority()) && same_origin(headers, direct_secure))
 }
 
 /// Report setup completion without exposing the bootstrap secret or other metadata.

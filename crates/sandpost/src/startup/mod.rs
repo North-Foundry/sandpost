@@ -96,6 +96,9 @@ impl Display for StartupSummary<'_> {
         if frontend_available {
             web_rows.push(("Web UI", web_url.clone()));
         }
+        if let Some(origin) = &self.configuration.public_origin {
+            web_rows.push(("Public URL", origin.as_str().to_owned()));
+        }
         if let Some(url) = &self.configuration.frontend_proxy_url {
             web_rows.push(("Frontend proxy", url.clone()));
         }

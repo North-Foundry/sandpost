@@ -580,3 +580,92 @@ async fn remembered_cookie_restores_and_revokes_a_durable_session() {
     assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
     let _ = std::fs::remove_dir_all(directory);
 }
+
+/// With a public HTTPS URL, cookies are Secure and only that origin or a direct one may mutate.
+#[tokio::test]
+async fn public_origin_secures_cookies_and_authorizes_proxied_mutations() {
+    let (state, token) = initialized_state(
+        memory_storage().await,
+        tokio::sync::broadcast::channel(16).0,
+    )
+    .await;
+    let direct = router(state);
+    let published = direct.clone().layer(axum::Extension(
+        crate::PublicOrigin::parse("https://mail.example.test").unwrap(),
+    ));
+    let mutate = |application: axum::Router, origin: &str, host: &str, address: &str| {
+        let request = Request::builder()
+            .method("POST")
+            .uri("/api/v1/inboxes")
+            .header(header::COOKIE, format!("sandpost_session={token}"))
+            .header(header::ORIGIN, origin)
+            .header(header::HOST, host)
+            .header("x-forwarded-proto", "https")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(
+                serde_json::json!({"name": address, "address": address}).to_string(),
+            ))
+            .unwrap();
+        async move { application.oneshot(request).await.unwrap().status() }
+    };
+    let (https, host) = ("https://mail.example.test", "mail.example.test");
+    assert_eq!(
+        mutate(direct, https, host, "none@sandpost.local").await,
+        StatusCode::FORBIDDEN
+    );
+    // Proxies may preserve the public host or replace it with the upstream address.
+    for (host, address) in [
+        (host, "preserved@sandpost.local"),
+        ("127.0.0.1:8025", "replaced@sandpost.local"),
+    ] {
+        assert_eq!(
+            mutate(published.clone(), https, host, address).await,
+            StatusCode::OK,
+            "{host}"
+        );
+    }
+    assert_eq!(
+        mutate(
+            published.clone(),
+            "http://127.0.0.1:8025",
+            "127.0.0.1:8025",
+            "direct@sandpost.local"
+        )
+        .await,
+        StatusCode::OK
+    );
+    for origin in [
+        "http://mail.example.test",
+        "https://attacker.test",
+        "https://mail.example.test.attacker.test",
+        "https://mail.example.test:8443",
+        "null",
+    ] {
+        assert_eq!(
+            mutate(published.clone(), origin, host, "attacker@sandpost.local").await,
+            StatusCode::FORBIDDEN,
+            "{origin}"
+        );
+    }
+
+    let response = published
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/v1/login")
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    serde_json::json!({"email": TEST_EMAIL, "password": TEST_PASSWORD}).to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(
+        response.headers()[header::SET_COOKIE]
+            .to_str()
+            .unwrap()
+            .ends_with("; Secure")
+    );
+}

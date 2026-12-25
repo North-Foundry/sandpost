@@ -101,6 +101,9 @@ pub struct MailCertificatePaths {
 #[derive(Debug, Clone)]
 pub struct Configuration {
     pub web_listen_address: SocketAddr,
+    /// Origin browsers use through a reverse proxy, from `http.public_url` or
+    /// `SANDPOST_HTTP_PUBLIC_URL`.
+    pub public_origin: Option<sandpost_web_api::PublicOrigin>,
     /// Optional frontend origin from the CLI override or `[frontend].proxy_url`.
     pub frontend_proxy_url: Option<String>,
     /// SMTP listener address from environment, TOML, or the 127.0.0.1:1025 default.
@@ -623,6 +626,19 @@ impl Configuration {
             file.http.port,
             8025,
         )?;
+        let public_origin = environment_value("SANDPOST_HTTP_PUBLIC_URL")
+            .or_else(|| file.http.public_url.clone())
+            .map(|url| url.trim().to_owned())
+            .filter(|url| !url.is_empty())
+            .map(|url| {
+                sandpost_web_api::PublicOrigin::parse(&url).map_err(|_| {
+                    ConfigurationError::Invalid {
+                        setting_name: "SANDPOST_HTTP_PUBLIC_URL",
+                        reason: "expected an http:// or https:// address without a path, such as https://mail.example.com".into(),
+                    }
+                })
+            })
+            .transpose()?;
         let mail_listen_address = listener_address(
             environment_value,
             "SANDPOST_SMTP_BIND_ADDRESS",
@@ -634,6 +650,7 @@ impl Configuration {
         let configuration = Self {
             imap,
             web_listen_address,
+            public_origin,
             frontend_proxy_url: frontend_proxy_url
                 .map(str::to_owned)
                 .or_else(|| file.frontend.proxy_url.clone()),

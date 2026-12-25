@@ -17,7 +17,7 @@ use std::{
 pub(super) struct FileConfiguration {
     pub sandpost: ApplicationConfiguration,
     pub storage: StorageConfiguration,
-    pub http: ListenerConfiguration,
+    pub http: HttpConfiguration,
     pub smtp: MailConfiguration,
     pub imap: ImapConfiguration,
     pub frontend: FrontendConfiguration,
@@ -71,12 +71,13 @@ pub(super) struct ApplicationConfiguration {
     pub log_level: Option<String>,
 }
 
-/// Independently optional listener components; omission preserves lower-priority defaults.
+/// HTTP listener components and public origin; omission preserves lower-priority defaults.
 #[derive(Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
-pub(super) struct ListenerConfiguration {
+pub(super) struct HttpConfiguration {
     pub bind_address: Option<IpAddr>,
     pub port: Option<u16>,
+    pub public_url: Option<String>,
 }
 
 /// SMTP listener components and security policy, independently overridden by environment fields.

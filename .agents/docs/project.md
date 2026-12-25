@@ -133,7 +133,7 @@ Electron enables renderer context isolation/sandboxing and disables Node integra
 
 The native menu is built in `apps/desktop/src/main/menu.ts`, with its texts for the six languages in `menu-labels.ts`: app menu (macOS), File with New, Edit, View, Go, Message, Window (macOS) and Help; on Windows/Linux Settings and Quit are in File and About is in Help. Reload and Developer Tools appear only in unpackaged runs. The interface decides what is available: components declare handlers with `useMenuCommands` (`apps/frontend/src/runtime/menuCommands.ts`) under the same conditions as their buttons, and `sandpost:menu:update` reports the language and the commands on offer; main accepts only known commands and sends the chosen one back on `sandpost:menu:command`. Every modal calls `useMenuModal`, which withholds all commands while it is open (`BusyDialog` already does). With the macOS window closed, Settings, Search, New and Go stay available: they reopen it and run once offered. Moving to Trash has no menu shortcut, because the list has its own and the same keys edit text. Help opens only the fixed GitHub pages listed in `menu.ts`; the interface cannot supply an address. "Copy Diagnostic Information" copies the app, Electron, Chromium and system versions only. The About panel is the native one: version, commit (macOS, written in by Vite), description, copyright and license.
 
-HTTP has no built-in TLS. Without SMTP/IMAP certificates, credentials and HTTP sessions are clear text; keep listeners on loopback or protect them with a trusted boundary/TLS-terminating proxy. SMTP AUTH defaults to optional on loopback and required elsewhere; TLS `auto` requires STARTTLS on non-loopback when a certificate exists. IMAP clear text is loopback-only unless explicitly opted out of TLS. See Configuration and [imap.md](imap.md) for exact protocol and mailbox behavior.
+HTTP has no built-in TLS. Without SMTP/IMAP certificates, credentials and HTTP sessions are clear text; keep listeners on loopback or protect them with a trusted boundary/TLS-terminating proxy. A proxy also needs `http.public_url`. SMTP AUTH defaults to optional on loopback and required elsewhere; TLS `auto` requires STARTTLS on non-loopback when a certificate exists. IMAP clear text is loopback-only unless explicitly opted out of TLS. See Configuration and [imap.md](imap.md) for exact protocol and mailbox behavior.
 
 Browser HTML preview uses an iframe sandboxed with only `allow-same-origin` (never `allow-scripts`) and a restrictive content policy. Same origin lets the trusted application read the preview's `:hover`/focus state and link geometry from outside to describe checked links; the email itself still runs no script, loads no remote resource, submits no form and cannot navigate the application, and nothing is injected into its document. Electron uses a dedicated `WebContentsView` with no preload, Node access, application session, or persistent storage; a private session serves only the current document through `sandpost-email:`. Response CSP includes an empty `sandbox`; scripts, remote/application resources, nested frames, connections, permissions, downloads, popups, and navigation are blocked, while inline CSS and data images work. The same wrapped document is used in both previews; no separate HTML sanitizer is claimed.
 
@@ -148,6 +148,7 @@ Vue sends viewport rectangles over `sandpost:preview:*` IPC, validating the owne
 | `SANDPOST_CONFIG` | `~/.sandpost/config.toml` | Configuration file read at startup; an explicitly named file must exist |
 | `SANDPOST_HTTP_BIND_ADDRESS` | `127.0.0.1` | HTTP interface address |
 | `SANDPOST_HTTP_PORT` | `8025` | HTTP port; `0` asks the operating system to allocate a port |
+| `SANDPOST_HTTP_PUBLIC_URL` | unset | Overrides `http.public_url`; HTTP or HTTPS origin browsers use through a reverse proxy, without a path. See [HTTPS behind a reverse proxy](#https-behind-a-reverse-proxy) |
 | `SANDPOST_SMTP_BIND_ADDRESS` | `127.0.0.1` | SMTP interface address |
 | `SANDPOST_SMTP_PORT` | `1025` | SMTP port; `0` asks the operating system to allocate a port |
 | `SANDPOST_SMTP_AUTH` | `auto` | SMTP AUTH requirement: `auto` (optional on loopback, required elsewhere), `required`, or `optional` (explicit opt-in to unauthenticated mail on any address) |
@@ -186,6 +187,7 @@ max_scope_depth = 2
 [http]
 bind_address = "127.0.0.1"
 port = 8025
+# public_url = "https://mail.example.com"
 
 [frontend]
 # proxy_url = "http://frontend:8080"
@@ -254,6 +256,31 @@ against the system trust store. The CLI
 configures the frontend proxy.
 
 HTTP, SMTP, and IMAP resolve each bind address and port independently from environment variables, TOML, then defaults. SMTP listener settings are never stored in the database or changed through management APIs. The SMTP API reports `configuration` as its listener source, the configured address, and the actual bound address. Without an attached runtime, its address and listener status are null. Port `0` is supported for all listeners and reports the allocated port.
+
+#### HTTPS behind a reverse proxy
+
+The web interface and API speak plain HTTP; a reverse proxy such as Caddy or Traefik terminates
+HTTPS. Set `http.public_url` or `SANDPOST_HTTP_PUBLIC_URL` to the address users open, for example
+`https://mail.example.com`. Without it, browser changes through the proxy fail with
+`same_origin_required`, because the request reaches Sandpost as HTTP.
+
+- Cookie-authenticated changes are accepted from the public origin. Direct access through another
+  host, such as `http://127.0.0.1:8025`, keeps working; a clear-text page on the public host does not.
+- With an HTTPS public URL every session cookie is `Secure`, so signing in through plain HTTP on
+  another machine no longer keeps a session.
+- `X-Forwarded-*` headers are ignored, and the proxy may preserve or replace `Host`.
+- The value must be an origin without credentials, path, query or fragment; anything else stops
+  startup. Serving Sandpost under a subpath is not supported.
+
+The proxy must not buffer `/api/v1/events`, which streams live updates. A minimal Caddyfile:
+
+```caddyfile
+mail.example.com {
+	reverse_proxy 127.0.0.1:8025
+}
+```
+
+SMTP and IMAP do not pass through an HTTP proxy: configure their certificates as described below.
 
 SMTP security settings can be configured in TOML or independently overridden by their environment variable:
 

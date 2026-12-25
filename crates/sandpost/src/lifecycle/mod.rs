@@ -106,6 +106,10 @@ impl SandpostRuntime {
         } else {
             sandpost_web_api::router(application.clone())
         };
+        let application_router = match &configuration.public_origin {
+            Some(origin) => application_router.layer(axum::Extension(origin.clone())),
+            None => application_router,
+        };
         let application_router = application_router.layer(axum::middleware::from_fn_with_state(
             shutdown_receiver.clone(),
             http::cancel_on_shutdown,

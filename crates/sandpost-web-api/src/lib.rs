@@ -12,11 +12,13 @@ mod management;
 mod messages;
 mod outbound;
 mod personas;
+mod public_origin;
 mod read_status;
 mod routing;
 mod smtp;
 
 pub use embedded::EMBEDDED_FRONTEND;
+pub use public_origin::{InvalidPublicOrigin, PublicOrigin};
 pub use routing::{router, router_with_embedded_frontend, router_with_frontend};
 pub use sandpost_application::{Application as ApplicationState, MessageEvent};
 

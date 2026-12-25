@@ -23,6 +23,30 @@ fn frontend_proxy_reports_the_same_origin_web_url() {
     assert!(output.contains("Local setup URL: http://127.0.0.1:8025/setup"));
 }
 
+/// A configured public URL is reported next to the local address it is proxied to.
+#[test]
+fn public_url_is_reported_with_the_local_address() {
+    let configuration = Configuration::from_values(|name| {
+        (name == "SANDPOST_HTTP_PUBLIC_URL").then(|| "https://mail.example.test".into())
+    })
+    .unwrap();
+    let output = StartupSummary {
+        mail_listen_address: "127.0.0.1:1025".parse().unwrap(),
+        mail_authentication_required: false,
+        mail_encryption: MailListenerEncryption::None,
+        web_listen_address: "127.0.0.1:8025".parse().unwrap(),
+        configuration: &configuration,
+        imap: None,
+        bootstrap_secret: None,
+    }
+    .to_string();
+    assert_eq!(
+        row_value(&output, "Public URL"),
+        "https://mail.example.test"
+    );
+    assert_eq!(row_value(&output, "Listening"), "127.0.0.1:1025");
+}
+
 /// Read an aligned row without depending on column spacing.
 fn row_value<'output>(output: &'output str, label: &str) -> &'output str {
     output
