@@ -208,7 +208,7 @@ watch(() => [props.messageIdentifier, props.document], async () => {
  * Native children sit above DOM content, so hide them while application overlays are present.
  */
 function hasApplicationOverlay(): boolean {
-  return [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-slot="popover-content"], [data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]')]
+  return [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-slot="popover-content"], [data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="draggable-replica"]')]
     .some((element) => element.dataset.state !== 'closed' && element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden')
 }
 

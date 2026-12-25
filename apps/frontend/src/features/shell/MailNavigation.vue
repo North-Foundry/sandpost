@@ -265,6 +265,7 @@ async function deleteFolder(): Promise<void> {
             :badge="folder.kind === 'inbox' ? inboxUnread?.badge : undefined"
             :badge-label="folder.kind === 'inbox' ? inboxUnread?.label : undefined"
             :active="browsingFolder && activeFolderId === folder.id"
+            :drop-target="folder"
           >
             <template v-if="folder.kind === 'inbox' && canDeleteMail" #action>
               <DropdownMenu>

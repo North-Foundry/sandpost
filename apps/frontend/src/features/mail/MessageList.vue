@@ -11,6 +11,7 @@ import { formatFullDate, formatListDate, sendersLabel } from '@/utils/format'
 import { cn } from '@/lib/utils'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/web-ui/alert'
 import { Button } from '@north-foundry/web-ui/button'
+import { Draggable } from '@north-foundry/web-ui/draggable'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/web-ui/empty'
 import { Skeleton } from '@north-foundry/web-ui/skeleton'
 import { Spinner } from '@north-foundry/web-ui/spinner'
@@ -20,6 +21,7 @@ import { looksLikeCanonicalQuery } from '@/features/query/vocabulary'
 import type { MailFolder } from '@/features/shell/workspace'
 import { folderIcon } from './folderIcons'
 import { extendSelection, orderedSelection, settleSwipe, toggleSelection, type MessageSelection } from './messageSelection'
+import { acceptsMessages } from './messageDrop'
 import MoveToMenu from './MoveToMenu.vue'
 import { useCopy } from '@/composables/useCopy'
 
@@ -82,6 +84,16 @@ const props = defineProps<{
   showEmptyTrash?: boolean
   emptyTrashDisabled?: boolean
   canMutate?: boolean
+
+  /**
+   * Messages are already being moved, so no other can be dragged for now.
+   */
+  placing?: boolean
+
+  /**
+   * The destination known to hold every listed message, null for Inbox; undefined when unknown.
+   */
+  copySource?: string | null
 
   checkingLinks?: boolean
 
@@ -260,6 +272,30 @@ function deletionTargets(): string[] {
   const focusedId = (document.activeElement as HTMLElement | null)?.dataset.messageId
   const id = props.selectedId ?? focusedId
   return id && rowOrder.value.includes(id) ? [id] : []
+}
+
+const selectionOrder = computed(() => orderedSelection(rowOrder.value, props.selection))
+
+/**
+ * The messages dragged with a row: the bulk selection when the row belongs to it, else the row alone.
+ */
+function draggedWith(id: string): string[] {
+  return props.selection.has(id) ? selectionOrder.value : [id]
+}
+
+/**
+ * Tells whether the listed messages can be dropped on a folder of the sidebar.
+ */
+function acceptsDrop(folder: MailFolder): boolean {
+  return acceptsMessages(folder, props.copySource, inTrash.value)
+}
+
+/**
+ * Moves the dropped messages: to Trash like any deletion, else to the folder.
+ */
+function dropMessages(folder: MailFolder, ids: string[]): void {
+  if (folder.kind === 'trash') emit('delete', ids)
+  else emit('move', ids, folder.kind === 'inbox' ? null : folder.id)
 }
 
 /**
@@ -676,9 +712,13 @@ watch(() => props.folder?.id, resetCopy)
       :aria-busy="props.refreshing || props.loadingOlder"
       @keydown="onKeydown"
     >
-      <div
+      <Draggable
         v-for="row in rows"
         :key="row.id"
+        :value="draggedWith(row.id)"
+        :count="draggedWith(row.id).length"
+        :disabled="!props.canMutate || props.placing || swipe.id === row.id"
+        :accepts="acceptsDrop"
         role="listitem"
         :data-swipe-row="row.id"
         class="relative touch-pan-y overflow-hidden border-b border-border/60 [contain-intrinsic-size:auto_3.5rem] [content-visibility:auto]"
@@ -687,6 +727,7 @@ watch(() => props.folder?.id, resetCopy)
         @pointermove="onRowPointerMove($event, row.id)"
         @pointerup="onRowPointerUp"
         @pointercancel="onRowPointerUp"
+        @drop="dropMessages"
       >
         <!--
           The swipe action sits in the space the row slides away from, so it grows with the swipe.
@@ -729,7 +770,7 @@ watch(() => props.folder?.id, resetCopy)
           </span>
           <PaperclipIcon v-if="row.attachments > 0" class="size-3 self-center justify-self-end text-muted-foreground" :aria-label="t(row.attachments === 1 ? 'mail.list.attachment_one' : 'mail.list.attachment_other', { count: row.attachments })" />
         </button>
-      </div>
+      </Draggable>
 
       <Alert v-if="props.error" variant="destructive" class="m-3 w-auto" role="status">
         <AlertDescription class="break-words">{{ t('mail.list.updateFailed') }}</AlertDescription>

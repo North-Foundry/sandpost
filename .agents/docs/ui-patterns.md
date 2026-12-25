@@ -123,6 +123,19 @@ right-click menu.
 - Right-click is planned (not implemented) as an accelerator that opens the same
   list; it must never be the only way to reach an action.
 
+## Dragging
+
+- Dragging is a shortcut for the mouse: every drop also has a command in a menu or toolbar. Touch and
+  pen keep scrolling and swiping.
+- `Draggable` from the shared UI library wraps what is dragged; its `Droppable` marks where it can land
+  and says what the element stands for. The draggable decides which destinations it accepts and what a
+  drop does.
+- A replica follows the pointer, with a count when it carries several objects. Only a destination that
+  accepts it is highlighted (`data-drop-over`). Released elsewhere, or with Escape, the replica returns
+  to its source and then fades out; with reduced motion it disappears at once.
+- Messages can be dropped on Inbox, Trash and manual folders, except the one already open. Address
+  inboxes, smart folders and Personas only filter mail, so they refuse them.
+
 ## Creating
 
 - List pages: a primary button at the top right, repeated in the empty state.
