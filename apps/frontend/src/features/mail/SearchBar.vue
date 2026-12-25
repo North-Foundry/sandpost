@@ -329,7 +329,7 @@ defineExpose({ focus: focusSearch })
             type="button"
             role="option"
             :aria-selected="active === index"
-            :class="cn('grid w-full grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-baseline gap-3 rounded px-2 py-1.5 text-left outline-none', active === index && 'bg-accent text-accent-foreground')"
+            :class="cn('grid w-full grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-baseline gap-3 rounded px-2 py-1.5 text-left outline-none', active === index && 'bg-accent on-accent')"
             @pointermove="active = index"
             @click="selectResult(message)"
           >
@@ -350,7 +350,7 @@ defineExpose({ focus: focusSearch })
           type="button"
           role="option"
           :aria-selected="active === results.length"
-          :class="cn('flex w-full items-center justify-between gap-2 border-t px-3 py-2 text-left text-xs text-muted-foreground outline-none hover:bg-accent', active === results.length && 'bg-accent text-accent-foreground')"
+          :class="cn('flex w-full items-center justify-between gap-2 border-t px-3 py-2 text-left text-xs text-muted-foreground outline-none hover:bg-accent hover:on-accent', active === results.length && 'bg-accent on-accent')"
           @pointermove="active = results.length"
           @click="submit"
         >

@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { MonitorIcon, MoonIcon, SunIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useStorage } from '@vueuse/core'
+import { themes } from '@north-foundry/ui/themes'
 import LanguageSelector from '@/components/LanguageSelector.vue'
+import SelectField from '@/components/SelectField.vue'
 import { Switch } from '@north-foundry/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@north-foundry/ui/toggle-group'
 import { COLOR_MODES, useTheme } from '@/composables/useTheme'
@@ -10,7 +13,7 @@ import { SPLASH_STORAGE_KEY } from '@/features/splash/playSplash'
 import SettingRow from './SettingRow.vue'
 
 const { t } = useI18n()
-const { mode } = useTheme()
+const { accent, chooseAccent, chooseTheme, mode, theme } = useTheme()
 
 /**
  * Only the desktop app has an opening animation.
@@ -19,6 +22,8 @@ const hasSplash = window.sandpost !== undefined
 const splash = useStorage(SPLASH_STORAGE_KEY, true)
 
 const modeIcons = { auto: MonitorIcon, light: SunIcon, dark: MoonIcon }
+const themeOptions = themes.map(({ value, name }) => ({ value, label: name }))
+const accentOptions = computed(() => (theme.value.accents ?? []).map(({ value, name }) => ({ value, label: name })))
 
 /**
  * Apply a mode; pressing the active one again clears the toggle group, which keeps the mode.
@@ -39,12 +44,36 @@ function chooseMode(value: unknown): void {
       <section class="flex flex-col gap-2" aria-labelledby="settings-appearance">
         <h2 id="settings-appearance" class="text-sm font-medium text-muted-foreground">{{ t('settings.appearance') }}</h2>
         <div class="divide-y rounded border bg-card text-card-foreground">
-          <SettingRow :title="t('settings.mode')" :hint="t('settings.modeHint')" v-slot="{ hintIdentifier }">
-            <ToggleGroup type="single" :model-value="mode" :aria-label="t('settings.mode')" :aria-describedby="hintIdentifier" @update:model-value="chooseMode">
+          <SettingRow :title="t('settings.mode')" :hint="theme.schemes === false ? t('settings.modeFixed', { theme: theme.name }) : t('settings.modeHint')" v-slot="{ hintIdentifier }">
+            <ToggleGroup type="single" :model-value="mode" :disabled="theme.schemes === false" :aria-label="t('settings.mode')" :aria-describedby="hintIdentifier" @update:model-value="chooseMode">
               <ToggleGroupItem v-for="option in COLOR_MODES" :key="option" :value="option">
                 <component :is="modeIcons[option]" aria-hidden="true" />{{ t(`settings.modes.${option}`) }}
               </ToggleGroupItem>
             </ToggleGroup>
+          </SettingRow>
+          <SettingRow :title="t('settings.theme')">
+            <SelectField :model-value="theme.value" :options="themeOptions" class="w-52" :aria-label="t('settings.theme')" @update:model-value="chooseTheme">
+              <template #option="{ option }">
+                <span class="flex items-center gap-2">
+                  <span
+                    :data-theme-sample="option.value"
+                    class="grid h-5 w-6 shrink-0 place-items-center rounded-sm border bg-(--sample-ground) text-[11px] leading-none font-semibold text-(--sample-ink)"
+                    aria-hidden="true"
+                  >Aa</span>
+                  {{ option.label }}
+                </span>
+              </template>
+            </SelectField>
+          </SettingRow>
+          <SettingRow v-if="accent" :title="t('settings.accent')">
+            <SelectField :model-value="accent.value" :options="accentOptions" class="w-52" :aria-label="t('settings.accent')" @update:model-value="chooseAccent">
+              <template #option="{ option }">
+                <span class="flex items-center gap-2">
+                  <span :data-theme-sample="theme.value" :data-accent-sample="option.value" class="mx-1 size-4 shrink-0 rounded-full border bg-(--sample-accent)" aria-hidden="true" />
+                  {{ option.label }}
+                </span>
+              </template>
+            </SelectField>
           </SettingRow>
           <SettingRow v-if="hasSplash" :title="t('settings.splash')" :hint="t('settings.splashHint')" v-slot="{ hintIdentifier }">
             <Switch v-model="splash" :aria-label="t('settings.splash')" :aria-describedby="hintIdentifier" />

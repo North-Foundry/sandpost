@@ -45,8 +45,9 @@ Accessibility comes before appearance, in every interface: the browser, the desk
 - When the system asks for reduced motion (`prefers-reduced-motion: reduce`), do not play decorative
   motion: opening animations, particles, parallax, looping or large movements. Show the final state at
   once. This holds in every browser, Chrome included, and no setting of ours may override it.
-- Check it in CSS (`@media (prefers-reduced-motion: reduce)`, Tailwind's `motion-reduce:`) and in
-  JavaScript (`matchMedia`) before starting an animation, and cover the JavaScript check with a test.
+- The shared UI library stops CSS animations and transitions in the frontend: do not repeat that
+  rule there. The website does not use the library and checks it in its own CSS.
+- Check JavaScript motion with `matchMedia` before starting an animation, and cover it with a test.
 - Decorative motion never blocks the app: it can be skipped with a click or a key, is hidden from
   screen readers and never carries information that is not also available without it.
 - Keep keyboard access, visible focus, accessible names and readable contrast in everything you add

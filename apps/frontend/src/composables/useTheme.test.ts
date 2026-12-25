@@ -1,0 +1,90 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useTheme } from './useTheme'
+
+const load = vi.hoisted(() => vi.fn(async () => {}))
+const storage = vi.hoisted(() => new Map<string, import('vue').Ref<unknown>>())
+
+/*
+ * What is saved on the device outlives the composable; the system asks for the light mode.
+ */
+vi.mock('@vueuse/core', async () => {
+  const { computed, ref } = await import('vue')
+  const useStorage = (key: string, initial: unknown) => {
+    if (!storage.has(key)) storage.set(key, ref(initial))
+    return storage.get(key)!
+  }
+  return {
+    createSharedComposable: <T>(composable: T) => composable,
+    useStorage,
+    useColorMode: () => {
+      const store = useStorage('mode', 'auto')
+      return Object.assign(store, { store, state: computed(() => store.value === 'auto' ? 'light' : store.value) })
+    },
+  }
+})
+vi.mock('@north-foundry/ui/themes', () => {
+  const themes = [
+    { value: 'plain', name: 'Plain' },
+    { value: 'metal', name: 'Metal', accents: [{ value: 'silver', name: 'Silver' }, { value: 'black', name: 'Black', scheme: 'dark' }], schemes: false, load },
+  ]
+  return {
+    themes,
+    themeFor: (value: string) => themes.find((theme) => theme.value === value) ?? themes[0],
+    accentFor: (theme: { accents?: { value: string }[] }, picked?: string) => theme.accents?.find(({ value }) => value === picked) ?? theme.accents?.[0],
+    drawnScheme: (_theme: unknown, accent: { scheme?: string } | undefined, requested: string) => accent?.scheme ?? requested,
+  }
+})
+
+/**
+ * A new start of the composable, as after reloading the page: only what is saved stays.
+ */
+async function start() {
+  const theme = useTheme()
+  await theme.ready()
+  return theme
+}
+
+describe('useTheme', () => {
+  beforeEach(() => {
+    storage.clear()
+    load.mockReset().mockResolvedValue(undefined)
+    vi.stubGlobal('document', { documentElement: { dataset: {} }, querySelector: () => null })
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('puts the chosen theme on the document and keeps it after a reload', async () => {
+    const theme = await start()
+    expect(document.documentElement.dataset.theme).toBeUndefined()
+
+    theme.chooseTheme('metal')
+    await theme.ready()
+    expect(document.documentElement.dataset).toMatchObject({ theme: 'metal', accent: 'silver' })
+
+    delete document.documentElement.dataset.theme
+    expect((await start()).theme.value.value).toBe('metal')
+    expect(document.documentElement.dataset.theme).toBe('metal')
+  })
+
+  it('reports the scheme an accent is drawn in, whatever the mode', async () => {
+    const theme = await start()
+    theme.mode.value = 'light'
+    theme.chooseTheme('metal')
+    theme.chooseAccent('black')
+    await theme.ready()
+    expect(theme.isDark.value).toBe(true)
+    expect(theme.darkMode.value).toBe(false)
+    expect(document.documentElement.dataset.accent).toBe('black')
+  })
+
+  it('keeps the current look when a theme cannot be loaded', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const theme = await start()
+    load.mockRejectedValue(new Error('offline'))
+    theme.chooseTheme('metal')
+    await theme.ready()
+    expect(document.documentElement.dataset.theme).toBeUndefined()
+    expect(error).toHaveBeenCalled()
+    error.mockRestore()
+  })
+})

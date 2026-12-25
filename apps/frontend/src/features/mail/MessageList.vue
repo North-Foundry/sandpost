@@ -711,7 +711,7 @@ watch(() => props.folder?.id, resetCopy)
           :class="cn(
             'relative grid w-full grid-cols-[0.375rem_minmax(0,1fr)_auto] items-baseline gap-x-2.5 gap-y-0.5 bg-background py-2 pr-3 pl-3 text-left outline-none select-none',
             'hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
-            isHighlighted(row.id) && 'bg-accent before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary hover:bg-accent focus-visible:bg-accent',
+            isHighlighted(row.id) && 'bg-accent on-accent before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary hover:bg-accent focus-visible:bg-accent',
             swipe.id === row.id && !swipe.dragging && 'transition-transform duration-200 ease-out',
           )"
           :style="swipe.id === row.id ? { transform: `translateX(${-swipe.offset}px)` } : undefined"

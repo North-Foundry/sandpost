@@ -1,3 +1,5 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 @import "@fontsource/ibm-plex-mono/600.css";
@@ -54,21 +56,24 @@
 
 :root {
   /*
-   * Query-language highlighting: low-chroma hues that stay legible on muted surfaces.
+   * Query-language highlighting: low-chroma hues that stay legible on muted surfaces. `light-dark()`
+   * follows the scheme a theme is drawn in, which can differ from the chosen mode.
    */
-  --syntax-field: oklch(0.5 0.13 250);
-  --syntax-operator: oklch(0.52 0.15 25);
-  --syntax-keyword: oklch(0.5 0.14 300);
-  --syntax-string: oklch(0.5 0.12 150);
-  --syntax-number: oklch(0.55 0.13 60);
+  --syntax-field: light-dark(oklch(0.5 0.13 250), oklch(0.75 0.11 250));
+  --syntax-operator: light-dark(oklch(0.52 0.15 25), oklch(0.74 0.13 25));
+  --syntax-keyword: light-dark(oklch(0.5 0.14 300), oklch(0.76 0.12 300));
+  --syntax-string: light-dark(oklch(0.5 0.12 150), oklch(0.77 0.12 150));
+  --syntax-number: light-dark(oklch(0.55 0.13 60), oklch(0.8 0.12 75));
 }
 
-:root.dark {
-  --syntax-field: oklch(0.75 0.11 250);
-  --syntax-operator: oklch(0.74 0.13 25);
-  --syntax-keyword: oklch(0.76 0.12 300);
-  --syntax-string: oklch(0.77 0.12 150);
-  --syntax-number: oklch(0.8 0.12 75);
+/*
+ * Text over `bg-accent`. Some themes fill a selected row with a solid colour, so everything inside
+ * it, secondary text included, takes its shade from the accent's own text colour.
+ */
+@utility on-accent {
+  --foreground: var(--accent-foreground);
+  --muted-foreground: color-mix(in oklab, var(--accent-foreground) 88%, var(--accent));
+  color: var(--accent-foreground);
 }
 
 /*
@@ -174,15 +179,6 @@
  */
 :root[data-title-bar="inset"] :is(a, button, input, textarea, select, [role="button"], [role="combobox"], [contenteditable], [data-slot$="-overlay"], [data-slot$="-content"]) {
   -webkit-app-region: no-drag;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
 }
 
 @layer base {

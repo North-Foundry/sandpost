@@ -7,7 +7,7 @@ import LanguageSelector from '@/components/LanguageSelector.vue'
 import { useTheme } from '@/composables/useTheme'
 
 defineProps<{ label: string }>()
-const { isDark, toggleTheme } = useTheme()
+const { darkMode, theme, toggleMode } = useTheme()
 const { t } = useI18n()
 </script>
 
@@ -17,13 +17,14 @@ const { t } = useI18n()
     <div class="absolute top-4 right-4 flex items-center gap-2 sm:top-6 sm:right-6">
       <LanguageSelector />
       <Button
+        v-if="theme.schemes !== false"
         variant="ghost"
         size="icon"
         type="button"
-        :aria-label="isDark ? t('auth.theme.light') : t('auth.theme.dark')"
-        @click="toggleTheme()"
+        :aria-label="darkMode ? t('auth.theme.light') : t('auth.theme.dark')"
+        @click="toggleMode()"
       >
-        <SunIcon v-if="isDark" aria-hidden="true" />
+        <SunIcon v-if="darkMode" aria-hidden="true" />
         <MoonIcon v-else aria-hidden="true" />
       </Button>
     </div>

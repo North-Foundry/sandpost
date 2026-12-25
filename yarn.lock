@@ -282,6 +282,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource-variable/geist-mono@npm:^5.3.0":
+  version: 5.3.1
+  resolution: "@fontsource-variable/geist-mono@npm:5.3.1"
+  checksum: 10c0/cba6ea25010edf12d17ca6a70470b1590589612042ba071d9af31e6af8be071279cdf3dbeaf290a46c0d220e8e31e7f8d6c6b952669abff3affdffa87c9d5ba0
+  languageName: node
+  linkType: hard
+
+"@fontsource-variable/geist@npm:^5.3.0":
+  version: 5.3.1
+  resolution: "@fontsource-variable/geist@npm:5.3.1"
+  checksum: 10c0/ece06014113901c9e8d2a7cbd6325459596647f1f2b69c824073591c38312ad18cac80d3bf3c57178931e1b90ce07e6b0dd72e72c80eb2edb5b73a8e3fa30147
+  languageName: node
+  linkType: hard
+
 "@fontsource-variable/instrument-sans@npm:^5.3.1":
   version: 5.3.1
   resolution: "@fontsource-variable/instrument-sans@npm:5.3.1"
@@ -621,6 +635,8 @@ __metadata:
     "@codemirror/lint": "npm:^6.9.7"
     "@codemirror/state": "npm:^6.7.6"
     "@codemirror/view": "npm:^6.43.14"
+    "@fontsource-variable/geist": "npm:^5.3.0"
+    "@fontsource-variable/geist-mono": "npm:^5.3.0"
     "@fontsource-variable/instrument-sans": "npm:^5.3.1"
     "@fontsource/ibm-plex-mono": "npm:^5.3.2"
     "@lezer/highlight": "npm:^1.2.5"

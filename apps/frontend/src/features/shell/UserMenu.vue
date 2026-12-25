@@ -21,7 +21,7 @@ const { t, locale } = useI18n()
 
 const router = useRouter()
 const workspace = useWorkspace()
-const { isDark, toggleTheme } = useTheme()
+const { darkMode, theme, toggleMode } = useTheme()
 const loggingOut = ref(false)
 const logoutError = ref('')
 
@@ -90,8 +90,8 @@ async function logout(): Promise<void> {
                 </DropdownMenuRadioGroup>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
-            <DropdownMenuItem @select="toggleTheme()">
-              <SunIcon v-if="isDark" /><MoonIcon v-else />{{ isDark ? t('common.lightAppearance') : t('common.darkAppearance') }}
+            <DropdownMenuItem v-if="theme.schemes !== false" @select="toggleMode()">
+              <SunIcon v-if="darkMode" /><MoonIcon v-else />{{ darkMode ? t('common.lightAppearance') : t('common.darkAppearance') }}
             </DropdownMenuItem>
             <DropdownMenuItem @select="router.push({ name: 'settings' })">
               <SettingsIcon />{{ t('settings.title') }}
