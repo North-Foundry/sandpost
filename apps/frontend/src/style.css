@@ -5,75 +5,11 @@
 @import "@fontsource/ibm-plex-mono/600.css";
 
 @import "tailwindcss";
-@import "@north-foundry/ui/core.css";
-@import "@north-foundry/ui/sidebar.css";
-@import "@north-foundry/ui/dropdown-menu.css";
-@import "@north-foundry/ui/avatar.css";
-@import "@north-foundry/ui/alert.css";
-@import "@north-foundry/ui/button.css";
-@import "@north-foundry/ui/spinner.css";
-@import "@north-foundry/ui/dialog.css";
-@import "@north-foundry/ui/field.css";
-@import "@north-foundry/ui/textarea.css";
-@import "@north-foundry/ui/badge.css";
-@import "@north-foundry/ui/tabs.css";
-@import "@north-foundry/ui/item.css";
-@import "@north-foundry/ui/empty.css";
-@import "@north-foundry/ui/kbd.css";
-@import "@north-foundry/ui/toggle-group.css";
-@import "@north-foundry/ui/skeleton.css";
-@import "@north-foundry/ui/label.css";
-@import "@north-foundry/ui/popover.css";
-@import "@north-foundry/ui/switch.css";
-@import "@north-foundry/ui/table.css";
-@import "@north-foundry/ui/separator.css";
-@import "@north-foundry/ui/input-group.css";
-@import "@north-foundry/ui/input.css";
-@import "@north-foundry/ui/card.css";
-@import "@north-foundry/ui/native-select.css";
-@import "@north-foundry/ui/select.css";
-@import "@north-foundry/ui/sheet.css";
-@import "@north-foundry/ui/checkbox.css";
-@import "@north-foundry/ui/radio-group.css";
-@import "@north-foundry/ui/choice-card.css";
-@import "@north-foundry/ui/collapsible.css";
-@import "@north-foundry/ui/combobox.css";
-@import "@north-foundry/ui/tree-view.css";
+@import "@north-foundry/ui/base.css";
 
-/*
- * Only the tokens the shared theme does not provide; colours and corners come from it.
- */
 @theme inline {
-  --color-syntax-field: var(--syntax-field);
-  --color-syntax-operator: var(--syntax-operator);
-  --color-syntax-keyword: var(--syntax-keyword);
-  --color-syntax-string: var(--syntax-string);
-  --color-syntax-number: var(--syntax-number);
-
   --font-sans: var(--font-family-sans);
   --font-mono: var(--font-family-mono);
-}
-
-:root {
-  /*
-   * Query-language highlighting: low-chroma hues that stay legible on muted surfaces. `light-dark()`
-   * follows the scheme a theme is drawn in, which can differ from the chosen mode.
-   */
-  --syntax-field: light-dark(oklch(0.5 0.13 250), oklch(0.75 0.11 250));
-  --syntax-operator: light-dark(oklch(0.52 0.15 25), oklch(0.74 0.13 25));
-  --syntax-keyword: light-dark(oklch(0.5 0.14 300), oklch(0.76 0.12 300));
-  --syntax-string: light-dark(oklch(0.5 0.12 150), oklch(0.77 0.12 150));
-  --syntax-number: light-dark(oklch(0.55 0.13 60), oklch(0.8 0.12 75));
-}
-
-/*
- * Text over `bg-accent`. Some themes fill a selected row with a solid colour, so everything inside
- * it, secondary text included, takes its shade from the accent's own text colour.
- */
-@utility on-accent {
-  --foreground: var(--accent-foreground);
-  --muted-foreground: color-mix(in oklab, var(--accent-foreground) 88%, var(--accent));
-  color: var(--accent-foreground);
 }
 
 /*
@@ -102,31 +38,35 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/*
+ * Query-language highlighting: low-chroma hues that stay legible on muted surfaces. `light-dark()`
+ * follows the scheme a theme is drawn in, which can differ from the chosen mode.
+ */
+@theme static {
+  --color-syntax-field: light-dark(oklch(0.5 0.13 250), oklch(0.75 0.11 250));
+  --color-syntax-operator: light-dark(oklch(0.52 0.15 25), oklch(0.74 0.13 25));
+  --color-syntax-keyword: light-dark(oklch(0.5 0.14 300), oklch(0.76 0.12 300));
+  --color-syntax-string: light-dark(oklch(0.5 0.12 150), oklch(0.77 0.12 150));
+  --color-syntax-number: light-dark(oklch(0.55 0.13 60), oklch(0.8 0.12 75));
+}
+
+/*
+ * Text over `bg-accent`. Some themes fill a selected row with a solid colour, so everything inside
+ * it, secondary text included, takes its shade from the accent's own text colour.
+ */
+@utility on-accent {
+  --foreground: var(--accent-foreground);
+  --muted-foreground: color-mix(in oklab, var(--accent-foreground) 88%, var(--accent));
+  color: var(--accent-foreground);
+}
+
+/*
+ * Images are part of the interface: dragging one would lift a ghost copy of it. Firefox ignores
+ * this property and needs `draggable="false"` on the image.
+ */
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  html, body, #app {
-    @apply h-full min-w-80;
-  }
-  body {
-    @apply bg-background text-sm text-foreground antialiased;
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-  }
-  button:not(:disabled), [role="button"]:not(:disabled) {
-    cursor: pointer;
-  }
-  /*
-   * Images are part of the interface: dragging one would lift a ghost copy of it. Firefox ignores
-   * this property and needs `draggable="false"` on the image.
-   */
   img {
     -webkit-user-drag: none;
-  }
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
   }
 }
 
@@ -179,13 +119,4 @@
  */
 :root[data-title-bar="inset"] :is(a, button, input, textarea, select, [role="button"], [role="combobox"], [contenteditable], [data-slot$="-overlay"], [data-slot$="-content"]) {
   -webkit-app-region: no-drag;
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
 }
