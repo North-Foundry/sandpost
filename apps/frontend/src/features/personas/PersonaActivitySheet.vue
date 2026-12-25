@@ -281,7 +281,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
             <li v-for="execution in executions" :key="execution.id">
               <button
                 type="button"
-                class="flex w-full min-w-0 items-start gap-3 border-b px-2 py-3 text-left transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:outline-none disabled:opacity-60"
+                class="flex w-full min-w-0 items-start gap-3 border-b px-2 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none disabled:opacity-60"
                 :disabled="detailsLoading"
                 @click="showDetails(execution)"
               >
