@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from '@north-foundry/ui/alert'
 import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@north-foundry/ui/empty'
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/ui/item'
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@north-foundry/ui/sheet'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -277,26 +278,23 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
               <EmptyDescription>{{ t('personas.activity.empty', { address: props.persona?.address ?? '' }) }}</EmptyDescription>
             </EmptyHeader>
           </Empty>
-          <ul v-else class="flex flex-col">
-            <li v-for="execution in executions" :key="execution.id">
-              <button
-                type="button"
-                class="flex w-full min-w-0 items-start gap-3 border-b px-2 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none disabled:opacity-60"
-                :disabled="detailsLoading"
-                @click="showDetails(execution)"
-              >
-                <span :class="cn('mt-1.5 size-2 shrink-0 rounded-full', TONE_DOT[executionTone(execution.status)])" aria-hidden="true" />
-                <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span class="truncate text-sm">{{ execution.subject || t('personas.activity.noSubject') }}</span>
-                  <span class="text-xs text-muted-foreground">
+          <ItemGroup v-else>
+            <div v-for="execution in executions" :key="execution.id" role="listitem">
+              <Item as="button" type="button" variant="outline" size="sm" :disabled="detailsLoading" @click="showDetails(execution)">
+                <ItemMedia>
+                  <span :class="cn('size-2 rounded-full', TONE_DOT[executionTone(execution.status)])" aria-hidden="true" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle class="truncate">{{ execution.subject || t('personas.activity.noSubject') }}</ItemTitle>
+                  <ItemDescription>
                     {{ t(`personas.status.${execution.status}`) }} · <time :title="formatFullDate(execution.scheduledAt * 1000)">{{ t('personas.activity.scheduled', { time: stamp(execution.scheduledAt) }) }}</time>
-                  </span>
-                  <span v-if="execution.error" class="truncate text-xs text-destructive" :title="execution.error">{{ execution.error }}</span>
-                </span>
-                <ChevronRightIcon class="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              </button>
-            </li>
-          </ul>
+                  </ItemDescription>
+                  <p v-if="execution.error" class="truncate text-xs text-destructive" :title="execution.error">{{ execution.error }}</p>
+                </ItemContent>
+                <ItemActions><ChevronRightIcon class="size-4 text-muted-foreground" aria-hidden="true" /></ItemActions>
+              </Item>
+            </div>
+          </ItemGroup>
           <div v-if="hasOlder" class="flex justify-center">
             <Button variant="outline" size="sm" :disabled="loadingOlder" @click="loadOlder">
               <Spinner v-if="loadingOlder" aria-hidden="true" />{{ t('personas.activity.loadOlder') }}

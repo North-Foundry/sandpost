@@ -12,6 +12,7 @@ import { Badge } from '@north-foundry/ui/badge'
 import { Button } from '@north-foundry/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@north-foundry/ui/card'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/ui/empty'
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/ui/item'
 import SelectField from '@/components/SelectField.vue'
 import { Skeleton } from '@north-foundry/ui/skeleton'
 import { Spinner } from '@north-foundry/ui/spinner'
@@ -119,25 +120,25 @@ defineExpose({ load })
           <EmptyDescription>{{ t('outbound.deliveries.emptyDescription') }}</EmptyDescription>
         </EmptyHeader>
       </Empty>
-      <ul v-else class="flex flex-col overflow-hidden rounded border">
-        <li v-for="delivery in deliveries" :key="delivery.id" class="border-b last:border-b-0">
-          <button
-            type="button"
-            class="flex w-full min-w-0 items-center gap-3 px-3 py-2 text-left outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
-            @click="openId = delivery.id"
-          >
-            <span :class="cn('size-2 shrink-0 rounded-full', TONE_DOT[deliveryTone(delivery.status)])" aria-hidden="true" />
-            <span class="flex min-w-0 flex-1 flex-col">
-              <span class="truncate text-sm font-medium">{{ delivery.subject || t('outbound.delivery.noSubject') }}</span>
-              <span class="truncate text-xs text-muted-foreground">
+      <ItemGroup v-else>
+        <div v-for="delivery in deliveries" :key="delivery.id" role="listitem">
+          <Item as="button" type="button" variant="outline" size="sm" @click="openId = delivery.id">
+            <ItemMedia>
+              <span :class="cn('size-2 rounded-full', TONE_DOT[deliveryTone(delivery.status)])" aria-hidden="true" />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle class="truncate">{{ delivery.subject || t('outbound.delivery.noSubject') }}</ItemTitle>
+              <ItemDescription class="truncate">
                 {{ t(`outbound.status.${delivery.status}`) }} · {{ t(`outbound.action.${delivery.actionType}`) }} · {{ delivery.smtpOutboundName }} · {{ recipientSummary(delivery) }}
-              </span>
-            </span>
-            <Badge v-if="delivery.attemptCount > 1" variant="outline" class="shrink-0 tabular-nums max-sm:hidden">{{ t('outbound.deliveries.attemptCount', { count: delivery.attemptCount }) }}</Badge>
-            <time class="shrink-0 text-xs text-muted-foreground" :title="formatFullDate(delivery.createdAt)">{{ formatListDate(delivery.createdAt) }}</time>
-          </button>
-        </li>
-      </ul>
+              </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Badge v-if="delivery.attemptCount > 1" variant="outline" class="tabular-nums max-sm:hidden">{{ t('outbound.deliveries.attemptCount', { count: delivery.attemptCount }) }}</Badge>
+              <time class="text-xs text-muted-foreground" :title="formatFullDate(delivery.createdAt)">{{ formatListDate(delivery.createdAt) }}</time>
+            </ItemActions>
+          </Item>
+        </div>
+      </ItemGroup>
       <Button v-if="hasOlder && deliveries.length" variant="outline" size="sm" class="self-center" :disabled="loadingOlder" @click="loadOlder">
         <Spinner v-if="loadingOlder" aria-hidden="true" />{{ loadingOlder ? t('outbound.deliveries.loadingOlder') : t('outbound.deliveries.loadOlder') }}
       </Button>
