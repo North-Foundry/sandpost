@@ -20,6 +20,7 @@ export default {
   'shares.linkLabel': 'Toute personne disposant du lien peut voir l’e-mail',
   'shares.copy': 'Copier',
   'shares.copied': 'Copié',
+  'shares.create': 'Créer le lien',
   'shares.createError': 'Impossible de créer le lien.',
   'shares.localTitle': 'Il ne fonctionne que sur cet ordinateur',
   'shares.localDescription': 'Pour le partager avec d’autres, définissez {setting} dans la configuration de Sandpost.',

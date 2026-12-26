@@ -782,6 +782,7 @@ onBeforeUnmount(() => {
       v-if="canShare"
       v-model:open="shareOpen"
       :sharing="workspace.messageSharing.value"
+      :user-id="workspace.user.value?.id"
       :message="detail"
     />
 

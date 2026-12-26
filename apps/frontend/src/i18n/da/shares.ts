@@ -20,6 +20,7 @@ export default {
   'shares.linkLabel': 'Alle med linket kan se mailen',
   'shares.copy': 'Kopiér',
   'shares.copied': 'Kopieret',
+  'shares.create': 'Opret link',
   'shares.createError': 'Linket kunne ikke oprettes.',
   'shares.localTitle': 'Det virker kun på denne computer',
   'shares.localDescription': 'Angiv {setting} i Sandposts konfiguration for at dele det med andre.',

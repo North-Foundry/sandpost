@@ -73,8 +73,14 @@ vi.mock('@north-foundry/web-ui/table', () => primitives('Table TableBody TableCe
 vi.mock('@north-foundry/web-ui/tabs', () => primitives('Tabs TabsContent TabsList TabsTrigger'))
 vi.mock('@/components/BrandMark.vue', () => ({ default: primitive('brand') }))
 vi.mock('@/features/mail/HtmlMessagePreview.vue', () => ({ default: primitive('preview') }))
+vi.mock('@north-foundry/web-ui/dialog', () => primitives('DialogBody DialogFooter'))
+vi.mock('@north-foundry/web-ui/field', () => primitives('Field FieldDescription FieldError FieldLabel'))
+vi.mock('@north-foundry/web-ui/input-group', () => primitives('InputGroup InputGroupInput'))
+vi.mock('@/components/BusyDialog.vue', () => ({ default: primitive('busy-dialog') }))
 vi.mock('./RevokeShareDialog.vue', () => ({ default: primitive('revoke') }))
 
+import ShareDialog from './ShareDialog.vue'
+import dialogSource from './ShareDialog.vue?raw'
 import SharedMessagesPage from './SharedMessagesPage.vue'
 import listSource from './SharedMessagesPage.vue?raw'
 import SharedMessagePage from './SharedMessagePage.vue'
@@ -94,7 +100,7 @@ function attachRender(component: Component, source: string): void {
     .replace('export function render', 'return function render'))(VueRuntime)
   Object.assign(component, { render })
 }
-for (const [component, source] of [[SharedMessagesPage, listSource], [SharedMessagePage, publicSource]] as const) attachRender(component, source)
+for (const [component, source] of [[ShareDialog, dialogSource], [SharedMessagesPage, listSource], [SharedMessagePage, publicSource]] as const) attachRender(component, source)
 
 interface HostNode { type: string, props: Record<string, any>, children: HostNode[], parent: HostNode | null, text?: string }
 
@@ -187,9 +193,9 @@ async function flush(): Promise<void> { for (let index = 0; index < 8; index += 
 /**
  * Mount a page against the lightweight renderer and wait for its data.
  */
-async function mount(page: Component): Promise<void> {
+async function mount(page: Component, props?: Record<string, unknown>): Promise<void> {
   root = node('root')
-  const app = renderer.createApp(page)
+  const app = renderer.createApp(page, props)
   app.use(i18n)
   app.provide(ssrContextKey, { modules: new Set() })
   app.mount(root)
@@ -243,6 +249,33 @@ describe('shared emails', () => {
     harness.owner = false
     await mount(SharedMessagesPage)
     expect(text()).not.toContain('Shared by')
+  })
+})
+
+describe('share dialog', () => {
+  const props = { open: true, userId: 'me', message: { id: 'message', subject: 'Order' }, sharing: { enabled: true, publicUrl: 'https://mail.example.test' } }
+
+  it('shares only when asked to, not by opening', async () => {
+    const create = vi.fn(async () => share)
+    // An Owner's list also holds other people's links to the same message.
+    Object.assign(harness.client.shares!, { create, list: vi.fn(async () => [{ ...share, ownerId: 'marta' }]) })
+    await mount(ShareDialog, props)
+    expect(create).not.toHaveBeenCalled()
+    expect(find((item) => item.props.id === 'share-link')).toBeUndefined()
+
+    find((item) => item.type === 'button' && text(item).includes('Create link'))!.props.onClick()
+    await flush()
+    expect(create).toHaveBeenCalledExactlyOnceWith('message')
+    expect(find((item) => item.props.id === 'share-link')!.props['model-value']).toBe('https://mail.example.test/s/token')
+  })
+
+  it('shows the link of a message already shared', async () => {
+    const create = vi.fn()
+    Object.assign(harness.client.shares!, { create })
+    await mount(ShareDialog, props)
+    expect(find((item) => item.props.id === 'share-link')).toBeDefined()
+    expect(text()).not.toContain('Create link')
+    expect(create).not.toHaveBeenCalled()
   })
 })
 

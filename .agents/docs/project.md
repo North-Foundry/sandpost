@@ -504,8 +504,8 @@ The shared browser/Electron frontend uses Vue I18n in Composition API mode for E
 
 The persistent Vue shell has Mail (Inbox, Trash, address inboxes, Smart Folders, manual Folders) and admin pages; its + menu creates a Smart Folder, address inbox, or manual folder. Manual folder deletion identifies exposed accounts and confirms messages return to fallback. Messages can move to folders/Inbox/Trash; Trash offers Empty Trash. Users/Scopes/SMTP appear only to Owners; IMAP appears to all users. Footer shows event state only while connecting/offline and offers language/appearance/settings/sign-out. Narrow screens use a drawer; Cmd/Ctrl+B toggles it on desktop. The desktop app opens with an animation of under four seconds, the same in every theme, in which a blue sandstorm fills the window and forms the mark, which then crumbles into gold sand that fills the window and blows away over the app loading behind it (`features/splash`, drawn with WebGL 2 in a worker): once per launch, skipped with a click or a key, never with reduced motion or in a hidden window, and switched off for the device in Settings (desktop only).
 
-Share, in the message toolbar, opens a dialog that creates the message's public link or finds the
-existing one, to copy, open or revoke; it warns when the link opens only on this computer. Links start
+Share, in the message toolbar, opens a dialog that shares nothing by itself: it says what a link shows,
+and Create link makes it. A message already shared shows its link, to copy, open or revoke. The dialog warns when the link opens only on this computer. Links start
 with `http.public_url` when it is configured, otherwise with the address the browser has open.
 Shared (`/shared`), below Trash, lists the links with their state, including messages deleted from mail
 that a link still keeps. `/s/<token>` is the public page: it skips the setup and login checks, shows the
