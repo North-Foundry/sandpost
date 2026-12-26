@@ -9,7 +9,10 @@ use crate::tools::REGISTRY;
  */
 fn arguments(tool: &str, message: MessageIdentifier, persona: &Value) -> Value {
     match tool {
-        "get_context" | "search_messages" | "list_mailboxes" | "list_personas" => json!({}),
+        "get_context" | "search_messages" | "list_mailboxes" | "list_folder_icons"
+        | "list_personas" => {
+            json!({})
+        }
         "wait_for_message" => json!({ "after": 0, "timeout_seconds": 1 }),
         "get_message" | "get_message_source" | "check_message_html" | "check_message_links" => {
             json!({ "message_id": message })
@@ -20,6 +23,7 @@ fn arguments(tool: &str, message: MessageIdentifier, persona: &Value) -> Value {
         "move_messages" => json!({ "message_ids": [message] }),
         "trash_messages" => json!({ "message_ids": [message] }),
         "save_view" => json!({ "name": "View", "query": "true" }),
+        "save_folder" => json!({ "name": "Folder" }),
         "save_persona" => json!({
             "name": "New",
             "address": format!("{}@example.test", MessageIdentifier::new()),

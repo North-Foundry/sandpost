@@ -206,6 +206,9 @@ registry! {
          important first, using caniemail data. Nothing is sent or downloaded.";
     "list_mailboxes", "List folders and views", Read, READS, organization::list_mailboxes, NoInput,
         "List the owner's folders and the saved searches (views) they can use.";
+    "list_folder_icons", "List folder icons", Read, READS, organization::list_folder_icons, NoInput,
+        "List the icon names save_folder and save_view accept. The names describe the drawing: pick \
+         one that suits what the folder holds.";
     "list_personas", "List Personas", Read, READS, personas::list_personas, NoInput,
         "List Personas: virtual recipients that run a script on mail sent to their address.";
     "get_persona_activity", "Read Persona activity", Read, READS, personas::get_persona_activity, personas::ActivityInput,
@@ -233,7 +236,14 @@ registry! {
     "save_view", "Save a view", Organize,
         Effects { read_only: false, destructive: true, idempotent: false, open_world: false },
         organization::save_view, organization::ViewInput,
-        "Create a personal saved search, or replace the name and query of the one in `view_id`.";
+        "Create a personal saved search, or change the given fields of the one in `view_id`: its \
+         name, query or icon.";
+    "save_folder", "Save a folder", Organize,
+        Effects { read_only: false, destructive: true, idempotent: false, open_world: false },
+        organization::save_folder, organization::FolderInput,
+        "Create a folder to move messages to, or change the name or icon of the one in `folder_id`. \
+         For a folder that fills itself from a query, use save_view. A new folder is not shown to \
+         IMAP accounts until its owner chooses them in Sandpost.";
     "save_persona", "Save a Persona", Organize,
         Effects { read_only: false, destructive: true, idempotent: false, open_world: true },
         personas::save_persona, personas::PersonaInput,

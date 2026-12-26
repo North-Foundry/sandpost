@@ -4,6 +4,7 @@ import { createRenderer, defineComponent, h, nextTick, ref, ssrContextKey, type 
 import * as VueRuntime from 'vue'
 import { FOLDER_ICON_OPTIONS, folderIcon } from './folderIcons'
 import FolderIconPicker from './FolderIconPicker.vue'
+import mcpIcons from '../../../../../crates/sandpost-mcp/src/tools/folder-icons.txt?raw'
 import folderIconPickerSource from './FolderIconPicker.vue?raw'
 
 interface TestNode {
@@ -153,6 +154,13 @@ describe('folder icon catalog', () => {
     expect(new Set(FOLDER_ICON_OPTIONS.map(option => option.id)).size).toBe(FOLDER_ICON_OPTIONS.length)
     expect(FOLDER_ICON_OPTIONS.every(option => /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(option.id) && option.component)).toBe(true)
     expect(FOLDER_ICON_OPTIONS.every(option => folderIcon(option.id, 'folder') === option.component)).toBe(true)
+  })
+
+  /**
+   * Programs choose icons by name through MCP, which must offer exactly the drawings there are.
+   */
+  it('is the list MCP offers', () => {
+    expect(mcpIcons.trim().split('\n')).toEqual(FOLDER_ICON_OPTIONS.map(option => option.id))
   })
 
   /**

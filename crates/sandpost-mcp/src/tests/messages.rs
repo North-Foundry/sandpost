@@ -426,6 +426,7 @@ async fn views_and_personas_are_saved() {
     assert_eq!(activity["executions"], json!([]));
     for (tool, arguments) in [
         ("save_view", json!({ "name": "Bad", "query": "subject ==" })),
+        ("save_view", json!({ "name": "No query" })),
         (
             "save_view",
             json!({ "view_id": MessageIdentifier::new(), "name": "x", "query": "" }),
@@ -442,5 +443,95 @@ async fn views_and_personas_are_saved() {
     ] {
         let error = fixture.call(&token, tool, arguments).await.unwrap_err();
         assert!(!error.contains("could not complete"), "{tool}: {error}");
+    }
+}
+
+/**
+ * Icons change on their own, keep the other fields, return to the default and must be known names.
+ */
+#[tokio::test]
+async fn folders_and_views_take_the_icons_of_the_list() {
+    let fixture = Fixture::new().await;
+    let token = fixture.owner_token().await;
+    let listed = fixture.read(&token, "list_folder_icons", json!({})).await;
+    let icons = listed["icons"].as_array().unwrap();
+    for name in ["default", "store", "receipt"] {
+        assert!(icons.contains(&json!(name)), "{name}");
+    }
+
+    let view = fixture
+        .read(
+            &token,
+            "save_view",
+            json!({ "name": "Shop", "query": "true", "icon": "store" }),
+        )
+        .await;
+    assert_eq!(view["icon"], "store");
+    let folder = fixture
+        .read(&token, "save_folder", json!({ "name": "Bills" }))
+        .await;
+    assert_eq!(folder["icon"], json!(null));
+
+    let changed = fixture
+        .read(
+            &token,
+            "save_view",
+            json!({ "view_id": view["id"], "icon": "receipt" }),
+        )
+        .await;
+    assert_eq!(
+        changed,
+        json!({ "id": view["id"], "name": "Shop", "icon": "receipt", "query": "true", "shared": false })
+    );
+    let changed = fixture
+        .read(
+            &token,
+            "save_folder",
+            json!({ "folder_id": folder["id"], "icon": "receipt" }),
+        )
+        .await;
+    assert_eq!(
+        changed,
+        json!({ "id": folder["id"], "name": "Bills", "icon": "receipt" })
+    );
+    let renamed = fixture
+        .read(
+            &token,
+            "save_folder",
+            json!({ "folder_id": folder["id"], "name": "Invoices" }),
+        )
+        .await;
+    assert_eq!(renamed["icon"], "receipt");
+    let mailboxes = fixture.read(&token, "list_mailboxes", json!({})).await;
+    assert_eq!(mailboxes["folders"], json!([renamed]));
+    assert_eq!(mailboxes["views"][0]["icon"], "receipt");
+
+    let reset = fixture
+        .read(
+            &token,
+            "save_folder",
+            json!({ "folder_id": folder["id"], "icon": "default" }),
+        )
+        .await;
+    assert_eq!(reset, json!({ "id": folder["id"], "name": "Invoices" }));
+    for (tool, arguments, expected) in [
+        (
+            "save_folder",
+            json!({ "name": "Bad", "icon": "pretty-shop" }),
+            "list_folder_icons",
+        ),
+        (
+            "save_folder",
+            json!({ "icon": "store" }),
+            "name is required",
+        ),
+        (
+            "save_folder",
+            json!({ "folder_id": MessageIdentifier::new(), "name": "x" }),
+            "folder not found",
+        ),
+    ] {
+        let error = fixture.call(&token, tool, arguments).await.unwrap_err();
+        assert!(error.contains(expected), "{error}");
     }
 }

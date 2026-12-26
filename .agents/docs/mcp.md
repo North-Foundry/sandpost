@@ -57,15 +57,22 @@ Another user's token is not found.
 | `get_message_source` | read | The captured bytes, in parts |
 | `get_attachment` | read | A text attachment or a recognized image |
 | `check_message_html` | read | Email client compatibility |
-| `list_mailboxes` | read | Folders and Smart Folders |
+| `list_mailboxes` | read | Folders and Smart Folders, with their icons |
+| `list_folder_icons` | read | Icon names a folder or Smart Folder can have |
 | `list_personas`, `get_persona_activity` | read | Personas and their executions |
 | `check_message_links` | organize | Visit a message's links, which can have effects on their servers |
 | `update_message_flags`, `move_messages`, `trash_messages` | organize | Organize mail |
-| `save_view` | organize | Create or change a personal Smart Folder |
+| `save_view` | organize | Create or change a personal Smart Folder; only the given fields change |
+| `save_folder` | organize | Create a folder, or change its name or icon; the IMAP accounts that show it stay as they are |
 | `save_persona` | organize | Create or change a Persona; only the given fields change |
 
 `tools/list` contains only the tools the token may use, and the same gate checks every call. Not
 offered on purpose: permanent deletion, scopes, users, SMTP Outbounds and routing, credentials.
+
+Icons are chosen by name, `default` for none. The names are in
+`crates/sandpost-mcp/src/tools/folder-icons.txt`; add one there and in `features/mail/folderIcons.ts`
+together, as a frontend test compares the two. An unknown name is refused, although the interface
+would show the default for it.
 
 ### Waiting without missing mail
 
