@@ -170,7 +170,6 @@ export default {
   'mail.detail.rawDescription': 'Die rohe RFC-822-Nachricht wie empfangen herunterladen.',
   'mail.detail.unnamedAttachment': 'Unbenannter Anhang',
   'mail.detail.downloading': 'Wird heruntergeladen…',
-  'mail.detail.capturedBy': 'Erfasst von Sandpost',
   'mail.detail.openFailed': 'Diese Nachricht konnte nicht geöffnet werden',
   'mail.detail.noSelection': 'Keine Nachricht ausgewählt',
   'mail.detail.chooseMessage': 'Wähle eine Nachricht, um Inhalt, Kopfzeilen und Anhänge anzusehen. Mit ↑ ↓ oder j k kannst du durch die Liste navigieren.',

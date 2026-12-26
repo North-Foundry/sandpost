@@ -4,9 +4,10 @@
 const SCROLL_WORLD = 1001
 
 /**
- * The email keeps its native scrolling machinery but shows no bar: the message panel has its own.
+ * The email keeps its native scrolling machinery but shows no bar, since the message panel has its
+ * own, and does not move by itself to follow content laid out again.
  */
-const SCROLL_STYLE = 'html { scrollbar-width: none !important }'
+const SCROLL_STYLE = 'html { scrollbar-width: none !important; overflow-anchor: none !important }'
 
 /**
  * Keeps the email at the position the panel asks for and hands every attempt to scroll it over to
@@ -16,6 +17,7 @@ const SCROLL_STYLE = 'html { scrollbar-width: none !important }'
 const SCROLL_SCRIPT = `(() => {
   let wanted = 0;
   let placed = 0;
+  let placedWidth = innerWidth;
   let pending = 0;
   let waiting = null;
   const root = document.scrollingElement ?? document.documentElement;
@@ -23,6 +25,7 @@ const SCROLL_SCRIPT = `(() => {
   const place = () => {
     scrollTo({ left: scrollX, top: reachable(), behavior: 'instant' });
     placed = scrollY;
+    placedWidth = innerWidth;
   };
   const deliver = () => {
     if (!pending || !waiting) return;
@@ -56,17 +59,18 @@ const SCROLL_SCRIPT = `(() => {
     event.preventDefault();
     report(distance);
   });
-  // A change of size alone moves nothing, or only as far as the email still reaches.
+  // A change of height moves nothing, or only as far as the email still reaches; one of width lays the
+  // email out again, so its position says nothing until it is placed.
   const reportMovement = () => {
     const distance = scrollY - reachable();
-    if (Math.abs(distance) <= 1 || Math.abs(scrollY - placed) <= 1) return false;
+    if (innerWidth !== placedWidth || Math.abs(distance) <= 1 || Math.abs(scrollY - placed) <= 1) return false;
     wanted = scrollY;
     placed = scrollY;
     report(distance);
     return true;
   };
   addEventListener('scroll', reportMovement);
-  addEventListener('resize', place);
+  addEventListener('resize', () => { if (!reportMovement()) place(); });
   globalThis.sandpostScroll = {
     // A movement not reported yet comes first: the panel follows it, then places the email again.
     place: (offset) => { if (!reportMovement()) { wanted = offset; place(); } },

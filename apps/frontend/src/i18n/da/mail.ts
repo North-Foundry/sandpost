@@ -170,7 +170,6 @@ export default {
   'mail.detail.rawDescription': 'Download den rå RFC 822-meddelelse, som den blev modtaget.',
   'mail.detail.unnamedAttachment': 'Vedhæftning uden navn',
   'mail.detail.downloading': 'Downloader…',
-  'mail.detail.capturedBy': 'Indfanget af Sandpost',
   'mail.detail.openFailed': 'Denne meddelelse kunne ikke åbnes',
   'mail.detail.noSelection': 'Ingen meddelelse valgt',
   'mail.detail.chooseMessage': 'Vælg en meddelelse for at se indhold, headere og vedhæftninger. Brug ↑ ↓ eller j k til at gå gennem listen.',

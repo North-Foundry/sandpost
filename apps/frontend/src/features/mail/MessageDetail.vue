@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { AppWindowIcon, ArrowLeftIcon, CheckIcon, ChevronDownIcon, CodeXmlIcon, CopyIcon, DownloadIcon, FileTextIcon, LinkIcon, MailIcon, MailOpenIcon, MonitorSmartphoneIcon, PanelBottomIcon, PaperclipIcon, RotateCwIcon, Rows3Icon, SendIcon, ShieldCheckIcon, Trash2Icon } from '@lucide/vue'
 import type { MessageDetail, MessageFlags, MessageFlagOperation } from '@/api/contracts'
 import { formatBytes, formatFullDate, mailboxName, senderInitial } from '@/utils/format'
@@ -141,16 +141,15 @@ useMenuCommands(() => ({
 const messageDeliveries = useMessageDeliveries(useSandpostClient(), computed(() => props.message?.id ?? null), computed(() => props.showDeliveries))
 const deliveryStatus = computed(() => overallDeliveryStatus(messageDeliveries.deliveries.value))
 
-/**
- * Inspecting is the HTML view with the email's inspector open, below the message or in its own
- * window, so the two tabs share a panel.
- */
-const activeTab = ref<'html' | 'inspect' | 'text' | 'headers' | 'links' | 'attachments' | 'compatibility' | 'deliveries'>('html')
+const activeTab = ref<'html' | 'text' | 'headers' | 'links' | 'attachments' | 'compatibility' | 'deliveries'>('html')
 const inspectable = ref(nativePreviewAvailable)
-const inspecting = computed({
-  get: () => activeTab.value === 'inspect',
-  set: (open) => { if (open !== inspecting.value) activeTab.value = open ? 'inspect' : 'html' }
-})
+
+/**
+ * The inspector is a tool of the HTML view, below the message or in its own window: opening it shows
+ * that view, and leaving the view closes it.
+ */
+const inspecting = ref(false)
+watch(activeTab, (tab) => { if (tab !== 'html') inspecting.value = false })
 
 const { docked: inspectorDocked, height: inspectorHeight } = useInspectorPlacement()
 const showsDock = computed(() => inspecting.value && inspectorDocked.value)
@@ -161,20 +160,68 @@ const inspectorPanel = ref<InstanceType<typeof ResizablePanel> & {
   /**
    * Read the panel's current height in percent.
    */
-  getSize: () => number
+  getSize: () => number,
+
+  /**
+   * Give the panel a height in percent, within its limits.
+   */
+  resize: (size: number) => void,
+
+  /**
+   * Close the panel.
+   */
+  collapse: () => void
 }>()
 
 /**
- * Keep the height reached by dragging the line or with the keyboard.
+ * How long the room for the docked inspector takes to open or close, in milliseconds; as long as the
+ * transition in the template.
+ */
+const DOCK_ANIMATION_DURATION = 200
+const dockAnimating = ref(false)
+let dockAnimation: ReturnType<typeof setTimeout> | undefined
+
+/**
+ * Slide the room for the docked inspector open or closed. The native inspector appears in it only
+ * once it stands still.
+ */
+watch(showsDock, async (open) => {
+  clearTimeout(dockAnimation)
+  dockAnimating.value = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  await nextTick()
+  if (open) inspectorPanel.value?.resize(inspectorHeight.value)
+  else inspectorPanel.value?.collapse()
+  dockAnimation = setTimeout(() => { dockAnimating.value = false }, DOCK_ANIMATION_DURATION)
+})
+onBeforeUnmount(() => clearTimeout(dockAnimation))
+
+/**
+ * Open the inspector. Pressed again, close a docked one, and bring one in its own window, which may
+ * be lost behind others, to the front.
+ */
+function pressInspect(): void {
+  if (!inspecting.value) {
+    activeTab.value = 'html'
+    inspecting.value = true
+  }
+  else if (inspectorDocked.value) inspecting.value = false
+  else preview.value?.revealInspector()
+}
+
+/**
+ * Keep the height reached by dragging the line or with the keyboard; a line dragged to the bottom
+ * closes the inspector instead.
  */
 function rememberInspectorHeight(): void {
-  if (inspectorPanel.value) inspectorHeight.value = inspectorPanel.value.getSize()
+  const size = inspectorPanel.value?.getSize() ?? 0
+  if (size >= MINIMUM_INSPECTOR_HEIGHT) inspectorHeight.value = size
+  else inspecting.value = false
 }
 
 /**
  * A short email fills the height that is left, and a long one scrolls with the panel.
  */
-const fillsPanel = computed(() => activeTab.value === 'html' || inspecting.value)
+const fillsPanel = computed(() => activeTab.value === 'html')
 const panel = ref<HTMLElement>()
 const metadataExpanded = ref(false)
 const { copied, error: copyError, copy, reset: resetCopy } = useCopy<'headers'>(t('mail.error.copyHeaders'))
@@ -222,8 +269,7 @@ const htmlDocument = computed(() => hasHtml.value
   : '')
 
 watch(() => props.message?.id, () => {
-  if (!hasHtml.value) activeTab.value = 'text'
-  else if (!inspecting.value) activeTab.value = 'html'
+  activeTab.value = hasHtml.value ? 'html' : 'text'
   metadataExpanded.value = false
   if (panel.value) panel.value.scrollTop = 0
   resetCopy()
@@ -365,14 +411,12 @@ async function copyAllHeaders(): Promise<void> {
           id="message-content"
           :order="1"
           :min-size="MINIMUM_MESSAGE_HEIGHT"
+          :class="dockAnimating && 'transition-[flex-grow] duration-200 ease-out'"
         >
           <article
             ref="panel"
             class="h-full overflow-y-auto"
           >
-            <!--
-              Fills the scroll area, so the closing note sits at the bottom of short messages and after long ones.
-            -->
             <div class="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6">
               <div class="flex flex-col gap-4">
                 <h2 :class="cn('text-lg/snug font-semibold tracking-tight break-words', renderedMessage.subject && 'select-text')">{{ renderedMessage.subject || t('mail.detail.noSubject') }}</h2>
@@ -481,33 +525,37 @@ async function copyAllHeaders(): Promise<void> {
                         aria-hidden="true"
                       />
                     </TabsTrigger>
-                    <TabsTrigger
-                      v-if="hasHtml && nativePreviewAvailable"
-                      value="inspect"
-                      class="ml-auto"
-                      :disabled="!inspectable"
-                      :aria-label="t('mail.preview.inspectEmail')"
-                      @click="preview?.revealInspector()"
-                    >
-                      <CodeXmlIcon aria-hidden="true" />{{ t('mail.preview.inspect') }}
-                    </TabsTrigger>
                   </TabsList>
-                  <Button
-                    v-if="inspecting"
-                    variant="ghost"
-                    size="icon-sm"
-                    class="shrink-0 text-muted-foreground"
-                    :aria-label="inspectorDocked ? t('mail.preview.undockInspector') : t('mail.preview.dockInspector')"
-                    :title="inspectorDocked ? t('mail.preview.undockInspector') : t('mail.preview.dockInspector')"
-                    @click="inspectorDocked = !inspectorDocked"
-                  >
-                    <AppWindowIcon v-if="inspectorDocked" /><PanelBottomIcon v-else />
-                  </Button>
+                  <template v-if="hasHtml && nativePreviewAvailable">
+                    <!-- Always here, or opening the inspector could move the tabs to two rows. -->
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      class="shrink-0 text-muted-foreground"
+                      :disabled="!inspecting"
+                      :aria-label="inspectorDocked ? t('mail.preview.undockInspector') : t('mail.preview.dockInspector')"
+                      :title="inspectorDocked ? t('mail.preview.undockInspector') : t('mail.preview.dockInspector')"
+                      @click="inspectorDocked = !inspectorDocked"
+                    >
+                      <AppWindowIcon v-if="inspectorDocked" /><PanelBottomIcon v-else />
+                    </Button>
+                    <Button
+                      :variant="inspecting ? 'secondary' : 'ghost'"
+                      size="sm"
+                      class="shrink-0"
+                      :disabled="!inspectable"
+                      :aria-pressed="inspecting"
+                      :aria-label="t('mail.preview.inspectEmail')"
+                      @click="pressInspect"
+                    >
+                      <CodeXmlIcon />{{ t('mail.preview.inspect') }}
+                    </Button>
+                  </template>
                 </div>
 
                 <TabsContent
                   v-if="hasHtml"
-                  :value="inspecting ? 'inspect' : 'html'"
+                  value="html"
                   :class="fillsPanel && 'flex shrink-0 flex-col'"
                 >
                   <div class="flex shrink-0 grow flex-col overflow-hidden rounded border">
@@ -515,7 +563,7 @@ async function copyAllHeaders(): Promise<void> {
                       ref="preview"
                       v-model:inspecting="inspecting"
                       :docked="inspectorDocked"
-                      :dock="inspectorDock"
+                      :dock="dockAnimating ? null : inspectorDock"
                       :document="htmlDocument"
                       :message-identifier="renderedMessage.id"
                       :link-results="linkCheck.results.value"
@@ -688,18 +736,13 @@ async function copyAllHeaders(): Promise<void> {
                   />
                 </TabsContent>
               </Tabs>
-
-              <p class="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground/70">
-                <MailOpenIcon
-                  class="size-3.5"
-                  aria-hidden="true"
-                />{{ t('mail.detail.capturedBy') }}
-              </p>
             </div>
           </article>
         </ResizablePanel>
-        <template v-if="showsDock">
+        <template v-if="nativePreviewAvailable">
           <ResizableHandle
+            :class="!showsDock && 'invisible'"
+            :disabled="!showsDock"
             :aria-label="t('mail.preview.resizeInspector')"
             @dragging="!$event && rememberInspectorHeight()"
             @keyup="rememberInspectorHeight"
@@ -708,8 +751,10 @@ async function copyAllHeaders(): Promise<void> {
             id="message-inspector"
             ref="inspectorPanel"
             :order="2"
-            :default-size="inspectorHeight"
+            :default-size="0"
             :min-size="MINIMUM_INSPECTOR_HEIGHT"
+            :class="dockAnimating && 'transition-[flex-grow] duration-200 ease-out'"
+            collapsible
           >
             <!-- The native inspector is drawn above this room, once it has started. -->
             <div
@@ -717,7 +762,7 @@ async function copyAllHeaders(): Promise<void> {
               class="flex h-full items-center justify-center"
             >
               <span
-                v-if="!inspectorReady"
+                v-if="showsDock && !inspectorReady"
                 role="status"
                 class="flex items-center gap-2 text-xs text-muted-foreground"
               >

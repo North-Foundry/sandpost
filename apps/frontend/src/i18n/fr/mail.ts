@@ -170,7 +170,6 @@ export default {
   'mail.detail.rawDescription': 'Télécharger le message RFC 822 brut tel qu’il a été reçu.',
   'mail.detail.unnamedAttachment': 'Pièce jointe sans nom',
   'mail.detail.downloading': 'Téléchargement…',
-  'mail.detail.capturedBy': 'Capturé par Sandpost',
   'mail.detail.openFailed': 'Impossible d’ouvrir ce message',
   'mail.detail.noSelection': 'Aucun message sélectionné',
   'mail.detail.chooseMessage': 'Choisissez un message pour consulter son contenu, ses en-têtes et ses pièces jointes. Utilisez ↑ ↓ ou j k pour parcourir la liste.',

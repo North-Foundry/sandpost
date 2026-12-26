@@ -96,6 +96,17 @@ async function chooseTab(window: BrowserWindow, name: string): Promise<void> {
 }
 
 /**
+ * Press a button of the open message by its name, once it is available.
+ */
+async function pressButton(window: BrowserWindow, name: string): Promise<void> {
+  await waitFor(() => window.webContents.executeJavaScript(`(() => {
+    const button = document.querySelector('button[aria-label=${JSON.stringify(name)}]');
+    if (!button || button.disabled) return false;
+    button.click(); return true;
+  })()`), `The ${name} button is missing`)
+}
+
+/**
  * Pick an option of a select by its label, with the keyboard focus a user would give it.
  */
 async function chooseOption(contents: Electron.WebContents, select: string, option: string): Promise<void> {
@@ -348,13 +359,6 @@ async function verifyInspectedScroll(window: BrowserWindow, preview: WebContents
 }
 
 /**
- * Press the button that docks the inspector or gives it a window.
- */
-async function choosePlacement(window: BrowserWindow, name: string): Promise<void> {
-  await waitFor(() => window.webContents.executeJavaScript(`(() => { const button = document.querySelector('button[aria-label=${JSON.stringify(name)}]'); button?.click(); return Boolean(button) })()`), `The ${name} button is missing`)
-}
-
-/**
  * Check that Inspect recalls a minimized inspector window, and that the open inspector moves below
  * the email, follows its room there and returns to a window, always the same one inside.
  */
@@ -363,10 +367,10 @@ async function verifyPlacement(window: BrowserWindow, preview: WebContentsView):
   const contents = windowContents(tools)
   tools.minimize()
   await waitFor(() => tools.isMinimized(), 'The inspector window did not minimize')
-  await chooseTab(window, 'Inspect email')
+  await pressButton(window, 'Inspect email')
   await waitFor(() => !tools.isMinimized() && tools.isVisible() && tools.isFocused(), 'Inspect did not bring the inspector window to the front')
   await contents.executeJavaScript('window.placementMarker = true')
-  await choosePlacement(window, 'Dock inspector below the email')
+  await pressButton(window, 'Dock inspector below the email')
   const docked = await waitFor(() => {
     const view = nativeView(window, 'devtools:')
     return view?.getVisible() && view.getBounds().height > 100 ? view : undefined
@@ -425,27 +429,32 @@ async function verifyPlacement(window: BrowserWindow, preview: WebContentsView):
   }
   if (process.env.SANDPOST_PREVIEW_CAPTURE === '1') await writeFile(join(tmpdir(), 'sandpost-message-docked.png'), (await window.webContents.capturePage()).toPNG())
   await verifyInspectedScroll(window, preview)
-  await choosePlacement(window, 'Open inspector in a window')
+  await pressButton(window, 'Open inspector in a window')
   const floating = await waitFor(() => inspectorWindow()?.isVisible() ? inspectorWindow() : undefined, 'The inspector did not return to a window')
   if (windowContents(floating) !== contents || !await contents.executeJavaScript('window.placementMarker')) throw new Error('Undocking restarted the inspector')
-  await choosePlacement(window, 'Dock inspector below the email')
+  await pressButton(window, 'Dock inspector below the email')
   await waitFor(() => !inspectorWindow() && nativeView(window, 'devtools:')?.getVisible(), 'The inspector did not dock again')
   const reloaded = new Promise<void>((resolve) => window.webContents.once('did-finish-load', () => resolve()))
   window.webContents.reload()
   await reloaded
   await waitFor(() => window.webContents.executeJavaScript(`(() => { const row = document.querySelector('button[data-message-id]'); row?.click(); return Boolean(row) })()`), 'The message list did not return after the reload')
-  await chooseTab(window, 'Inspect email')
+  await pressButton(window, 'Inspect email')
   await waitFor(() => !inspectorWindow() && nativeView(window, 'devtools:')?.getVisible(), 'The docked inspector was forgotten after a reload')
   await chooseTab(window, 'Headers')
   await waitFor(() => !nativeView(window, 'devtools:'), 'Another tab kept the docked inspector')
-  await chooseTab(window, 'Inspect email')
+  await pressButton(window, 'Inspect email')
   await waitFor(() => nativeView(window, 'devtools:')?.getVisible(), 'The docked inspector did not return with its tab')
+  // The same button closes a docked inspector.
+  await pressButton(window, 'Inspect email')
+  await waitFor(() => !nativeView(window, 'devtools:'), 'Inspect did not close the docked inspector')
+  await pressButton(window, 'Inspect email')
+  await waitFor(() => nativeView(window, 'devtools:')?.getVisible(), 'Inspect did not open the docked inspector again')
   for (const position of [2, 0]) {
     await window.webContents.executeJavaScript(`document.querySelectorAll('button[data-message-id]')[${position}].click()`)
     await new Promise((resolve) => setTimeout(resolve, 700))
     await waitFor(() => nativeView(window, 'devtools:')?.getVisible() && nativeView(window, 'sandpost-email:')?.getVisible(), 'The docked inspector did not stay for another message')
   }
-  await choosePlacement(window, 'Open inspector in a window')
+  await pressButton(window, 'Open inspector in a window')
   await waitFor(() => inspectorWindow()?.isVisible(), 'The inspector did not return to a window after the reload')
   console.log('[preview-smoke] inspector recalled, docked, resized, undocked and remembered')
 }
@@ -500,7 +509,7 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
   await verifyEmailHeight(window, preview)
   if (process.env.SANDPOST_PREVIEW_CAPTURE === '1') await writeFile(join(tmpdir(), 'sandpost-message-panel.png'), (await window.webContents.capturePage()).toPNG())
   await window.webContents.executeJavaScript(`document.querySelector('section[aria-label="Message detail"] article').scrollTop = 600`)
-  await chooseTab(window, 'Inspect email')
+  await pressButton(window, 'Inspect email')
   console.log('[preview-smoke] clicked inspector')
   const tools = await waitFor(() => inspectorWindow(), 'DevTools did not open in a window').catch(async (error) => {
     console.log('[preview-smoke] children', window.contentView.children.filter((view) => view instanceof WebContentsView).map((view) => ({ url: view.webContents.getURL(), bounds: view.getBounds() })))
@@ -575,9 +584,9 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
   if (process.env.SANDPOST_PREVIEW_CAPTURE === '1') await writeFile(join(tmpdir(), 'sandpost-message-inspect.png'), (await window.webContents.capturePage()).toPNG())
   tools.close()
   await waitFor(() => tools.isDestroyed() && toolsContents.isDestroyed(), 'Closed DevTools leaked')
-  await waitFor(() => window.webContents.executeJavaScript(`document.querySelector('button[aria-label="Inspect email"]')?.getAttribute('aria-selected') === 'false'`), 'Native close did not synchronize Vue')
+  await waitFor(() => window.webContents.executeJavaScript(`document.querySelector('button[aria-label="Inspect email"]')?.getAttribute('aria-pressed') === 'false'`), 'Native close did not synchronize Vue')
   await setAppTheme(window, 'dark')
-  await chooseTab(window, 'Inspect email')
+  await pressButton(window, 'Inspect email')
   const reopened = await waitFor(() => inspectorWindow(), 'Inspector did not reopen')
   const reopenedContents = windowContents(reopened)
   await waitFor(() => preview.webContents.devToolsWebContents === reopenedContents, 'Reopened DevTools did not attach to the email')
@@ -611,7 +620,7 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
   // Leave an inspector open, so the shutdown that follows has its window to close too.
   await window.loadURL(new URL('/mail', developmentUrl ?? 'sandpost://app/').href)
   await selectFixture(window, runtime.smtpAddress, `${fixtureSubject} last`, 'text/html', '<p>Last HTML fixture</p><div style="height:2000px"></div><p id="end">End of the email</p>')
-  await chooseTab(window, 'Inspect email')
+  await pressButton(window, 'Inspect email')
   await waitFor(() => inspectorWindow()?.isVisible(), 'Inspector did not open before the shutdown')
   await verifyPlacement(window, await waitFor(() => nativeView(window, 'sandpost-email:'), 'The last native email is missing'))
   console.log('PASS: Electron SMTP/native IPC/Vue inline email inspector smoke')
