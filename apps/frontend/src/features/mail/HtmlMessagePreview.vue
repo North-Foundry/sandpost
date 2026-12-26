@@ -205,11 +205,20 @@ watch(() => [props.messageIdentifier, props.document], async () => {
 }, { immediate: true, flush: 'sync' })
 
 /**
+ * Tell whether an overlay is open or still leaving the screen: a closed one stays in the page, and
+ * in sight, until its closing animation ends.
+ */
+function isOverlayShown(element: HTMLElement): boolean {
+  if (element.dataset.state === 'closed' && !element.getAnimations().some((animation) => animation.playState === 'running')) return false
+  return element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden'
+}
+
+/**
  * Native children sit above DOM content, so hide them while application overlays are present.
  */
 function hasApplicationOverlay(): boolean {
   return [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-slot="popover-content"], [data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="draggable-replica"]')]
-    .some((element) => element.dataset.state !== 'closed' && element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden')
+    .some(isOverlayShown)
 }
 
 /**

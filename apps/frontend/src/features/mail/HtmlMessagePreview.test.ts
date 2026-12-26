@@ -459,6 +459,33 @@ describe('HtmlMessagePreview', () => {
     app.unmount()
   })
 
+  it('keeps the native preview hidden until a closing overlay has left the screen', async () => {
+    installEnvironment(true)
+    const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'overlay' })
+    await flush()
+
+    const overlay = { dataset: { state: 'open' }, getClientRects: () => [{}], getAnimations: vi.fn(() => [] as { playState: string }[]) }
+    vi.mocked(document.querySelectorAll).mockReturnValue([overlay] as never)
+
+    /**
+     * Run the next layout frame and return the bounds given to the native preview.
+     */
+    const nextBounds = async () => {
+      ;[...frames.values()].at(-1)?.(0)
+      await flush()
+      return vi.mocked(bridge.layout).mock.lastCall![0].preview
+    }
+    expect(await nextBounds()).toBeNull()
+
+    overlay.dataset.state = 'closed'
+    overlay.getAnimations.mockReturnValue([{ playState: 'running' }])
+    expect(await nextBounds()).toBeNull()
+
+    overlay.getAnimations.mockReturnValue([{ playState: 'finished' }])
+    expect(await nextBounds()).not.toBeNull()
+    app.unmount()
+  })
+
   it('ignores stale show completions and falls back to the iframe on a current native error', async () => {
     let resolveOld!: () => void
     vi.mocked(bridge.show).mockImplementationOnce(() => new Promise<void>((resolve) => { resolveOld = resolve }))
