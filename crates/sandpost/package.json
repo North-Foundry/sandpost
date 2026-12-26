@@ -5,7 +5,7 @@
     "@sandpost/frontend": "workspace:*"
   },
   "scripts": {
-    "build": "cargo build --release --locked -p sandpost",
-    "dev": "cargo run --locked -p sandpost -- --frontend-proxy-file ../../.vite-hot-file"
+    "build": "yarn workspace @sandpost/frontend icons:generate && cargo build --release --locked -p sandpost",
+    "dev": "yarn workspace @sandpost/frontend icons:generate && cargo run --locked -p sandpost -- --frontend-proxy-file ../../.vite-hot-file"
   }
 }

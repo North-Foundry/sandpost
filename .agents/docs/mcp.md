@@ -69,10 +69,12 @@ Another user's token is not found.
 `tools/list` contains only the tools the token may use, and the same gate checks every call. Not
 offered on purpose: permanent deletion, scopes, users, SMTP Outbounds and routing, credentials.
 
-Icons are chosen by name, `default` for none. The names are in
-`crates/sandpost-mcp/src/tools/folder-icons.txt`; add one there and in `features/mail/folderIcons.ts`
-together, as a frontend test compares the two. An unknown name is refused, although the interface
-would show the default for it.
+Icons are chosen by name, `default` for none. Add one only in the frontend's
+`features/mail/folderIcons.ts`: `apps/frontend/scripts/generate-folder-icons.ts` writes the names to
+`crates/sandpost-mcp/src/tools/folder-icons.txt`, which the server embeds. The frontend, CLI, desktop
+and Docker builds run it, as does `yarn workspace @sandpost/frontend icons:generate`. Commit the
+result: Cargo on its own does not generate it, and a frontend test fails when it is out of date. An
+unknown name is refused, although the interface would show the default for it.
 
 ### Waiting without missing mail
 

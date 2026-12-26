@@ -22,6 +22,10 @@ const addonPackage = metadata.packages.find((item) => item.name === 'sandpost-no
 const cdylib = addonPackage?.targets.find((target) => target.crate_types.includes('cdylib'))
 if (!cdylib) throw new Error('Cargo package sandpost-node with a cdylib target was not found')
 
+// The addon embeds the names of the icons the interface can draw.
+const icons = spawnSync(process.execPath, [path.join(repositoryRoot, 'apps/frontend/scripts/generate-folder-icons.ts')], { stdio: 'inherit' })
+if (icons.status !== 0) process.exit(icons.status ?? 1)
+
 const args = ['build', '-p', 'sandpost-node', '--locked']
 if (release) args.push('--release')
 const build = spawnSync('cargo', args, { cwd: repositoryRoot, stdio: 'inherit' })

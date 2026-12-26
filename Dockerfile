@@ -43,6 +43,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 RUN rm -rf crates
 COPY crates/ crates/
 COPY --from=frontend /work/apps/frontend/dist apps/frontend/dist
+COPY --from=frontend /work/crates/sandpost-mcp/src/tools/folder-icons.txt crates/sandpost-mcp/src/tools/folder-icons.txt
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,id=rust-target-${TARGETARCH},target=/target \

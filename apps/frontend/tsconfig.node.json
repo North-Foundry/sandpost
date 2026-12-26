@@ -5,6 +5,8 @@
   },
   "include": [
     "liveLibrary.ts",
+    "scripts/**/*.ts",
+    "src/features/mail/folderIcons.ts",
     "vite.config.ts",
     "vitest.config.ts"
   ]

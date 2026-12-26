@@ -158,6 +158,7 @@ describe('folder icon catalog', () => {
 
   /**
    * Programs choose icons by name through MCP, which must offer exactly the drawings there are.
+   * When this fails, run `yarn icons:generate` and commit the file.
    */
   it('is the list MCP offers', () => {
     expect(mcpIcons.trim().split('\n')).toEqual(FOLDER_ICON_OPTIONS.map(option => option.id))

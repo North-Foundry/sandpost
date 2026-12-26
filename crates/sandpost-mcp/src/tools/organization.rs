@@ -8,7 +8,8 @@ use sandpost_core::{
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// Names of the icons the interface can draw, one per line. Its tests compare them with its own list.
+/// Names of the icons the interface can draw, one per line. Generated from its own list by
+/// `apps/frontend/scripts/generate-folder-icons.ts`.
 const FOLDER_ICONS: &str = include_str!("folder-icons.txt");
 
 /// The name that takes a chosen icon away.
