@@ -10,7 +10,7 @@ repository.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-sandpost = { path = "../sandpost" }
+sandpost = { path = "../sandpost", default-features = false }
 sandpost-application.workspace = true
 sandpost-core.workspace = true
 sandpost-storage.workspace = true

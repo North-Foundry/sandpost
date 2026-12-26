@@ -135,6 +135,8 @@ impl SandpostRuntime {
                 shutdown_receiver.clone(),
                 web_listen_address,
             )
+        } else if let Some(directory) = &configuration.frontend_directory {
+            sandpost_web_api::router_with_frontend(application.clone(), directory.clone())
         } else if sandpost_web_api::EMBEDDED_FRONTEND {
             sandpost_web_api::router_with_embedded_frontend(application.clone())
         } else {

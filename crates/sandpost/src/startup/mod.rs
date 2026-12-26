@@ -120,8 +120,9 @@ impl Display for StartupSummary<'_> {
         };
         write_section(formatter, "IMAP", &imap_rows)?;
         let mut web_rows = Vec::new();
-        let frontend_available =
-            sandpost_web_api::EMBEDDED_FRONTEND || self.configuration.frontend_proxy_url.is_some();
+        let frontend_available = sandpost_web_api::EMBEDDED_FRONTEND
+            || self.configuration.frontend_directory.is_some()
+            || self.configuration.frontend_proxy_url.is_some();
         if frontend_available {
             web_rows.push(("Web UI", web_url.clone()));
         }

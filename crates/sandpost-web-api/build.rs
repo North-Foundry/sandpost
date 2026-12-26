@@ -1,4 +1,5 @@
 //! Embed the built frontend so one binary serves the web interface without a frontend directory.
+//! Only the `embedded-frontend` feature does; other builds embed nothing.
 
 use std::{
     env, fs,
@@ -17,7 +18,9 @@ fn main() {
     );
     let frontend_directory = manifest_directory.join(FRONTEND_DIRECTORY);
     let mut assets = Vec::new();
-    collect(&frontend_directory, &frontend_directory, &mut assets);
+    if env::var_os("CARGO_FEATURE_EMBEDDED_FRONTEND").is_some() {
+        collect(&frontend_directory, &frontend_directory, &mut assets);
+    }
     assets.sort();
     let destination =
         PathBuf::from(env::var("OUT_DIR").expect("cargo provides the output directory"))

@@ -167,6 +167,9 @@ using a DNS name or IP address, with default ports 80 and 443 respectively, root
 path only, and no credentials, query, or fragment. HTTPS validates the certificate
 and hostname against the system trust store.
 When configured, API routes remain on Rust and other HTTP and WebSocket traffic is
+Embedding is the `embedded-frontend` feature, on by default in `sandpost`. `sandpost-node` turns it
+off: the desktop app already ships the built frontend as files for its window and passes that
+folder to `NativeRuntime.start`, so browsers get the same files and the app holds them once.
 proxied upstream; an unavailable upstream returns 502. Without a proxy setting,
 embedded assets are served when available and otherwise HTTP serves only the API.
 Startup reports the configured target as `Frontend proxy`. The root

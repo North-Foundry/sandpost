@@ -6,17 +6,19 @@ use napi::{Error, Result, Status};
 use napi_derive::napi;
 use sandpost::{Configuration, SandpostRuntime, StartupSummary};
 use serde_json::Value;
-use std::io::Write;
+use std::{io::Write, path::PathBuf};
 use tokio::sync::{Mutex, watch};
 
 #[napi]
 impl NativeRuntime {
     /// Start the shared HTTP/SMTP/IMAP runtime using shared environment and file configuration.
     /// A service whose address is taken does not stop the app: it waits, and `listenerProblems`
-    /// lists it.
+    /// lists it. Browsers get the built frontend from `frontend_directory`; without it, HTTP serves
+    /// only the API.
     #[napi(factory)]
-    pub async fn start() -> Result<Self> {
-        let configuration = Configuration::from_environment().map_err(native_error)?;
+    pub async fn start(frontend_directory: Option<String>) -> Result<Self> {
+        let mut configuration = Configuration::from_environment().map_err(native_error)?;
+        configuration.frontend_directory = frontend_directory.map(PathBuf::from);
         let filter = tracing_subscriber::EnvFilter::try_new(&configuration.log_level)
             .map_err(native_error)?;
         let _ = tracing_subscriber::fmt()

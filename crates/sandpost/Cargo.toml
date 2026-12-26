@@ -11,6 +11,11 @@ autobins = false
 name = "sandpost"
 path = "src/main.rs"
 
+[features]
+default = ["embedded-frontend"]
+# Hosts that ship the frontend as files, such as the desktop app, turn this off.
+embedded-frontend = ["sandpost-web-api/embedded-frontend"]
+
 [dependencies]
 sandpost-core.workspace = true
 sandpost-query.workspace = true

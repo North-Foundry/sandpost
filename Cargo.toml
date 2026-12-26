@@ -59,6 +59,8 @@ url = "2"
 lettre = { version = "0.11", default-features = false, features = ["smtp-transport", "tokio1", "tokio1-rustls", "rustls-native-certs", "aws-lc-rs"] }
 ring = "0.17"
 
+# Slower to build, but the binaries are about a fifth smaller than with thin LTO.
 [profile.release]
-lto = "thin"
+lto = "fat"
+codegen-units = 1
 strip = true

@@ -106,6 +106,9 @@ pub struct Configuration {
     pub public_origin: Option<sandpost_web_api::PublicOrigin>,
     /// Optional frontend origin from the CLI override or `[frontend].proxy_url`.
     pub frontend_proxy_url: Option<String>,
+    /// Built frontend an embedding host ships as files, served instead of the embedded one. Only
+    /// the host sets it; no file, variable or option does.
+    pub frontend_directory: Option<PathBuf>,
     /// SMTP listener address from environment, TOML, or the 127.0.0.1:1025 default.
     pub mail_listen_address: SocketAddr,
     /// SMTP AUTH requirement, from `smtp.auth` or `SANDPOST_SMTP_AUTH`.
@@ -662,6 +665,7 @@ impl Configuration {
             frontend_proxy_url: frontend_proxy_url
                 .map(str::to_owned)
                 .or_else(|| file.frontend.proxy_url.clone()),
+            frontend_directory: None,
             mail_listen_address,
             mail_authentication,
             mail_encryption,

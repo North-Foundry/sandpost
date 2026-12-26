@@ -366,9 +366,10 @@ else {
       })
     }
     const addon = loadNative(path.join(resourceRoot, 'native', `${process.platform}-${process.arch}`, 'sandpost.node')) as {
-      NativeRuntime: { start(): Promise<NativeRuntime> }
+      NativeRuntime: { start(frontendDirectory?: string): Promise<NativeRuntime> }
     }
-    startingRuntime = addon.NativeRuntime.start()
+    // Browsers that open the HTTP address get the same files as the window, once they are built.
+    startingRuntime = addon.NativeRuntime.start(resolveAsset(frontendRoot, '/index.html') ? frontendRoot : undefined)
     const running = await startingRuntime
     runtime = persistentRuntime(running)
     if (!smoke) {

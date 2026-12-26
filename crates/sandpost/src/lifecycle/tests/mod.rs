@@ -209,6 +209,47 @@ mod outbound;
 mod personas;
 mod smtp;
 
+/// A frontend directory given by the host replaces embedded assets, with the same fallback.
+#[tokio::test]
+async fn host_frontend_directory_is_served_and_preserves_api_misses() {
+    let (mut configuration, directory) = test_configuration();
+    let frontend = directory.0.join("host-frontend");
+    std::fs::create_dir_all(&frontend).unwrap();
+    std::fs::write(frontend.join("index.html"), "<p>from the host</p>").unwrap();
+    configuration.frontend_directory = Some(frontend);
+    let running = SandpostRuntime::start(configuration).await.unwrap();
+    for (path, status, body) in [
+        ("/", "200 OK", "<p>from the host</p>"),
+        ("/mail/deep/link", "200 OK", "<p>from the host</p>"),
+        ("/api/v1/not-a-route", "404 Not Found", ""),
+    ] {
+        let mut stream = tokio::net::TcpStream::connect(running.web_listen_address)
+            .await
+            .unwrap();
+        stream
+            .write_all(
+                format!("GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+                    .as_bytes(),
+            )
+            .await
+            .unwrap();
+        let mut response = String::new();
+        tokio::time::timeout(Duration::from_secs(2), stream.read_to_string(&mut response))
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(
+            response.starts_with(&format!("HTTP/1.1 {status}\r\n")),
+            "{path}: {response}"
+        );
+        assert!(
+            response.ends_with(&format!("\r\n\r\n{body}")),
+            "{path}: {response}"
+        );
+    }
+    running.shutdown().await.unwrap();
+}
+
 /// Proxy serving overrides embedded assets while API routes and failures remain local.
 #[tokio::test]
 async fn frontend_proxy_overrides_embedded_assets_and_preserves_api_routes() {

@@ -168,6 +168,8 @@ export async function runDesktopSmoke(
   if (!rememberedToken || rememberedCookies[0]?.value !== rememberedToken || !rememberedCookies[0]?.httpOnly || rememberedCookies[0]?.session) {
     throw new Error('Electron login did not persist its host-only remembered session cookie')
   }
+  const page = await fetch(`http://${runtime.httpAddress}/mail`)
+  if (!page.ok || !(await page.text()).includes('<div id="app"')) throw new Error('Browsers do not get the frontend from the desktop app')
   console.log('[desktop-smoke] setup and remembered login completed through the renderer UI')
   if (process.env.SANDPOST_DESKTOP_AUTH_SMOKE === '1') {
     await window.webContents.executeJavaScript('window.sandpost.logout()')

@@ -7,6 +7,10 @@ license.workspace = true
 repository.workspace = true
 build = "build.rs"
 
+[features]
+# Compile the built frontend into the binary.
+embedded-frontend = []
+
 [dependencies]
 sandpost-application = { path = "../sandpost-application" }
 sandpost-core.workspace = true
