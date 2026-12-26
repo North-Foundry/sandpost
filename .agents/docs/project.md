@@ -143,6 +143,8 @@ Quitting the packaged app, with `⌘Q` or in any other way, leaves the server ru
 
 The setting "Start the server at login" adds the app to the login items of macOS, which keeps the choice: the user can change it in System Settings, and may have to allow it there first. Opened at login, the app starts the server and quits without a window. It needs the server to go on, so turning that off removes the login item too.
 
+The first time the user quits from the menu or with `⌘Q`, a native dialog (`quit-notice.ts`) says that the server goes on and offers to start it at login, unchecked. Quitting from the Dock or by logging out never asks, so it cannot hold up a shutdown.
+
 - The server ends with the app unless told to go on, so a crash of an app that did not ask for it leaves nothing behind. A failure of the server closes the app with an error, as before.
 - A server of another build (version, commit, addon) is stopped and replaced when the app starts.
 - Leaving a running server signs out a session that is not remembered. Remembered ones are restored from the app's cookie.

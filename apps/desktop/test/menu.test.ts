@@ -30,6 +30,7 @@ function setup(options: Partial<ApplicationMenuHost> = {}, locale = 'en-US') {
     reload: () => calls.push(['reload']),
     copyDiagnostics: () => calls.push(['diagnostics']),
     runsInBackground: () => false,
+    quit: () => calls.push(['quit']),
     quitCompletely: () => calls.push(['quit completely']),
     ...options,
   }, locale)
@@ -62,12 +63,13 @@ test('stopping the server has its own item only while quitting would leave it ru
   let background = true
   const { menu, calls, item, click } = setup({ runsInBackground: () => background })
   click('quit-completely')
-  assert.deepEqual(calls, [['quit completely']])
+  click('quit')
+  assert.deepEqual(calls, [['quit completely'], ['quit']])
 
   background = false
   menu.refresh()
   assert.equal(item('quit-completely'), undefined)
-  assert.ok(item('quit'))
+  assert.equal(item('quit')?.role, 'quit')
 })
 
 test('the size of the interface and full screen are not in the menu, so they have no shortcuts', () => {

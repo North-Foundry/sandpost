@@ -9,9 +9,14 @@ export interface DesktopPreferences {
    * Whether the server goes on after the app quits.
    */
   keepRunning: boolean
+
+  /**
+   * Whether the user was told, when quitting, that the server goes on.
+   */
+  quitNoticeAnswered: boolean
 }
 
-const defaults: DesktopPreferences = { keepRunning: true }
+const defaults: DesktopPreferences = { keepRunning: true, quitNoticeAnswered: false }
 
 /**
  * Preferences saved in a file of the user data folder.
