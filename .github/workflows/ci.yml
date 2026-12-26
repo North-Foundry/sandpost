@@ -84,6 +84,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          # The desktop tests read the installer images, which are in Git LFS.
+          lfs: true
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
