@@ -58,7 +58,11 @@ async function setAppTheme(window: BrowserWindow, theme: 'light' | 'dark'): Prom
   if (current === theme) return
   await window.webContents.executeJavaScript(`document.querySelector('button[aria-label="Account and appearance"]').click()`)
   await waitFor(() => window.webContents.executeJavaScript(`(() => {
-    const item = [...document.querySelectorAll('[role="menuitem"]')].find(item => item.textContent.includes(${JSON.stringify(theme === 'dark' ? 'Dark appearance' : 'Light appearance')}));
+    const item = [...document.querySelectorAll('[role="menuitem"]')].find(item => item.textContent.trim() === 'Appearance');
+    if (!item) return false; item.click(); return true;
+  })()`), 'User menu did not offer the appearance')
+  await waitFor(() => window.webContents.executeJavaScript(`(() => {
+    const item = [...document.querySelectorAll('[role="menuitemradio"]')].find(item => item.textContent.trim() === ${JSON.stringify(theme === 'dark' ? 'Dark' : 'Light')});
     if (!item) return false; item.click(); return true;
   })()`), 'Appearance menu did not expose the theme action')
   await waitFor(() => window.webContents.executeJavaScript(`document.documentElement.classList.contains(${JSON.stringify(theme === 'dark' ? 'dark' : 'paper')})`), 'App appearance did not change')
@@ -94,14 +98,14 @@ async function verifySettings(window: BrowserWindow): Promise<void> {
   await waitFor(() => contents.executeJavaScript(`location.pathname === '/settings' && Boolean(document.querySelector('[role="combobox"][aria-label="Theme"]'))`), 'The menu did not open the settings')
   await chooseOption(contents, 'Theme', 'Windows XP')
   await waitFor(() => contents.executeJavaScript(`document.documentElement.dataset.theme === 'windows-xp' && !document.querySelector('[aria-label="Accent"]')`), 'A theme without accents did not apply')
-  await chooseOption(contents, 'Theme', 'Nova')
-  await waitFor(() => contents.executeJavaScript(`document.documentElement.dataset.theme === 'nova' && getComputedStyle(document.body).fontFamily.includes('Geist')`), 'The Nova theme did not apply')
+  await chooseOption(contents, 'Theme', 'New York')
+  await waitFor(() => contents.executeJavaScript(`document.documentElement.dataset.theme === 'new-york' && getComputedStyle(document.body).fontFamily.includes('Geist')`), 'The New York theme did not apply')
   await chooseOption(contents, 'Accent', 'Mist')
-  await waitFor(() => contents.executeJavaScript(`document.documentElement.dataset.accent === 'mist'`), 'The Nova accent did not apply')
+  await waitFor(() => contents.executeJavaScript(`document.documentElement.dataset.accent === 'mist'`), 'The New York accent did not apply')
   const reloaded = new Promise<void>((resolve) => contents.once('did-finish-load', () => resolve()))
   contents.reload()
   await reloaded
-  await waitFor(() => contents.executeJavaScript(`document.documentElement.dataset.theme === 'nova' && document.documentElement.dataset.accent === 'mist'`), 'The saved theme was lost after a reload')
+  await waitFor(() => contents.executeJavaScript(`document.documentElement.dataset.theme === 'new-york' && document.documentElement.dataset.accent === 'mist'`), 'The saved theme was lost after a reload')
   console.log('[preview-smoke] settings opened from the menu; theme and accent survived a reload')
 }
 
@@ -172,6 +176,36 @@ async function selectFixture(window: BrowserWindow, address: string, subject: st
 }
 
 /**
+ * Drag the line beside the message list across the native email and back: the email must leave the
+ * pointer to the line while it moves, then return at its new place.
+ */
+async function verifyListResize(window: BrowserWindow, preview: WebContentsView): Promise<void> {
+  const contents = window.webContents
+  const distance = 80
+  app.focus({ steal: true })
+  window.focus()
+  contents.focus()
+  await waitFor(() => window.isFocused() && contents.isFocused(), 'App renderer did not focus for the list resize')
+  await waitFor(() => preview.getVisible(), 'Native email was not visible before the list resize')
+  for (const offset of [distance, -distance]) {
+    const before = preview.getBounds()
+    const line = await contents.executeJavaScript(`(() => {
+      const bounds = document.querySelector('[aria-label="Resize message list"]').getBoundingClientRect();
+      return { x: Math.round(bounds.x), y: Math.round(bounds.y + bounds.height / 2) };
+    })()`)
+    contents.sendInputEvent({ type: 'mouseMove', ...line })
+    contents.sendInputEvent({ type: 'mouseDown', ...line, button: 'left', clickCount: 1 })
+    await waitFor(() => !preview.getVisible(), 'Native email stayed over the line being dragged')
+    contents.sendInputEvent({ type: 'mouseMove', x: line.x + offset, y: line.y, button: 'left', modifiers: ['leftbuttondown'] })
+    await waitFor(() => contents.executeJavaScript(`Math.abs(document.querySelector('[aria-label="Resize message list"]').getBoundingClientRect().x - ${line.x + offset}) < 4`), 'The line did not follow the pointer')
+    if (preview.getVisible()) throw new Error('Native email returned during the drag')
+    contents.sendInputEvent({ type: 'mouseUp', x: line.x + offset, y: line.y, button: 'left', clickCount: 1 })
+    await waitFor(() => preview.getVisible() && Math.abs(preview.getBounds().x - before.x - offset) < 4, 'Native email did not return beside the resized list')
+    console.log('[preview-smoke] list resized', { before, after: preview.getBounds() })
+  }
+}
+
+/**
  * Verify the feature through the real SMTP runtime, preload and production Vue viewer.
  */
 export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smtpAddress: string | null }, developmentUrl?: string): Promise<void> {
@@ -213,6 +247,7 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
   console.log('[preview-smoke] isolation checks', secure)
   preview.webContents.debugger.detach()
   if (secure.process !== 'undefined' || secure.require !== 'undefined' || secure.bridge !== 'undefined' || secure.compromised || !secure.parentIsSelf || !secure.storageBlocked || secure.color !== 'rgb(12, 34, 56)') throw new Error(`Preview isolation failed: ${JSON.stringify(secure)}`)
+  await verifyListResize(window, preview)
   const startup = observeInspectorStartup(window)
   app.focus({ steal: true })
   window.focus()
