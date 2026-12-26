@@ -1,5 +1,5 @@
 {
-  "extends": "@sandpost/typescript-config/tsconfig.node.json",
+  "extends": "@north-foundry/typescript-config/node24.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true
   },

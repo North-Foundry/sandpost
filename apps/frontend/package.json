@@ -10,6 +10,7 @@
     "dev:mock": "vite --mode mock",
     "build": "yarn icons:generate && vue-tsc -b && vite build",
     "icons:generate": "node scripts/generate-folder-icons.ts",
+    "lint": "eslint .",
     "test": "vitest run"
   },
   "dependencies": {
@@ -29,11 +30,14 @@
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
-    "@sandpost/typescript-config": "workspace:*",
+    "@north-foundry/eslint-config": "^0.1.2",
+    "@north-foundry/typescript-config": "^0.1.0",
     "@sandpost/vite-plugin-hot-file": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.5",
     "@vitejs/plugin-vue": "^6.0.10",
+    "eslint": "^10.17.0",
+    "jiti": "^2.7.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite": "^8.4.6",

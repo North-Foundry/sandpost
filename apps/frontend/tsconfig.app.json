@@ -1,5 +1,5 @@
 {
-  "extends": "@sandpost/typescript-config/tsconfig.vue.json",
+  "extends": "@north-foundry/typescript-config/vue.json",
   "compilerOptions": {
     "paths": {
       "@/*": [

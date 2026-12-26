@@ -542,6 +542,7 @@ cargo test --workspace --locked
 cargo build --workspace --locked
 cargo run --locked -p sandpost-test-runner -- smoke-test
 yarn workspace @sandpost/frontend build
+yarn workspace @sandpost/frontend lint
 yarn workspace @sandpost/frontend test
 yarn workspace @sandpost/vite-plugin-hot-file check
 yarn workspace @sandpost/vite-plugin-hot-file test

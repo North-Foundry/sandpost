@@ -18,6 +18,15 @@ Import project TypeScript files without an extension (`./menu`, `./ipc`), never 
 Where the tool needs an explicit extension, as in Vite configuration files and sources Node.js
 runs directly, write the real one, `.ts`, and enable `allowImportingTsExtensions`.
 
+## Linting
+
+The frontend, its Vite configuration and its scripts follow the shared North Foundry rules:
+`@north-foundry/eslint-config` and `@north-foundry/typescript-config`. Run
+`yarn workspace @sandpost/frontend lint`, with `--fix` to correct formatting.
+The shared packages already hold the exceptions for tests and mocks, each with its reason: change a rule in
+its own repository rather than in `apps/frontend/eslint.config.ts`. The other JavaScript workspaces are not
+linted yet and extend `packages/typescript-config`.
+
 ## Naming
 
 Use complete, domain-specific English names for project-defined identifiers.
