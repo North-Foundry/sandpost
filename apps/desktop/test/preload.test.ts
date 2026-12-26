@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import { test, vi } from 'vitest'
+import { COVER_STYLE } from '../../frontend/src/features/splash/cover'
 
 /**
  * Load a fresh preload over a recording stand-in for Electron.
  */
 async function loadPreload(argv: string[] = []) {
   const invoked: [string, ...unknown[]][] = []
+  const styles: string[] = []
   const ipc: EventEmitter & { invoke: (channel: string, ...values: unknown[]) => Promise<unknown> } = Object.assign(new EventEmitter(), {
     invoke: async (channel: string, ...values: unknown[]): Promise<unknown> => {
       invoked.push([channel, ...values])
@@ -27,14 +29,25 @@ async function loadPreload(argv: string[] = []) {
   const electron = {
     contextBridge: { exposeInMainWorld: (name: string, api: unknown) => { exposed[name] = api } },
     ipcRenderer: ipc,
+    webFrame: { insertCSS: (style: string) => { styles.push(style) } },
   }
   const argumentsBefore = process.argv
   process.argv = argv
   vi.resetModules()
   vi.doMock('electron', () => electron)
   try { await import('../src/preload/preload') } finally { process.argv = argumentsBefore }
-  return { api: exposed.sandpost, ipc, invoked }
+  return { api: exposed.sandpost, ipc, invoked, styles }
 }
+
+test('preload covers only the first window, and not when it is reloaded', async () => {
+  const navigation = vi.spyOn(performance, 'getEntriesByType')
+  navigation.mockReturnValue([{ type: 'navigate' } as PerformanceNavigationTiming])
+  assert.deepEqual((await loadPreload()).styles, [])
+  assert.deepEqual((await loadPreload(['--sandpost-first-window'])).styles, [COVER_STYLE])
+  navigation.mockReturnValue([{ type: 'reload' } as PerformanceNavigationTiming])
+  assert.deepEqual((await loadPreload(['--sandpost-first-window'])).styles, [])
+  navigation.mockRestore()
+})
 
 test('preload exposes narrow immutable APIs and orders ready after subscribe acknowledgement', async () => {
   const { api, ipc, invoked } = await loadPreload()

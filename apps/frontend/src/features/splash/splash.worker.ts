@@ -7,9 +7,9 @@ import { createDustRenderer } from './dustRenderer'
 export type SplashRequest = { canvas: OffscreenCanvas } | 'skip'
 
 /**
- * What the page hears back: the first frame is there, or the animation is over.
+ * What the page hears back: the gold is about to uncover the app, or the animation is over.
  */
-export type SplashReply = 'started' | 'finished'
+export type SplashReply = 'uncovering' | 'finished'
 
 /**
  * The longest step between two frames, in milliseconds: after a stall the dust goes on from where it
@@ -32,6 +32,7 @@ function reply(message: SplashReply): void {
 function play(canvas: OffscreenCanvas): void {
   const draw = createDustRenderer(canvas)
   let previous: number | undefined
+  let uncovering = false
 
   /**
    * Draw one frame and ask for the next.
@@ -43,7 +44,10 @@ function play(canvas: OffscreenCanvas): void {
       return
     }
     draw(time)
-    if (previous === undefined) reply('started')
+    if (!uncovering && time >= TIMELINE.scatter[0]) {
+      uncovering = true
+      reply('uncovering')
+    }
     previous = now
     requestAnimationFrame(step)
   }

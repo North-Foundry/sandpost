@@ -1,5 +1,6 @@
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import { contextBridge, ipcRenderer, webFrame, type IpcRendererEvent } from 'electron'
 import type { DesktopMenuCommand, SandpostDesktopBridge, WireDesktopEvent } from '../../../frontend/src/api/desktop'
+import { COVER_STYLE } from '../../../frontend/src/features/splash/cover'
 
 type DesktopListener = (event: WireDesktopEvent) => void
 
@@ -12,6 +13,13 @@ const titleBar = process.argv.includes('--sandpost-title-bar=inset') ? 'inset' :
  * Main marks the first window it opens, the only one that plays the opening animation.
  */
 const firstWindow = process.argv.includes('--sandpost-first-window')
+
+/*
+ * Keep the first window on the color it opened with until the interface is ready to be seen. Reloading
+ * it does not play the animation again, so the color would only flash.
+ */
+const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+if (firstWindow && navigation?.type !== 'reload') webFrame.insertCSS(COVER_STYLE)
 
 /**
  * Freeze an object and every object inside it.

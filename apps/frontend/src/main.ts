@@ -7,6 +7,7 @@ import { limitTextSelection } from '@/runtime/textSelection'
 import { insetTitleBar } from '@/runtime/windowChrome'
 import { useTheme } from '@/composables/useTheme'
 import { useZoom } from '@/composables/useZoom'
+import { liftCover } from '@/features/splash/cover'
 import { playSplash, shouldPlaySplash } from '@/features/splash/playSplash'
 import { i18n, syncLocale } from '@/i18n'
 import './style.css'
@@ -44,6 +45,10 @@ if (shouldPlaySplash()) void sized.then(playSplash).finally(uncover)
 else uncover()
 
 /*
- * Themes are separate stylesheets: wait for the saved one instead of flashing the default.
+ * Themes are separate stylesheets: wait for the saved one instead of flashing the default. By then the
+ * animation, if it plays, is already over the page.
  */
-void Promise.all([sized, app.runWithContext(() => useTheme().ready())]).finally(() => app.mount('#app'))
+void Promise.all([sized, app.runWithContext(() => useTheme().ready())]).finally(() => {
+  app.mount('#app')
+  liftCover()
+})

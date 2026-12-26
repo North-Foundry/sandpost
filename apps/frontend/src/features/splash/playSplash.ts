@@ -1,3 +1,4 @@
+import { COVER_COLOR } from './cover'
 import { TIMELINE } from './dust'
 import type { SplashReply, SplashRequest } from './splash.worker'
 
@@ -33,7 +34,7 @@ export function playSplash(): Promise<void> {
   canvas.height = Math.round(window.innerHeight * window.devicePixelRatio)
   canvas.setAttribute('aria-hidden', 'true')
   canvas.style.cssText = 'position:fixed;inset:0;z-index:2147483647;width:100%;height:100%'
-  canvas.style.background = '#0e1b37'
+  canvas.style.background = COVER_COLOR
   const worker = new Worker(new URL('./splash.worker.ts', import.meta.url), { type: 'module' })
 
   return new Promise((resolve) => {
@@ -70,6 +71,7 @@ export function playSplash(): Promise<void> {
     worker.onerror = finish
     worker.onmessage = ({ data }: MessageEvent<SplashReply>) => {
       if (data === 'finished') finish()
+      // Only now: earlier the app would show through until the first frame reaches the screen.
       else canvas.style.background = 'none'
     }
     document.addEventListener('visibilitychange', finish)

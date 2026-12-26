@@ -12,6 +12,7 @@ import { runEmailPreviewSmoke } from './preview-smoke'
 import { backgroundState, LOGIN_ARGUMENT, LoginItem, setLoginStart } from './login-item'
 import { PreferenceFile } from './preferences'
 import { connectServer, startServerProcess, type RemoteRuntime } from './server-connection'
+import { COVER_COLOR } from '../../../frontend/src/features/splash/cover'
 import { serverSocketPath } from '../server/protocol'
 import type { NativeAddon, NativeRuntime } from '../server/native'
 
@@ -313,7 +314,7 @@ async function openWindow(): Promise<void> {
       show: !smoke, width: 1380, height: 880, minWidth: 760, minHeight: 560,
       ...windowChrome(),
       // Shown until the page paints: the blue the opening animation starts from, only in the first window.
-      backgroundColor: firstWindow ? '#0e1b37' : themeBackground(),
+      backgroundColor: firstWindow ? COVER_COLOR : themeBackground(),
       webPreferences: {
         preload: path.join(import.meta.dirname, 'preload.cjs'), contextIsolation: true,
         sandbox: true, nodeIntegration: false, webSecurity: true,
