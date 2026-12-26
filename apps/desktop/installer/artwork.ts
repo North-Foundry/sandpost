@@ -1,3 +1,6 @@
+import { SANDS } from '../icon/artwork.ts'
+import { logoSize } from '../icon/logo.ts'
+
 /**
  * Size of an image in points.
  */
@@ -44,7 +47,7 @@ const icon = '#7b8ba0'
 /*
  * The logo's sand, from the lit edge to the shadow, and its blues.
  */
-const sand = { light: '#f3d9ae', base: '#e8bf82', dark: '#d0a162', shadow: '#b5854a' }
+const sand = { light: SANDS[0], base: SANDS[1], dark: SANDS[2], shadow: SANDS[3] }
 const wornSelection = '#b9d3f6'
 const blueGrain = '#5b8fd6'
 
@@ -241,10 +244,10 @@ export function diskImageBackground(): string {
 }
 
 /**
- * Place the logo, given as an SVG document, in a square.
+ * Place the logo, given as an SVG document, with cells of `cell` pixels, so they stay sharp.
  */
-function placedLogo(logo: string, x: number, y: number, size: number): string {
-  return logo.slice(logo.indexOf('<svg')).replace('<svg ', `<svg x="${x}" y="${y}" width="${size}" height="${size}" `)
+function placedLogo(logo: string, x: number, y: number, cell: number): string {
+  return logo.replace('<svg ', `<svg x="${x}" y="${y}" width="${logoSize.width * cell}" height="${logoSize.height * cell}" `)
 }
 
 /**
@@ -262,7 +265,7 @@ export function installerSidebarImage(logo: string): string {
     rectangle(0, 84, 3, 129, accent),
     dividers(`M0 83.5H${width}M0 213.5H${width}M0 260.5H${width}`),
     messageRow(214, width),
-    placedLogo(logo, 34, 94, 96),
+    placedLogo(logo, 40, 118, 4),
   ]
   const painter = new SandPainter(3, [
     [0, 92], [6, 91], [14, 92], [22, 90], [29, 88], [34, 86], [44, 88], [49, 90],
@@ -276,5 +279,5 @@ export function installerSidebarImage(logo: string): string {
  */
 export function installerHeaderImage(logo: string): string {
   const { width, height } = installerHeader
-  return svgDocument(installerHeader, rectangle(0, 0, width, height, '#ffffff') + placedLogo(logo, width - 56, 4, 48))
+  return svgDocument(installerHeader, rectangle(0, 0, width, height, '#ffffff') + placedLogo(logo, width - 60, 13, 2))
 }

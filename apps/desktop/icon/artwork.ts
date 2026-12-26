@@ -31,7 +31,7 @@ const BLUES = ['#c9e4ff', '#8cc8ff', '#5b8fd6', '#2f6bc4', '#1b4a92'] as const
 /**
  * The sands, from the lit crest to the shaded side.
  */
-const SANDS = ['#fadb8a', '#f2bf54', '#e0a336', '#b57d21'] as const
+export const SANDS = ['#fadb8a', '#f2bf54', '#e0a336', '#b57d21'] as const
 
 /**
  * The grains in the air as column, row and sand. Those that the envelope or the dune covers are not
@@ -45,7 +45,7 @@ const GRAINS = [
 /**
  * The coloured cells of a layer by position, in drawing order.
  */
-type Cells = Map<string, { column: number, row: number, color: string }>
+export type Cells = Map<string, { column: number, row: number, color: string }>
 
 /**
  * Add a coloured cell to a layer.
@@ -107,7 +107,7 @@ function paperColor(column: number, row: number): string {
 /**
  * Draw the envelope: blue paper that turns to sand towards the lower right corner, then to nothing.
  */
-function drawEnvelope(): Cells {
+export function drawEnvelope(): Cells {
   const { right, bottom } = ENVELOPE
   const cells: Cells = new Map()
   for (let row = 0; row <= bottom; row++) {
@@ -163,24 +163,30 @@ function drawGrains(envelope: Cells, dune: Cells): Cells {
 }
 
 /**
- * Write a layer as an SVG document with one path for each colour, joining neighbouring cells of a row.
- * `frame` is the part of the canvas the document shows.
+ * Draw cells as one path for each colour, joining neighbouring cells of a row. A cell is `size` wide
+ * and high, and the first one is at `origin`.
  */
-function toSvg(cells: Cells, frame = { x: 0, y: 0, width: 1024, height: 1024 }): string {
+export function toPaths(cells: Cells, size = 1, origin = { x: 0, y: 0 }): string {
   const colors = new Set([...cells.values()].map(({ color }) => color))
-  const paths = [...colors].map((color) => {
+  return [...colors].map((color) => {
     const sorted = [...cells.values()].filter((cell) => cell.color === color).sort((first, second) => first.row - second.row || first.column - second.column)
     let shape = ''
     for (let index = 0, length = 1; index < sorted.length; index += length) {
       const { column, row } = sorted[index]!
       length = 1
       while (sorted[index + length]?.row === row && sorted[index + length]?.column === column + length) length++
-      const width = length * CELL_SIZE
-      shape += `M${ORIGIN.x + column * CELL_SIZE} ${ORIGIN.y + row * CELL_SIZE}h${width}v${CELL_SIZE}h-${width}z`
+      const width = length * size
+      shape += `M${origin.x + column * size} ${origin.y + row * size}h${width}v${size}h-${width}z`
     }
     return `    <path fill="${color}" d="${shape}"/>\n`
-  })
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${frame.width}" height="${frame.height}" viewBox="${frame.x} ${frame.y} ${frame.width} ${frame.height}">\n${paths.join('')}</svg>\n`
+  }).join('')
+}
+
+/**
+ * Write a layer of the icon as an SVG document of the whole canvas.
+ */
+function toLayer(cells: Cells): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">\n${toPaths(cells, CELL_SIZE, ORIGIN)}</svg>\n`
 }
 
 /**
@@ -210,19 +216,17 @@ export function appIconFiles(): Record<string, string> {
     'supported-platforms': { squares: ['macOS'] },
   }
   return {
-    'Assets/envelope.svg': toSvg(envelope),
-    'Assets/grains.svg': toSvg(drawGrains(envelope, dune)),
-    'Assets/dune.svg': toSvg(dune),
+    'Assets/envelope.svg': toLayer(envelope),
+    'Assets/grains.svg': toLayer(drawGrains(envelope, dune)),
+    'Assets/dune.svg': toLayer(dune),
     'icon.json': JSON.stringify(description, null, 2),
   }
 }
 
 /**
- * Return the logo that stands beside the name: the envelope of the icon and its grains, without the
- * dune, on a transparent ground of 24 by 16 cells.
+ * Return the envelope with every grain around it, for artwork that has no dune to cover them.
  */
-export function logoSvg(): string {
+export function envelopeWithGrains(): Cells {
   const envelope = drawEnvelope()
-  const cells: Cells = new Map([...envelope, ...drawGrains(envelope, new Map())])
-  return toSvg(cells, { ...ORIGIN, width: 24 * CELL_SIZE, height: 16 * CELL_SIZE })
+  return new Map([...envelope, ...drawGrains(envelope, new Map())])
 }

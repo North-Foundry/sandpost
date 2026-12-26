@@ -1,1307 +1,379 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 22" shape-rendering="crispEdges" role="img" aria-label="Sandpost">
     <style>
-        .crumb, .grain {
-            animation: 4.8s step-end infinite;
-        }
-        .crumb {
-            animation-name: crumb;
-        }
-        .grain {
-            opacity: 0;
-        }
-        .still {
-            display: none;
-        }
+        .crumb, .grain { animation: 4.8s step-end infinite }
+        .crumb { animation-name: crumb }
+        .grain { opacity: 0 }
+        .still { display: none }
         @media (prefers-reduced-motion: reduce) {
-            .crumb {
-                animation: none;
-            }
-            .grain {
-                display: none;
-            }
-            .still {
-                display: inline;
-            }
+            .crumb { animation: none }
+            .grain { display: none }
+            .still { display: inline }
         }
         @keyframes crumb {
-            0% {
-                opacity: 0;
-            }
-            26%, to {
-                opacity: 1;
-            }
+            0% { opacity: 0 }
+            26%, to { opacity: 1 }
         }
         @keyframes grain-0 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            7.4% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            13.4% {
-                opacity: 1;
-                transform: translate(1px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(1px, 2px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(1px, 3px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(1px, 4px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(2px, 5px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(2px, 6px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            4.46% { opacity: 1; transform: translate(1px, 0px) }
+            8.93% { opacity: 1; transform: translate(1px, 1px) }
+            14.88% { opacity: 1; transform: translate(1px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(1px, 2px) }
+            20.83% { opacity: 0.75; transform: translate(1px, 3px) }
+            23.81% { opacity: 0.75; transform: translate(1px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(1px, 4px) }
+            28.27% { opacity: 0.4; transform: translate(1px, 5px) }
+            31.25% { opacity: 0.4; transform: translate(1px, 6px) }
+            32.74% { opacity: 0.4; transform: translate(2px, 6px) }
+            34.23% { opacity: 0.4; transform: translate(2px, 7px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-1 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            7.4% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            13.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 2px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(3px, 3px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(3px, 4px);
-            }
-            25.3% {
-                opacity: 0.75;
-                transform: translate(4px, 4px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(4px, 5px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(5px, 5px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(5px, 6px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(5px, 7px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            4.46% { opacity: 1; transform: translate(1px, 0px) }
+            5.95% { opacity: 1; transform: translate(1px, 1px) }
+            10.42% { opacity: 1; transform: translate(2px, 1px) }
+            13.39% { opacity: 1; transform: translate(3px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(4px, 2px) }
+            19.35% { opacity: 0.75; transform: translate(4px, 3px) }
+            23.81% { opacity: 0.75; transform: translate(4px, 4px) }
+            25.3% { opacity: 0.75; transform: translate(5px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(5px, 4px) }
+            28.27% { opacity: 0.4; transform: translate(5px, 5px) }
+            31.25% { opacity: 0.4; transform: translate(5px, 6px) }
+            34.23% { opacity: 0.4; transform: translate(6px, 6px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-2 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(2px, 0px);
-            }
-            7.4% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            14.9% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            16.4% {
-                opacity: 1;
-                transform: translate(3px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(3px, 2px);
-            }
-            25.3% {
-                opacity: 0.75;
-                transform: translate(3px, 3px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(4px, 3px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(4px, 4px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(5px, 5px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            2.98% { opacity: 1; transform: translate(1px, 0px) }
+            7.44% { opacity: 1; transform: translate(1px, 1px) }
+            13.39% { opacity: 1; transform: translate(1px, 2px) }
+            14.88% { opacity: 1; transform: translate(2px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(2px, 2px) }
+            19.35% { opacity: 0.75; transform: translate(2px, 3px) }
+            22.32% { opacity: 0.75; transform: translate(2px, 4px) }
+            25.3% { opacity: 0.75; transform: translate(2px, 5px) }
+            26.79% { opacity: 0.4; transform: translate(3px, 5px) }
+            28.27% { opacity: 0.4; transform: translate(3px, 6px) }
+            31.25% { opacity: 0.4; transform: translate(4px, 7px) }
+            34.23% { opacity: 0.4; transform: translate(4px, 8px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-3 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            8.9% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            11.9% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 2px);
-            }
-            19.3% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(2px, 4px);
-            }
-            25.3% {
-                opacity: 0.75;
-                transform: translate(2px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(2px, 5px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(2px, 6px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(2px, 7px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(2px, 8px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            2.98% { opacity: 1; transform: translate(1px, 0px) }
+            8.93% { opacity: 1; transform: translate(2px, 1px) }
+            11.9% { opacity: 1; transform: translate(3px, 1px) }
+            17.86% { opacity: 0.75; transform: translate(4px, 2px) }
+            23.81% { opacity: 0.75; transform: translate(4px, 3px) }
+            25.3% { opacity: 0.75; transform: translate(5px, 3px) }
+            26.79% { opacity: 0.4; transform: translate(5px, 3px) }
+            28.27% { opacity: 0.4; transform: translate(5px, 4px) }
+            32.74% { opacity: 0.4; transform: translate(5px, 5px) }
+            34.23% { opacity: 0.4; transform: translate(6px, 5px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-4 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(0px, 1px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            8.9% {
-                opacity: 1;
-                transform: translate(1px, 2px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            16.4% {
-                opacity: 1;
-                transform: translate(2px, 3px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            19.3% {
-                opacity: 0.75;
-                transform: translate(2px, 4px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(2px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(2px, 5px);
-            }
-            28.3% {
-                opacity: 0.4;
-                transform: translate(3px, 6px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(3px, 7px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(3px, 8px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(3px, 9px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            2.98% { opacity: 1; transform: translate(1px, 0px) }
+            5.95% { opacity: 1; transform: translate(1px, 1px) }
+            7.44% { opacity: 1; transform: translate(2px, 1px) }
+            11.9% { opacity: 1; transform: translate(3px, 2px) }
+            16.37% { opacity: 1; transform: translate(3px, 3px) }
+            17.86% { opacity: 0.75; transform: translate(3px, 3px) }
+            19.35% { opacity: 0.75; transform: translate(3px, 4px) }
+            20.83% { opacity: 0.75; transform: translate(4px, 4px) }
+            22.32% { opacity: 0.75; transform: translate(4px, 5px) }
+            25.3% { opacity: 0.75; transform: translate(4px, 6px) }
+            26.79% { opacity: 0.4; transform: translate(4px, 6px) }
+            28.27% { opacity: 0.4; transform: translate(4px, 7px) }
+            29.76% { opacity: 0.4; transform: translate(5px, 7px) }
+            31.25% { opacity: 0.4; transform: translate(5px, 8px) }
+            32.74% { opacity: 0.4; transform: translate(5px, 9px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-5 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            8.9% {
-                opacity: 1;
-                transform: translate(1px, 2px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            16.4% {
-                opacity: 1;
-                transform: translate(2px, 3px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            19.3% {
-                opacity: 0.75;
-                transform: translate(2px, 4px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(2px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(2px, 6px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(2px, 7px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(2px, 8px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(2px, 9px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            2.98% { opacity: 1; transform: translate(1px, 0px) }
+            8.93% { opacity: 1; transform: translate(1px, 1px) }
+            13.39% { opacity: 1; transform: translate(2px, 1px) }
+            16.37% { opacity: 1; transform: translate(2px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(2px, 2px) }
+            22.32% { opacity: 0.75; transform: translate(3px, 3px) }
+            26.79% { opacity: 0.4; transform: translate(4px, 4px) }
+            31.25% { opacity: 0.4; transform: translate(5px, 5px) }
+            34.23% { opacity: 0.4; transform: translate(5px, 6px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-6 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            7.4% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            13.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 2px);
-            }
-            19.3% {
-                opacity: 0.75;
-                transform: translate(3px, 2px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(3px, 3px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(4px, 3px);
-            }
-            25.3% {
-                opacity: 0.75;
-                transform: translate(4px, 4px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(5px, 4px);
-            }
-            28.3% {
-                opacity: 0.4;
-                transform: translate(5px, 5px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(6px, 6px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            2.98% { opacity: 1; transform: translate(1px, 0px) }
+            7.44% { opacity: 1; transform: translate(1px, 1px) }
+            8.93% { opacity: 1; transform: translate(2px, 1px) }
+            13.39% { opacity: 1; transform: translate(3px, 1px) }
+            14.88% { opacity: 1; transform: translate(3px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(3px, 2px) }
+            20.83% { opacity: 0.75; transform: translate(4px, 3px) }
+            25.3% { opacity: 0.75; transform: translate(4px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(4px, 4px) }
+            28.27% { opacity: 0.4; transform: translate(4px, 5px) }
+            32.74% { opacity: 0.4; transform: translate(5px, 6px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-7 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            7.4% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            14.9% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 2px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(2px, 4px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(2px, 5px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            5.95% { opacity: 1; transform: translate(0px, 1px) }
+            10.42% { opacity: 1; transform: translate(1px, 1px) }
+            11.9% { opacity: 1; transform: translate(1px, 2px) }
+            16.37% { opacity: 1; transform: translate(1px, 3px) }
+            17.86% { opacity: 0.75; transform: translate(1px, 3px) }
+            20.83% { opacity: 0.75; transform: translate(1px, 4px) }
+            23.81% { opacity: 0.75; transform: translate(2px, 5px) }
+            26.79% { opacity: 0.4; transform: translate(2px, 6px) }
+            29.76% { opacity: 0.4; transform: translate(3px, 7px) }
+            32.74% { opacity: 0.4; transform: translate(3px, 8px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-8 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(0px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(0px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(0px, 2px);
-            }
-            19.3% {
-                opacity: 0.75;
-                transform: translate(0px, 3px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(1px, 3px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(1px, 4px);
-            }
-            25.3% {
-                opacity: 0.75;
-                transform: translate(1px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(1px, 5px);
-            }
-            28.3% {
-                opacity: 0.4;
-                transform: translate(2px, 5px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(2px, 6px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(2px, 7px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            5.95% { opacity: 1; transform: translate(0px, 1px) }
+            10.42% { opacity: 1; transform: translate(1px, 1px) }
+            13.39% { opacity: 1; transform: translate(1px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(1px, 3px) }
+            19.35% { opacity: 0.75; transform: translate(2px, 3px) }
+            22.32% { opacity: 0.75; transform: translate(2px, 4px) }
+            25.3% { opacity: 0.75; transform: translate(3px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(3px, 5px) }
+            29.76% { opacity: 0.4; transform: translate(3px, 6px) }
+            31.25% { opacity: 0.4; transform: translate(4px, 6px) }
+            32.74% { opacity: 0.4; transform: translate(4px, 7px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-9 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            11.9% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(3px, 2px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(4px, 3px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(5px, 4px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(5px, 5px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(5px, 6px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(5px, 7px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            2.98% { opacity: 1; transform: translate(1px, 0px) }
+            5.95% { opacity: 1; transform: translate(1px, 1px) }
+            7.44% { opacity: 1; transform: translate(2px, 1px) }
+            11.9% { opacity: 1; transform: translate(3px, 1px) }
+            13.39% { opacity: 1; transform: translate(3px, 2px) }
+            16.37% { opacity: 1; transform: translate(4px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(4px, 3px) }
+            22.32% { opacity: 0.75; transform: translate(4px, 4px) }
+            23.81% { opacity: 0.75; transform: translate(5px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(5px, 5px) }
+            29.76% { opacity: 0.4; transform: translate(5px, 6px) }
+            32.74% { opacity: 0.4; transform: translate(6px, 7px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-10 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(2px, 0px);
-            }
-            7.4% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            13.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 2px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(3px, 3px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(3px, 4px);
-            }
-            25.3% {
-                opacity: 0.75;
-                transform: translate(3px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(4px, 5px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(4px, 6px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(5px, 6px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(5px, 7px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(5px, 8px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            5.95% { opacity: 1; transform: translate(1px, 0px) }
+            7.44% { opacity: 1; transform: translate(1px, 1px) }
+            13.39% { opacity: 1; transform: translate(1px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(2px, 2px) }
+            19.35% { opacity: 0.75; transform: translate(2px, 3px) }
+            22.32% { opacity: 0.75; transform: translate(2px, 4px) }
+            23.81% { opacity: 0.75; transform: translate(3px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(3px, 5px) }
+            28.27% { opacity: 0.4; transform: translate(4px, 5px) }
+            29.76% { opacity: 0.4; transform: translate(4px, 6px) }
+            32.74% { opacity: 0.4; transform: translate(4px, 7px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-11 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            13.4% {
-                opacity: 1;
-                transform: translate(3px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(4px, 2px);
-            }
-            19.3% {
-                opacity: 0.75;
-                transform: translate(4px, 3px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(4px, 4px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(5px, 5px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(5px, 6px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(5px, 7px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            5.95% { opacity: 1; transform: translate(0px, 1px) }
+            13.39% { opacity: 1; transform: translate(0px, 2px) }
+            14.88% { opacity: 1; transform: translate(1px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(1px, 3px) }
+            22.32% { opacity: 0.75; transform: translate(1px, 4px) }
+            23.81% { opacity: 0.75; transform: translate(2px, 4px) }
+            25.3% { opacity: 0.75; transform: translate(2px, 5px) }
+            26.79% { opacity: 0.4; transform: translate(2px, 5px) }
+            28.27% { opacity: 0.4; transform: translate(2px, 6px) }
+            31.25% { opacity: 0.4; transform: translate(2px, 7px) }
+            34.23% { opacity: 0.4; transform: translate(2px, 8px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-12 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            11.9% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 2px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            25.3% {
-                opacity: 0.75;
-                transform: translate(2px, 4px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(2px, 4px);
-            }
-            28.3% {
-                opacity: 0.4;
-                transform: translate(2px, 5px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(3px, 5px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(4px, 6px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            4.46% { opacity: 1; transform: translate(1px, 0px) }
+            7.44% { opacity: 1; transform: translate(1px, 1px) }
+            10.42% { opacity: 1; transform: translate(2px, 1px) }
+            14.88% { opacity: 1; transform: translate(2px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(2px, 2px) }
+            20.83% { opacity: 0.75; transform: translate(2px, 3px) }
+            25.3% { opacity: 0.75; transform: translate(2px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(3px, 4px) }
+            29.76% { opacity: 0.4; transform: translate(3px, 5px) }
+            34.23% { opacity: 0.4; transform: translate(3px, 6px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-13 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(2px, 4px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(2px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(2px, 5px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(2px, 6px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(2px, 7px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(2px, 8px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            7.44% { opacity: 1; transform: translate(0px, 1px) }
+            8.93% { opacity: 1; transform: translate(1px, 1px) }
+            14.88% { opacity: 1; transform: translate(1px, 2px) }
+            16.37% { opacity: 1; transform: translate(2px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(2px, 2px) }
+            19.35% { opacity: 0.75; transform: translate(2px, 3px) }
+            23.81% { opacity: 0.75; transform: translate(2px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(2px, 5px) }
+            29.76% { opacity: 0.4; transform: translate(2px, 6px) }
+            32.74% { opacity: 0.4; transform: translate(2px, 7px) }
+            34.23% { opacity: 0.4; transform: translate(2px, 8px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-14 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(3px, 3px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(4px, 4px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(4px, 5px);
-            }
-            25.3% {
-                opacity: 0.75;
-                transform: translate(5px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(5px, 5px);
-            }
-            28.3% {
-                opacity: 0.4;
-                transform: translate(5px, 6px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(5px, 7px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(6px, 8px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            5.95% { opacity: 1; transform: translate(0px, 1px) }
+            7.44% { opacity: 1; transform: translate(1px, 1px) }
+            11.9% { opacity: 1; transform: translate(1px, 2px) }
+            13.39% { opacity: 1; transform: translate(2px, 2px) }
+            16.37% { opacity: 1; transform: translate(2px, 3px) }
+            17.86% { opacity: 0.75; transform: translate(2px, 3px) }
+            19.35% { opacity: 0.75; transform: translate(3px, 3px) }
+            20.83% { opacity: 0.75; transform: translate(3px, 4px) }
+            23.81% { opacity: 0.75; transform: translate(4px, 4px) }
+            25.3% { opacity: 0.75; transform: translate(4px, 5px) }
+            26.79% { opacity: 0.4; transform: translate(4px, 5px) }
+            28.27% { opacity: 0.4; transform: translate(4px, 6px) }
+            31.25% { opacity: 0.4; transform: translate(4px, 7px) }
+            34.23% { opacity: 0.4; transform: translate(5px, 8px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-15 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            7.4% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            16.4% {
-                opacity: 1;
-                transform: translate(3px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(3px, 2px);
-            }
-            19.3% {
-                opacity: 0.75;
-                transform: translate(3px, 3px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(3px, 4px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(4px, 5px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(4px, 6px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(4px, 7px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            5.95% { opacity: 1; transform: translate(0px, 1px) }
+            10.42% { opacity: 1; transform: translate(1px, 1px) }
+            11.9% { opacity: 1; transform: translate(1px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(1px, 3px) }
+            20.83% { opacity: 0.75; transform: translate(1px, 4px) }
+            22.32% { opacity: 0.75; transform: translate(2px, 4px) }
+            25.3% { opacity: 0.75; transform: translate(2px, 5px) }
+            26.79% { opacity: 0.4; transform: translate(2px, 5px) }
+            28.27% { opacity: 0.4; transform: translate(3px, 6px) }
+            31.25% { opacity: 0.4; transform: translate(3px, 7px) }
+            32.74% { opacity: 0.4; transform: translate(3px, 8px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-16 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            14.9% {
-                opacity: 1;
-                transform: translate(3px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(3px, 2px);
-            }
-            19.3% {
-                opacity: 0.75;
-                transform: translate(3px, 3px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(3px, 4px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(4px, 4px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(4px, 5px);
-            }
-            28.3% {
-                opacity: 0.4;
-                transform: translate(5px, 5px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(5px, 6px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(5px, 7px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            5.95% { opacity: 1; transform: translate(0px, 1px) }
+            14.88% { opacity: 1; transform: translate(0px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(1px, 2px) }
+            20.83% { opacity: 0.75; transform: translate(1px, 3px) }
+            25.3% { opacity: 0.75; transform: translate(2px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(2px, 4px) }
+            29.76% { opacity: 0.4; transform: translate(2px, 5px) }
+            32.74% { opacity: 0.4; transform: translate(2px, 6px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-17 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            11.9% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 2px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(2px, 4px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(2px, 5px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(2px, 6px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(2px, 7px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            5.95% { opacity: 1; transform: translate(1px, 1px) }
+            11.9% { opacity: 1; transform: translate(1px, 2px) }
+            14.88% { opacity: 1; transform: translate(2px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(2px, 3px) }
+            19.35% { opacity: 0.75; transform: translate(3px, 3px) }
+            20.83% { opacity: 0.75; transform: translate(3px, 4px) }
+            23.81% { opacity: 0.75; transform: translate(4px, 4px) }
+            25.3% { opacity: 0.75; transform: translate(4px, 5px) }
+            26.79% { opacity: 0.4; transform: translate(4px, 5px) }
+            28.27% { opacity: 0.4; transform: translate(5px, 6px) }
+            31.25% { opacity: 0.4; transform: translate(5px, 7px) }
+            34.23% { opacity: 0.4; transform: translate(5px, 8px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-18 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(0px, 1px);
-            }
-            8.9% {
-                opacity: 1;
-                transform: translate(0px, 2px);
-            }
-            11.9% {
-                opacity: 1;
-                transform: translate(1px, 2px);
-            }
-            16.4% {
-                opacity: 1;
-                transform: translate(1px, 3px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(1px, 3px);
-            }
-            19.3% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(2px, 4px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(2px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(2px, 5px);
-            }
-            28.3% {
-                opacity: 0.4;
-                transform: translate(2px, 6px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(3px, 7px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(3px, 8px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(3px, 9px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            2.98% { opacity: 1; transform: translate(1px, 0px) }
+            7.44% { opacity: 1; transform: translate(1px, 1px) }
+            8.93% { opacity: 1; transform: translate(2px, 1px) }
+            16.37% { opacity: 1; transform: translate(3px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(3px, 2px) }
+            20.83% { opacity: 0.75; transform: translate(3px, 3px) }
+            25.3% { opacity: 0.75; transform: translate(3px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(3px, 4px) }
+            29.76% { opacity: 0.4; transform: translate(3px, 5px) }
+            31.25% { opacity: 0.4; transform: translate(4px, 5px) }
+            32.74% { opacity: 0.4; transform: translate(4px, 6px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-19 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            7.4% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            14.9% {
-                opacity: 1;
-                transform: translate(1px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(1px, 2px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(2px, 2px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(2px, 3px);
-            }
-            28.3% {
-                opacity: 0.4;
-                transform: translate(2px, 4px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(3px, 5px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            4.46% { opacity: 1; transform: translate(1px, 0px) }
+            5.95% { opacity: 1; transform: translate(1px, 1px) }
+            10.42% { opacity: 1; transform: translate(2px, 1px) }
+            14.88% { opacity: 1; transform: translate(2px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(2px, 2px) }
+            19.35% { opacity: 0.75; transform: translate(2px, 3px) }
+            25.3% { opacity: 0.75; transform: translate(2px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(2px, 4px) }
+            28.27% { opacity: 0.4; transform: translate(2px, 5px) }
+            31.25% { opacity: 0.4; transform: translate(3px, 5px) }
+            32.74% { opacity: 0.4; transform: translate(3px, 6px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-20 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            7.4% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(2px, 4px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(3px, 4px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(3px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(4px, 5px);
-            }
-            29.8% {
-                opacity: 0.4;
-                transform: translate(4px, 6px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(5px, 6px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(5px, 7px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(5px, 8px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            2.98% { opacity: 1; transform: translate(1px, 0px) }
+            7.44% { opacity: 1; transform: translate(2px, 1px) }
+            13.39% { opacity: 1; transform: translate(3px, 1px) }
+            14.88% { opacity: 1; transform: translate(3px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(3px, 2px) }
+            20.83% { opacity: 0.75; transform: translate(3px, 3px) }
+            22.32% { opacity: 0.75; transform: translate(4px, 3px) }
+            25.3% { opacity: 0.75; transform: translate(4px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(4px, 4px) }
+            29.76% { opacity: 0.4; transform: translate(4px, 5px) }
+            31.25% { opacity: 0.4; transform: translate(5px, 5px) }
+            32.74% { opacity: 0.4; transform: translate(5px, 6px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-21 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            3% {
-                opacity: 1;
-                transform: translate(1px, 0px);
-            }
-            6% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            8.9% {
-                opacity: 1;
-                transform: translate(2px, 1px);
-            }
-            11.9% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 2px);
-            }
-            19.3% {
-                opacity: 0.75;
-                transform: translate(3px, 3px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(4px, 3px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(4px, 4px);
-            }
-            25.3% {
-                opacity: 0.75;
-                transform: translate(5px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(5px, 5px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(6px, 6px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(6px, 7px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            4.46% { opacity: 1; transform: translate(1px, 0px) }
+            7.44% { opacity: 1; transform: translate(1px, 1px) }
+            10.42% { opacity: 1; transform: translate(2px, 1px) }
+            14.88% { opacity: 1; transform: translate(2px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(2px, 2px) }
+            20.83% { opacity: 0.75; transform: translate(2px, 3px) }
+            25.3% { opacity: 0.75; transform: translate(2px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(2px, 4px) }
+            28.27% { opacity: 0.4; transform: translate(3px, 5px) }
+            31.25% { opacity: 0.4; transform: translate(3px, 6px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-22 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(0px, 1px);
-            }
-            7.4% {
-                opacity: 1;
-                transform: translate(1px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(1px, 2px);
-            }
-            13.4% {
-                opacity: 1;
-                transform: translate(2px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            20.8% {
-                opacity: 0.75;
-                transform: translate(3px, 4px);
-            }
-            23.8% {
-                opacity: 0.75;
-                transform: translate(3px, 5px);
-            }
-            25.3% {
-                opacity: 0.75;
-                transform: translate(4px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(4px, 5px);
-            }
-            28.3% {
-                opacity: 0.4;
-                transform: translate(4px, 6px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(4px, 7px);
-            }
-            32.7% {
-                opacity: 0.4;
-                transform: translate(5px, 8px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            4.46% { opacity: 1; transform: translate(1px, 0px) }
+            8.93% { opacity: 1; transform: translate(1px, 1px) }
+            16.37% { opacity: 1; transform: translate(1px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(1px, 2px) }
+            22.32% { opacity: 0.75; transform: translate(2px, 3px) }
+            26.79% { opacity: 0.4; transform: translate(2px, 4px) }
+            29.76% { opacity: 0.4; transform: translate(3px, 5px) }
+            34.23% { opacity: 0.4; transform: translate(3px, 6px) }
+            35.42%, to { opacity: 0 }
         }
         @keyframes grain-23 {
-            0% {
-                opacity: 1;
-                transform: translate(0px, 0px);
-            }
-            4.5% {
-                opacity: 1;
-                transform: translate(0px, 1px);
-            }
-            10.4% {
-                opacity: 1;
-                transform: translate(0px, 2px);
-            }
-            13.4% {
-                opacity: 1;
-                transform: translate(1px, 2px);
-            }
-            17.9% {
-                opacity: 0.75;
-                transform: translate(1px, 2px);
-            }
-            19.3% {
-                opacity: 0.75;
-                transform: translate(2px, 3px);
-            }
-            22.3% {
-                opacity: 0.75;
-                transform: translate(2px, 4px);
-            }
-            25.3% {
-                opacity: 0.75;
-                transform: translate(2px, 5px);
-            }
-            26.8% {
-                opacity: 0.4;
-                transform: translate(2px, 5px);
-            }
-            31.2% {
-                opacity: 0.4;
-                transform: translate(2px, 6px);
-            }
-            34.2% {
-                opacity: 0.4;
-                transform: translate(2px, 7px);
-            }
-            35.4%, to {
-                opacity: 0;
-            }
+            0% { opacity: 1; transform: translate(0px, 0px) }
+            4.46% { opacity: 1; transform: translate(1px, 0px) }
+            7.44% { opacity: 1; transform: translate(1px, 1px) }
+            8.93% { opacity: 1; transform: translate(2px, 1px) }
+            13.39% { opacity: 1; transform: translate(3px, 1px) }
+            14.88% { opacity: 1; transform: translate(3px, 2px) }
+            16.37% { opacity: 1; transform: translate(4px, 2px) }
+            17.86% { opacity: 0.75; transform: translate(4px, 2px) }
+            19.35% { opacity: 0.75; transform: translate(4px, 3px) }
+            20.83% { opacity: 0.75; transform: translate(5px, 3px) }
+            23.81% { opacity: 0.75; transform: translate(5px, 4px) }
+            26.79% { opacity: 0.4; transform: translate(6px, 5px) }
+            31.25% { opacity: 0.4; transform: translate(6px, 6px) }
+            34.23% { opacity: 0.4; transform: translate(6px, 7px) }
+            35.42%, to { opacity: 0 }
         }
     </style>
     <path fill="#c9e4ff" d="M1 0h19v1h-19zM3 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM15 1h1v1h-1zM17 1h1v1h-1z"/>
@@ -1309,80 +381,80 @@
     <path fill="#1b4a92" d="M1 1h1v1h-1zM19 1h1v1h-1zM1 2h3v1h-3zM17 2h3v1h-3zM2 3h3v1h-3zM16 3h3v1h-3zM4 4h2v1h-2zM15 4h2v1h-2zM5 5h2v1h-2zM14 5h2v1h-2zM6 6h3v1h-3zM12 6h3v1h-3zM7 7h3v1h-3zM11 7h3v1h-3zM9 8h3v1h-3z"/>
     <path fill="#2f6bc4" d="M20 1h1v1h-1zM20 2h1v1h-1zM19 3h2v1h-2zM17 4h3v1h-3zM16 5h5v1h-5zM15 6h3v1h-3zM19 6h1v1h-1zM14 7h7v1h-7zM13 8h3v1h-3zM17 8h1v1h-1zM12 9h5v1h-5zM10 10h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1z"/>
     <path fill="#5b8fd6" d="M0 2h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM20 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM18 6h1v1h-1zM3 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h3v1h-3zM0 10h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h4v1h-4zM11 10h3v1h-3zM1 11h1v1h-1zM3 11h1v1h-1zM5 11h8v1h-8zM0 12h4v1h-4zM5 12h3v1h-3zM9 12h1v1h-1zM1 13h8v1h-8z"/>
-    <path fill="#d9a35c" d="M16 8h1v1h-1zM18 8h1v1h-1zM17 9h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM13 11h3v1h-3zM10 12h5v1h-5zM16 12h1v1h-1z"/>
-    <path fill="#bd8440" d="M19 8h1v1h-1zM18 9h2v1h-2zM15 10h1v1h-1zM17 10h1v1h-1zM16 11h2v1h-2zM15 12h1v1h-1z"/>
-    <rect class="crumb" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-delay: -4.80s"/>
-    <rect class="crumb" x="20" y="9" width="1" height="1" fill="#bd8440" style="animation-delay: -2.69s"/>
-    <rect class="crumb" x="20" y="6" width="1" height="1" fill="#d9a35c" style="animation-delay: -0.58s"/>
-    <rect class="crumb" x="9" y="13" width="1" height="1" fill="#d9a35c" style="animation-delay: -3.27s"/>
-    <rect class="crumb" x="14" y="13" width="1" height="1" fill="#d9a35c" style="animation-delay: -1.16s"/>
-    <rect class="crumb" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-delay: -3.85s"/>
-    <rect class="crumb" x="12" y="13" width="1" height="1" fill="#d9a35c" style="animation-delay: -1.75s"/>
-    <rect class="crumb" x="20" y="11" width="1" height="1" fill="#bd8440" style="animation-delay: -4.44s"/>
-    <rect class="crumb" x="20" y="8" width="1" height="1" fill="#d9a35c" style="animation-delay: -2.33s"/>
-    <rect class="crumb" x="10" y="13" width="1" height="1" fill="#d9a35c" style="animation-delay: -0.22s"/>
-    <rect class="crumb" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-delay: -2.91s"/>
-    <rect class="crumb" x="15" y="13" width="1" height="1" fill="#bd8440" style="animation-delay: -0.80s"/>
-    <rect class="crumb" x="13" y="13" width="1" height="1" fill="#d9a35c" style="animation-delay: -3.49s"/>
-    <rect class="crumb" x="17" y="12" width="1" height="1" fill="#bd8440" style="animation-delay: -1.38s"/>
-    <rect class="crumb" x="11" y="13" width="1" height="1" fill="#d9a35c" style="animation-delay: -4.07s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-0; animation-delay: -4.80s"/>
-    <rect class="grain" x="20" y="9" width="1" height="1" fill="#bd8440" style="animation-name: grain-1; animation-delay: -2.69s"/>
-    <rect class="grain" x="20" y="6" width="1" height="1" fill="#d9a35c" style="animation-name: grain-2; animation-delay: -0.58s"/>
-    <rect class="grain" x="9" y="13" width="1" height="1" fill="#d9a35c" style="animation-name: grain-3; animation-delay: -3.27s"/>
-    <rect class="grain" x="14" y="13" width="1" height="1" fill="#d9a35c" style="animation-name: grain-4; animation-delay: -1.16s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-5; animation-delay: -3.85s"/>
-    <rect class="grain" x="12" y="13" width="1" height="1" fill="#d9a35c" style="animation-name: grain-6; animation-delay: -1.75s"/>
-    <rect class="grain" x="20" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-7; animation-delay: -4.44s"/>
-    <rect class="grain" x="20" y="8" width="1" height="1" fill="#d9a35c" style="animation-name: grain-8; animation-delay: -2.33s"/>
-    <rect class="grain" x="10" y="13" width="1" height="1" fill="#d9a35c" style="animation-name: grain-9; animation-delay: -0.22s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-10; animation-delay: -2.91s"/>
-    <rect class="grain" x="15" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-11; animation-delay: -0.80s"/>
-    <rect class="grain" x="13" y="13" width="1" height="1" fill="#d9a35c" style="animation-name: grain-12; animation-delay: -3.49s"/>
-    <rect class="grain" x="17" y="12" width="1" height="1" fill="#bd8440" style="animation-name: grain-13; animation-delay: -1.38s"/>
-    <rect class="grain" x="11" y="13" width="1" height="1" fill="#d9a35c" style="animation-name: grain-14; animation-delay: -4.07s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-15; animation-delay: -1.96s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-16; animation-delay: -4.65s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-17; animation-delay: -2.55s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-18; animation-delay: -0.44s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-19; animation-delay: -3.13s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-20; animation-delay: -1.02s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-21; animation-delay: -3.71s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-22; animation-delay: -1.60s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-23; animation-delay: -4.29s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-0; animation-delay: -2.18s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-1; animation-delay: -0.07s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-2; animation-delay: -2.76s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-3; animation-delay: -0.65s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-4; animation-delay: -3.35s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-5; animation-delay: -1.24s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-6; animation-delay: -3.93s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-7; animation-delay: -1.82s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-8; animation-delay: -4.51s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-9; animation-delay: -2.40s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-10; animation-delay: -0.29s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-11; animation-delay: -2.98s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-12; animation-delay: -0.87s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-13; animation-delay: -3.56s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-14; animation-delay: -1.45s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-15; animation-delay: -4.15s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-16; animation-delay: -2.04s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-17; animation-delay: -4.73s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-18; animation-delay: -2.62s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-19; animation-delay: -0.51s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-20; animation-delay: -3.20s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-21; animation-delay: -1.09s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-22; animation-delay: -3.78s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-23; animation-delay: -1.67s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-0; animation-delay: -4.36s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-1; animation-delay: -2.25s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-2; animation-delay: -0.15s"/>
-    <rect class="grain" x="16" y="13" width="1" height="1" fill="#bd8440" style="animation-name: grain-3; animation-delay: -2.84s"/>
-    <rect class="grain" x="19" y="10" width="1" height="1" fill="#bd8440" style="animation-name: grain-4; animation-delay: -0.73s"/>
-    <rect class="grain" x="18" y="11" width="1" height="1" fill="#bd8440" style="animation-name: grain-5; animation-delay: -3.42s"/>
+    <path fill="#e0a336" d="M16 8h1v1h-1zM18 8h1v1h-1zM17 9h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM13 11h3v1h-3zM10 12h5v1h-5zM16 12h1v1h-1z"/>
+    <path fill="#b57d21" d="M19 8h1v1h-1zM18 9h2v1h-2zM15 10h1v1h-1zM17 10h1v1h-1zM16 11h2v1h-2zM15 12h1v1h-1z"/>
+    <rect class="crumb" x="15" y="13" width="1" height="1" fill="#b57d21" style="animation-delay: -4.8s"/>
+    <rect class="crumb" x="10" y="13" width="1" height="1" fill="#e0a336" style="animation-delay: -2.22s"/>
+    <rect class="crumb" x="13" y="13" width="1" height="1" fill="#e0a336" style="animation-delay: -4.44s"/>
+    <rect class="crumb" x="12" y="13" width="1" height="1" fill="#e0a336" style="animation-delay: -1.87s"/>
+    <rect class="crumb" x="20" y="8" width="1" height="1" fill="#e0a336" style="animation-delay: -4.09s"/>
+    <rect class="crumb" x="16" y="13" width="1" height="1" fill="#b57d21" style="animation-delay: -1.51s"/>
+    <rect class="crumb" x="20" y="11" width="1" height="1" fill="#b57d21" style="animation-delay: -3.73s"/>
+    <rect class="crumb" x="20" y="9" width="1" height="1" fill="#b57d21" style="animation-delay: -1.16s"/>
+    <rect class="crumb" x="20" y="6" width="1" height="1" fill="#e0a336" style="animation-delay: -3.38s"/>
+    <rect class="crumb" x="18" y="11" width="1" height="1" fill="#b57d21" style="animation-delay: -0.8s"/>
+    <rect class="crumb" x="17" y="12" width="1" height="1" fill="#b57d21" style="animation-delay: -3.02s"/>
+    <rect class="crumb" x="9" y="13" width="1" height="1" fill="#e0a336" style="animation-delay: -0.44s"/>
+    <rect class="crumb" x="19" y="10" width="1" height="1" fill="#b57d21" style="animation-delay: -2.67s"/>
+    <rect class="crumb" x="14" y="13" width="1" height="1" fill="#e0a336" style="animation-delay: -0.09s"/>
+    <rect class="crumb" x="11" y="13" width="1" height="1" fill="#e0a336" style="animation-delay: -2.31s"/>
+    <rect class="grain" x="15" y="13" width="1" height="1" fill="#b57d21" style="animation-name: grain-0; animation-delay: -4.8s"/>
+    <rect class="grain" x="10" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-1; animation-delay: -2.22s"/>
+    <rect class="grain" x="13" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-2; animation-delay: -4.44s"/>
+    <rect class="grain" x="12" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-3; animation-delay: -1.87s"/>
+    <rect class="grain" x="20" y="8" width="1" height="1" fill="#e0a336" style="animation-name: grain-4; animation-delay: -4.09s"/>
+    <rect class="grain" x="16" y="13" width="1" height="1" fill="#b57d21" style="animation-name: grain-5; animation-delay: -1.51s"/>
+    <rect class="grain" x="20" y="11" width="1" height="1" fill="#b57d21" style="animation-name: grain-6; animation-delay: -3.73s"/>
+    <rect class="grain" x="20" y="9" width="1" height="1" fill="#b57d21" style="animation-name: grain-7; animation-delay: -1.16s"/>
+    <rect class="grain" x="20" y="6" width="1" height="1" fill="#e0a336" style="animation-name: grain-8; animation-delay: -3.38s"/>
+    <rect class="grain" x="18" y="11" width="1" height="1" fill="#b57d21" style="animation-name: grain-9; animation-delay: -0.8s"/>
+    <rect class="grain" x="17" y="12" width="1" height="1" fill="#b57d21" style="animation-name: grain-10; animation-delay: -3.02s"/>
+    <rect class="grain" x="9" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-11; animation-delay: -0.44s"/>
+    <rect class="grain" x="19" y="10" width="1" height="1" fill="#b57d21" style="animation-name: grain-12; animation-delay: -2.67s"/>
+    <rect class="grain" x="14" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-13; animation-delay: -0.09s"/>
+    <rect class="grain" x="11" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-14; animation-delay: -2.31s"/>
+    <rect class="grain" x="15" y="13" width="1" height="1" fill="#b57d21" style="animation-name: grain-15; animation-delay: -4.53s"/>
+    <rect class="grain" x="10" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-16; animation-delay: -1.96s"/>
+    <rect class="grain" x="13" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-17; animation-delay: -4.18s"/>
+    <rect class="grain" x="12" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-18; animation-delay: -1.6s"/>
+    <rect class="grain" x="20" y="8" width="1" height="1" fill="#e0a336" style="animation-name: grain-19; animation-delay: -3.82s"/>
+    <rect class="grain" x="16" y="13" width="1" height="1" fill="#b57d21" style="animation-name: grain-20; animation-delay: -1.24s"/>
+    <rect class="grain" x="20" y="11" width="1" height="1" fill="#b57d21" style="animation-name: grain-21; animation-delay: -3.47s"/>
+    <rect class="grain" x="20" y="9" width="1" height="1" fill="#b57d21" style="animation-name: grain-22; animation-delay: -0.89s"/>
+    <rect class="grain" x="20" y="6" width="1" height="1" fill="#e0a336" style="animation-name: grain-23; animation-delay: -3.11s"/>
+    <rect class="grain" x="18" y="11" width="1" height="1" fill="#b57d21" style="animation-name: grain-0; animation-delay: -0.53s"/>
+    <rect class="grain" x="17" y="12" width="1" height="1" fill="#b57d21" style="animation-name: grain-1; animation-delay: -2.76s"/>
+    <rect class="grain" x="9" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-2; animation-delay: -0.18s"/>
+    <rect class="grain" x="19" y="10" width="1" height="1" fill="#b57d21" style="animation-name: grain-3; animation-delay: -2.4s"/>
+    <rect class="grain" x="14" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-4; animation-delay: -4.62s"/>
+    <rect class="grain" x="11" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-5; animation-delay: -2.04s"/>
+    <rect class="grain" x="15" y="13" width="1" height="1" fill="#b57d21" style="animation-name: grain-6; animation-delay: -4.27s"/>
+    <rect class="grain" x="10" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-7; animation-delay: -1.69s"/>
+    <rect class="grain" x="13" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-8; animation-delay: -3.91s"/>
+    <rect class="grain" x="12" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-9; animation-delay: -1.33s"/>
+    <rect class="grain" x="20" y="8" width="1" height="1" fill="#e0a336" style="animation-name: grain-10; animation-delay: -3.56s"/>
+    <rect class="grain" x="16" y="13" width="1" height="1" fill="#b57d21" style="animation-name: grain-11; animation-delay: -0.98s"/>
+    <rect class="grain" x="20" y="11" width="1" height="1" fill="#b57d21" style="animation-name: grain-12; animation-delay: -3.2s"/>
+    <rect class="grain" x="20" y="9" width="1" height="1" fill="#b57d21" style="animation-name: grain-13; animation-delay: -0.62s"/>
+    <rect class="grain" x="20" y="6" width="1" height="1" fill="#e0a336" style="animation-name: grain-14; animation-delay: -2.84s"/>
+    <rect class="grain" x="18" y="11" width="1" height="1" fill="#b57d21" style="animation-name: grain-15; animation-delay: -0.27s"/>
+    <rect class="grain" x="17" y="12" width="1" height="1" fill="#b57d21" style="animation-name: grain-16; animation-delay: -2.49s"/>
+    <rect class="grain" x="9" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-17; animation-delay: -4.71s"/>
+    <rect class="grain" x="19" y="10" width="1" height="1" fill="#b57d21" style="animation-name: grain-18; animation-delay: -2.13s"/>
+    <rect class="grain" x="14" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-19; animation-delay: -4.36s"/>
+    <rect class="grain" x="11" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-20; animation-delay: -1.78s"/>
+    <rect class="grain" x="15" y="13" width="1" height="1" fill="#b57d21" style="animation-name: grain-21; animation-delay: -4s"/>
+    <rect class="grain" x="10" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-22; animation-delay: -1.42s"/>
+    <rect class="grain" x="13" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-23; animation-delay: -3.64s"/>
+    <rect class="grain" x="12" y="13" width="1" height="1" fill="#e0a336" style="animation-name: grain-0; animation-delay: -1.07s"/>
+    <rect class="grain" x="20" y="8" width="1" height="1" fill="#e0a336" style="animation-name: grain-1; animation-delay: -3.29s"/>
+    <rect class="grain" x="16" y="13" width="1" height="1" fill="#b57d21" style="animation-name: grain-2; animation-delay: -0.71s"/>
+    <rect class="grain" x="20" y="11" width="1" height="1" fill="#b57d21" style="animation-name: grain-3; animation-delay: -2.93s"/>
+    <rect class="grain" x="20" y="9" width="1" height="1" fill="#b57d21" style="animation-name: grain-4; animation-delay: -0.36s"/>
+    <rect class="grain" x="20" y="6" width="1" height="1" fill="#e0a336" style="animation-name: grain-5; animation-delay: -2.58s"/>
     <g class="still">
-        <path fill="#f3d9ae" d="M22 12h1v1h-1zM23 14h1v1h-1zM17 15h1v1h-1z"/>
-        <path fill="#e8bf82" d="M18 14h1v1h-1zM21 14h1v1h-1zM14 15h1v1h-1zM19 15h1v1h-1z"/>
-        <path fill="#d9a35c" d="M20 13h1v1h-1zM13 14h1v1h-1zM16 14h1v1h-1zM22 15h1v1h-1z"/>
+    <path fill="#fadb8a" d="M22 12h1v1h-1zM23 14h1v1h-1zM17 15h1v1h-1z"/>
+    <path fill="#f2bf54" d="M18 14h1v1h-1zM21 14h1v1h-1zM14 15h1v1h-1zM19 15h1v1h-1z"/>
+    <path fill="#e0a336" d="M20 13h1v1h-1zM13 14h1v1h-1zM16 14h1v1h-1zM22 15h1v1h-1z"/>
     </g>
 </svg>
