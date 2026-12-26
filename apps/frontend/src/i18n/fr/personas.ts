@@ -23,7 +23,7 @@ export default {
   "personas.activity.empty": "Aucune exécution pour l’instant. Le persona agit sur les nouveaux e-mails adressés à {address}.",
   "personas.activity.loadFailed": "L’activité n’a pas pu être chargée.",
   "personas.activity.loadOlder": "Charger les exécutions précédentes",
-  "personas.activity.back": "Toutes les exécutions",
+  "personas.activity.back": "Retour",
   "personas.activity.openMessage": "Ouvrir le message",
   "personas.activity.noSubject": "(sans objet)",
   "personas.activity.scheduled": "Reçu {time}",

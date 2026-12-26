@@ -23,7 +23,7 @@ export default {
   "personas.activity.empty": "Ingen kørsler endnu. Personaen handler på ny mail til {address}.",
   "personas.activity.loadFailed": "Aktiviteten kunne ikke indlæses.",
   "personas.activity.loadOlder": "Indlæs ældre kørsler",
-  "personas.activity.back": "Alle kørsler",
+  "personas.activity.back": "Tilbage",
   "personas.activity.openMessage": "Åbn besked",
   "personas.activity.noSubject": "(intet emne)",
   "personas.activity.scheduled": "Modtaget {time}",

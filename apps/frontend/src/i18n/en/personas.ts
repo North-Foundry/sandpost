@@ -23,7 +23,7 @@ export default {
   "personas.activity.empty": "No runs yet. The persona acts on new mail addressed to {address}.",
   "personas.activity.loadFailed": "Activity could not be loaded.",
   "personas.activity.loadOlder": "Load older runs",
-  "personas.activity.back": "All runs",
+  "personas.activity.back": "Back",
   "personas.activity.openMessage": "Open message",
   "personas.activity.noSubject": "(no subject)",
   "personas.activity.scheduled": "Received {time}",

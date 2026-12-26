@@ -23,7 +23,7 @@ export default {
   "personas.activity.empty": "Aún no hay ejecuciones. La persona actúa sobre el correo nuevo dirigido a {address}.",
   "personas.activity.loadFailed": "No se pudo cargar la actividad.",
   "personas.activity.loadOlder": "Cargar ejecuciones anteriores",
-  "personas.activity.back": "Todas las ejecuciones",
+  "personas.activity.back": "Volver",
   "personas.activity.openMessage": "Abrir mensaje",
   "personas.activity.noSubject": "(sin asunto)",
   "personas.activity.scheduled": "Recibido {time}",

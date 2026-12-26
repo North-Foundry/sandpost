@@ -68,6 +68,10 @@ An entity has exactly **one** create/edit dialog. Do not split its settings acro
 several dialogs (for example a separate "settings" dialog next to "edit"). A short
 creation dialog may ask only for what the entity needs to exist, as for IMAP accounts.
 
+A sheet that opens an entry of its list slides to it: the list leaves to the left and "Back", at the top
+of the entry, brings it back from there, with its scroll position and the focus on the entry. The entry's
+main action goes in the footer.
+
 A collection inside a dialog is edited in its own tab: the item's form takes the place
 of the list, and the footer changes to "Back" and the item's save button until it closes.
 Do not open a second editing dialog on top; only confirmations and one-shot results may

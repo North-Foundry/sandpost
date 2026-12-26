@@ -23,7 +23,7 @@ export default {
   "personas.activity.empty": "Nessuna esecuzione per ora. La persona agisce sulle nuove email indirizzate a {address}.",
   "personas.activity.loadFailed": "Impossibile caricare l'attività.",
   "personas.activity.loadOlder": "Carica esecuzioni precedenti",
-  "personas.activity.back": "Tutte le esecuzioni",
+  "personas.activity.back": "Indietro",
   "personas.activity.openMessage": "Apri messaggio",
   "personas.activity.noSubject": "(nessun oggetto)",
   "personas.activity.scheduled": "Ricevuta {time}",
