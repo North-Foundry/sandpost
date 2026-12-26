@@ -25,7 +25,7 @@ share one delivery engine and differ only in how the envelope recipients are cho
 | Scope B | Forward | Pluto (`smtp.other.com:465`, implicit TLS, LOGIN) | `audit@example.com` |
 | Scope B | Relay | Pippo | the message's original envelope recipients |
 
-1. Under **Administration → SMTP Outbound**, create *Pippo* and *Pluto*, enter their credentials,
+1. Under **Administration → SMTP → Outbound**, create *Pippo* and *Pluto*, enter their credentials,
    allow the recipients they may reach (for example `*@example.com`), enable them and use
    **Test connection**.
 2. Under **Administration → Scopes**, select Scope A and use **Routing → Add forward** with Pippo
@@ -202,7 +202,7 @@ HTTP (Owner session): `GET /api/v1/outbound/policy`; `GET/POST /api/v1/smtp/outb
 `sandpost:admin:outbound:*`, `sandpost:admin:routing:*` and `sandpost:admin:deliveries:*` channels
 with the same bodies.
 
-The Vue interface adds **Administration → SMTP Outbound** (an Outbounds tab with enable switches,
+The Vue interface adds **Administration → SMTP → Outbound** (an Outbounds tab with enable switches,
 a create/edit dialog with Connection, Authentication, Sender and recipients and Advanced tabs,
 connection tests and confirmed deletion, and a Deliveries tab with history and retry), a **Routing**
 tab in the scope editor (add relay/forward, choose an existing outbound, edit, enable, delete), and, for Owners

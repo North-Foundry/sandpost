@@ -276,8 +276,13 @@ export class ApplicationMenu {
           this.command('go-trash', labels.trash, 'CmdOrCtrl+2'), separator,
           this.command('go-users', labels.users),
           this.command('go-scopes', labels.scopes),
-          this.command('go-smtp-access', 'SMTP'),
-          this.command('go-smtp-outbound', 'SMTP Outbound'),
+          {
+            label: 'SMTP',
+            submenu: [
+              this.command('go-smtp-access', labels.smtpInbound),
+              this.command('go-smtp-outbound', labels.smtpOutbound),
+            ],
+          },
           this.command('go-imap', 'IMAP'),
           this.command('go-access-tokens', 'MCP'),
         ],

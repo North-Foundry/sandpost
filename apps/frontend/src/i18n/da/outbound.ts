@@ -1,5 +1,5 @@
 export default {
-  'outbound.nav': 'Udgående SMTP',
+  'outbound.nav': 'Udgående',
   'outbound.common.cancel': 'Annuller',
   'outbound.common.close': 'Luk',
   'outbound.common.save': 'Gem',

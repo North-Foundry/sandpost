@@ -36,6 +36,8 @@ export interface MenuLabels {
   trash: string
   users: string
   scopes: string
+  smtpInbound: string
+  smtpOutbound: string
   message: string
   markSeen: string
   markUnseen: string
@@ -72,7 +74,7 @@ export const menuLabels = {
     edit: 'Edit', undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste',
     pasteAndMatchStyle: 'Paste and Match Style', selectAll: 'Select All', search: 'Search',
     view: 'View', reload: 'Reload', developerTools: 'Developer Tools',
-    go: 'Go', inbox: 'Inbox', trash: 'Trash', users: 'Users', scopes: 'Scopes',
+    go: 'Go', inbox: 'Inbox', trash: 'Trash', users: 'Users', scopes: 'Scopes', smtpInbound: 'Inbound', smtpOutbound: 'Outbound',
     message: 'Message', markSeen: 'Mark as Read', markUnseen: 'Mark as Unread', flag: 'Flag',
     unflag: 'Remove Flag', checkLinks: 'Check Links', download: 'Download .eml',
     moveToInbox: 'Move to Inbox', moveToTrash: 'Move to Trash', deletePermanently: 'Delete Permanently…',
@@ -90,7 +92,7 @@ export const menuLabels = {
     edit: 'Édition', undo: 'Annuler', redo: 'Rétablir', cut: 'Couper', copy: 'Copier', paste: 'Coller',
     pasteAndMatchStyle: 'Coller sans mise en forme', selectAll: 'Tout sélectionner', search: 'Rechercher',
     view: 'Présentation', reload: 'Recharger', developerTools: 'Outils de développement',
-    go: 'Aller', inbox: 'Boîte de réception', trash: 'Corbeille', users: 'Utilisateurs', scopes: 'Périmètres',
+    go: 'Aller', inbox: 'Boîte de réception', trash: 'Corbeille', users: 'Utilisateurs', scopes: 'Périmètres', smtpInbound: 'Entrant', smtpOutbound: 'Sortant',
     message: 'Message', markSeen: 'Marquer comme lu', markUnseen: 'Marquer comme non lu', flag: 'Signaler',
     unflag: 'Retirer le signalement', checkLinks: 'Vérifier les liens', download: 'Télécharger le .eml',
     moveToInbox: 'Déplacer vers la boîte de réception', moveToTrash: 'Placer dans la corbeille', deletePermanently: 'Supprimer définitivement…',
@@ -108,7 +110,7 @@ export const menuLabels = {
     edit: 'Modifica', undo: 'Annulla', redo: 'Ripristina', cut: 'Taglia', copy: 'Copia', paste: 'Incolla',
     pasteAndMatchStyle: 'Incolla senza formattazione', selectAll: 'Seleziona tutto', search: 'Cerca',
     view: 'Vista', reload: 'Ricarica', developerTools: 'Strumenti di sviluppo',
-    go: 'Vai', inbox: 'Posta in arrivo', trash: 'Cestino', users: 'Utenti', scopes: 'Ambiti',
+    go: 'Vai', inbox: 'Posta in arrivo', trash: 'Cestino', users: 'Utenti', scopes: 'Ambiti', smtpInbound: 'In entrata', smtpOutbound: 'In uscita',
     message: 'Messaggio', markSeen: 'Segna come letto', markUnseen: 'Segna come da leggere', flag: 'Contrassegna',
     unflag: 'Rimuovi contrassegno', checkLinks: 'Controlla link', download: 'Scarica .eml',
     moveToInbox: 'Sposta nella posta in arrivo', moveToTrash: 'Sposta nel cestino', deletePermanently: 'Elimina definitivamente…',
@@ -126,7 +128,7 @@ export const menuLabels = {
     edit: 'Edición', undo: 'Deshacer', redo: 'Rehacer', cut: 'Cortar', copy: 'Copiar', paste: 'Pegar',
     pasteAndMatchStyle: 'Pegar sin formato', selectAll: 'Seleccionar todo', search: 'Buscar',
     view: 'Visualización', reload: 'Recargar', developerTools: 'Herramientas de desarrollo',
-    go: 'Ir', inbox: 'Bandeja de entrada', trash: 'Papelera', users: 'Usuarios', scopes: 'Ámbitos',
+    go: 'Ir', inbox: 'Bandeja de entrada', trash: 'Papelera', users: 'Usuarios', scopes: 'Ámbitos', smtpInbound: 'Entrante', smtpOutbound: 'Saliente',
     message: 'Mensaje', markSeen: 'Marcar como leído', markUnseen: 'Marcar como no leído', flag: 'Marcar con indicador',
     unflag: 'Quitar indicador', checkLinks: 'Comprobar enlaces', download: 'Descargar .eml',
     moveToInbox: 'Mover a la bandeja de entrada', moveToTrash: 'Mover a la papelera', deletePermanently: 'Eliminar definitivamente…',
@@ -144,7 +146,7 @@ export const menuLabels = {
     edit: 'Bearbeiten', undo: 'Widerrufen', redo: 'Wiederholen', cut: 'Ausschneiden', copy: 'Kopieren', paste: 'Einsetzen',
     pasteAndMatchStyle: 'Ohne Formatierung einsetzen', selectAll: 'Alles auswählen', search: 'Suchen',
     view: 'Darstellung', reload: 'Neu laden', developerTools: 'Entwicklerwerkzeuge',
-    go: 'Gehe zu', inbox: 'Posteingang', trash: 'Papierkorb', users: 'Benutzer', scopes: 'Bereiche',
+    go: 'Gehe zu', inbox: 'Posteingang', trash: 'Papierkorb', users: 'Benutzer', scopes: 'Bereiche', smtpInbound: 'Eingang', smtpOutbound: 'Ausgang',
     message: 'Nachricht', markSeen: 'Als gelesen markieren', markUnseen: 'Als ungelesen markieren', flag: 'Markieren',
     unflag: 'Markierung entfernen', checkLinks: 'Links prüfen', download: '.eml herunterladen',
     moveToInbox: 'In den Posteingang verschieben', moveToTrash: 'In den Papierkorb verschieben', deletePermanently: 'Endgültig löschen…',
@@ -162,7 +164,7 @@ export const menuLabels = {
     edit: 'Rediger', undo: 'Fortryd', redo: 'Gentag', cut: 'Klip', copy: 'Kopier', paste: 'Indsæt',
     pasteAndMatchStyle: 'Indsæt uden formatering', selectAll: 'Vælg alt', search: 'Søg',
     view: 'Oversigt', reload: 'Genindlæs', developerTools: 'Udviklerværktøjer',
-    go: 'Gå', inbox: 'Indbakke', trash: 'Papirkurv', users: 'Brugere', scopes: 'Områder',
+    go: 'Gå', inbox: 'Indbakke', trash: 'Papirkurv', users: 'Brugere', scopes: 'Områder', smtpInbound: 'Indgående', smtpOutbound: 'Udgående',
     message: 'Besked', markSeen: 'Markér som læst', markUnseen: 'Markér som ulæst', flag: 'Markér med flag',
     unflag: 'Fjern flag', checkLinks: 'Kontrollér links', download: 'Download .eml',
     moveToInbox: 'Flyt til indbakken', moveToTrash: 'Flyt til papirkurven', deletePermanently: 'Slet permanent…',

@@ -86,6 +86,17 @@ PersonaScript references, stays closed in the library's `Collapsible`, with its 
 and a fixed title, not a button. It opens in the flow of the dialog or page and scrolls with it: no
 frame and no scroll area of its own.
 
+## Sidebar groups
+
+Pages about the same subject share one sidebar entry, `SidebarNavGroup.vue`, as SMTP does for Inbound
+(credentials for applications that send to Sandpost) and Outbound (servers used to relay and forward):
+
+- The entry only opens and closes; it is not a page. It starts open when one of its pages is on screen and
+  opens when one is reached from elsewhere. Rows are the library's `SidebarMenuSub` inside `Collapsible`.
+- On the icon rail, where the library hides nested rows, it opens a `DropdownMenu` with the same pages.
+- Closed, it takes the current-page mark and the problem marks of its pages.
+- The desktop Go menu has the same groups as submenus.
+
 ## Page layout
 
 Every page reached from the sidebar or the user menu, except mail, has the same frame, so moving
@@ -224,7 +235,7 @@ across several rows copies no labels. The HTML preview is a document of its own 
 |---|---|
 | Scopes | conforms: master-detail with General/Filter/Users/Routing tabs, fixed height, shared node/header menu, searchable user picker, routing rows open on click |
 | Users | conforms: row click edits; `⋯` menu; dialog with Account and Mail access tabs |
-| SMTP Access | conforms: Accesses/Server page tabs; one create/edit dialog; row click edits |
+| SMTP Inbound | conforms: Accesses/Server page tabs; one create/edit dialog; row click edits |
 | SMTP Outbound | conforms: Outbounds/Deliveries page tabs; dialog with Connection, Authentication, Sender and recipients, Advanced tabs |
 | IMAP accounts | conforms: row click edits; `⋯` menu; dialog with General/Connection/Mailboxes tabs, opened by the address `/imap/:id`; Independent Smart Folders are edited inside the Mailboxes tab |
 | Access tokens | conforms: tokens cannot be edited, so rows have no primary action; `⋯` menu with Delete; create dialog, then the secret shown once with the client command |

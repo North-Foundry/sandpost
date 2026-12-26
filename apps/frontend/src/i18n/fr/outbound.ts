@@ -1,5 +1,5 @@
 export default {
-  'outbound.nav': 'SMTP sortant',
+  'outbound.nav': 'Sortant',
   'outbound.common.cancel': 'Annuler',
   'outbound.common.close': 'Fermer',
   'outbound.common.save': 'Enregistrer',
