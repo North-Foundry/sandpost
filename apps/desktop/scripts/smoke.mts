@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { renameSync, writeFileSync } from 'node:fs'
-import { access, mkdir, mkdtemp, rm, stat } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { createRequire } from 'node:module'
@@ -126,6 +126,8 @@ delete environment.SANDPOST_IMAP_MAX_CONNECTIONS
 try {
   await mkdir(dataDirectory, { recursive: true })
   await mkdir(userDataDirectory, { recursive: true })
+  // DevTools reopen on the panel used last. Start from one other than Elements, whose settings do not exist until it opens.
+  await writeFile(path.join(userDataDirectory, 'Preferences'), JSON.stringify({ electron: { devtools: { preferences: { 'panel-selected-tab': '"timeline"' } } } }))
   await runElectron(development ? process.execPath : packagedExecutable ?? require('electron') as string,
     development ? [viteBinary] : packagedExecutable ? [] : ['.'], environment)
 } finally {

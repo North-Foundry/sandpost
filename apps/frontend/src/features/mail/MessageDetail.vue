@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, ref, shallowRef, watch } from 'vue'
-import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, CopyIcon, DownloadIcon, FileTextIcon, LinkIcon, MailIcon, MailOpenIcon, MonitorSmartphoneIcon, PaperclipIcon, RotateCwIcon, Rows3Icon, SendIcon, ShieldCheckIcon, Trash2Icon } from '@lucide/vue'
+import { AppWindowIcon, ArrowLeftIcon, CheckIcon, ChevronDownIcon, CodeXmlIcon, CopyIcon, DownloadIcon, FileTextIcon, LinkIcon, MailIcon, MailOpenIcon, MonitorSmartphoneIcon, PanelBottomIcon, PaperclipIcon, RotateCwIcon, Rows3Icon, SendIcon, ShieldCheckIcon, Trash2Icon } from '@lucide/vue'
 import type { MessageDetail, MessageFlags, MessageFlagOperation } from '@/api/contracts'
 import { formatBytes, formatFullDate, mailboxName, senderInitial } from '@/utils/format'
 import { cn } from '@/lib/utils'
@@ -10,6 +10,7 @@ import { Badge } from '@north-foundry/web-ui/badge'
 import { Button } from '@north-foundry/web-ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/web-ui/empty'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@north-foundry/web-ui/item'
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@north-foundry/web-ui/resizable'
 import { Spinner } from '@north-foundry/web-ui/spinner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@north-foundry/web-ui/tabs'
 import type { MailFolder } from '@/features/shell/workspace'
@@ -20,6 +21,7 @@ import HtmlCompatibility from './HtmlCompatibility.vue'
 import LinkCheckStatus from './LinkCheckStatus.vue'
 import LinkCheckTab from './LinkCheckTab.vue'
 import { createEmailPreviewDocument } from './previewLayout'
+import { MINIMUM_INSPECTOR_HEIGHT, MINIMUM_MESSAGE_HEIGHT, useInspectorPlacement } from './useInspectorPlacement'
 import { useLinkCheck } from './useLinkCheck'
 import { useMessageDeliveries } from './useMessageDeliveries'
 import MessageDeliveries from './MessageDeliveries.vue'
@@ -139,7 +141,41 @@ useMenuCommands(() => ({
 const messageDeliveries = useMessageDeliveries(useSandpostClient(), computed(() => props.message?.id ?? null), computed(() => props.showDeliveries))
 const deliveryStatus = computed(() => overallDeliveryStatus(messageDeliveries.deliveries.value))
 
-const activeTab = ref<'html' | 'text' | 'headers' | 'links' | 'attachments' | 'compatibility' | 'deliveries'>('html')
+/**
+ * Inspecting is the HTML view with the email's inspector open, below the message or in its own
+ * window, so the two tabs share a panel.
+ */
+const activeTab = ref<'html' | 'inspect' | 'text' | 'headers' | 'links' | 'attachments' | 'compatibility' | 'deliveries'>('html')
+const inspectable = ref(nativePreviewAvailable)
+const inspecting = computed({
+  get: () => activeTab.value === 'inspect',
+  set: (open) => { if (open !== inspecting.value) activeTab.value = open ? 'inspect' : 'html' }
+})
+
+const { docked: inspectorDocked, height: inspectorHeight } = useInspectorPlacement()
+const showsDock = computed(() => inspecting.value && inspectorDocked.value)
+const inspectorReady = ref(false)
+const inspectorDock = ref<HTMLElement>()
+const preview = ref<InstanceType<typeof HtmlMessagePreview>>()
+const inspectorPanel = ref<InstanceType<typeof ResizablePanel> & {
+  /**
+   * Read the panel's current height in percent.
+   */
+  getSize: () => number
+}>()
+
+/**
+ * Keep the height reached by dragging the line or with the keyboard.
+ */
+function rememberInspectorHeight(): void {
+  if (inspectorPanel.value) inspectorHeight.value = inspectorPanel.value.getSize()
+}
+
+/**
+ * A short email fills the height that is left, and a long one scrolls with the panel.
+ */
+const fillsPanel = computed(() => activeTab.value === 'html' || inspecting.value)
+const panel = ref<HTMLElement>()
 const metadataExpanded = ref(false)
 const { copied, error: copyError, copy, reset: resetCopy } = useCopy<'headers'>(t('mail.error.copyHeaders'))
 const hasHtml = computed(() => Boolean(renderedMessage.value?.html.trim()))
@@ -186,8 +222,10 @@ const htmlDocument = computed(() => hasHtml.value
   : '')
 
 watch(() => props.message?.id, () => {
-  activeTab.value = hasHtml.value ? 'html' : 'text'
+  if (!hasHtml.value) activeTab.value = 'text'
+  else if (!inspecting.value) activeTab.value = 'html'
   metadataExpanded.value = false
+  if (panel.value) panel.value.scrollTop = 0
   resetCopy()
 }, { immediate: true })
 
@@ -318,306 +356,377 @@ async function copyAllHeaders(): Promise<void> {
         </AlertAction>
       </Alert>
 
-      <article
+      <ResizablePanelGroup
         v-show="props.message"
-        class="min-h-0 flex-1 overflow-y-auto"
+        class="min-h-0 flex-1"
+        direction="vertical"
       >
-        <!--
-          Fills the scroll area, so the closing note sits at the bottom of short messages and after long ones.
-        -->
-        <div class="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6">
-          <div class="flex flex-col gap-4">
-            <h2 :class="cn('text-lg/snug font-semibold tracking-tight break-words', renderedMessage.subject && 'select-text')">{{ renderedMessage.subject || t('mail.detail.noSubject') }}</h2>
-
-            <div class="flex items-start gap-3">
-              <span
-                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground"
-                aria-hidden="true"
-              >{{ senderInitial(renderedMessage.from) }}</span>
-              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-                <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                  <span class="truncate font-medium select-text">{{ senderName }}</span>
-                  <span
-                    v-if="senderAddress && senderAddress !== senderName"
-                    class="truncate text-xs text-muted-foreground select-text"
-                  >{{ senderAddress }}</span>
-                </div>
-                <div class="flex min-w-0 items-start gap-1 text-xs text-muted-foreground">
-                  <span class="min-w-0 break-all"><span class="text-muted-foreground/70">{{ t('mail.detail.to') }}</span> <span class="select-text">{{ recipient }}</span><template v-if="carbonCopy"> · <span class="text-muted-foreground/70">{{ t('mail.detail.cc') }}</span> <span class="select-text">{{ carbonCopy }}</span></template></span>
-                  <button
-                    class="flex shrink-0 items-center gap-0.5 rounded-sm px-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-                    type="button"
-                    :aria-expanded="metadataExpanded"
-                    aria-controls="message-metadata"
-                    @click="metadataExpanded = !metadataExpanded"
-                  >
-                    {{ t('mail.detail.details') }}<ChevronDownIcon
-                      :class="cn('size-3.5 transition-transform', metadataExpanded && 'rotate-180')"
-                      aria-hidden="true"
-                    />
-                  </button>
-                </div>
-                <dl
-                  v-if="metadataExpanded"
-                  id="message-metadata"
-                  class="mt-2 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 rounded border bg-muted/30 px-3 py-2 text-xs"
-                >
-                  <template
-                    v-for="[label, value] in metadata"
-                    :key="label"
-                  >
-                    <dt class="text-muted-foreground">{{ label }}</dt>
-                    <dd class="break-all select-text">{{ value }}</dd>
-                  </template>
-                </dl>
-              </div>
-            </div>
-          </div>
-
-          <Tabs
-            v-model="activeTab"
-            variant="border"
+        <ResizablePanel
+          id="message-content"
+          :order="1"
+          :min-size="MINIMUM_MESSAGE_HEIGHT"
+        >
+          <article
+            ref="panel"
+            class="h-full overflow-y-auto"
           >
-            <TabsList
-              class="overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
-              :aria-label="t('mail.detail.inspection')"
-            >
-              <TabsTrigger
-                v-if="hasHtml"
-                value="html"
-              >
-                HTML
-              </TabsTrigger>
-              <TabsTrigger value="text">{{ t('mail.detail.plainText') }}</TabsTrigger>
-              <TabsTrigger value="headers"><Rows3Icon aria-hidden="true" />{{ t('mail.detail.headers') }}</TabsTrigger>
-              <TabsTrigger
-                v-if="linkCheck.report.value?.urls.length"
-                value="links"
-              >
-                <LinkIcon aria-hidden="true" />{{ t('mail.links.tab') }}
-                <Badge
-                  variant="secondary"
-                  class="tabular-nums"
-                >
-                  {{ linkCheck.report.value.urls.length }}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger
-                v-if="renderedMessage.attachments.length"
-                value="attachments"
-              >
-                <PaperclipIcon aria-hidden="true" />{{ t('mail.detail.attachments') }}
-                <Badge
-                  variant="secondary"
-                  class="tabular-nums"
-                >
-                  {{ renderedMessage.attachments.length }}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger
-                v-if="hasOriginalHtml"
-                value="compatibility"
-              >
-                <MonitorSmartphoneIcon aria-hidden="true" />{{ t('mail.compatibility.tab') }}
-              </TabsTrigger>
-              <TabsTrigger
-                v-if="deliveryStatus"
-                value="deliveries"
-              >
-                <SendIcon aria-hidden="true" />{{ t('outbound.message.tab') }}
-                <span
-                  :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(deliveryStatus)])"
-                  :title="t(`outbound.status.${deliveryStatus}`)"
-                  aria-hidden="true"
-                />
-              </TabsTrigger>
-            </TabsList>
+            <!--
+              Fills the scroll area, so the closing note sits at the bottom of short messages and after long ones.
+            -->
+            <div class="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-5 px-4 py-5 sm:px-6">
+              <div class="flex flex-col gap-4">
+                <h2 :class="cn('text-lg/snug font-semibold tracking-tight break-words', renderedMessage.subject && 'select-text')">{{ renderedMessage.subject || t('mail.detail.noSubject') }}</h2>
 
-            <TabsContent
-              v-if="hasHtml"
-              value="html"
-            >
-              <div class="overflow-hidden rounded border">
-                <HtmlMessagePreview
-                  :document="htmlDocument"
-                  :message-identifier="renderedMessage.id"
-                  :link-results="linkCheck.results.value"
-                  :now="linkCheck.now.value"
-                />
-                <div class="flex min-h-9 items-center gap-3 border-t bg-muted/40 px-3 py-1 text-xs text-muted-foreground">
-                  <p class="flex min-w-0 flex-1 items-center gap-1.5">
-                    <ShieldCheckIcon
-                      class="size-3.5 shrink-0 text-success"
-                      aria-hidden="true"
-                    /><span
-                      :class="cn('truncate', linkCheck.report.value?.checkedAt && 'max-sm:sr-only')"
-                      :title="t('mail.detail.isolatedPreview')"
-                    >{{ t('mail.detail.isolatedPreview') }}</span>
+                <div class="flex items-start gap-3">
+                  <span
+                    class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground"
+                    aria-hidden="true"
+                  >{{ senderInitial(renderedMessage.from) }}</span>
+                  <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                      <span class="truncate font-medium select-text">{{ senderName }}</span>
+                      <span
+                        v-if="senderAddress && senderAddress !== senderName"
+                        class="truncate text-xs text-muted-foreground select-text"
+                      >{{ senderAddress }}</span>
+                    </div>
+                    <div class="flex min-w-0 items-start gap-1 text-xs text-muted-foreground">
+                      <span class="min-w-0 break-all"><span class="text-muted-foreground/70">{{ t('mail.detail.to') }}</span> <span class="select-text">{{ recipient }}</span><template v-if="carbonCopy"> · <span class="text-muted-foreground/70">{{ t('mail.detail.cc') }}</span> <span class="select-text">{{ carbonCopy }}</span></template></span>
+                      <button
+                        class="flex shrink-0 items-center gap-0.5 rounded-sm px-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                        type="button"
+                        :aria-expanded="metadataExpanded"
+                        aria-controls="message-metadata"
+                        @click="metadataExpanded = !metadataExpanded"
+                      >
+                        {{ t('mail.detail.details') }}<ChevronDownIcon
+                          :class="cn('size-3.5 transition-transform', metadataExpanded && 'rotate-180')"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </div>
+                    <dl
+                      v-if="metadataExpanded"
+                      id="message-metadata"
+                      class="mt-2 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 rounded border bg-muted/30 px-3 py-2 text-xs"
+                    >
+                      <template
+                        v-for="[label, value] in metadata"
+                        :key="label"
+                      >
+                        <dt class="text-muted-foreground">{{ label }}</dt>
+                        <dd class="break-all select-text">{{ value }}</dd>
+                      </template>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+
+              <Tabs
+                v-model="activeTab"
+                variant="border"
+                :class="fillsPanel && 'grow shrink-0'"
+              >
+                <div class="flex items-center gap-1">
+                  <TabsList
+                    class="min-w-0 flex-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
+                    :aria-label="t('mail.detail.inspection')"
+                  >
+                    <TabsTrigger
+                      v-if="hasHtml"
+                      value="html"
+                    >
+                      HTML
+                    </TabsTrigger>
+                    <TabsTrigger value="text">{{ t('mail.detail.plainText') }}</TabsTrigger>
+                    <TabsTrigger value="headers"><Rows3Icon aria-hidden="true" />{{ t('mail.detail.headers') }}</TabsTrigger>
+                    <TabsTrigger
+                      v-if="linkCheck.report.value?.urls.length"
+                      value="links"
+                    >
+                      <LinkIcon aria-hidden="true" />{{ t('mail.links.tab') }}
+                      <Badge
+                        variant="secondary"
+                        class="tabular-nums"
+                      >
+                        {{ linkCheck.report.value.urls.length }}
+                      </Badge>
+                    </TabsTrigger>
+                    <TabsTrigger
+                      v-if="renderedMessage.attachments.length"
+                      value="attachments"
+                    >
+                      <PaperclipIcon aria-hidden="true" />{{ t('mail.detail.attachments') }}
+                      <Badge
+                        variant="secondary"
+                        class="tabular-nums"
+                      >
+                        {{ renderedMessage.attachments.length }}
+                      </Badge>
+                    </TabsTrigger>
+                    <TabsTrigger
+                      v-if="hasOriginalHtml"
+                      value="compatibility"
+                    >
+                      <MonitorSmartphoneIcon aria-hidden="true" />{{ t('mail.compatibility.tab') }}
+                    </TabsTrigger>
+                    <TabsTrigger
+                      v-if="deliveryStatus"
+                      value="deliveries"
+                    >
+                      <SendIcon aria-hidden="true" />{{ t('outbound.message.tab') }}
+                      <span
+                        :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(deliveryStatus)])"
+                        :title="t(`outbound.status.${deliveryStatus}`)"
+                        aria-hidden="true"
+                      />
+                    </TabsTrigger>
+                    <TabsTrigger
+                      v-if="hasHtml && nativePreviewAvailable"
+                      value="inspect"
+                      class="ml-auto"
+                      :disabled="!inspectable"
+                      :aria-label="t('mail.preview.inspectEmail')"
+                      @click="preview?.revealInspector()"
+                    >
+                      <CodeXmlIcon aria-hidden="true" />{{ t('mail.preview.inspect') }}
+                    </TabsTrigger>
+                  </TabsList>
+                  <Button
+                    v-if="inspecting"
+                    variant="ghost"
+                    size="icon-sm"
+                    class="shrink-0 text-muted-foreground"
+                    :aria-label="inspectorDocked ? t('mail.preview.undockInspector') : t('mail.preview.dockInspector')"
+                    :title="inspectorDocked ? t('mail.preview.undockInspector') : t('mail.preview.dockInspector')"
+                    @click="inspectorDocked = !inspectorDocked"
+                  >
+                    <AppWindowIcon v-if="inspectorDocked" /><PanelBottomIcon v-else />
+                  </Button>
+                </div>
+
+                <TabsContent
+                  v-if="hasHtml"
+                  :value="inspecting ? 'inspect' : 'html'"
+                  :class="fillsPanel && 'flex shrink-0 flex-col'"
+                >
+                  <div class="flex shrink-0 grow flex-col overflow-hidden rounded border">
+                    <HtmlMessagePreview
+                      ref="preview"
+                      v-model:inspecting="inspecting"
+                      :docked="inspectorDocked"
+                      :dock="inspectorDock"
+                      :document="htmlDocument"
+                      :message-identifier="renderedMessage.id"
+                      :link-results="linkCheck.results.value"
+                      :now="linkCheck.now.value"
+                      @inspectable="inspectable = $event"
+                      @inspector-ready="inspectorReady = $event"
+                    />
+                    <div class="flex min-h-9 items-center gap-3 border-t bg-muted/40 px-3 py-1 text-xs text-muted-foreground">
+                      <p class="flex min-w-0 flex-1 items-center gap-1.5">
+                        <ShieldCheckIcon
+                          class="size-3.5 shrink-0 text-success"
+                          aria-hidden="true"
+                        /><span
+                          :class="cn('truncate', linkCheck.report.value?.checkedAt && 'max-sm:sr-only')"
+                          :title="t('mail.detail.isolatedPreview')"
+                        >{{ t('mail.detail.isolatedPreview') }}</span>
+                      </p>
+                      <LinkCheckStatus
+                        class="max-w-[65%] max-sm:max-w-[calc(100%-1.75rem)]"
+                        :report="linkCheck.report.value"
+                        :running="linkCheck.running.value"
+                        :error="linkCheck.error.value"
+                        :now="linkCheck.now.value"
+                        @check="linkCheck.start"
+                        @details="activeTab = 'links'"
+                      />
+                    </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="text">
+                  <pre :class="cn('min-h-90 rounded border bg-muted/30 p-4 font-mono text-[0.8125rem]/relaxed whitespace-pre-wrap break-words', renderedMessage.text && 'select-text')">{{ renderedMessage.text || t('mail.detail.noBody') }}</pre>
+                </TabsContent>
+
+                <TabsContent
+                  value="headers"
+                  class="flex flex-col gap-3"
+                >
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-xs text-muted-foreground">{{ t('mail.detail.headerCount', { count: headerEntries.length }) }}</span>
+                    <div class="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        :disabled="!copiedHeaders"
+                        @click="copyAllHeaders"
+                      >
+                        <CheckIcon
+                          v-if="copied === 'headers'"
+                          class="text-success"
+                        /><CopyIcon v-else />{{ copied === 'headers' ? t('mail.common.copied') : t('mail.common.copyAll') }}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        @click="emit('download')"
+                      >
+                        <DownloadIcon />{{ t('mail.common.downloadEml') }}
+                      </Button>
+                    </div>
+                  </div>
+                  <Alert
+                    v-if="copyError"
+                    variant="destructive"
+                    role="alert"
+                  >
+                    <AlertDescription>{{ copyError }}</AlertDescription>
+                  </Alert>
+                  <dl
+                    v-if="headerEntries.length"
+                    class="divide-y overflow-hidden rounded border"
+                  >
+                    <div
+                      v-for="[name, values] in headerEntries"
+                      :key="name"
+                      class="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(8rem,25%)_minmax(0,1fr)] sm:gap-4"
+                    >
+                      <dt class="text-xs font-medium text-muted-foreground break-all">{{ name }}</dt>
+                      <dd class="font-mono text-xs/relaxed whitespace-pre-wrap break-all select-text">{{ values.join(', ') }}</dd>
+                    </div>
+                  </dl>
+                  <p
+                    v-else
+                    class="py-6 text-center text-muted-foreground"
+                  >
+                    {{ t('mail.detail.noHeaders') }}
                   </p>
-                  <LinkCheckStatus
-                    class="max-w-[65%] max-sm:max-w-[calc(100%-1.75rem)]"
+                  <Item
+                    variant="muted"
+                    size="sm"
+                  >
+                    <ItemContent>
+                      <ItemTitle>{{ t('mail.detail.originalSource') }}</ItemTitle>
+                      <ItemDescription>{{ t('mail.detail.rawDescription') }}</ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        @click="emit('download')"
+                      >
+                        <DownloadIcon />{{ t('mail.common.downloadEml') }}
+                      </Button>
+                    </ItemActions>
+                  </Item>
+                </TabsContent>
+
+                <TabsContent
+                  v-if="linkCheck.report.value?.urls.length"
+                  value="links"
+                >
+                  <LinkCheckTab
                     :report="linkCheck.report.value"
                     :running="linkCheck.running.value"
                     :error="linkCheck.error.value"
                     :now="linkCheck.now.value"
                     @check="linkCheck.start"
-                    @details="activeTab = 'links'"
                   />
-                </div>
-              </div>
-            </TabsContent>
+                </TabsContent>
 
-            <TabsContent value="text">
-              <pre :class="cn('min-h-90 rounded border bg-muted/30 p-4 font-mono text-[0.8125rem]/relaxed whitespace-pre-wrap break-words', renderedMessage.text && 'select-text')">{{ renderedMessage.text || t('mail.detail.noBody') }}</pre>
-            </TabsContent>
-
-            <TabsContent
-              value="headers"
-              class="flex flex-col gap-3"
-            >
-              <div class="flex items-center justify-between gap-3">
-                <span class="text-xs text-muted-foreground">{{ t('mail.detail.headerCount', { count: headerEntries.length }) }}</span>
-                <div class="flex items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    :disabled="!copiedHeaders"
-                    @click="copyAllHeaders"
-                  >
-                    <CheckIcon
-                      v-if="copied === 'headers'"
-                      class="text-success"
-                    /><CopyIcon v-else />{{ copied === 'headers' ? t('mail.common.copied') : t('mail.common.copyAll') }}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    @click="emit('download')"
-                  >
-                    <DownloadIcon />{{ t('mail.common.downloadEml') }}
-                  </Button>
-                </div>
-              </div>
-              <Alert
-                v-if="copyError"
-                variant="destructive"
-                role="alert"
-              >
-                <AlertDescription>{{ copyError }}</AlertDescription>
-              </Alert>
-              <dl
-                v-if="headerEntries.length"
-                class="divide-y overflow-hidden rounded border"
-              >
-                <div
-                  v-for="[name, values] in headerEntries"
-                  :key="name"
-                  class="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(8rem,25%)_minmax(0,1fr)] sm:gap-4"
+                <TabsContent
+                  v-if="renderedMessage.attachments.length"
+                  value="attachments"
                 >
-                  <dt class="text-xs font-medium text-muted-foreground break-all">{{ name }}</dt>
-                  <dd class="font-mono text-xs/relaxed whitespace-pre-wrap break-all select-text">{{ values.join(', ') }}</dd>
-                </div>
-              </dl>
-              <p
-                v-else
-                class="py-6 text-center text-muted-foreground"
-              >
-                {{ t('mail.detail.noHeaders') }}
-              </p>
-              <Item
-                variant="muted"
-                size="sm"
-              >
-                <ItemContent>
-                  <ItemTitle>{{ t('mail.detail.originalSource') }}</ItemTitle>
-                  <ItemDescription>{{ t('mail.detail.rawDescription') }}</ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    @click="emit('download')"
-                  >
-                    <DownloadIcon />{{ t('mail.common.downloadEml') }}
-                  </Button>
-                </ItemActions>
-              </Item>
-            </TabsContent>
-
-            <TabsContent
-              v-if="linkCheck.report.value?.urls.length"
-              value="links"
-            >
-              <LinkCheckTab
-                :report="linkCheck.report.value"
-                :running="linkCheck.running.value"
-                :error="linkCheck.error.value"
-                :now="linkCheck.now.value"
-                @check="linkCheck.start"
-              />
-            </TabsContent>
-
-            <TabsContent
-              v-if="renderedMessage.attachments.length"
-              value="attachments"
-            >
-              <ItemGroup>
-                <Item
-                  v-for="(attachment, index) in renderedMessage.attachments"
-                  :key="`${attachment.filename}-${index}`"
-                  variant="outline"
-                  size="sm"
-                >
-                  <ItemMedia variant="icon"><FileTextIcon /></ItemMedia>
-                  <ItemContent>
-                    <ItemTitle class="truncate">{{ attachment.filename || t('mail.detail.unnamedAttachment') }}</ItemTitle>
-                    <ItemDescription class="break-all">{{ attachment.contentType }} · {{ formatBytes(attachment.size) }}</ItemDescription>
-                  </ItemContent>
-                  <ItemActions>
-                    <Button
+                  <ItemGroup>
+                    <Item
+                      v-for="(attachment, index) in renderedMessage.attachments"
+                      :key="`${attachment.filename}-${index}`"
                       variant="outline"
                       size="sm"
-                      :disabled="props.downloadingAttachment !== null"
-                      @click="emit('attachment', index)"
                     >
-                      <Spinner
-                        v-if="props.downloadingAttachment === index"
-                        aria-hidden="true"
-                      />
-                      <DownloadIcon v-else />
-                      {{ props.downloadingAttachment === index ? t('mail.detail.downloading') : t('mail.common.download') }}
-                    </Button>
-                  </ItemActions>
-                </Item>
-              </ItemGroup>
-            </TabsContent>
+                      <ItemMedia variant="icon"><FileTextIcon /></ItemMedia>
+                      <ItemContent>
+                        <ItemTitle class="truncate">{{ attachment.filename || t('mail.detail.unnamedAttachment') }}</ItemTitle>
+                        <ItemDescription class="break-all">{{ attachment.contentType }} · {{ formatBytes(attachment.size) }}</ItemDescription>
+                      </ItemContent>
+                      <ItemActions>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          :disabled="props.downloadingAttachment !== null"
+                          @click="emit('attachment', index)"
+                        >
+                          <Spinner
+                            v-if="props.downloadingAttachment === index"
+                            aria-hidden="true"
+                          />
+                          <DownloadIcon v-else />
+                          {{ props.downloadingAttachment === index ? t('mail.detail.downloading') : t('mail.common.download') }}
+                        </Button>
+                      </ItemActions>
+                    </Item>
+                  </ItemGroup>
+                </TabsContent>
 
-            <TabsContent
-              v-if="hasOriginalHtml"
-              value="compatibility"
+                <TabsContent
+                  v-if="hasOriginalHtml"
+                  value="compatibility"
+                >
+                  <HtmlCompatibility :message-id="renderedMessage.id" />
+                </TabsContent>
+
+                <TabsContent
+                  v-if="deliveryStatus"
+                  value="deliveries"
+                >
+                  <MessageDeliveries
+                    :deliveries="messageDeliveries.deliveries.value"
+                    @changed="messageDeliveries.refresh"
+                  />
+                </TabsContent>
+              </Tabs>
+
+              <p class="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground/70">
+                <MailOpenIcon
+                  class="size-3.5"
+                  aria-hidden="true"
+                />{{ t('mail.detail.capturedBy') }}
+              </p>
+            </div>
+          </article>
+        </ResizablePanel>
+        <template v-if="showsDock">
+          <ResizableHandle
+            :aria-label="t('mail.preview.resizeInspector')"
+            @dragging="!$event && rememberInspectorHeight()"
+            @keyup="rememberInspectorHeight"
+          />
+          <ResizablePanel
+            id="message-inspector"
+            ref="inspectorPanel"
+            :order="2"
+            :default-size="inspectorHeight"
+            :min-size="MINIMUM_INSPECTOR_HEIGHT"
+          >
+            <!-- The native inspector is drawn above this room, once it has started. -->
+            <div
+              ref="inspectorDock"
+              class="flex h-full items-center justify-center"
             >
-              <HtmlCompatibility :message-id="renderedMessage.id" />
-            </TabsContent>
-
-            <TabsContent
-              v-if="deliveryStatus"
-              value="deliveries"
-            >
-              <MessageDeliveries
-                :deliveries="messageDeliveries.deliveries.value"
-                @changed="messageDeliveries.refresh"
-              />
-            </TabsContent>
-          </Tabs>
-
-          <p class="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground/70">
-            <MailOpenIcon
-              class="size-3.5"
-              aria-hidden="true"
-            />{{ t('mail.detail.capturedBy') }}
-          </p>
-        </div>
-      </article>
+              <span
+                v-if="!inspectorReady"
+                role="status"
+                class="flex items-center gap-2 text-xs text-muted-foreground"
+              >
+                <Spinner aria-hidden="true" />{{ t('mail.preview.openingInspector') }}
+              </span>
+            </div>
+          </ResizablePanel>
+        </template>
+      </ResizablePanelGroup>
     </template>
 
     <Empty

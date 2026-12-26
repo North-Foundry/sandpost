@@ -476,19 +476,27 @@ export interface SandpostEmailPreviewBridge {
   show(input: { id: string, html: string }): Promise<void>,
 
   /**
-   * Update native preview rectangles and the active theme.
+   * Update the visible part of the native preview, how much of the email is scrolled out above it,
+   * the room for a docked inspector, and the active theme.
    */
   layout(input: {
     id: string,
     preview: EmailPreviewRectangle | null,
+    offset: number,
     devtools: EmailPreviewRectangle | null,
     theme: 'light' | 'dark'
   }): Promise<void>,
 
   /**
-   * Set whether the native inspector is open for the email preview.
+   * Set whether the email's inspector is open, and whether it is docked in the app or in a window of
+   * its own; an open one moves without restarting.
    */
-  inspect(input: { id: string, open: boolean }): Promise<void>,
+  inspect(input: { id: string, open: boolean, placement: 'docked' | 'window' }): Promise<void>,
+
+  /**
+   * Bring the inspector's own window to the front.
+   */
+  reveal(id: string): Promise<void>,
 
   /**
    * Release native preview resources for the email identifier.
@@ -513,6 +521,14 @@ export interface SandpostEmailPreviewBridge {
    */
   subscribeLinks?(
     listener: (event: { id: string, url: string | null }) => void
+  ): () => void,
+
+  /**
+   * Subscribe to the distances, in CSS pixels, by which the user scrolls inside the native preview:
+   * the panel around it moves instead.
+   */
+  subscribeScroll?(
+    listener: (event: { id: string, distance: number }) => void
   ): () => void,
 
   /**

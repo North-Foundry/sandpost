@@ -17,7 +17,7 @@ const { t } = useI18n()
       class="window-drag absolute inset-x-0 top-0 h-12"
       aria-hidden="true"
     />
-    <div class="absolute top-4 right-4 flex items-center gap-2 sm:top-6 sm:right-6">
+    <div class="window-no-drag absolute top-4 right-4 flex items-center gap-2 sm:top-6 sm:right-6">
       <LanguageSelector />
       <Button
         v-if="theme.schemes !== false"

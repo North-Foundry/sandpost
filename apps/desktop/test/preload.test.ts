@@ -161,17 +161,24 @@ test('preview bridge forwards only dedicated channels and cleans up lifecycle su
   assert.equal(Object.isFrozen(api.preview), true)
   assert.equal('invoke' in api.preview, false)
   await api.preview.show({ id: 'preview', html: '<p>Mail</p>' })
-  await api.preview.layout({ id: 'preview', preview: null, devtools: null, theme: 'dark' })
-  await api.preview.inspect({ id: 'preview', open: true })
+  await api.preview.layout({ id: 'preview', preview: null, offset: 0, devtools: null, theme: 'dark' })
+  await api.preview.inspect({ id: 'preview', open: true, placement: 'window' })
+  await api.preview.reveal('preview')
   await api.preview.release('preview')
   await api.preview.linkPopover({ id: 'preview', popover: null })
-  assert.deepEqual(invoked.map(([channel]) => channel), ['sandpost:preview:show', 'sandpost:preview:layout', 'sandpost:preview:inspect', 'sandpost:preview:release', 'sandpost:preview:popover'])
+  assert.deepEqual(invoked.map(([channel]) => channel), ['sandpost:preview:show', 'sandpost:preview:layout', 'sandpost:preview:inspect', 'sandpost:preview:reveal', 'sandpost:preview:release', 'sandpost:preview:popover'])
   const links: any[] = []
   const stopLinks = api.preview.subscribeLinks((link: any) => links.push(link))
   ipc.emit('sandpost:preview:link', {}, { id: 'preview', url: 'https://example.test/' })
   assert.deepEqual(links, [{ id: 'preview', url: 'https://example.test/' }])
   stopLinks()
   assert.equal(ipc.listenerCount('sandpost:preview:link'), 0)
+  const scrolls: any[] = []
+  const stopScroll = api.preview.subscribeScroll((scroll: any) => scrolls.push(scroll))
+  ipc.emit('sandpost:preview:scroll', {}, { id: 'preview', distance: 40 })
+  assert.deepEqual(scrolls, [{ id: 'preview', distance: 40 }])
+  stopScroll()
+  assert.equal(ipc.listenerCount('sandpost:preview:scroll'), 0)
   const states: any[] = []
   const stop = api.preview.subscribe((state: any) => states.push(state))
   const state = { id: 'preview', open: false, ready: false }

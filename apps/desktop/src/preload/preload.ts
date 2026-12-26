@@ -34,6 +34,7 @@ const desktop: SandpostDesktopBridge = deepFreeze({
     show: (input) => ipcRenderer.invoke('sandpost:preview:show', input),
     layout: (input) => ipcRenderer.invoke('sandpost:preview:layout', input),
     inspect: (input) => ipcRenderer.invoke('sandpost:preview:inspect', input),
+    reveal: (id) => ipcRenderer.invoke('sandpost:preview:reveal', id),
     release: (id) => ipcRenderer.invoke('sandpost:preview:release', id),
     subscribe: (listener) => {
       const receive = (_event: IpcRendererEvent, state: Parameters<typeof listener>[0]) => listener(state)
@@ -44,6 +45,11 @@ const desktop: SandpostDesktopBridge = deepFreeze({
       const receive = (_event: IpcRendererEvent, link: Parameters<typeof listener>[0]) => listener(link)
       ipcRenderer.on('sandpost:preview:link', receive)
       return () => ipcRenderer.removeListener('sandpost:preview:link', receive)
+    },
+    subscribeScroll: (listener) => {
+      const receive = (_event: IpcRendererEvent, scroll: Parameters<typeof listener>[0]) => listener(scroll)
+      ipcRenderer.on('sandpost:preview:scroll', receive)
+      return () => ipcRenderer.removeListener('sandpost:preview:scroll', receive)
     },
     linkPopover: (input) => ipcRenderer.invoke('sandpost:preview:popover', input),
   },

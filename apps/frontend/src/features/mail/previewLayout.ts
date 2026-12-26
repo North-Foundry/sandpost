@@ -11,21 +11,8 @@ export interface PreviewRectangle {
 const PREVIEW_POLICY = 'default-src \'none\'; script-src \'none\'; connect-src \'none\'; img-src data:; style-src \'unsafe-inline\'; font-src \'none\'; media-src \'none\'; object-src \'none\'; frame-src \'none\'; form-action \'none\'; base-uri \'none\''
 
 /**
- * Clamp the inspector height while reserving space for both preview and tools.
- */
-export function constrainInspectorHeight(requested: number, available: number): number {
-  if (!Number.isFinite(available) || available <= 0) return 0
-  const scale = Math.min(1, available / 300)
-  const previewMinimum = 160 * scale
-  const toolsMinimum = 140 * scale
-  const minimum = toolsMinimum
-  const maximum = available - previewMinimum
-  const desired = Number.isFinite(requested) ? requested : minimum
-  return Math.max(minimum, Math.min(maximum, desired))
-}
-
-/**
- * Return a rectangle only when it remains fully visible within every clip.
+ * Return the part of a rectangle left in sight by every clip. Only its top and bottom may be cut, as
+ * by a scrolling panel: one cut at a side counts as out of sight.
  */
 export function visiblePreviewRectangle(
   rectangle: PreviewRectangle,
@@ -39,9 +26,14 @@ export function visiblePreviewRectangle(
 
   if (!isValid(rectangle)) return null
 
-  const tolerance = 0.5
+  /*
+   * Browsers report the inner size and the borders of a clip in whole pixels, while the rectangle has
+   * fractions, above all when the interface is zoomed: each can be off by half a pixel.
+   */
+  const tolerance = 1.5
   const right = rectangle.x + rectangle.width
-  const bottom = rectangle.y + rectangle.height
+  let top = rectangle.y
+  let bottom = rectangle.y + rectangle.height
   if (![right, bottom].every(Number.isFinite)) return null
   for (const clipping of clippingRectangles) {
     if (!isValid(clipping)) return null
@@ -49,11 +41,11 @@ export function visiblePreviewRectangle(
     const clippingBottom = clipping.y + clipping.height
     if (![clippingRight, clippingBottom].every(Number.isFinite)) return null
     if (rectangle.x < clipping.x - tolerance
-      || rectangle.y < clipping.y - tolerance
-      || right > clippingRight + tolerance
-      || bottom > clippingBottom + tolerance) return null
+      || right > clippingRight + tolerance) return null
+    if (top < clipping.y - tolerance) top = clipping.y
+    if (bottom > clippingBottom + tolerance) bottom = clippingBottom
   }
-  return rectangle
+  return bottom > top ? { ...rectangle, y: top, height: bottom - top } : null
 }
 
 /**

@@ -14,6 +14,11 @@ class MockContents extends EventEmitter {
   getZoomFactor() { return this.zoom }
   setZoomFactor(zoom: any) { this.zoom = zoom }
   executeJavaScript(script: any) { (this.scripts ??= []).push(script); return this.executeJavaScriptResult ? this.executeJavaScriptResult(script) : Promise.resolve() }
+  insertCSS(css: any) { this.css = css; return Promise.resolve('') }
+  executeJavaScriptInIsolatedWorld(_world: any, [{ code }]: any) {
+    (this.isolated ??= []).push(code)
+    return code.includes('.next()') ? new Promise((resolve) => { this.scrollInside = resolve }) : Promise.resolve()
+  }
   send(channel: any, state: any) { this.states.push(state); (this.sent ??= []).push([channel, state]) }
   setWindowOpenHandler(handler: any) { this.windowHandler = handler }
   loadURL(url: any) { this.url = url; return this.load ? this.load(url) : Promise.resolve() }
@@ -37,6 +42,30 @@ class MockView {
 }
 
 /**
+ * The DevTools window, which remembers its bounds and whether it was shown.
+ */
+const windows: MockWindow[] = []
+class MockWindow extends EventEmitter {
+  [member: string]: any
+  constructor({ width, height, show, backgroundColor }: any) {
+    super()
+    Object.assign(this, { bounds: { x: 5, y: 6, width, height }, visible: show, backgroundColor, destroyed: false, minimized: false, shown: 0 })
+    this.contentView = { addChildView: (view: any) => { this.view = view }, removeChildView: () => { this.emptied = true } }
+    windows.push(this)
+  }
+  get webContents() { return this.view.webContents }
+  getContentBounds() { return this.bounds }
+  isMinimized() { return this.minimized }
+  restore() { this.minimized = false }
+  show() { this.visible = true; this.shown++ }
+  setBackgroundColor(color: any) { this.backgroundColor = color }
+  getNormalBounds() { return this.bounds }
+  isDestroyed() { return this.destroyed }
+  close() { this.emit('close', {}); this.destroy() }
+  destroy() { if (!this.destroyed) { this.destroyed = true; this.emit('closed') } }
+}
+
+/**
  * Supply Electron sessions and native children without launching Chromium for boundary tests.
  */
 function createSession() {
@@ -50,7 +79,7 @@ function createSession() {
 }
 const cursor = { x: 0, y: 0 }
 vi.doMock('electron', () => ({
-  BrowserWindow: class {},
+  BaseWindow: MockWindow,
   screen: { getCursorScreenPoint: () => ({ ...cursor }) },
   session: { fromPartition: createSession },
   WebContentsView: MockView,
@@ -110,6 +139,27 @@ test('preview IPC rejects foreign renderers, child frames, and missing owned win
   assert.throws(() => handlers.get('sandpost:preview:show')({ sender: host, senderFrame: frame }, {}), /Untrusted/)
 })
 
+test('the panel scrolls the native email, and scrolling inside it moves the panel', async () => {
+  const window = createWindow()
+  const controller = new EmailPreview(window)
+  await controller.show({ id: 'long', html: '<p>long</p>' })
+  await new Promise(setImmediate)
+  const contents = window.contentView.children[0].webContents
+  controller.layout({ id: 'long', theme: 'light', offset: 120, devtools: null, preview: { x: 0, y: 50.5, width: 200, height: 300 } })
+  assert.equal(contents.isolated.at(-1), 'sandpostScroll.place(120.5)')
+  contents.scrollInside(80)
+  await new Promise(setImmediate)
+  assert.deepEqual(window.webContents.sent.at(-1), ['sandpost:preview:scroll', { id: 'long', distance: 80 }])
+
+  const obsolete = contents.scrollInside
+  await controller.show({ id: 'next', html: '<p>next</p>' })
+  await new Promise(setImmediate)
+  const sent = window.webContents.sent.length
+  obsolete(40)
+  await new Promise(setImmediate)
+  assert.equal(window.webContents.sent.length, sent)
+})
+
 test('native lifecycle retains only the email target, handles close, clipping, zoom and window teardown', async () => {
   const window = createWindow()
   const controller = new EmailPreview(window)
@@ -119,7 +169,7 @@ test('native lifecycle retains only the email target, handles close, clipping, z
   assert.equal(preview.webContents.preferences.preload, undefined)
   assert.deepEqual(Object.fromEntries(['nodeIntegration', 'contextIsolation', 'sandbox', 'webSecurity'].map((key) => [key, preview.webContents.preferences[key]])), { nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true })
   window.webContents.zoom = 2
-  const layout = { id: 'first', theme: 'light', preview: { x: 10.2, y: 15.2, width: 200.5, height: 150.5 }, devtools: { x: 10.2, y: 180, width: 200.5, height: 100 } }
+  const layout = { id: 'first', theme: 'light', offset: 0, devtools: null, preview: { x: 10.2, y: 15.2, width: 200.5, height: 150.5 } }
   controller.layout(layout)
   assert.deepEqual(preview.bounds, { x: 21, y: 31, width: 400, height: 300 })
   const statesBeforeResize = window.webContents.states.length
@@ -132,8 +182,8 @@ test('native lifecycle retains only the email target, handles close, clipping, z
   assert.deepEqual(window.webContents.states.at(-1), { id: 'first', open: false, ready: false })
   controller.layout(layout)
   assert.equal(preview.visible, true)
-  controller.inspect({ id: 'first', open: true })
-  const tools = window.contentView.children[1]
+  controller.inspect({ id: 'first', open: true, placement: 'window' })
+  const tools = windows.at(-1)!
   assert.equal(preview.webContents.devToolsWebContents, tools.webContents)
   assert.equal(window.webContents.devToolsWebContents, undefined)
   assert.equal(tools.visible, false)
@@ -142,26 +192,78 @@ test('native lifecycle retains only the email target, handles close, clipping, z
   await new Promise(setImmediate)
   assert.equal(tools.visible, true)
   assert.deepEqual(window.webContents.states.at(-1), { id: 'first', open: true, ready: true })
-  preview.webContents.closeDevTools()
+  assert.equal(window.contentView.children.length, 1)
+  tools.bounds = { x: 40, y: 50, width: 700, height: 500 }
+  tools.close()
   await new Promise(setImmediate)
   assert.equal(tools.webContents.isDestroyed(), true)
+  assert.equal(preview.webContents.isDestroyed(), false)
   assert.deepEqual(window.webContents.states.at(-1), { id: 'first', open: false, ready: false })
-  controller.inspect({ id: 'first', open: true })
-  const reopenedTools = window.contentView.children[1]
+  controller.inspect({ id: 'first', open: true, placement: 'window' })
+  const reopenedTools = windows.at(-1)!
   preview.webContents.emit('devtools-opened')
   await new Promise(setImmediate)
   assert.equal(reopenedTools.visible, true)
+  assert.deepEqual([reopenedTools.bounds.width, reopenedTools.bounds.height], [700, 500])
   await controller.show({ id: 'second', html: '<p>second</p>' })
   assert.equal(window.contentView.children[0], preview)
   controller.release('first')
   assert.equal(preview.webContents.isDestroyed(), false)
-  controller.layout({ id: 'second', theme: 'light', preview: null, devtools: null })
+  controller.layout({ id: 'second', theme: 'light', offset: 0, devtools: null, preview: null })
   assert.equal(preview.visible, false)
   window.emit('closed')
   await new Promise(setImmediate)
   assert.equal(preview.webContents.isDestroyed(), true)
+  assert.equal(reopenedTools.isDestroyed(), true)
   assert.equal(window.contentView.children.length, 0)
   assert.equal(window.listenerCount('resize'), 0)
+})
+
+test('open DevTools move between the app and their window without restarting, and their window can be recalled', async () => {
+  const window = createWindow()
+  const controller = new EmailPreview(window)
+  await controller.show({ id: 'dock', html: '<p>email</p>' })
+  const preview = window.contentView.children[0]
+  const layout = { id: 'dock', theme: 'light', offset: 0, preview: null, devtools: { x: 10, y: 500, width: 600, height: 200 } }
+  const created = windows.length
+  controller.layout(layout)
+  controller.inspect({ id: 'dock', open: true, placement: 'docked' })
+  const tools = window.contentView.children[1]
+  assert.equal(windows.length, created)
+  assert.equal(tools.visible, false)
+  preview.webContents.emit('devtools-opened')
+  await new Promise(setImmediate)
+  assert.equal(tools.visible, true)
+  assert.deepEqual(tools.bounds, { x: 10, y: 500, width: 600, height: 200 })
+  controller.layout({ ...layout, devtools: null })
+  assert.equal(tools.visible, false)
+
+  controller.inspect({ id: 'dock', open: true, placement: 'window' })
+  const devtoolsWindow = windows.at(-1)!
+  assert.equal(devtoolsWindow.view, tools)
+  assert.equal(tools.visible, true)
+  assert.deepEqual(tools.bounds, { x: 0, y: 0, width: devtoolsWindow.bounds.width, height: devtoolsWindow.bounds.height })
+  assert.equal(window.contentView.children.includes(tools), false)
+  controller.layout(layout)
+  assert.equal(tools.bounds.x, 0)
+  devtoolsWindow.minimized = true
+  controller.reveal('obsolete')
+  assert.equal(devtoolsWindow.shown, 1)
+  controller.reveal('dock')
+  assert.deepEqual([devtoolsWindow.minimized, devtoolsWindow.shown], [false, 2])
+
+  controller.inspect({ id: 'dock', open: true, placement: 'docked' })
+  assert.equal(devtoolsWindow.isDestroyed(), true)
+  assert.equal(tools.webContents.isDestroyed(), false)
+  assert.equal(window.contentView.children.at(-1), tools)
+  assert.equal(tools.visible, true)
+  assert.deepEqual(window.webContents.states.at(-1), { id: 'dock', open: true, ready: true })
+  window.emit('minimize')
+  assert.equal(tools.visible, false)
+  controller.inspect({ id: 'dock', open: false, placement: 'docked' })
+  assert.equal(tools.webContents.isDestroyed(), true)
+  assert.equal(window.contentView.children.length, 1)
+  window.emit('closed')
 })
 
 test('session policy enforces sandbox headers and rejects app, file, remote, blob, and data document requests', async () => {
@@ -193,41 +295,40 @@ test('DevTools uses the latest app theme when ready, updates live, and reapplies
   const controller = new EmailPreview(window)
   await controller.show({ id: 'theme', html: '<p>email</p>' })
   const preview = window.contentView.children[0]
-  const layout = { id: 'theme', preview: null, devtools: null, theme: 'dark' }
+  const layout = { id: 'theme', preview: null, offset: 0, devtools: null, theme: 'dark' }
   controller.layout(layout)
-  controller.inspect({ id: 'theme', open: true })
-  const contents = window.contentView.children[1].webContents
+  controller.inspect({ id: 'theme', open: true, placement: 'window' })
+  const contents = windows.at(-1)!.webContents
   assert.equal(contents.scripts, undefined)
   controller.layout({ ...layout, theme: 'light' })
   preview.webContents.emit('devtools-opened')
   await new Promise(setImmediate)
-  assert.match(contents.scripts[0], /moduleSetting\('sidebar-position'\)\.set\('right'\)/)
-  assert.match(contents.scripts.find((script: any) => script.includes("moduleSetting('ui-theme')")), /moduleSetting\('ui-theme'\)\.set\("default"\)/)
+  assert.match(contents.scripts.find((script: any) => script.includes('ui-theme')), /setting\.set\("default"\)/)
   controller.layout(layout)
-  assert.match(contents.scripts.at(-1), /moduleSetting\('ui-theme'\)\.set\("dark"\)/)
+  assert.match(contents.scripts.at(-1), /setting\.set\("dark"\)/)
   const updates = contents.scripts.length
   controller.layout(layout)
   controller.layout({ ...layout, id: 'obsolete', theme: 'light' })
   assert.equal(contents.scripts.length, updates)
-  controller.inspect({ id: 'theme', open: false })
+  controller.inspect({ id: 'theme', open: false, placement: 'window' })
   controller.layout({ ...layout, theme: 'light' })
-  controller.inspect({ id: 'theme', open: true })
+  controller.inspect({ id: 'theme', open: true, placement: 'window' })
   preview.webContents.emit('devtools-opened')
-  const reopened = window.contentView.children[1].webContents
+  const reopened = windows.at(-1)!.webContents
   await new Promise(setImmediate)
   assert.equal(reopened.scripts.length, 1)
-  assert.match(reopened.scripts[0], /moduleSetting\('ui-theme'\)\.set\("default"\)/)
+  assert.match(reopened.scripts[0], /setting\.set\("default"\)/)
   window.emit('closed')
 })
 
-test('DevTools stays hidden until preferences and the latest theme finish applying', async () => {
+test('DevTools stays hidden until the latest theme finishes applying', async () => {
   const window = createWindow()
   const controller = new EmailPreview(window)
   await controller.show({ id: 'warmup', html: '<p>email</p>' })
   const preview = window.contentView.children[0]
-  controller.layout({ id: 'warmup', theme: 'dark', preview: null, devtools: { x: 20, y: 30, width: 300, height: 200 } })
-  controller.inspect({ id: 'warmup', open: true })
-  const tools = window.contentView.children[1]
+  controller.layout({ id: 'warmup', theme: 'dark', offset: 0, devtools: null, preview: null })
+  controller.inspect({ id: 'warmup', open: true, placement: 'window' })
+  const tools = windows.at(-1)!
   const contents = tools.webContents
   const scripts: any[] = []
   contents.executeJavaScriptResult = () => {
@@ -239,38 +340,38 @@ test('DevTools stays hidden until preferences and the latest theme finish applyi
   preview.webContents.emit('devtools-opened')
   await new Promise(setImmediate)
   assert.equal(scripts.length, 1)
-  controller.layout({ id: 'warmup', theme: 'light', preview: null, devtools: { x: 20, y: 30, width: 300, height: 200 } })
+  assert.match(contents.scripts[0], /setting\.set\("dark"\)/)
+  controller.layout({ id: 'warmup', theme: 'light', offset: 0, devtools: null, preview: null })
+  assert.equal(scripts.length, 2)
+  assert.match(contents.scripts[1], /setting\.set\("default"\)/)
+  assert.equal(tools.backgroundColor, '#ffffff')
   assert.equal(tools.visible, false)
 
   scripts[0].resolve()
   await new Promise(setImmediate)
-  assert.equal(scripts.length, 2)
-  assert.match(contents.scripts[0], /sidebar-position/)
-  assert.match(contents.scripts[1], /moduleSetting\('ui-theme'\)\.set\("default"\)/)
-  assert.equal(tools.backgroundColor, '#ffffff')
-  controller.layout({ id: 'warmup', theme: 'dark', preview: null, devtools: { x: 20, y: 30, width: 300, height: 200 } })
-  assert.equal(tools.visible, false)
-  assert.equal(scripts.length, 3)
-  assert.match(contents.scripts[2], /moduleSetting\('ui-theme'\)\.set\("dark"\)/)
-  assert.equal(tools.backgroundColor, '#202124')
-  controller.layout({ id: 'warmup', theme: 'dark', preview: null, devtools: null })
   assert.equal(tools.visible, false)
   scripts[1].resolve()
   await new Promise(setImmediate)
-  assert.equal(tools.visible, false)
-  scripts[2].resolve()
-  await new Promise(setImmediate)
-  assert.equal(tools.visible, false)
-
-  controller.layout({ id: 'warmup', theme: 'light', preview: null, devtools: { x: 40, y: 50, width: 250, height: 160 } })
   assert.equal(tools.visible, true)
-  assert.deepEqual(tools.bounds, { x: 40, y: 50, width: 250, height: 160 })
-  window.emit('minimize')
-  assert.equal(tools.visible, false)
-  window.emit('restore')
-  assert.equal(tools.visible, false)
-  controller.layout({ id: 'warmup', theme: 'light', preview: { x: 0, y: 0, width: 100, height: 100 }, devtools: { x: 50, y: 50, width: 100, height: 100 } })
-  assert.equal(tools.visible, false)
+  window.emit('closed')
+})
+
+test('a DevTools theme that cannot be applied leaves the inspector open', async () => {
+  const window = createWindow()
+  const controller = new EmailPreview(window)
+  await controller.show({ id: 'unknown', html: '<p>email</p>' })
+  const preview = window.contentView.children[0]
+  controller.layout({ id: 'unknown', theme: 'light', offset: 0, devtools: null, preview: null })
+  controller.inspect({ id: 'unknown', open: true, placement: 'window' })
+  const tools = windows.at(-1)!
+  tools.webContents.executeJavaScriptResult = async () => 'Error: No setting registered: ui-theme'
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  preview.webContents.emit('devtools-opened')
+  await new Promise(setImmediate)
+  assert.equal(tools.visible, true)
+  assert.deepEqual(window.webContents.states.at(-1), { id: 'unknown', open: true, ready: true })
+  assert.match(warn.mock.calls[0]![0] as string, /theme not applied/)
+  warn.mockRestore()
   window.emit('closed')
 })
 
@@ -279,10 +380,10 @@ test('closing DevTools during pending preference initialization cannot affect it
   const controller = new EmailPreview(window)
   await controller.show({ id: 'reopen', html: '<p>email</p>' })
   const preview = window.contentView.children[0]
-  const layout = { id: 'reopen', theme: 'dark', preview: null, devtools: { x: 10, y: 20, width: 300, height: 200 } }
+  const layout = { id: 'reopen', theme: 'dark', offset: 0, devtools: null, preview: null }
   controller.layout(layout)
-  controller.inspect({ id: 'reopen', open: true })
-  const oldView = window.contentView.children[1]
+  controller.inspect({ id: 'reopen', open: true, placement: 'window' })
+  const oldView = windows.at(-1)!
   const oldContents = oldView.webContents
   const oldInitialization = deferred()
   oldContents.executeJavaScriptResult = () => oldInitialization.promise
@@ -291,10 +392,10 @@ test('closing DevTools during pending preference initialization cannot affect it
   assert.equal(oldContents.scripts.length, 1)
   assert.equal(oldView.visible, false)
 
-  controller.inspect({ id: 'reopen', open: false })
+  controller.inspect({ id: 'reopen', open: false, placement: 'window' })
   assert.equal(oldContents.isDestroyed(), true)
-  controller.inspect({ id: 'reopen', open: true })
-  const newView = window.contentView.children[1]
+  controller.inspect({ id: 'reopen', open: true, placement: 'window' })
+  const newView = windows.at(-1)!
   preview.webContents.emit('devtools-opened')
   await new Promise(setImmediate)
   assert.equal(newView.visible, true)
@@ -308,7 +409,7 @@ test('closing DevTools during pending preference initialization cannot affect it
   window.emit('closed')
 })
 
-test('rapid message switches ignore obsolete load failures and unexpected destruction releases both views', async () => {
+test('rapid message switches ignore obsolete load failures and unexpected destruction releases the email and its DevTools', async () => {
   const window = createWindow()
   const controller = new EmailPreview(window)
   await controller.show({ id: 'initial', html: '<p>initial</p>' })
@@ -320,28 +421,31 @@ test('rapid message switches ignore obsolete load failures and unexpected destru
   await controller.show({ id: 'new', html: '<p>new</p>' })
   rejectOld(new Error('cancelled navigation'))
   await obsolete
-  controller.inspect({ id: 'old', open: true })
+  controller.inspect({ id: 'old', open: true, placement: 'window' })
   assert.equal(window.contentView.children.length, 1)
-  controller.inspect({ id: 'new', open: true })
+  controller.inspect({ id: 'new', open: true, placement: 'window' })
   preview.webContents.close()
   await new Promise(setImmediate)
   assert.equal(window.contentView.children.length, 0)
+  assert.equal(windows.at(-1)!.isDestroyed(), true)
   assert.match(window.webContents.states.at(-1).error, /destroyed unexpectedly/)
   window.emit('closed')
 })
 
 test('layout and inspect validation require bounded typed fields', () => {
-  assert.equal(isLayoutInput({ id: 'm', theme: 'light', preview: { x: 0, y: 0, width: 20, height: 10 }, devtools: null }), true)
-  assert.equal(isLayoutInput({ id: 'm', theme: 'light', preview: { x: Infinity, y: 0, width: 20, height: 10 }, devtools: null }), false)
-  assert.equal(isLayoutInput({ id: 'm', theme: 'light', preview: { x: 0, y: 0, width: 100001, height: 10 }, devtools: null }), false)
-  assert.equal(isLayoutInput({ id: 'm', theme: 'light', preview: 'hidden', devtools: null }), false)
+  assert.equal(isLayoutInput({ id: 'm', theme: 'light', offset: 0, devtools: null, preview: { x: 0, y: 0, width: 20, height: 10 } }), true)
+  for (const offset of [undefined, -1, Number.NaN, '1']) assert.equal(isLayoutInput({ id: 'm', theme: 'light', offset, devtools: null, preview: null }), false)
+  assert.equal(isLayoutInput({ id: 'm', theme: 'light', offset: 0, devtools: null, preview: { x: Infinity, y: 0, width: 20, height: 10 } }), false)
+  assert.equal(isLayoutInput({ id: 'm', theme: 'light', offset: 0, devtools: null, preview: { x: 0, y: 0, width: 100001, height: 10 } }), false)
+  assert.equal(isLayoutInput({ id: 'm', theme: 'light', offset: 0, devtools: null, preview: 'hidden' }), false)
   for (const theme of [undefined, null, 'systemPreferred', 'default', {}, 1]) {
-    assert.equal(isLayoutInput({ id: 'm', preview: null, devtools: null, theme }), false)
+    assert.equal(isLayoutInput({ id: 'm', preview: null, offset: 0, devtools: null, theme }), false)
   }
-  assert.equal(isLayoutInput({ id: 'm', preview: null, devtools: null, theme: 'dark' }), true)
-  assert.equal(isInspectInput({ id: 'm', open: true }), true)
-  assert.equal(isInspectInput({ id: 'm', open: 'true' }), false)
-  assert.equal(isInspectInput({ id: 'm'.repeat(201), open: false }), false)
+  assert.equal(isLayoutInput({ id: 'm', preview: null, offset: 0, devtools: null, theme: 'dark' }), true)
+  assert.equal(isInspectInput({ id: 'm', open: true, placement: 'docked' }), true)
+  assert.equal(isInspectInput({ id: 'm', open: true, placement: 'left' }), false)
+  assert.equal(isInspectInput({ id: 'm', open: 'true', placement: 'docked' }), false)
+  assert.equal(isInspectInput({ id: 'm'.repeat(201), open: false, placement: 'docked' }), false)
   assert.equal(isReleaseInput(undefined), true)
   assert.equal(isReleaseInput({ id: 'm' }), true)
   assert.equal(isReleaseInput('m'), true)
@@ -356,7 +460,7 @@ test('native link targets reach the renderer and its popover stays beside the po
   const controller = new EmailPreview(window)
   await controller.show({ id: 'links', html: '<a href="https://example.test/">Example</a>' })
   const preview = window.contentView.children[0]
-  controller.layout({ id: 'links', theme: 'dark', preview: { x: 10, y: 20, width: 600, height: 400 }, devtools: null })
+  controller.layout({ id: 'links', theme: 'dark', offset: 0, devtools: null, preview: { x: 10, y: 20, width: 600, height: 400 } })
 
   preview.webContents.emit('update-target-url', {}, 'https://example.test/')
   preview.webContents.emit('update-target-url', {}, '')
@@ -389,7 +493,7 @@ test('native link targets reach the renderer and its popover stays beside the po
   await controller.popover({ id: 'links', popover })
   assert.deepEqual(view.bounds, { x: 18, y: 292, width: 300, height: 120 })
 
-  controller.layout({ id: 'links', theme: 'dark', preview: { x: 10, y: 30, width: 600, height: 400 }, devtools: null })
+  controller.layout({ id: 'links', theme: 'dark', offset: 0, devtools: null, preview: { x: 10, y: 30, width: 600, height: 400 } })
   assert.equal(view.visible, false)
   await controller.popover({ id: 'links', popover })
   assert.equal(view.visible, true)

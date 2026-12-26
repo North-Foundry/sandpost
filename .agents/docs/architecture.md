@@ -241,11 +241,12 @@ preload/trusted IPC/contextBridge/addon. Preserve sandboxing, renderer isolation
 trusted origins/restricted navigation and captured-HTML isolation. Search shortcuts
 become canonical DSL before requests.
 
-Desktop HTML uses an isolated native `WebContentsView` below Vue's toolbar; optional
-DevTools occupy a second view attached solely to that email target in the same
-window. Email has no Node/preload, a private nonpersistent session, deny-by-default
+HTML email is shown in a script-free iframe as tall as the email, which scrolls with the
+message panel. While the inspector is open, desktop shows it instead in an isolated native
+`WebContentsView`, with DevTools in a window of their own or docked below the message, attached solely to that email target. Email has no Node/preload, a private nonpersistent session, deny-by-default
 requests and enforced document policy. Trusted preview IPC supplies visible
-rectangles; main converts zoom/bounds. Native views hide for overlays/dragging/
+rectangles and the scrolled distance; main converts zoom/bounds and scrolls the email's document to match,
+while scrolling inside it is passed back to the panel. Native views hide for overlays/dragging/
 clipping, with iframe browser/clipped fallback. Email target survives message
 changes; closing inspector destroys its frontend, viewer/host teardown releases
 both. Link popovers never enter the email document: the browser reads the script-free,

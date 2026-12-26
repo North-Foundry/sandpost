@@ -1,24 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  constrainInspectorHeight,
   createEmailPreviewDocument,
   visiblePreviewRectangle
 } from './previewLayout'
-
-describe('constrainInspectorHeight', () => {
-  it('reserves the preview and tools minima when there is enough room', () => {
-    expect(constrainInspectorHeight(20, 500)).toBe(140)
-    expect(constrainInspectorHeight(400, 500)).toBe(340)
-    expect(constrainInspectorHeight(250, 500)).toBe(250)
-  })
-
-  it('scales both minima proportionally when available space is below 300px', () => {
-    expect(constrainInspectorHeight(0, 150)).toBe(70)
-    expect(constrainInspectorHeight(200, 150)).toBe(70)
-    expect(constrainInspectorHeight(40, 150)).toBe(70)
-    expect(constrainInspectorHeight(100, 0)).toBe(0)
-  })
-})
 
 describe('visiblePreviewRectangle', () => {
   const rectangle = { x: 10, y: 20, width: 100, height: 50 }
@@ -27,11 +11,21 @@ describe('visiblePreviewRectangle', () => {
     expect(visiblePreviewRectangle(rectangle, [
       { x: 0, y: 0, width: 200, height: 100 },
       { x: 10.4, y: 20.4, width: 99.7, height: 49.7 }
-    ])).toBe(rectangle)
+    ])).toEqual(rectangle)
   })
 
-  it('rejects partial clipping, non-positive size, and non-finite geometry', () => {
-    expect(visiblePreviewRectangle(rectangle, [{ x: 0, y: 0, width: 109, height: 100 }])).toBeNull()
+  it('keeps the part that a scrolled panel leaves in sight', () => {
+    expect(visiblePreviewRectangle(rectangle, [{ x: 0, y: 30, width: 200, height: 20 }])).toEqual({ x: 10, y: 30, width: 100, height: 20 })
+    expect(visiblePreviewRectangle(rectangle, [{ x: 0, y: 80, width: 200, height: 20 }])).toBeNull()
+  })
+
+  it('ignores the rounding of a zoomed clip', () => {
+    const zoomed = { x: 10, y: 20, width: 100.98, height: 50 }
+    expect(visiblePreviewRectangle(zoomed, [{ x: 10, y: 0, width: 100, height: 100 }])).toEqual(zoomed)
+  })
+
+  it('rejects a rectangle cut at a side, non-positive size, and non-finite geometry', () => {
+    expect(visiblePreviewRectangle(rectangle, [{ x: 0, y: 0, width: 107, height: 100 }])).toBeNull()
     expect(visiblePreviewRectangle({ ...rectangle, width: 0 }, [])).toBeNull()
     expect(visiblePreviewRectangle({ ...rectangle, x: Number.NaN }, [])).toBeNull()
     expect(visiblePreviewRectangle(rectangle, [{ x: 0, y: 0, width: Number.POSITIVE_INFINITY, height: 100 }])).toBeNull()

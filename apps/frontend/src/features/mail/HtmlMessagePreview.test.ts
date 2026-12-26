@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
-import { createRenderer, defineComponent, h, nextTick, ssrContextKey } from 'vue'
+import { createRenderer, nextTick, ssrContextKey } from 'vue'
 import * as VueRuntime from 'vue'
 import type { LinkCheckResult } from '@/api/contracts'
 import type { SandpostEmailPreviewBridge } from '@/api/desktop'
@@ -63,35 +63,6 @@ interface HostNode {
   getClientRects: () => DOMRect[]
 }
 
-vi.mock('@north-foundry/web-ui/button', () => ({
-  Button: defineComponent({
-    /**
-     * Create the component stand-in render function used by the custom Vue test renderer.
-     */
-    setup: (_, { attrs, slots }) => () => h('button', attrs, slots.default?.())
-  })
-}))
-vi.mock('@lucide/vue', () => ({
-  CodeXmlIcon: defineComponent(() => () => h('span')),
-  GripHorizontalIcon: defineComponent(() => () => h('span')),
-  Loader2Icon: defineComponent(() => () => h('span'))
-}))
-vi.mock('@north-foundry/web-ui/spinner', () => ({
-  Spinner: defineComponent({
-    /**
-     * Create the component stand-in render function used by the custom Vue test renderer.
-     */
-    setup: (_, { attrs }) => () => h('span', attrs)
-  })
-}))
-vi.mock('@north-foundry/web-ui/skeleton', () => ({
-  Skeleton: defineComponent({
-    /**
-     * Create the component stand-in render function used by the custom Vue test renderer.
-     */
-    setup: (_, { attrs }) => () => h('span', attrs)
-  })
-}))
 
 const renderer = createRenderer<HostNode, HostNode>({
   /**
@@ -319,7 +290,7 @@ beforeEach(() => {
     getClientRects: () => []
   }
   bridge = {
-    show: vi.fn(async () => undefined), layout: vi.fn(async () => undefined), inspect: vi.fn(async () => undefined), release: vi.fn(async () => undefined),
+    show: vi.fn(async () => undefined), layout: vi.fn(async () => undefined), inspect: vi.fn(async () => undefined), reveal: vi.fn(async () => undefined), release: vi.fn(async () => undefined),
     subscribe: vi.fn(() => vi.fn())
   }
   installEnvironment()
@@ -330,13 +301,20 @@ afterEach(() => vi.unstubAllGlobals())
 /**
  * Mount the preview with the shared English i18n plugin.
  */
-function mountPreview(props: { document: string, messageIdentifier: string, linkResults?: Map<string, LinkCheckResult>, now?: number }) {
+function mountPreview(props: { document: string, messageIdentifier: string, linkResults?: Map<string, LinkCheckResult>, now?: number, onInspectable?: (inspectable: boolean) => void, onInspectorReady?: (ready: boolean) => void, 'onUpdate:inspecting'?: (inspecting: boolean) => void }) {
   i18n.global.locale.value = 'en'
   const app = renderer.createApp(HtmlMessagePreview, props)
   app.use(i18n)
   app.provide(ssrContextKey, { modules: new Set() })
   app.mount(root)
   return app
+}
+
+/**
+ * Open or close the inspector as the message's tabs do.
+ */
+function setInspecting(app: ReturnType<typeof mountPreview>, inspecting: boolean) {
+  app._instance!.props.inspecting = inspecting
 }
 
 describe('HtmlMessagePreview', () => {
@@ -352,79 +330,32 @@ describe('HtmlMessagePreview', () => {
 
   it('shows the actual document natively, toggles inspector state, handles close notifications, and releases on unmount', async () => {
     installEnvironment(true)
-    const app = mountPreview({ document: '<p>actual email</p>', messageIdentifier: 'message-1' })
+    const closed = vi.fn()
+    const app = mountPreview({ 'document': '<p>actual email</p>', 'messageIdentifier': 'message-1', 'onUpdate:inspecting': closed })
     await flush()
     expect(bridge.show).toHaveBeenCalledWith(expect.objectContaining({ id: expect.stringContaining('message-1'), html: '<p>actual email</p>' }))
 
-    const inspect = findNodes(root, 'button')[0]
-      ; (findNodes(root, 'button')[0].props.onClick as () => void)()
+    setInspecting(app, true)
     await flush()
     expect(bridge.inspect).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }))
-    expect(findNodes(root, 'div').some((node) => node.props['aria-label'] === 'Native email DevTools')).toBe(true)
 
-    ; (inspect.props.onClick as () => void)()
+    setInspecting(app, false)
     await flush()
     expect(bridge.inspect).toHaveBeenLastCalledWith(expect.objectContaining({ open: false }))
 
     const listener = vi.mocked(bridge.subscribe).mock.calls[0][0]
+    setInspecting(app, true)
+    await flush()
+    listener({ id: vi.mocked(bridge.show).mock.calls[0][0].id, open: false })
+    expect(closed).not.toHaveBeenCalled()
     listener({ id: vi.mocked(bridge.show).mock.calls[0][0].id, open: true })
     listener({ id: vi.mocked(bridge.show).mock.calls[0][0].id, open: false })
-    expect(findNodes(root, 'div').some((node) => node.props['aria-label'] === 'Native email DevTools')).toBe(false)
+    expect(closed).toHaveBeenCalledExactlyOnceWith(false)
+    setInspecting(app, false)
+    await flush()
     app.unmount()
     expect(bridge.release).toHaveBeenCalledWith(vi.mocked(bridge.show).mock.calls[0][0].id)
-    expect(observer.disconnect).toHaveBeenCalled()
     expect(cancelledFrames.length).toBeGreaterThan(0)
-  })
-
-  it('shows an accessible loading state until the current native inspector is ready', async () => {
-    installEnvironment(true)
-    const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'loading' })
-    await flush()
-
-    const identifier = vi.mocked(bridge.show).mock.calls[0][0].id
-    const listener = vi.mocked(bridge.subscribe).mock.calls[0][0]
-      ; (findNodes(root, 'button')[0].props.onClick as () => void)()
-    await nextTick()
-
-    /**
-     * Find the host element representing the native email inspector.
-     */
-    const inspector = () => findNodes(root, 'div').find((node) => node.props['aria-label'] === 'Native email DevTools')
-
-    /**
-     * Find the status element shown while the native inspector is opening.
-     */
-    const loader = () => findNodes(root, 'div').find((node) => node.props.role === 'status' && node.props['aria-label'] === 'Opening inspector')
-    expect(loader()).toBeDefined()
-    expect(inspector()?.props['aria-busy']).toBe(true)
-    expect(findNodes(root, 'p').some((node) => node.text?.includes('Scroll the preview fully into view'))).toBe(false)
-
-    listener({ id: 'stale-inspector', open: true, ready: true })
-    await flush()
-    expect(loader()).toBeDefined()
-    expect(inspector()?.props['aria-busy']).toBe(true)
-
-    listener({ id: identifier, open: true, ready: true })
-    await flush()
-    ;[...frames.values()].at(-1)?.(0)
-    await flush()
-    expect(loader()).toBeUndefined()
-    expect(inspector()?.props['aria-busy']).toBe(false)
-    expect(findNodes(root, 'p').some((node) => node.text?.includes('Scroll the preview fully into view'))).toBe(false)
-
-    const preview = findNodes(root, 'div').find((node) => String(node.props.class).includes('relative min-h-0'))!
-    preview.getClientRects = () => []
-    ;[...frames.values()].at(-1)?.(0)
-    await flush()
-    expect(findNodes(root, 'p').some((node) => node.text?.includes('Scroll the preview fully into view'))).toBe(true)
-
-    listener({ id: identifier, open: false, ready: true })
-    await flush()
-    ; (findNodes(root, 'button')[0].props.onClick as () => void)()
-    await nextTick()
-    expect(loader()).toBeDefined()
-    expect(inspector()?.props['aria-busy']).toBe(true)
-    app.unmount()
   })
 
   it.each([false, true])('updates native layout when the shared theme changes from %s', async (initialDark) => {
@@ -437,7 +368,7 @@ describe('HtmlMessagePreview', () => {
     await flush()
     expect(bridge.layout).toHaveBeenLastCalledWith(expect.objectContaining({ theme: initialDark ? 'dark' : 'light' }))
 
-    ; (findNodes(root, 'button')[0].props.onClick as () => void)()
+    setInspecting(app, true)
     await flush()
     expect(bridge.inspect).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }))
     const inspectCallsWhileOpen = vi.mocked(bridge.inspect).mock.calls.length
@@ -463,6 +394,8 @@ describe('HtmlMessagePreview', () => {
     installEnvironment(true)
     const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'overlay' })
     await flush()
+    setInspecting(app, true)
+    await flush()
 
     const overlay = { dataset: { state: 'open' }, getClientRects: () => [{}], getAnimations: vi.fn(() => [] as { playState: string }[]) }
     vi.mocked(document.querySelectorAll).mockReturnValue([overlay] as never)
@@ -486,11 +419,60 @@ describe('HtmlMessagePreview', () => {
     app.unmount()
   })
 
+  it('leaves the email to the iframe until the inspector opens', async () => {
+    installEnvironment(true)
+    const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'closed' })
+    await flush()
+    ;[...frames.values()].at(-1)?.(0)
+    await flush()
+    expect(bridge.layout).toHaveBeenLastCalledWith(expect.objectContaining({ preview: null }))
+    expect(findNodes(root, 'iframe')[0].props.style).toMatchObject({ visibility: 'visible' })
+    app.unmount()
+  })
+
+  it.each([
+    { name: 'gives the frame the height of the whole email', fits: true, overflow: 'hidden' },
+    { name: 'keeps the scrolling of an email that outgrows any frame', fits: false, overflow: '' }
+  ])('$name', async ({ fits, overflow }) => {
+    const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'height' })
+    await flush()
+    const frame = findNodes(root, 'iframe')[0] as HostNode & { contentDocument?: unknown, style: Record<string, string> }
+    frame.clientHeight = 0
+    const email = { scrollHeight: 1800, clientHeight: 0, style: { overflowY: '' }, ownerDocument: { body: {}, addEventListener: vi.fn() } }
+    frame.contentDocument = { documentElement: email }
+
+    /*
+     * The frame takes the measured height only after the panel has rendered it.
+     */
+    ; (frame.props.onLoad as () => void)()
+    email.clientHeight = fits ? 1800 : 1200
+    await flush()
+    const container = findNodes(root, 'div').find((node) => String(node.props.class).includes('min-h-60'))!
+    expect(container.props.style).toMatchObject({ minHeight: 'max(15rem, 1800px)' })
+    expect(email.style.overflowY).toBe(overflow)
+    expect(frame.style.height).toBe('')
+
+    const [, click] = email.ownerDocument.addEventListener.mock.calls.find(([name]) => name === 'click')!
+
+    /**
+     * Click a link with this address and tell whether following it was prevented.
+     */
+    const isPrevented = (href: string) => {
+      const preventDefault = vi.fn()
+      click({ preventDefault, target: { closest: () => ({ getAttribute: () => href }) } })
+      return preventDefault.mock.calls.length > 0
+    }
+    expect(isPrevented('https://example.test/')).toBe(true)
+    expect(isPrevented('#section')).toBe(false)
+    app.unmount()
+  })
+
   it('ignores stale show completions and falls back to the iframe on a current native error', async () => {
     let resolveOld!: () => void
     vi.mocked(bridge.show).mockImplementationOnce(() => new Promise<void>((resolve) => { resolveOld = resolve }))
     installEnvironment(true)
-    const app = mountPreview({ document: '<p>first</p>', messageIdentifier: 'first' })
+    const inspectable = vi.fn()
+    const app = mountPreview({ document: '<p>first</p>', messageIdentifier: 'first', onInspectable: inspectable })
     await nextTick()
     const component = app._instance!
     component.props.document = '<p>second</p>'
@@ -498,7 +480,7 @@ describe('HtmlMessagePreview', () => {
     await flush()
     resolveOld()
     await flush()
-    expect(findNodes(root, 'button')[0].props.disabled).toBeFalsy()
+    expect(inspectable).toHaveBeenLastCalledWith(true)
     expect(vi.mocked(bridge.show).mock.calls.map(([input]) => input.html)).toEqual(['<p>first</p>', '<p>second</p>', '<p>second</p>'])
 
     vi.mocked(bridge.layout).mockRejectedValueOnce(new Error('native view failed'))
@@ -507,57 +489,84 @@ describe('HtmlMessagePreview', () => {
     runFrame?.(0)
     await flush()
     expect(frame.props.style).toMatchObject({ visibility: 'visible' })
-    expect(findNodes(root, 'button')[0].props.disabled).toBe(true)
+    expect(inspectable).toHaveBeenLastCalledWith(false)
     expect(findNodes(root, 'p').some((node) => node.props.role === 'status')).toBe(true)
     app.unmount()
-  })
-
-  it('finishes a divider drag across the fallback iframe and restores native geometry', async () => {
-    installEnvironment(true)
-    const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'drag' })
-    await flush()
-    ; (findNodes(root, 'button')[0].props.onClick as () => void)()
-    await flush()
-    const divider = findNodes(root, 'div').find((node) => node.props.role === 'separator')!
-    const capture = vi.fn()
-      ; (divider.props.onPointerdown as (event: unknown) => void)({ button: 0, pointerId: 1, currentTarget: { setPointerCapture: capture }, preventDefault: vi.fn() })
-    await flush()
-    expect(capture).toHaveBeenCalledWith(1)
-    expect(findNodes(root, 'iframe')[0].props.style).toMatchObject({ pointerEvents: 'none' })
-    expect(bridge.layout).toHaveBeenLastCalledWith(expect.objectContaining({ preview: null, devtools: null }))
-    const listeners = vi.mocked(window.addEventListener).mock.calls
-    const move = listeners.find(([name]) => name === 'pointermove')![1] as (event: unknown) => void
-    const up = listeners.find(([name]) => name === 'pointerup')![1] as () => void
-    move({ clientY: 200 })
-    await flush()
-    expect(divider.props['aria-valuenow']).toBe(220)
-    up()
-    await flush()
-    expect(findNodes(root, 'iframe')[0].props.style).toMatchObject({ pointerEvents: undefined })
-    ;[...frames.values()][0]?.(0)
-    await flush()
-    expect(bridge.layout).toHaveBeenLastCalledWith(expect.objectContaining({ preview: expect.objectContaining({ width: 500 }) }))
-    app.unmount()
-    expect(window.removeEventListener).toHaveBeenCalledWith('pointerup', up)
   })
 
   it('keeps a close request when the earlier native open acknowledgement arrives late', async () => {
     installEnvironment(true)
     const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'toggle' })
     await flush()
-    const click = findNodes(root, 'button')[0].props.onClick as () => void
-    click()
+    setInspecting(app, true)
     await flush()
     expect(bridge.inspect).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }))
     let finishLayout!: () => void
     vi.mocked(bridge.layout).mockImplementationOnce(() => new Promise<void>((resolve) => { finishLayout = resolve }))
-    click()
+    setInspecting(app, false)
     await flush()
     const identifier = vi.mocked(bridge.show).mock.calls[0][0].id
     vi.mocked(bridge.subscribe).mock.calls[0][0]({ id: identifier, open: true })
     finishLayout()
     await flush()
-    expect(bridge.inspect).toHaveBeenLastCalledWith({ id: identifier, open: false })
+    expect(bridge.inspect).toHaveBeenLastCalledWith({ id: identifier, open: false, placement: 'window' })
+    app.unmount()
+  })
+
+  it('shows the part of the inspected email in sight and scrolls the panel from inside it', async () => {
+    installEnvironment(true)
+    bridge.subscribeScroll = vi.fn(() => vi.fn())
+    const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'scroll' })
+    await flush()
+    const region = findNodes(root, 'div').find((node) => String(node.props.class).includes('absolute inset-0'))!
+    const scrollBy = vi.fn()
+    const panel = {
+      parentElement: null, clientLeft: 0, clientTop: 0, clientWidth: 600, clientHeight: 300, scrollBy,
+      getBoundingClientRect: () => ({ x: 0, y: 100, width: 600, height: 300 })
+    }
+    Object.assign(region, {
+      parentElement: panel,
+      getBoundingClientRect: () => ({ x: 0, y: -50, width: 500, height: 2000 }),
+      getClientRects: () => [{}]
+    })
+    vi.stubGlobal('getComputedStyle', (element: { scrollBy?: unknown }) => ({ visibility: 'visible', display: 'block', overflowX: 'visible', overflowY: element.scrollBy ? 'auto' : 'visible' }))
+    setInspecting(app, true)
+    await flush()
+    expect(bridge.layout).toHaveBeenLastCalledWith(expect.objectContaining({ preview: { x: 0, y: 100, width: 500, height: 300 }, offset: 150 }))
+
+    const identifier = vi.mocked(bridge.show).mock.calls[0][0].id
+    const listener = vi.mocked(bridge.subscribeScroll).mock.calls[0][0]
+    listener({ id: 'stale', distance: 40 })
+    expect(scrollBy).not.toHaveBeenCalled()
+    listener({ id: identifier, distance: 40 })
+    expect(scrollBy).toHaveBeenCalledWith({ top: 40, behavior: 'instant' })
+    app.unmount()
+  })
+
+  it('keeps room for a docked inspector, moves an open one and recalls only its own window', async () => {
+    installEnvironment(true)
+    const ready = vi.fn()
+    const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'dock', onInspectorReady: ready })
+    await flush()
+    const identifier = vi.mocked(bridge.show).mock.calls[0][0].id
+    const { revealInspector } = app._instance!.exposed as { revealInspector: () => void }
+    revealInspector()
+    expect(bridge.reveal).not.toHaveBeenCalled()
+    setInspecting(app, true)
+    await flush()
+    expect(bridge.layout).toHaveBeenLastCalledWith(expect.objectContaining({ devtools: null }))
+    revealInspector()
+    expect(bridge.reveal).toHaveBeenCalledExactlyOnceWith(identifier)
+
+    app._instance!.props.dock = { parentElement: null, getBoundingClientRect: () => ({ x: 0, y: 600, width: 500, height: 200 }), getClientRects: () => [{}] }
+    app._instance!.props.docked = true
+    await flush()
+    expect(bridge.layout).toHaveBeenLastCalledWith(expect.objectContaining({ devtools: { x: 0, y: 600, width: 500, height: 200 } }))
+    expect(bridge.inspect).toHaveBeenLastCalledWith({ id: identifier, open: true, placement: 'docked' })
+    vi.mocked(bridge.subscribe).mock.calls[0][0]({ id: identifier, open: true, ready: true })
+    expect(ready).toHaveBeenLastCalledWith(true)
+    revealInspector()
+    expect(bridge.reveal).toHaveBeenCalledTimes(1)
     app.unmount()
   })
 
@@ -567,10 +576,9 @@ describe('HtmlMessagePreview', () => {
     await flush()
     let finishLayout!: () => void
     vi.mocked(bridge.layout).mockImplementationOnce(() => new Promise<void>((resolve) => { finishLayout = resolve }))
-    const click = findNodes(root, 'button')[0].props.onClick as () => void
-    click()
+    setInspecting(app, true)
     await flush()
-    click()
+    setInspecting(app, false)
     await flush()
     finishLayout()
     await flush()

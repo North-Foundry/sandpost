@@ -67,9 +67,17 @@
 }
 
 /*
- * Controls and overlays stay clickable even where they sit over a drag region.
+ * Controls in a drag region, and overlays opened over it, stay clickable. Nothing else may opt out:
+ * the system ignores clipping, so what scrolls out of sight under a header would stop it dragging.
  */
-:root[data-title-bar="inset"] :is(a, button, input, textarea, select, [role="button"], [role="combobox"], [contenteditable], [data-slot$="-overlay"], [data-slot$="-content"]) {
+@utility window-no-drag {
+  :root[data-title-bar="inset"] & {
+    -webkit-app-region: no-drag;
+  }
+}
+:root[data-title-bar="inset"] .window-drag :is(a, button, input, textarea, select, [role="button"], [role="combobox"], [contenteditable]),
+:root[data-title-bar="inset"] body > :not(#app):is([data-slot$="-overlay"], [data-slot$="-content"]),
+:root[data-title-bar="inset"] body > :not(#app) :is([data-slot$="-overlay"], [data-slot$="-content"]) {
   -webkit-app-region: no-drag;
 }
 

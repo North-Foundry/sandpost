@@ -1,16 +1,19 @@
 import { randomUUID } from 'node:crypto'
-import { BrowserWindow, screen, session, WebContentsView, type Session } from 'electron'
+import { BaseWindow, screen, type BrowserWindow, session, WebContentsView, type Session } from 'electron'
+import { followEmailScroll, placeEmail } from './email-scroll'
 
 const PREVIEW_POLICY = "default-src 'none'; script-src 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'"
 const PREVIEW_CSP = `${PREVIEW_POLICY}; sandbox`
 const MAX_HTML_BYTES = 16 * 1024 * 1024
 const MAX_RECTANGLE_VALUE = 100_000
+const MAX_EMAIL_OFFSET = 100_000_000
 const PREVIEW_SCHEME = 'sandpost-email'
 
 type Rectangle = { x: number; y: number; width: number; height: number }
 type PreviewInput = { id: string; html: string }
-type LayoutInput = { id: string; preview: Rectangle | null; devtools: Rectangle | null; theme: 'light' | 'dark' }
-type InspectInput = { id: string; open: boolean }
+type LayoutInput = { id: string; preview: Rectangle | null; offset: number; devtools: Rectangle | null; theme: 'light' | 'dark' }
+type InspectorPlacement = 'docked' | 'window'
+type InspectInput = { id: string; open: boolean; placement: InspectorPlacement }
 type LinkPopoverTone = 'success' | 'destructive' | 'warning' | 'muted'
 type LinkPopoverContent = { tone: LinkPopoverTone; title: string; status: string; explanation: string; destination: string | null; checked: string }
 type LinkPopoverInput = { id: string; popover: LinkPopoverContent | null }
@@ -33,7 +36,7 @@ export function registerEmailPreviewIpc(
   currentPreview: () => EmailPreview | undefined,
   trustedFrame: (sender: Electron.WebContents, frame: Electron.WebFrameMain | null) => boolean,
 ): void {
-  for (const operation of ['show', 'layout', 'inspect', 'release', 'popover'] as const) {
+  for (const operation of ['show', 'layout', 'inspect', 'reveal', 'release', 'popover'] as const) {
     ipcMain.handle(`sandpost:preview:${operation}`, (event, input: unknown) => {
       const preview = currentPreview()
       if (!trustedFrame(event.sender, event.senderFrame) || !preview) throw new Error('Untrusted email preview request')
@@ -48,6 +51,8 @@ type ActivePreview = {
   preview: WebContentsView
   previewContents: Electron.WebContents
   devtools?: WebContentsView
+  /** The inspector's own window; without one its view is docked in the app's. */
+  devtoolsWindow?: BaseWindow
   devtoolsContents?: Electron.WebContents
   devtoolsReady?: boolean
   devtoolsInitialized?: boolean
@@ -62,7 +67,7 @@ type ActivePreview = {
 }
 
 /**
- * Owns one isolated native email preview and its optional embedded DevTools.
+ * Owns one isolated native email preview and its optional DevTools, docked in the app or in a window.
  */
 export class EmailPreview {
   private active?: ActivePreview
@@ -70,7 +75,7 @@ export class EmailPreview {
   private disposed = false
   private awaitingLayout = false
   private lastLayout?: LayoutInput
-  private devtoolsPreferencesInitialized = false
+  private devtoolsBounds: Partial<Rectangle> = { width: 1000, height: 700 }
   private theme: 'light' | 'dark' = 'light'
   private readonly previewSession: Session
   private readonly devtoolsSession: Session
@@ -174,7 +179,6 @@ export class EmailPreview {
     this.lastLayout = undefined
     this.hidePopover()
     active.preview.setVisible(false)
-    active.devtools?.setVisible(false)
     this.awaitingLayout = true
     this.sendState(input.id, active.inspectOpen)
     try {
@@ -188,11 +192,19 @@ export class EmailPreview {
     }
     if (this.active !== active || active.generation !== generation || active.destroyed) return
     active.loading = false
+    void followEmailScroll(
+      active.previewContents,
+      () => this.active === active && active.generation === generation && !active.destroyed,
+      (distance) => {
+        if (!this.hostContents.isDestroyed()) this.hostContents.send('sandpost:preview:scroll', { id: active.id, distance })
+      },
+    )
     if (active.pendingLayout) this.layout(active.pendingLayout)
   }
 
   /**
-   * Applies complete renderer rectangles after converting CSS pixels to window DIPs.
+   * Applies the renderer's visible rectangle, converted from CSS pixels to window DIPs, and shows the
+   * part of the email that the panel has reached there.
    */
   layout(input: unknown): void {
     if (!isLayoutInput(input) || !this.active || input.id !== this.active.id || this.disposed) return
@@ -201,35 +213,33 @@ export class EmailPreview {
     this.lastLayout = copyLayout(input)
     this.theme = input.theme
     this.synchronizeDevtoolsTheme(this.active)
+    this.placeDockedDevtools(this.active)
     if (this.active.loading) {
       this.active.pendingLayout = this.lastLayout
-      this.hideViews()
+      this.active.preview.setVisible(false)
       return
     }
     const content = this.window.getContentBounds()
     const zoom = this.hostContents.getZoomFactor()
     if (this.active.previewContents.getZoomFactor() !== zoom) this.active.previewContents.setZoomFactor(zoom)
     const preview = clipRectangle(input.preview, content.width, content.height, zoom)
-    const devtools = clipRectangle(input.devtools, content.width, content.height, zoom)
-    if (preview && devtools && overlaps(preview, devtools)) {
-      this.active.preview.setVisible(false)
-      this.active.devtools?.setVisible(false)
-      return
-    }
     this.awaitingLayout = false
     this.active.preview.setBounds(preview ?? emptyRectangle())
+    // Bounds are whole DIPs: the email moves by what rounding took from its top.
+    if (preview && input.preview) placeEmail(this.active.previewContents, Math.max(0, input.offset + preview.y / zoom - input.preview.y))
     this.active.preview.setVisible(Boolean(preview) && !this.window.isMinimized())
-    if (this.active.devtools) {
-      this.active.devtools.setBounds(devtools ?? emptyRectangle())
-      this.active.devtools.setVisible(Boolean(devtools) && this.active.inspectOpen && Boolean(this.active.devtoolsInitialized) && !this.window.isMinimized())
-    }
   }
 
   /**
-   * Opens or closes the isolated DevTools view for the current message.
+   * Opens or closes the isolated DevTools of the current message, or moves open ones between the app
+   * and their own window without restarting them.
    */
   inspect(input: unknown): void {
     if (!isInspectInput(input) || !this.active || input.id !== this.active.id || this.disposed) return
+    if (input.open && this.active.inspectOpen) {
+      this.placeDevtools(this.active, input.placement)
+      return
+    }
     if (input.open === this.active.inspectOpen) return
     if (!input.open) {
       this.active.inspectOpen = false
@@ -238,13 +248,24 @@ export class EmailPreview {
       return
     }
     try {
-      this.openDevtools(this.active)
+      this.openDevtools(this.active, input.placement)
       this.active.inspectOpen = true
       this.sendState(input.id, true)
       if (this.lastLayout && !this.awaitingLayout) this.layout(copyLayout(this.lastLayout))
     } catch (error) {
       this.failActive(this.active, error)
     }
+  }
+
+  /**
+   * Brings the inspector's window to the front, also when it is minimized or on another desktop.
+   */
+  reveal(input: unknown): void {
+    if (!this.active || releaseIdentifier(input) !== this.active.id || !this.active.devtoolsInitialized) return
+    const devtoolsWindow = this.active.devtoolsWindow
+    if (!devtoolsWindow) return
+    if (devtoolsWindow.isMinimized()) devtoolsWindow.restore()
+    devtoolsWindow.show()
   }
 
   /**
@@ -408,25 +429,23 @@ export class EmailPreview {
   }
 
   /**
-   * Creates a fresh DevTools WebContents before attaching Electron's inspector.
+   * Creates a fresh DevTools view in its place before attaching Electron's inspector. It appears only
+   * once its theme is applied.
    */
-  private openDevtools(active: ActivePreview): void {
+  private openDevtools(active: ActivePreview, placement: InspectorPlacement): void {
     if (active.devtools) return
-    const devtools = new WebContentsView({ webPreferences: {
-      session: this.devtoolsSession, nodeIntegration: false, contextIsolation: true,
-      // The caller-owned frontend must continue painting after being hidden for a drag.
-      sandbox: true, webSecurity: true, backgroundThrottling: false,
-    } })
+    const devtools = new WebContentsView({
+      webPreferences: {
+        session: this.devtoolsSession, nodeIntegration: false, contextIsolation: true,
+        // The frontend starts before it is shown.
+        sandbox: true, webSecurity: true, backgroundThrottling: false,
+      },
+    })
     active.devtools = devtools
     active.devtoolsContents = devtools.webContents
     devtools.setBackgroundColor(this.theme === 'dark' ? '#202124' : '#ffffff')
-    // Chromium computes its internal panel split on first load; a zero-sized initial
-    // viewport can collapse Elements permanently even after the native view resizes.
-    const content = this.window.getContentBounds()
-    const bounds = clipRectangle(this.lastLayout?.devtools ?? null, content.width, content.height, this.hostContents.getZoomFactor())
-    devtools.setBounds(bounds ?? { x: 0, y: 0, width: content.width, height: Math.max(1, Math.floor(content.height / 3)) })
-    this.window.contentView.addChildView(devtools)
-    devtools.setVisible(false)
+    if (placement === 'window') this.createDevtoolsWindow(active, devtools)
+    else this.dockDevtools(devtools)
     devtools.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
     devtools.webContents.on('will-navigate', (event) => event.preventDefault())
     devtools.webContents.on('will-frame-navigate', (event) => event.preventDefault())
@@ -438,19 +457,9 @@ export class EmailPreview {
       if (this.active === active && active.devtools === devtools) this.failActive(active, new Error('Email preview DevTools was destroyed unexpectedly'))
     })
     const contents = devtools.webContents
-    const initializePreferences = async () => {
+    const revealThemed = async () => {
       if (this.active !== active || active.devtools !== devtools) return
       try {
-        if (!this.devtoolsPreferencesInitialized) {
-          // Chromium's automatic bottom Styles pane consumes a short inline inspector.
-          // Preserve explicit user choices after this first right-sidebar default.
-          await contents.executeJavaScript(`(async () => {
-            const Common = await import('./core/common/common.js');
-            Common.Settings.Settings.instance().moduleSetting('sidebar-position').set('right');
-          })()`)
-          if (this.active !== active || active.devtools !== devtools) return
-          this.devtoolsPreferencesInitialized = true
-        }
         active.devtoolsReady = true
         let initializedTheme: 'light' | 'dark'
         do {
@@ -459,17 +468,94 @@ export class EmailPreview {
           if (this.active !== active || active.devtools !== devtools) return
         } while (initializedTheme !== this.theme)
         active.devtoolsInitialized = true
-        if (this.lastLayout && !this.awaitingLayout) this.layout(this.lastLayout)
+        active.devtoolsWindow?.show()
+        this.placeDockedDevtools(active)
         this.sendState(active.id, active.inspectOpen)
       } catch (error: unknown) {
         console.error('Email DevTools initialization failed:', error)
         if (this.active === active && active.devtools === devtools) this.failActive(active, error)
       }
     }
-    active.previewContents.once('devtools-opened', initializePreferences)
-    contents.once('destroyed', () => active.previewContents.removeListener('devtools-opened', initializePreferences))
+    active.previewContents.once('devtools-opened', revealThemed)
+    contents.once('destroyed', () => active.previewContents.removeListener('devtools-opened', revealThemed))
     active.previewContents.setDevToolsWebContents(devtools.webContents)
     active.previewContents.openDevTools({ mode: 'detach', activate: false })
+  }
+
+  /**
+   * Gives the DevTools view a window of its own, filled by it, where the last one was. Closing the
+   * window closes the inspector.
+   */
+  private createDevtoolsWindow(active: ActivePreview, devtools: WebContentsView): void {
+    const devtoolsWindow = new BaseWindow({
+      ...this.devtoolsBounds, minWidth: 480, minHeight: 320, show: false, title: 'Sandpost DevTools', autoHideMenuBar: true,
+      backgroundColor: this.theme === 'dark' ? '#202124' : '#ffffff',
+    })
+    active.devtoolsWindow = devtoolsWindow
+    const fill = () => {
+      const { width, height } = devtoolsWindow.getContentBounds()
+      devtools.setBounds({ x: 0, y: 0, width, height })
+    }
+    devtoolsWindow.contentView.addChildView(devtools)
+    devtools.setVisible(true)
+    fill()
+    devtoolsWindow.on('resize', fill)
+    devtoolsWindow.on('focus', () => { if (!devtools.webContents.isDestroyed()) devtools.webContents.focus() })
+    // Not prevented: that would also cancel quitting the app.
+    devtoolsWindow.on('close', () => {
+      if (this.active !== active || active.devtoolsWindow !== devtoolsWindow) return
+      active.inspectOpen = false
+      this.closeDevtools(active)
+      this.sendState(active.id, false)
+    })
+  }
+
+  /**
+   * Adds the DevTools view to the app's window, hidden until the renderer says where it goes.
+   */
+  private dockDevtools(devtools: WebContentsView): void {
+    devtools.setVisible(false)
+    this.window.contentView.addChildView(devtools)
+  }
+
+  /**
+   * Moves open DevTools between the app's window and their own, keeping their state.
+   */
+  private placeDevtools(active: ActivePreview, placement: InspectorPlacement): void {
+    const devtools = active.devtools
+    if (!devtools || (placement === 'window') === Boolean(active.devtoolsWindow)) return
+    this.detachDevtools(active, devtools)
+    if (placement === 'window') {
+      this.createDevtoolsWindow(active, devtools)
+      if (active.devtoolsInitialized) active.devtoolsWindow?.show()
+    } else {
+      this.dockDevtools(devtools)
+      this.placeDockedDevtools(active)
+    }
+    this.sendState(active.id, true)
+  }
+
+  /**
+   * Puts docked DevTools where the renderer keeps room for them, or hides them without any.
+   */
+  private placeDockedDevtools(active: ActivePreview): void {
+    if (!active.devtools || active.devtoolsWindow) return
+    const content = this.window.getContentBounds()
+    const bounds = clipRectangle(this.lastLayout?.devtools ?? null, content.width, content.height, this.hostContents.getZoomFactor())
+    if (bounds) active.devtools.setBounds(bounds)
+    active.devtools.setVisible(Boolean(bounds && active.devtoolsInitialized) && !this.window.isMinimized())
+  }
+
+  /**
+   * Takes the DevTools view out of the app or of its window, which goes away and leaves its place.
+   */
+  private detachDevtools(active: ActivePreview, devtools: WebContentsView): void {
+    const devtoolsWindow = active.devtoolsWindow
+    active.devtoolsWindow = undefined
+    try { (devtoolsWindow ?? this.window).contentView.removeChildView(devtools) } catch { /* Window may already be closing. */ }
+    if (!devtoolsWindow || devtoolsWindow.isDestroyed()) return
+    this.devtoolsBounds = devtoolsWindow.getNormalBounds()
+    devtoolsWindow.destroy()
   }
 
   /**
@@ -480,19 +566,17 @@ export class EmailPreview {
     if (!contents || !active.devtoolsReady) return
     if (active.devtoolsTheme === this.theme) return active.devtoolsThemeUpdate
     active.devtoolsTheme = this.theme
-    active.devtools?.setBackgroundColor(this.theme === 'dark' ? '#202124' : '#ffffff')
-    // Chromium calls its light theme "default" and updates open panels on setting changes.
-    active.devtoolsThemeUpdate = contents.executeJavaScript(`(async () => {
-      const Common = await import('./core/common/common.js');
-      Common.Settings.Settings.instance().moduleSetting('ui-theme').set(${JSON.stringify(this.theme === 'dark' ? 'dark' : 'default')});
-    })()`).catch((error: unknown) => {
+    const background = this.theme === 'dark' ? '#202124' : '#ffffff'
+    active.devtools?.setBackgroundColor(background)
+    active.devtoolsWindow?.setBackgroundColor(background)
+    active.devtoolsThemeUpdate = applyDevtoolsTheme(contents, this.theme).catch((error: unknown) => {
       if (this.active === active && active.devtoolsContents === contents) this.failActive(active, error)
     })
     return active.devtoolsThemeUpdate
   }
 
   /**
-   * Closes the inspector frontend and destroys its caller-owned WebContents.
+   * Closes the inspector frontend and destroys it with any window of its own.
    */
   private closeDevtools(active: ActivePreview): void {
     const devtools = active.devtools
@@ -505,7 +589,7 @@ export class EmailPreview {
     active.devtoolsTheme = undefined
     active.devtoolsThemeUpdate = undefined
     try { active.previewContents.closeDevTools() } catch { /* WebContents may already be gone. */ }
-    try { this.window.contentView.removeChildView(devtools) } catch { /* Window may already be closing. */ }
+    this.detachDevtools(active, devtools)
     // Electron 44's external DevTools delegate handles close() by closing the inspector,
     // leaving its caller-owned WebContents alive. Its native destroy binding releases it.
     // https://github.com/electron/electron/blob/v44.5.1/shell/browser/api/electron_api_web_contents.cc
@@ -516,7 +600,7 @@ export class EmailPreview {
   }
 
   /**
-   * Hides both native surfaces until the renderer reports its resized layout.
+   * Hides the native email until the renderer reports its resized layout.
    */
   private hideUntilLayout(): void {
     this.awaitingLayout = true
@@ -542,11 +626,11 @@ export class EmailPreview {
   }
 
   /**
-   * Hides preview and inspector without changing their open state.
+   * Hides what is drawn above the app without changing the inspector's state.
    */
   private hideViews(): void {
     this.active?.preview.setVisible(false)
-    this.active?.devtools?.setVisible(false)
+    if (!this.active?.devtoolsWindow) this.active?.devtools?.setVisible(false)
     this.hidePopover()
   }
 
@@ -568,7 +652,7 @@ export class EmailPreview {
   }
 
   /**
-   * Removes both native children and destroys their current WebContents.
+   * Removes the native email and its DevTools, destroying their current WebContents.
    */
   private destroyActive(active: ActivePreview): void {
     if (active.destroyed) return
@@ -617,6 +701,40 @@ export class EmailPreview {
 }
 
 /**
+ * Changes the theme of the DevTools frontend and waits until it is drawn, so its window never appears
+ * in another one. Chromium creates each setting only when something first uses it, so the theme is
+ * waited for; if it never appears, that is logged and the inspector still opens. Settings of a
+ * single panel may never exist and must not be used here.
+ */
+async function applyDevtoolsTheme(contents: Electron.WebContents, theme: 'light' | 'dark'): Promise<void> {
+  // Chromium calls its light theme "default" and updates open panels on setting changes.
+  const problem: unknown = await contents.executeJavaScript(`(async () => {
+    const Common = await import('./core/common/common.js');
+    const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
+    const deadline = Date.now() + 3000;
+    let problem = 'the theme was not drawn';
+    while (Date.now() < deadline) {
+      try {
+        const setting = Common.Settings.Settings.instance().moduleSetting('ui-theme');
+        if (setting.get() !== ${JSON.stringify(theme === 'dark' ? 'dark' : 'default')}) setting.set(${JSON.stringify(theme === 'dark' ? 'dark' : 'default')});
+        const drawn = document.body?.childElementCount > 0
+          && document.documentElement.classList.contains('theme-with-dark-background') === ${theme === 'dark'};
+        if (drawn) {
+          // A hidden window may not run animation frames.
+          await Promise.race([new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))), pause(150)]);
+          return null;
+        }
+      } catch (error) {
+        problem = String(error);
+      }
+      await pause(20);
+    }
+    return problem;
+  })()`)
+  if (typeof problem === 'string') console.warn('Email DevTools theme not applied:', problem)
+}
+
+/**
  * Validates the untrusted preview payload and its UTF-8 byte bound.
  */
 export function validatePreviewInput(input: unknown): asserts input is PreviewInput {
@@ -629,7 +747,9 @@ export function validatePreviewInput(input: unknown): asserts input is PreviewIn
  * Validates controller layout messages without coercing primitive values.
  */
 export function isLayoutInput(input: unknown): input is LayoutInput {
-  return isRecord(input) && isIdentifier(input.id) && isRectangleOrNull(input.preview) && isRectangleOrNull(input.devtools)
+  return isRecord(input) && isIdentifier(input.id) && isRectangleOrNull(input.preview)
+    && typeof input.offset === 'number' && input.offset >= 0 && input.offset <= MAX_EMAIL_OFFSET
+    && isRectangleOrNull(input.devtools)
     && (input.theme === 'light' || input.theme === 'dark')
 }
 
@@ -638,6 +758,7 @@ export function isLayoutInput(input: unknown): input is LayoutInput {
  */
 export function isInspectInput(input: unknown): input is InspectInput {
   return isRecord(input) && isIdentifier(input.id) && typeof input.open === 'boolean'
+    && (input.placement === 'docked' || input.placement === 'window')
 }
 
 /**
@@ -706,6 +827,7 @@ function copyLayout(input: LayoutInput): LayoutInput {
   return {
     id: input.id,
     preview: input.preview ? { ...input.preview } : null,
+    offset: input.offset,
     devtools: input.devtools ? { ...input.devtools } : null,
     theme: input.theme,
   }
@@ -755,14 +877,6 @@ function clipRectangle(rectangle: Rectangle | null, width: number, height: numbe
   const right = Math.min(width, Math.floor((rectangle.x + rectangle.width) * scale))
   const bottom = Math.min(height, Math.floor((rectangle.y + rectangle.height) * scale))
   return right > left && bottom > top ? { x: left, y: top, width: right - left, height: bottom - top } : null
-}
-
-/**
- * Rejects overlapping surfaces so neither native view obscures the other.
- */
-function overlaps(first: Rectangle, second: Rectangle): boolean {
-  return first.x < second.x + second.width && first.x + first.width > second.x
-    && first.y < second.y + second.height && first.y + first.height > second.y
 }
 
 /**

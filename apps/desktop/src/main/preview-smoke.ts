@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, screen, WebContentsView } from 'electron'
+import { app, BaseWindow, BrowserWindow, Menu, screen, WebContentsView } from 'electron'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -24,6 +24,20 @@ function nativeView(window: BrowserWindow, protocol: string): WebContentsView | 
   return window.contentView.children.find((view): view is WebContentsView => view instanceof WebContentsView
     && view.webContents !== window.webContents && !view.webContents.isDestroyed()
     && view.webContents.getURL().startsWith(protocol))
+}
+
+/**
+ * Find the inspector's own window: the only one that is not the app's.
+ */
+function inspectorWindow(): BaseWindow | undefined {
+  return BaseWindow.getAllWindows().find((candidate) => !candidate.isDestroyed() && !(candidate instanceof BrowserWindow))
+}
+
+/**
+ * Read the DevTools frontend shown by the inspector's window.
+ */
+function windowContents(inspector: BaseWindow): Electron.WebContents {
+  return (inspector.contentView.children[0] as WebContentsView).webContents
 }
 
 /**
@@ -67,6 +81,18 @@ async function setAppTheme(window: BrowserWindow, theme: 'light' | 'dark'): Prom
   })()`), 'Appearance menu did not expose the theme action')
   await waitFor(() => window.webContents.executeJavaScript(`document.documentElement.classList.contains(${JSON.stringify(theme === 'dark' ? 'dark' : 'paper')})`), 'App appearance did not change')
   await waitFor(() => window.webContents.executeJavaScript(`getComputedStyle(document.body).pointerEvents !== 'none' && ![...document.querySelectorAll('[role="menu"]')].some(menu => menu.getClientRects().length > 0)`), 'Appearance menu did not finish closing')
+}
+
+/**
+ * Choose one of the message's tabs by its accessible name, once it can be chosen.
+ */
+async function chooseTab(window: BrowserWindow, name: string): Promise<void> {
+  await waitFor(() => window.webContents.executeJavaScript(`(() => {
+    const tab = [...document.querySelectorAll('[role="tab"]')].find((tab) => (tab.getAttribute('aria-label') ?? tab.textContent.trim()) === ${JSON.stringify(name)});
+    if (!tab || tab.disabled) return false;
+    tab.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+    tab.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 })); tab.click(); return true;
+  })()`), `The ${name} tab did not become available`)
 }
 
 /**
@@ -121,43 +147,24 @@ async function verifyDevtoolsTheme(contents: Electron.WebContents, theme: 'light
 }
 
 /**
- * Observe actual native visibility so a startup regression cannot expose unthemed DevTools.
+ * Watch the next inspector window: it must stay hidden until its theme is applied.
  */
-function observeInspectorStartup(window: BrowserWindow): { revealedBeforeTheme: boolean; firstFrame?: Promise<Electron.NativeImage>; loaderFrame?: Promise<Electron.NativeImage> } {
-  const startup: { revealedBeforeTheme: boolean; firstFrame?: Promise<Electron.NativeImage>; loaderFrame?: Promise<Electron.NativeImage> } = { revealedBeforeTheme: false }
-  const addChildView = window.contentView.addChildView.bind(window.contentView)
-  window.contentView.addChildView = (view, index) => {
-    addChildView(view, index)
-    window.contentView.addChildView = addChildView
-    if (!(view instanceof WebContentsView)) throw new Error('Inspector did not create a native view')
-    const contents = view.webContents
+function observeInspectorStartup(): { revealedBeforeTheme: boolean; firstFrame?: Promise<Electron.NativeImage> } {
+  const startup: { revealedBeforeTheme: boolean; firstFrame?: Promise<Electron.NativeImage> } = { revealedBeforeTheme: false }
+  app.once('web-contents-created', (_event, contents) => {
     const executeJavaScript = contents.executeJavaScript.bind(contents)
     let themeApplied = false
     contents.executeJavaScript = async (script, userGesture) => {
-      if (script.includes("moduleSetting('sidebar-position')")) {
-        const bounds = await waitFor(() => window.webContents.executeJavaScript(`(() => {
-          const loader = document.querySelector('[role="status"][aria-label="Opening inspector"]');
-          const region = document.querySelector('[aria-label="Native email DevTools"]');
-          if (!loader || region?.getAttribute('aria-busy') !== 'true') return null;
-          const rectangle = region.getBoundingClientRect();
-          return { x: Math.round(rectangle.x), y: Math.round(rectangle.y), width: Math.round(rectangle.width), height: Math.round(rectangle.height) };
-        })()`), 'Inspector did not show the loading animation before native readiness')
-        startup.loaderFrame = window.webContents.capturePage(bounds)
-        await startup.loaderFrame
-      }
       const result = await executeJavaScript(script, userGesture)
-      if (script.includes("moduleSetting('ui-theme').set")) themeApplied = true
+      if (script.includes("moduleSetting('ui-theme')")) themeApplied = true
       return result
     }
-    const setVisible = view.setVisible.bind(view)
-    view.setVisible = (visible) => {
-      if (visible && !themeApplied) startup.revealedBeforeTheme = true
-      setVisible(visible)
-      if (visible && !startup.firstFrame) {
-        startup.firstFrame = waitFor(() => contents.capturePage().catch(() => undefined), 'First native inspector frame was not available')
-      }
-    }
-  }
+    // Its window follows at once, and is shown only later.
+    setImmediate(() => inspectorWindow()?.once('show', () => {
+      if (!themeApplied) startup.revealedBeforeTheme = true
+      startup.firstFrame = waitFor(() => contents.capturePage().catch(() => undefined), 'First inspector frame was not available')
+    }))
+  })
   return startup
 }
 
@@ -196,8 +203,11 @@ async function verifyListResize(window: BrowserWindow, preview: WebContentsView)
     contents.sendInputEvent({ type: 'mouseMove', ...line })
     contents.sendInputEvent({ type: 'mouseDown', ...line, button: 'left', clickCount: 1 })
     await waitFor(() => !preview.getVisible(), 'Native email stayed over the line being dragged')
-    contents.sendInputEvent({ type: 'mouseMove', x: line.x + offset, y: line.y, button: 'left', modifiers: ['leftbuttondown'] })
-    await waitFor(() => contents.executeJavaScript(`Math.abs(document.querySelector('[aria-label="Resize message list"]').getBoundingClientRect().x - ${line.x + offset}) < 4`), 'The line did not follow the pointer')
+    // A single move can be lost to the real pointer: keep moving, as a hand does.
+    await waitFor(() => {
+      contents.sendInputEvent({ type: 'mouseMove', x: line.x + offset, y: line.y, button: 'left', modifiers: ['leftbuttondown'] })
+      return contents.executeJavaScript(`Math.abs(document.querySelector('[aria-label="Resize message list"]').getBoundingClientRect().x - ${line.x + offset}) < 4`)
+    }, 'The line did not follow the pointer')
     if (preview.getVisible()) throw new Error('Native email returned during the drag')
     contents.sendInputEvent({ type: 'mouseUp', x: line.x + offset, y: line.y, button: 'left', clickCount: 1 })
     await waitFor(() => preview.getVisible() && Math.abs(preview.getBounds().x - before.x - offset) < 4, 'Native email did not return beside the resized list')
@@ -245,6 +255,202 @@ async function verifyWindowResize(window: BrowserWindow, preview: WebContentsVie
 }
 
 /**
+ * Find what stops the header from dragging the window: the system ignores clipping, so an element
+ * scrolled out of sight under the header counts too. Only the header's own controls may.
+ */
+async function headerObstacles(window: BrowserWindow): Promise<string[]> {
+  return window.webContents.executeJavaScript(`(() => {
+    const header = document.querySelector('.window-drag');
+    const area = header.getBoundingClientRect();
+    if (document.documentElement.dataset.titleBar === 'inset' && getComputedStyle(header).getPropertyValue('-webkit-app-region') !== 'drag') return ['the header itself'];
+    return [...document.querySelectorAll('#app *')].filter((element) => {
+      const bounds = element.getBoundingClientRect();
+      return !header.contains(element) && getComputedStyle(element).getPropertyValue('-webkit-app-region') === 'no-drag'
+        && bounds.width > 0 && bounds.top < area.bottom && bounds.bottom > area.top;
+    }).map((element) => element.dataset.slot ?? element.tagName);
+  })()`)
+}
+
+/**
+ * Check that a long email is as tall as its content, so the panel scrolls and the email does not,
+ * and that a link followed in it leaves the email in place.
+ */
+async function verifyEmailHeight(window: BrowserWindow, preview: WebContentsView): Promise<void> {
+  await waitFor(() => window.webContents.executeJavaScript(`(() => {
+    const panel = document.querySelector('section[aria-label="Message detail"] article');
+    const email = document.querySelector('iframe').contentDocument.documentElement;
+    return email.clientHeight > 2000 && email.scrollHeight <= email.clientHeight && panel.scrollHeight > panel.clientHeight;
+  })()`), 'The email scrolled inside its frame instead of with the panel')
+  if (preview.getVisible()) throw new Error('Native email covered the panel without the inspector')
+  const point = await window.webContents.executeJavaScript(`(() => {
+    const frame = document.querySelector('iframe').getBoundingClientRect();
+    const panel = document.querySelector('section[aria-label="Message detail"] article').getBoundingClientRect();
+    return { x: Math.round(frame.x + 150), y: Math.round((Math.max(frame.y, panel.y) + panel.bottom) / 2) };
+  })()`)
+  app.focus({ steal: true })
+  window.focus()
+  window.webContents.focus()
+  window.webContents.sendInputEvent({ type: 'mouseMove', ...point })
+  await waitFor(async () => {
+    window.webContents.sendInputEvent({ type: 'mouseWheel', ...point, deltaX: 0, deltaY: -120, wheelTicksY: -1, canScroll: true })
+    return await window.webContents.executeJavaScript(`document.querySelector('section[aria-label="Message detail"] article').scrollTop > 200`)
+  }, 'The wheel over the email did not scroll the panel').catch(async (error) => {
+    console.log('[preview-smoke] wheel', point, window.isFocused(), await window.webContents.executeJavaScript(`[document.querySelector('section[aria-label="Message detail"] article').scrollTop, document.elementFromPoint(${point.x}, ${point.y})?.tagName]`))
+    throw error
+  })
+  await window.webContents.executeJavaScript(`document.querySelector('section[aria-label="Message detail"] article').scrollTop = 1e6`)
+  const obstacles = await headerObstacles(window)
+  if (obstacles.length) throw new Error(`The scrolled message stopped the header from dragging the window: ${obstacles.join(', ')}`)
+  await window.webContents.executeJavaScript(`document.querySelector('section[aria-label="Message detail"] article').scrollTop = 0; document.querySelector('iframe').contentDocument.querySelector('a').click()`)
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  if (!await window.webContents.executeJavaScript(`Boolean(document.querySelector('iframe').contentDocument?.querySelector('#end'))`)) throw new Error('A link replaced the email')
+}
+
+/**
+ * Check that the inspected email is still whole: it opens where the panel was, stays inside the panel
+ * at every position and scrolls with it, up to its end.
+ */
+async function verifyInspectedScroll(window: BrowserWindow, preview: WebContentsView): Promise<void> {
+  const article = `document.querySelector('section[aria-label="Message detail"] article')`
+  const world = 1001
+  /**
+   * Compare the native email with the place its iframe has in the panel.
+   */
+  const isAligned = async (): Promise<boolean> => {
+    const page = await window.webContents.executeJavaScript(`(() => {
+      const frame = document.querySelector('iframe').getBoundingClientRect();
+      const panel = ${article}.getBoundingClientRect();
+      return { frame: frame.y, top: Math.max(frame.y, panel.y), bottom: Math.min(frame.bottom, panel.bottom) };
+    })()`)
+    const scrolled: number = await preview.webContents.executeJavaScriptInIsolatedWorld(world, [{ code: 'scrollY' }])
+    const bounds = preview.getBounds()
+    return preview.getVisible() && Math.abs(bounds.y - page.top) <= 2 && Math.abs(bounds.y + bounds.height - page.bottom) <= 2
+      && Math.abs(bounds.y - scrolled - page.frame) <= 2
+  }
+  /**
+   * Read how far the panel is scrolled.
+   */
+  const position = (): Promise<number> => window.webContents.executeJavaScript(`${article}.scrollTop`)
+  const opened = await position()
+  await waitFor(isAligned, 'The inspected email did not open where the panel was')
+  preview.webContents.sendInputEvent({ type: 'mouseWheel', x: 150, y: 100, deltaX: 0, deltaY: -120, wheelTicksY: -1, canScroll: true })
+  await waitFor(async () => await position() > opened, 'The wheel over the inspected email did not scroll the panel')
+  await waitFor(isAligned, 'The inspected email did not follow the wheel')
+  await preview.webContents.executeJavaScriptInIsolatedWorld(world, [{ code: `document.querySelector('#end').scrollIntoView()` }])
+  await waitFor(async () => await isAligned() && await window.webContents.executeJavaScript(`${article}.scrollTop + ${article}.clientHeight >= ${article}.scrollHeight - 200`), 'Revealing the end of the inspected email did not scroll the panel')
+  await window.webContents.executeJavaScript(`${article}.scrollTop = 1e6`)
+  await waitFor(isAligned, 'The inspected email did not reach its end with the panel')
+  const obstacles = await headerObstacles(window)
+  if (obstacles.length) throw new Error(`The inspected message stopped the header from dragging the window: ${obstacles.join(', ')}`)
+  await window.webContents.executeJavaScript(`${article}.scrollTop = 0`)
+  await waitFor(isAligned, 'The inspected email did not return to its start')
+  console.log('[preview-smoke] inspected email scrolled with the panel')
+}
+
+/**
+ * Press the button that docks the inspector or gives it a window.
+ */
+async function choosePlacement(window: BrowserWindow, name: string): Promise<void> {
+  await waitFor(() => window.webContents.executeJavaScript(`(() => { const button = document.querySelector('button[aria-label=${JSON.stringify(name)}]'); button?.click(); return Boolean(button) })()`), `The ${name} button is missing`)
+}
+
+/**
+ * Check that Inspect recalls a minimized inspector window, and that the open inspector moves below
+ * the email, follows its room there and returns to a window, always the same one inside.
+ */
+async function verifyPlacement(window: BrowserWindow, preview: WebContentsView): Promise<void> {
+  const tools = inspectorWindow()!
+  const contents = windowContents(tools)
+  tools.minimize()
+  await waitFor(() => tools.isMinimized(), 'The inspector window did not minimize')
+  await chooseTab(window, 'Inspect email')
+  await waitFor(() => !tools.isMinimized() && tools.isVisible() && tools.isFocused(), 'Inspect did not bring the inspector window to the front')
+  await contents.executeJavaScript('window.placementMarker = true')
+  await choosePlacement(window, 'Dock inspector below the email')
+  const docked = await waitFor(() => {
+    const view = nativeView(window, 'devtools:')
+    return view?.getVisible() && view.getBounds().height > 100 ? view : undefined
+  }, 'The inspector did not dock')
+  if (inspectorWindow() || docked.webContents !== contents) throw new Error('Docking restarted the inspector or left its window open')
+  /**
+   * Compare the docked inspector with the room kept for it, below the email.
+   */
+  const fits = async (): Promise<boolean> => {
+    const room = await window.webContents.executeJavaScript(`(() => {
+      const { x, y, width, height } = document.querySelector('#message-inspector > div').getBoundingClientRect(); return { x, y, width, height };
+    })()`)
+    const bounds = docked.getBounds()
+    const email = preview.getBounds()
+    return docked.getVisible() && preview.getVisible() && email.y + email.height <= bounds.y
+      && Math.abs(bounds.x - room.x) <= 2 && Math.abs(bounds.y - room.y) <= 2 && Math.abs(bounds.width - room.width) <= 2 && Math.abs(bounds.height - room.height) <= 2
+  }
+  await waitFor(fits, 'The docked inspector did not fill its room below the email')
+  const height = docked.getBounds().height
+  await window.webContents.executeJavaScript(`document.querySelector('[aria-label="Resize inspector"]').focus()`)
+  window.focus()
+  window.webContents.focus()
+  await waitFor(async () => {
+    window.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Up' })
+    window.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Up' })
+    return docked.getBounds().height > height && await fits()
+  }, 'The docked inspector did not follow its resized room')
+  // A zoomed interface has fractional sizes, which must not pass for a room cut at a side.
+  const original = window.getBounds()
+  for (const zoom of [0.9, 1.2, 1.5]) {
+    window.webContents.setZoomFactor(zoom)
+    for (let step = 0; step < 12; step++) {
+      window.setBounds({ ...original, width: 1300 + step * 7 })
+      await new Promise((resolve) => setTimeout(resolve, 120))
+      await waitFor(() => docked.getVisible(), `The docked inspector disappeared at ${zoom * 100}% in a window ${1300 + step * 7} pixels wide`)
+    }
+  }
+  window.webContents.setZoomFactor(1)
+  window.setBounds(original)
+  await waitFor(fits, 'The docked inspector did not return to the original window')
+  for (const offset of [60, -60]) {
+    const before = docked.getBounds().height
+    const line = await window.webContents.executeJavaScript(`(() => {
+      const bounds = document.querySelector('[aria-label="Resize inspector"]').getBoundingClientRect();
+      return { x: Math.round(bounds.x + bounds.width / 2), y: Math.round(bounds.y) };
+    })()`)
+    window.webContents.sendInputEvent({ type: 'mouseMove', ...line })
+    window.webContents.sendInputEvent({ type: 'mouseDown', ...line, button: 'left', clickCount: 1 })
+    await waitFor(() => !docked.getVisible() && !preview.getVisible(), 'The inspector stayed over the line being dragged')
+    await waitFor(() => {
+      window.webContents.sendInputEvent({ type: 'mouseMove', x: line.x, y: line.y + offset, button: 'left', modifiers: ['leftbuttondown'] })
+      return window.webContents.executeJavaScript(`Math.abs(document.querySelector('[aria-label="Resize inspector"]').getBoundingClientRect().y - ${line.y + offset}) < 4`)
+    }, 'The line above the inspector did not follow the pointer')
+    window.webContents.sendInputEvent({ type: 'mouseUp', x: line.x, y: line.y + offset, button: 'left', clickCount: 1 })
+    await waitFor(async () => Math.abs(before - offset - docked.getBounds().height) < 5 && await fits(), 'The inspector did not return below its dragged line')
+  }
+  if (process.env.SANDPOST_PREVIEW_CAPTURE === '1') await writeFile(join(tmpdir(), 'sandpost-message-docked.png'), (await window.webContents.capturePage()).toPNG())
+  await verifyInspectedScroll(window, preview)
+  await choosePlacement(window, 'Open inspector in a window')
+  const floating = await waitFor(() => inspectorWindow()?.isVisible() ? inspectorWindow() : undefined, 'The inspector did not return to a window')
+  if (windowContents(floating) !== contents || !await contents.executeJavaScript('window.placementMarker')) throw new Error('Undocking restarted the inspector')
+  await choosePlacement(window, 'Dock inspector below the email')
+  await waitFor(() => !inspectorWindow() && nativeView(window, 'devtools:')?.getVisible(), 'The inspector did not dock again')
+  const reloaded = new Promise<void>((resolve) => window.webContents.once('did-finish-load', () => resolve()))
+  window.webContents.reload()
+  await reloaded
+  await waitFor(() => window.webContents.executeJavaScript(`(() => { const row = document.querySelector('button[data-message-id]'); row?.click(); return Boolean(row) })()`), 'The message list did not return after the reload')
+  await chooseTab(window, 'Inspect email')
+  await waitFor(() => !inspectorWindow() && nativeView(window, 'devtools:')?.getVisible(), 'The docked inspector was forgotten after a reload')
+  await chooseTab(window, 'Headers')
+  await waitFor(() => !nativeView(window, 'devtools:'), 'Another tab kept the docked inspector')
+  await chooseTab(window, 'Inspect email')
+  await waitFor(() => nativeView(window, 'devtools:')?.getVisible(), 'The docked inspector did not return with its tab')
+  for (const position of [2, 0]) {
+    await window.webContents.executeJavaScript(`document.querySelectorAll('button[data-message-id]')[${position}].click()`)
+    await new Promise((resolve) => setTimeout(resolve, 700))
+    await waitFor(() => nativeView(window, 'devtools:')?.getVisible() && nativeView(window, 'sandpost-email:')?.getVisible(), 'The docked inspector did not stay for another message')
+  }
+  await choosePlacement(window, 'Open inspector in a window')
+  await waitFor(() => inspectorWindow()?.isVisible(), 'The inspector did not return to a window after the reload')
+  console.log('[preview-smoke] inspector recalled, docked, resized, undocked and remembered')
+}
+
+/**
  * Verify the feature through the real SMTP runtime, preload and production Vue viewer.
  */
 export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smtpAddress: string | null }, developmentUrl?: string): Promise<void> {
@@ -264,7 +470,8 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
     'MIME-Version: 1.0', 'Content-Type: text/html; charset=utf-8', '',
     '<table style="width:300px"><tr><td id="fixture" style="color:rgb(12,34,56);padding:12px">Inline inspector email</td></tr></table>',
     '<script>window.previewCompromised=true;parent.document.body.dataset.previewCompromised="yes"</script>',
-    '<img src="https://example.invalid/pixel.png"><iframe src="sandpost://app/"></iframe>', '',
+    '<img src="https://example.invalid/pixel.png"><iframe src="sandpost://app/"></iframe>',
+    '<p><a href="https://example.invalid/page">Followed link</a></p><div style="height:2000px"></div><p id="end">End of the email</p>', '',
   ].join('\r\n')))
   await waitFor(() => window.webContents.executeJavaScript(`(() => {
     const row = [...document.querySelectorAll('button[data-message-id]')].find((button) => button.textContent.includes(${JSON.stringify(fixtureSubject)}));
@@ -286,27 +493,25 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
   console.log('[preview-smoke] isolation checks', secure)
   preview.webContents.debugger.detach()
   if (secure.process !== 'undefined' || secure.require !== 'undefined' || secure.bridge !== 'undefined' || secure.compromised || !secure.parentIsSelf || !secure.storageBlocked || secure.color !== 'rgb(12, 34, 56)') throw new Error(`Preview isolation failed: ${JSON.stringify(secure)}`)
-  await verifyListResize(window, preview)
-  await verifyWindowResize(window, preview)
-  const startup = observeInspectorStartup(window)
+  const startup = observeInspectorStartup()
   app.focus({ steal: true })
   window.focus()
   await waitFor(() => window.isFocused(), 'App did not focus for inspector startup capture')
-  await waitFor(() => window.webContents.executeJavaScript(`(() => { const button = document.querySelector('button[aria-label="Inspect email"]'); if (!button || button.disabled) return false; button.click(); return true; })()`), 'Inspector control did not become available')
+  await verifyEmailHeight(window, preview)
+  if (process.env.SANDPOST_PREVIEW_CAPTURE === '1') await writeFile(join(tmpdir(), 'sandpost-message-panel.png'), (await window.webContents.capturePage()).toPNG())
+  await window.webContents.executeJavaScript(`document.querySelector('section[aria-label="Message detail"] article').scrollTop = 600`)
+  await chooseTab(window, 'Inspect email')
   console.log('[preview-smoke] clicked inspector')
-  await waitFor(() => nativeView(window, 'devtools:'), 'Inline DevTools did not open').catch(async (error) => {
+  const tools = await waitFor(() => inspectorWindow(), 'DevTools did not open in a window').catch(async (error) => {
     console.log('[preview-smoke] children', window.contentView.children.filter((view) => view instanceof WebContentsView).map((view) => ({ url: view.webContents.getURL(), bounds: view.getBounds() })))
     console.log('[preview-smoke] inspector UI', await window.webContents.executeJavaScript(`document.querySelector('button[aria-label="Inspect email"]')?.outerHTML`))
     throw error
   })
-  const tools = nativeView(window, 'devtools:')!
-  const toolsContents = tools.webContents
-  await waitFor(() => preview.webContents.devToolsWebContents === tools.webContents, 'DevTools frontend did not attach to the email')
-  if (BrowserWindow.getAllWindows().length !== 1 || window.webContents.isDevToolsOpened() || preview.webContents.devToolsWebContents !== tools.webContents) throw new Error('DevTools was not confined to the email view')
+  const toolsContents = windowContents(tools)
+  await waitFor(() => preview.webContents.devToolsWebContents === toolsContents, 'DevTools frontend did not attach to the email')
+  if (BaseWindow.getAllWindows().length !== 2 || window.webContents.isDevToolsOpened() || preview.webContents.devToolsWebContents !== toolsContents) throw new Error('DevTools was not confined to the email and one window')
   await waitFor(async () => (await inspectedDocument(toolsContents)).includes('Inline inspector email'), 'DevTools did not inspect the rendered email DOM')
   await verifyDevtoolsTheme(toolsContents, 'light')
-  await waitFor(() => window.webContents.executeJavaScript(`!document.querySelector('[role="status"][aria-label="Opening inspector"]') && document.querySelector('[aria-label="Native email DevTools"]')?.getAttribute('aria-busy') === 'false'`), 'Inspector readiness did not remove the loading animation')
-  if (process.env.SANDPOST_PREVIEW_CAPTURE === '1' && startup.loaderFrame) await writeFile(join(tmpdir(), 'sandpost-inspector-loading.png'), (await startup.loaderFrame).toPNG())
   await waitFor(() => startup.firstFrame, 'Inspector did not become visible')
   const firstFrame = await startup.firstFrame!
   const firstPixel = firstFrame.toBitmap().subarray(0, 3)
@@ -316,8 +521,9 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
   await verifyDevtoolsTheme(toolsContents, 'dark')
   await setAppTheme(window, 'light')
   await verifyDevtoolsTheme(toolsContents, 'light')
-  if (nativeView(window, 'sandpost-email:')?.webContents !== previewContents || nativeView(window, 'devtools:')?.webContents !== toolsContents) throw new Error('Changing theme recreated the native preview or inspector')
+  if (nativeView(window, 'sandpost-email:')?.webContents !== previewContents || inspectorWindow() !== tools) throw new Error('Changing theme recreated the native preview or inspector')
   console.log('[preview-smoke] live light/dark appearance followed the app')
+  await toolsContents.executeJavaScript(`import('./ui/legacy/legacy.js').then((UI) => UI.ViewManager.ViewManager.instance().showView('elements'))`)
   await waitFor(() => toolsContents.executeJavaScript(`(() => {
     function findTree(root) {
       for (const element of root.querySelectorAll('*')) {
@@ -329,35 +535,9 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
     const bounds = tree?.getBoundingClientRect();
     return bounds && bounds.width > 50 && bounds.width < innerWidth - 50 && bounds.y < innerHeight - 20;
   })()`), 'Native Elements tree and Styles did not fit side by side')
-  await waitFor(() => tools.getBounds().height > 0 && preview.getBounds().height > 0, 'Native panels have no inline bounds').catch(async (error) => {
-    console.log('[preview-smoke] geometry', await window.webContents.executeJavaScript(`(() => {
-      const frame = document.querySelector('iframe'); const ancestors=[];
-      for(let element=frame?.parentElement;element;element=element.parentElement) {const style=getComputedStyle(element);ancestors.push({tag:element.tagName,class:element.className,rect:element.getBoundingClientRect().toJSON(),client:[element.clientWidth,element.clientHeight],overflow:style.overflow,visibility:style.visibility});}
-      return {hidden:document.hidden,viewport:[innerWidth,innerHeight],ancestors,overlays:[...document.querySelectorAll('[role="dialog"], [role="menu"], [role="listbox"], [data-slot="popover-content"]')].map(element=>element.outerHTML.slice(0,200))};
-    })()`))
-    throw error
-  })
-  const beforeResize = tools.getBounds().height
-  await window.webContents.executeJavaScript(`document.querySelector('[aria-label="Resize email inspector"]').dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowUp', bubbles:true}))`)
-  await waitFor(() => tools.getBounds().height > beforeResize, 'Inspector divider did not resize native bounds')
-  const beforeDrag = tools.getBounds().height
-  const divider = await window.webContents.executeJavaScript(`(() => {
-    const bounds = document.querySelector('[aria-label="Resize email inspector"]').getBoundingClientRect();
-    return {x: Math.round(bounds.x + bounds.width / 2), y: Math.round(bounds.y + bounds.height / 2)};
-  })()`)
-  app.focus({ steal: true })
-  window.focus()
-  window.webContents.focus()
-  await waitFor(() => window.isFocused() && window.webContents.isFocused(), 'App renderer did not focus for the pointer resize')
-  window.webContents.sendInputEvent({ type: 'mouseDown', ...divider, button: 'left', clickCount: 1 })
-  await waitFor(() => window.webContents.executeJavaScript(`document.querySelector('iframe')?.style.pointerEvents === 'none'`), 'Divider did not capture the pointer before moving')
-  window.webContents.sendInputEvent({ type: 'mouseMove', x: divider.x, y: divider.y - 25, button: 'left' })
-  await waitFor(() => window.webContents.executeJavaScript(`Number(document.querySelector('[aria-label="Resize email inspector"]').getAttribute('aria-valuenow')) > ${beforeDrag + 10}`), 'Pointer divider did not resize the split')
-  window.webContents.sendInputEvent({ type: 'mouseUp', x: divider.x, y: divider.y - 25, button: 'left', clickCount: 1 })
-  await waitFor(() => tools.getBounds().height > beforeDrag, 'Pointer resize did not restore native bounds').catch(async (error) => {
-    console.log('[preview-smoke] pointer bounds', beforeDrag, tools.getBounds(), preview.getBounds(), await window.webContents.executeJavaScript(`(() => { const separator=document.querySelector('[aria-label="Resize email inspector"]'); const ancestors=[];for(let element=separator;element;element=element.parentElement)ancestors.push({tag:element.tagName,rect:element.getBoundingClientRect().toJSON(),height:element.clientHeight,overflow:getComputedStyle(element).overflow});return {hidden:document.hidden,viewport:[innerWidth,innerHeight],ancestors,separator:separator.getBoundingClientRect().toJSON(),height:separator.getAttribute('aria-valuenow'),captured:separator.hasPointerCapture(1),frame:document.querySelector('iframe').getBoundingClientRect().toJSON()}; })()`))
-    throw error
-  })
+  if (await window.webContents.executeJavaScript(`document.querySelector('section[aria-label="Message detail"] article').scrollTop`) !== 600) throw new Error('Inspecting moved the panel')
+  await verifyInspectedScroll(window, preview)
+  await waitFor(() => preview.getVisible() && preview.getBounds().height > 0, 'Inspected email is not in the panel')
   const inspectedPoint = await toolsContents.executeJavaScript(`(async () => {
     const SDK = await import('./core/sdk/sdk.js');
     const target = SDK.TargetManager.TargetManager.instance().primaryPageTarget();
@@ -386,18 +566,21 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
     await writeFile(join(tmpdir(), 'sandpost-email-devtools.png'), toolsCapture.toPNG())
     await writeFile(join(tmpdir(), 'sandpost-email-preview.png'), previewCapture.toPNG())
   }
+  await verifyListResize(window, preview)
+  await verifyWindowResize(window, preview)
   window.minimize()
-  await waitFor(() => window.isMinimized() && !preview.getVisible() && !tools.getVisible(), 'Minimized native views remained visible')
+  await waitFor(() => window.isMinimized() && !preview.getVisible(), 'Minimized native email remained visible')
   window.restore()
-  await waitFor(() => !window.isMinimized() && preview.getVisible() && tools.getVisible(), 'Restored native views did not follow the renderer layout')
-  // Detached custom frontends use the viewer toolbar for their close control.
-  await window.webContents.executeJavaScript(`document.querySelector('button[aria-label="Inspect email"]').click()`)
-  await waitFor(() => toolsContents.isDestroyed(), 'Closed DevTools WebContents leaked')
-  await waitFor(() => window.webContents.executeJavaScript(`document.querySelector('button[aria-label="Inspect email"]')?.getAttribute('aria-pressed') === 'false'`), 'Native close did not synchronize Vue')
+  await waitFor(() => !window.isMinimized() && preview.getVisible(), 'Restored native email did not follow the renderer layout')
+  if (process.env.SANDPOST_PREVIEW_CAPTURE === '1') await writeFile(join(tmpdir(), 'sandpost-message-inspect.png'), (await window.webContents.capturePage()).toPNG())
+  tools.close()
+  await waitFor(() => tools.isDestroyed() && toolsContents.isDestroyed(), 'Closed DevTools leaked')
+  await waitFor(() => window.webContents.executeJavaScript(`document.querySelector('button[aria-label="Inspect email"]')?.getAttribute('aria-selected') === 'false'`), 'Native close did not synchronize Vue')
   await setAppTheme(window, 'dark')
-  await window.webContents.executeJavaScript(`document.querySelector('button[aria-label="Inspect email"]').click()`)
-  await waitFor(() => nativeView(window, 'devtools:') && preview.webContents.devToolsWebContents === nativeView(window, 'devtools:')?.webContents, 'Inspector did not reopen')
-  const reopenedContents = nativeView(window, 'devtools:')!.webContents
+  await chooseTab(window, 'Inspect email')
+  const reopened = await waitFor(() => inspectorWindow(), 'Inspector did not reopen')
+  const reopenedContents = windowContents(reopened)
+  await waitFor(() => preview.webContents.devToolsWebContents === reopenedContents, 'Reopened DevTools did not attach to the email')
   await verifyDevtoolsTheme(reopenedContents, 'dark')
   await selectFixture(window, runtime.smtpAddress, `${fixtureSubject} normal`, 'text/html', '<p id="normal">Normal HTML fixture</p>')
   await waitFor(async () => (await inspectedDocument(reopenedContents)).includes('Normal HTML fixture'), 'Open inspector did not follow the next HTML message')
@@ -406,17 +589,12 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
   await waitFor(async () => (await inspectedDocument(reopenedContents)).includes('Malformed HTML fixture'), 'Malformed HTML did not render in the inspection target')
   const originalSize = window.getSize()
   window.setSize(760, 560)
-  await window.webContents.executeJavaScript(`document.querySelector('iframe')?.parentElement?.parentElement?.scrollIntoView({block:'nearest'})`)
-  await waitFor(() => nativeView(window, 'devtools:')!.getBounds().height > 0 && preview.getBounds().height > 0, 'Inspector did not fit the minimum window size')
+  await window.webContents.executeJavaScript(`document.querySelector('iframe')?.parentElement?.scrollIntoView({block:'nearest'})`)
+  await waitFor(() => preview.getVisible() && preview.getBounds().height > 0, 'Inspected email did not fit the minimum window size')
   window.setSize(originalSize[0]!, originalSize[1]!)
-  await window.webContents.executeJavaScript(`document.querySelector('iframe')?.parentElement?.parentElement?.scrollIntoView({block:'nearest'})`)
-  await window.webContents.executeJavaScript(`(() => {
-    const headers = [...document.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent.trim() === 'Headers');
-    if (!headers) throw Error('Headers tab missing');
-    headers.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
-    headers.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 })); headers.click();
-  })()`)
-  await waitFor(() => previewContents.isDestroyed(), 'Leaving the HTML tab did not release native views')
+  await window.webContents.executeJavaScript(`document.querySelector('iframe')?.parentElement?.scrollIntoView({block:'nearest'})`)
+  await chooseTab(window, 'Headers')
+  await waitFor(() => previewContents.isDestroyed() && reopened.isDestroyed(), 'Leaving the HTML tab did not close the inspector')
   await selectFixture(window, runtime.smtpAddress, `${fixtureSubject} plain`, 'text/plain', 'Plain text fixture')
   // MIME normalization also supplies HTML for text/plain; exercise the existing text mode.
   await waitFor(() => window.webContents.executeJavaScript(`(() => {
@@ -427,8 +605,14 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
     text.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 })); text.click(); return true;
   })()`), 'Plain text mode did not become available')
   await waitFor(() => window.webContents.executeJavaScript(`document.querySelector('section[aria-label="Message detail"] pre')?.textContent.includes('Plain text fixture')`), 'Plain text fixture did not render')
-  await waitFor(() => !nativeView(window, 'sandpost-email:') && !nativeView(window, 'devtools:'), 'Plain text retained native views')
-  if (window.webContents.isDestroyed() || BrowserWindow.getAllWindows().length !== 1) throw new Error('Viewer teardown affected the app window')
+  await waitFor(() => !nativeView(window, 'sandpost-email:') && !inspectorWindow(), 'Plain text retained the native email or its inspector')
+  if (window.webContents.isDestroyed() || BaseWindow.getAllWindows().length !== 1) throw new Error('Viewer teardown affected the app window')
   await verifySettings(window)
+  // Leave an inspector open, so the shutdown that follows has its window to close too.
+  await window.loadURL(new URL('/mail', developmentUrl ?? 'sandpost://app/').href)
+  await selectFixture(window, runtime.smtpAddress, `${fixtureSubject} last`, 'text/html', '<p>Last HTML fixture</p><div style="height:2000px"></div><p id="end">End of the email</p>')
+  await chooseTab(window, 'Inspect email')
+  await waitFor(() => inspectorWindow()?.isVisible(), 'Inspector did not open before the shutdown')
+  await verifyPlacement(window, await waitFor(() => nativeView(window, 'sandpost-email:'), 'The last native email is missing'))
   console.log('PASS: Electron SMTP/native IPC/Vue inline email inspector smoke')
 }

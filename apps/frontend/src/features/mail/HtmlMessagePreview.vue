@@ -1,17 +1,13 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { CodeXmlIcon, GripHorizontalIcon } from '@lucide/vue'
-import { Button } from '@north-foundry/web-ui/button'
-import { Spinner } from '@north-foundry/web-ui/spinner'
-import { Skeleton } from '@north-foundry/web-ui/skeleton'
 import type { LinkCheckResult } from '@/api/contracts'
 import type { SandpostEmailPreviewBridge } from '@/api/desktop'
 import { useTheme } from '@/composables/useTheme'
 import { formatFullDate } from '@/utils/format'
 import LinkCheckHoverCard from './LinkCheckHoverCard.vue'
 import { describeLinkResult, normalizeLinkHref } from './linkCheck'
-import { constrainInspectorHeight, visiblePreviewRectangle, type PreviewRectangle } from './previewLayout'
+import { visiblePreviewRectangle, type PreviewRectangle } from './previewLayout'
 
 const props = withDefaults(defineProps<{
   document: string,
@@ -25,44 +21,76 @@ const props = withDefaults(defineProps<{
   /**
    * Current time in milliseconds, so relative check times stay fresh.
    */
-  now?: number
+  now?: number,
+
+  /**
+   * Whether the email's inspector is open; only the desktop app has it.
+   */
+  inspecting?: boolean,
+
+  /**
+   * Whether the inspector is docked in the app instead of in a window of its own.
+   */
+  docked?: boolean,
+
+  /**
+   * The room kept for a docked inspector.
+   */
+  dock?: HTMLElement | null
 }>(), {
   /**
    * Without results no link is described.
    */
   linkResults: () => new Map(),
-  now: () => Date.now()
+  now: () => Date.now(),
+  inspecting: false,
+  docked: false,
+  dock: null
 })
+const emit = defineEmits<{
+  /**
+   * Reports that the inspector closed by itself, or cannot open.
+   */
+  (event: 'update:inspecting', inspecting: boolean): void,
+
+  /**
+   * Tells whether the open inspector has finished starting.
+   */
+  (event: 'inspector-ready', ready: boolean): void,
+
+  /**
+   * Tells whether the email can be inspected: not after its native view has failed.
+   */
+  (event: 'inspectable', inspectable: boolean): void
+}>()
 const { t, locale } = useI18n()
 const { isDark } = useTheme()
 const inspectorTheme = computed(() => isDark.value ? 'dark' as const : 'light' as const)
 const bridge: SandpostEmailPreviewBridge | undefined = typeof window !== 'undefined' && window.sandpost?.runtime === 'electron'
   ? window.sandpost.preview : undefined
-const region = ref<HTMLElement>()
 const previewRegion = ref<HTMLElement>()
-const inspectorRegion = ref<HTMLElement>()
-const inspectorOpen = ref(false)
-const inspectorReady = ref(false)
-const inspectorVisible = ref(false)
 const nativeReady = ref(false)
 const nativeVisible = ref(false)
 const nativeFailed = ref(false)
+const inspectorOpen = computed(() => Boolean(bridge) && props.inspecting && !nativeFailed.value)
 const previewError = ref('')
-const dragging = ref(false)
-const availableHeight = ref(420)
-const maximumNativeHeight = ref<number>()
-const inspectorRatio = ref(0.35)
-const inspectorHeight = computed(() => constrainInspectorHeight(inspectorRatio.value * availableHeight.value, availableHeight.value - 8))
 let previewIdentifier = ''
 let revision = 0
 let inspectorOperation = 0
+let inspectorConfirmed = false
 let animationFrame = 0
 let lastLayout = ''
 let stopped = false
 let stopSubscription: (() => void) | undefined
 let stopLinkSubscription: (() => void) | undefined
-let resizeObserver: ResizeObserver | undefined
+let stopScrollSubscription: (() => void) | undefined
 const frame = shallowRef<HTMLIFrameElement>()
+
+/**
+ * Height of the whole email in the iframe, once it has loaded; the panel around it scrolls.
+ */
+const emailHeight = ref<number>()
+let emailObserver: ResizeObserver | undefined
 
 /**
  * How often the browser preview's hovered or focused link is read, and how long a link must stay
@@ -83,10 +111,54 @@ const hoveredDescription = computed(() => {
 })
 
 /**
+ * Give the iframe the height of the whole email, so the panel scrolls and the email does not.
+ *
+ * The email is measured in a frame without height, or it would never report less than it already
+ * has. Its container keeps the last height meanwhile, so the panel does not jump. An email sized
+ * on the frame itself, such as with `100vh`, can stay taller than any frame: that one keeps its own
+ * scrolling, or its end could not be reached.
+ */
+async function measureEmail(): Promise<void> {
+  const element = frame.value
+  const email = element?.contentDocument?.documentElement
+  if (!element || !email) return
+  element.style.height = '0px'
+  email.style.overflowY = 'hidden'
+  const scrollbar = element.clientHeight - email.clientHeight
+  emailHeight.value = Math.ceil(email.scrollHeight + Math.max(0, scrollbar))
+  element.style.height = ''
+  await nextTick()
+  if (email.scrollHeight > email.clientHeight + 1) email.style.overflowY = ''
+}
+
+/**
+ * Keep a followed link from replacing the email with a blocked page; links to a place in the email
+ * itself still work.
+ */
+function keepEmail(event: Event): void {
+  const link = (event.target as Element | null)?.closest?.('a, area')
+  if (link && !link.getAttribute('href')?.startsWith('#')) event.preventDefault()
+}
+
+/**
+ * Measure each loaded email, and again when its content or the width of its frame changes.
+ */
+function followEmail(): void {
+  emailObserver?.disconnect()
+  const email = frame.value?.contentDocument?.documentElement
+  if (!frame.value || !email) return
+  email.ownerDocument.addEventListener('click', keepEmail)
+  emailObserver = new ResizeObserver(() => { void measureEmail() })
+  emailObserver.observe(frame.value)
+  if (email.ownerDocument.body) emailObserver.observe(email.ownerDocument.body)
+  void measureEmail()
+}
+
+/**
  * Find the link under the pointer, or the keyboard-focused link, in the browser preview.
  *
  * The preview document is same-origin but runs no script: the application reads its hover and
- * focus state and geometry from outside, without adding listeners, elements or styles to it.
+ * focus state and geometry from outside.
  * Only links with a stored result are reported, with their box in viewport coordinates.
  */
 function targetedPreviewLink(): { url: string, anchor: PreviewRectangle } | null {
@@ -178,11 +250,11 @@ function failPreview(error: unknown): void {
   nativeFailed.value = true
   nativeReady.value = false
   nativeVisible.value = false
-  inspectorOpen.value = false
-  inspectorReady.value = false
-  inspectorVisible.value = false
+  inspectorConfirmed = false
   previewError.value = error instanceof Error ? error.message : String(error)
   void bridge?.release(previewIdentifier).catch(() => { })
+  emit('inspectable', false)
+  if (props.inspecting) emit('update:inspecting', false)
 }
 
 /**
@@ -225,10 +297,20 @@ function hasApplicationOverlay(): boolean {
 }
 
 /**
- * Return bounds only for a wholly visible region; the iframe renders any clipped preview.
+ * Place the native email on the part of its region in sight, and tell how much of the email is
+ * scrolled out above it. Without a rectangle the iframe draws the email.
  */
-function visibleBounds(element: HTMLElement | undefined) {
-  if (!element || document.hidden || dragging.value || hasApplicationOverlay()) return null
+function visiblePart(element: HTMLElement | undefined): { preview: PreviewRectangle | null, offset: number } {
+  const bounds = element?.getBoundingClientRect()
+  const preview = visibleBounds(element)
+  return { preview, offset: bounds && preview ? Math.max(0, preview.y - bounds.y) : 0 }
+}
+
+/**
+ * Return what the panel leaves in sight of the region, or null while nothing native may be drawn.
+ */
+function visibleBounds(element: HTMLElement | undefined): PreviewRectangle | null {
+  if (!element || document.hidden || hasApplicationOverlay()) return null
   const bounds = element.getBoundingClientRect()
   if (!element.getClientRects().length) return null
   const clipping = [{ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight }]
@@ -244,21 +326,24 @@ function visibleBounds(element: HTMLElement | undefined) {
 }
 
 /**
+ * Return the room for an inspector docked in the app, or null without one.
+ */
+function dockBounds(): PreviewRectangle | null {
+  return inspectorOpen.value && props.docked ? visibleBounds(props.dock ?? undefined) : null
+}
+
+/**
  * Follow geometry and the resolved app theme, sending IPC only when either changes.
  */
 function synchronizeLayout(): void {
   if (stopped) return
   if (bridge && !nativeFailed.value && previewIdentifier) {
-    const viewer = region.value?.closest?.('article')
-    if (viewer) maximumNativeHeight.value = Math.max(0, viewer.clientHeight - 48)
-    const preview = visibleBounds(previewRegion.value)
     /*
-     * Keep the inspector and its actual target visible together.
+     * Only the inspector needs the native email, which is drawn above the page.
      */
-    const devtools = preview && inspectorOpen.value ? visibleBounds(inspectorRegion.value) : null
-    nativeVisible.value = Boolean(preview && nativeReady.value)
-    inspectorVisible.value = Boolean(devtools && nativeReady.value && inspectorReady.value)
-    const layout = { id: previewIdentifier, preview, devtools, theme: inspectorTheme.value }
+    const part = visiblePart(inspectorOpen.value ? previewRegion.value : undefined)
+    nativeVisible.value = Boolean(part.preview && nativeReady.value)
+    const layout = { id: previewIdentifier, ...part, devtools: dockBounds(), theme: inspectorTheme.value }
     const serialized = JSON.stringify(layout)
     if (serialized !== lastLayout) {
       lastLayout = serialized
@@ -272,90 +357,76 @@ function synchronizeLayout(): void {
 }
 
 /**
- * Toggle the native inspector, reserving its DOM layout before exposing the native view.
+ * Scroll the panel around the email when the user scrolls inside its native view.
  */
-async function toggleInspector(): Promise<void> {
+function scrollPanel(event: { id: string, distance: number }): void {
+  if (event.id !== previewIdentifier || stopped || !inspectorOpen.value) return
+  let panel = previewRegion.value?.parentElement
+  while (panel && !/(auto|scroll)/.test(getComputedStyle(panel).overflowY)) panel = panel.parentElement
+  panel?.scrollBy({ top: event.distance, behavior: 'instant' })
+  // The email moved by itself: place it again even where the panel could not follow.
+  lastLayout = ''
+}
+
+/**
+ * Open, move or close the inspector, placing the native email it inspects first.
+ */
+async function applyInspector(): Promise<void> {
   if (!bridge || !nativeReady.value) return
   const operation = ++inspectorOperation
   const identifier = previewIdentifier
-  const open = !inspectorOpen.value
-  inspectorOpen.value = open
-  inspectorReady.value = false
-  inspectorVisible.value = false
+  const open = inspectorOpen.value
   await nextTick()
   if (stopped || operation !== inspectorOperation || identifier !== previewIdentifier) return
-  region.value?.scrollIntoView({ block: 'nearest' })
   lastLayout = ''
   try {
-    await bridge.layout({ id: identifier, preview: visibleBounds(previewRegion.value), devtools: open ? visibleBounds(inspectorRegion.value) : null, theme: inspectorTheme.value })
+    await bridge.layout({ id: identifier, ...visiblePart(open ? previewRegion.value : undefined), devtools: dockBounds(), theme: inspectorTheme.value })
     if (stopped || operation !== inspectorOperation || identifier !== previewIdentifier) return
-    await bridge.inspect({ id: identifier, open })
+    await bridge.inspect({ id: identifier, open, placement: props.docked ? 'docked' : 'window' })
   }
   catch (error) {
     if (!stopped && operation === inspectorOperation && identifier === previewIdentifier) failPreview(error)
   }
 }
 
-/**
- * Reserve pointer input for Vue while the divider crosses native surfaces.
- */
-function startResize(event: PointerEvent): void {
-  if (event.button !== 0) return
-  dragging.value = true
-  ; (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
-  lastLayout = ''
-  if (bridge) void bridge.layout({ id: previewIdentifier, preview: null, devtools: null, theme: inspectorTheme.value }).catch(failPreview)
-  event.preventDefault()
-}
+watch(inspectorOpen, () => {
+  inspectorConfirmed = false
+  emit('inspector-ready', false)
+  void applyInspector()
+})
+
+watch(() => props.docked, () => { if (inspectorOpen.value) void applyInspector() })
 
 /**
- * Clamp the split to the available region and both panels' minimum sizes.
+ * Bring the inspector's own window to the front.
  */
-function moveResize(event: PointerEvent): void {
-  if (!dragging.value || !region.value) return
-  const bounds = region.value.getBoundingClientRect()
-  inspectorRatio.value = constrainInspectorHeight(bounds.bottom - event.clientY, availableHeight.value - 8) / availableHeight.value
+function revealInspector(): void {
+  if (inspectorOpen.value && !props.docked) void bridge?.reveal(previewIdentifier).catch(() => { })
 }
 
-/**
- * Restore native surfaces after releasing the drag capture.
- */
-function finishResize(): void {
-  dragging.value = false
-  lastLayout = ''
-}
+defineExpose({ revealInspector })
 
 /**
- * Provide the same bounded resize operation for keyboard users.
+ * A view that was still loading when the inspector was asked for opens it as soon as it is ready.
  */
-function resizeWithKeyboard(event: KeyboardEvent): void {
-  const offsets: Record<string, number> = { ArrowUp: 20, ArrowDown: -20, Home: -availableHeight.value, End: availableHeight.value }
-  if (!(event.key in offsets)) return
-  event.preventDefault()
-  inspectorRatio.value = constrainInspectorHeight(inspectorHeight.value + offsets[event.key], availableHeight.value - 8) / availableHeight.value
-}
+watch(nativeReady, (ready) => { if (ready && inspectorOpen.value) void applyInspector() })
 
 onMounted(() => {
   if (!bridge) return
+  emit('inspectable', true)
   stopLinkSubscription = bridge.subscribeLinks?.(describeNativeLink)
+  stopScrollSubscription = bridge.subscribeScroll?.(scrollPanel)
   stopSubscription = bridge.subscribe((state) => {
     if (state.id !== previewIdentifier || stopped) return
     if (state.error) { failPreview(state.error); return }
-    inspectorOpen.value = state.open
-    inspectorReady.value = state.open && state.ready === true
     lastLayout = ''
+    const closed = inspectorConfirmed && !state.open
+    inspectorConfirmed = state.open
+    emit('inspector-ready', state.open && state.ready === true)
+    if (closed && props.inspecting) emit('update:inspecting', false)
   })
-  resizeObserver = new ResizeObserver(() => {
-    availableHeight.value = region.value?.clientHeight ?? 420
-    lastLayout = ''
-  })
-  if (region.value) resizeObserver.observe(region.value)
   animationFrame = requestAnimationFrame(synchronizeLayout)
   window.addEventListener('resize', invalidateLayout)
-  window.addEventListener('pointermove', moveResize)
-  window.addEventListener('pointerup', finishResize)
-  window.addEventListener('pointercancel', finishResize)
-  window.addEventListener('blur', finishResize)
   document.addEventListener('visibilitychange', invalidateLayout)
 })
 
@@ -370,44 +441,29 @@ onBeforeUnmount(() => {
   stopped = true
   cancelAnimationFrame(animationFrame)
   if (linkTimer !== undefined) clearInterval(linkTimer)
-  resizeObserver?.disconnect()
+  emailObserver?.disconnect()
   stopSubscription?.()
   stopLinkSubscription?.()
+  stopScrollSubscription?.()
   window.removeEventListener('resize', invalidateLayout)
-  window.removeEventListener('pointermove', moveResize)
-  window.removeEventListener('pointerup', finishResize)
-  window.removeEventListener('pointercancel', finishResize)
-  window.removeEventListener('blur', finishResize)
   document.removeEventListener('visibilitychange', invalidateLayout)
   if (bridge && previewIdentifier) void bridge.release(previewIdentifier).catch(() => { })
 })
 </script>
 
 <template>
-  <div>
+  <div class="flex grow shrink-0 flex-col">
     <div
-      v-if="bridge"
-      class="flex items-center justify-end gap-2 border-b bg-muted/40 px-2 py-1"
+      class="relative min-h-60 grow"
+      :style="{ minHeight: emailHeight ? `max(15rem, ${emailHeight}px)` : undefined }"
     >
-      <Button
-        variant="ghost"
-        size="sm"
-        :disabled="!nativeReady || nativeFailed"
-        :aria-pressed="inspectorOpen"
-        :aria-label="t('mail.preview.inspectEmail')"
-        @click="toggleInspector"
-      >
-        <CodeXmlIcon />{{ inspectorOpen ? t('mail.preview.closeInspector') : t('mail.preview.inspect') }}
-      </Button>
-    </div>
-    <div
-      ref="region"
-      class="flex h-[max(420px,calc(100dvh-366px))] flex-col overflow-hidden"
-      :style="{ maxHeight: maximumNativeHeight === undefined ? undefined : `${maximumNativeHeight}px` }"
-    >
+      <!--
+        Out of the flow, so its container alone decides the height: the whole email, also while its
+        inspector is open.
+      -->
       <div
         ref="previewRegion"
-        class="relative min-h-0 flex-1 bg-white [color-scheme:light]"
+        class="absolute inset-0 bg-white [color-scheme:light]"
       >
         <!--
           Same-origin without allow-scripts: the email still runs no script, while the application
@@ -416,78 +472,18 @@ onBeforeUnmount(() => {
         <iframe
           ref="frame"
           class="block size-full border-0 bg-white [color-scheme:light]"
-          :style="{ visibility: nativeVisible ? 'hidden' : 'visible', pointerEvents: dragging ? 'none' : undefined }"
+          :style="{ visibility: nativeVisible ? 'hidden' : 'visible' }"
           :srcdoc="props.document"
           sandbox="allow-same-origin"
           :title="t('mail.preview.title')"
           referrerpolicy="no-referrer"
+          @load="followEmail"
         />
         <LinkCheckHoverCard
           :description="hoveredDescription"
           :anchor="hoveredLink?.anchor ?? null"
         />
       </div>
-      <template v-if="bridge && inspectorOpen">
-        <div
-          class="flex h-2 shrink-0 cursor-row-resize touch-none items-center justify-center bg-border outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          role="separator"
-          tabindex="0"
-          :aria-label="t('mail.preview.resize')"
-          aria-orientation="horizontal"
-          :aria-valuenow="Math.round(inspectorHeight)"
-          :aria-valuemin="Math.round(constrainInspectorHeight(0, availableHeight - 8))"
-          :aria-valuemax="Math.round(constrainInspectorHeight(availableHeight, availableHeight - 8))"
-          @pointerdown="startResize"
-          @lostpointercapture="finishResize"
-          @keydown="resizeWithKeyboard"
-        >
-          <GripHorizontalIcon
-            class="size-3 text-muted-foreground"
-            aria-hidden="true"
-          />
-        </div>
-        <div
-          ref="inspectorRegion"
-          class="shrink-0 overflow-hidden bg-muted/30"
-          :style="{ height: `${inspectorHeight}px` }"
-          :aria-busy="!inspectorReady || !nativeReady"
-          :aria-label="t('mail.preview.nativeTools')"
-        >
-          <div
-            v-if="!inspectorReady || !nativeReady"
-            class="relative flex h-full items-center justify-center overflow-hidden"
-            role="status"
-            aria-live="polite"
-            :aria-label="t('mail.preview.opening')"
-          >
-            <div
-              class="absolute inset-0 bg-radial from-primary/5 via-transparent to-transparent"
-              aria-hidden="true"
-            />
-            <div class="relative flex flex-col items-center gap-3 px-4 py-3">
-              <Spinner
-                size="lg"
-                aria-hidden="true"
-              />
-              <span class="text-xs font-medium text-foreground">{{ t('mail.preview.opening') }}</span>
-              <div
-                class="flex items-center gap-1.5"
-                aria-hidden="true"
-              >
-                <Skeleton class="h-1 w-8" />
-                <Skeleton class="h-1 w-5" />
-                <Skeleton class="h-1 w-3" />
-              </div>
-            </div>
-          </div>
-          <p
-            v-else-if="!inspectorVisible && !dragging"
-            class="p-3 text-xs text-muted-foreground"
-          >
-            {{ t('mail.preview.scrollHint') }}
-          </p>
-        </div>
-      </template>
     </div>
     <p
       v-if="previewError"
