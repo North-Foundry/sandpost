@@ -1,18 +1,100 @@
 name: CI
-# Temporarily pause automatic CI; keep manual runs available.
-on: workflow_dispatch
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
-  foundation:
-    runs-on: ubuntu-latest
+  rust:
+    name: Rust workspace
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - run: cargo fmt --all -- --check
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --locked
-      - run: cargo build --workspace --locked
-      - run: cargo run --locked -p sandpost-test-runner -- smoke-test
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ci-linux
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: corepack enable
+      - run: yarn install --immutable
+      # The server embeds the interface, which the smoke test compares with these files.
+      - name: Build embedded frontend
+        run: yarn workspace @sandpost/frontend build
+      - name: Verify Rust formatting
+        run: cargo fmt --all -- --check
+      - name: Check Rust workspace
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Test Rust workspace
+        run: cargo test --workspace --locked
+      - name: Build server and smoke runner
+        run: cargo build --locked -p sandpost -p sandpost-test-runner
+      - name: Smoke test server and embedded frontend
+        run: cargo run --locked -p sandpost-test-runner -- smoke-test --frontend apps/frontend/dist
+
+  windows:
+    name: Command line on Windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ci-windows
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Test command line
+        run: cargo test --locked -p sandpost
+      - name: Build server and smoke runner
+        run: cargo build --locked -p sandpost -p sandpost-test-runner
+      - name: Smoke test server
+        run: cargo run --locked -p sandpost-test-runner -- smoke-test
+
+  interface:
+    name: Interface and desktop
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: corepack enable
+      - run: yarn install --immutable
+      - name: Lint frontend
+        run: yarn workspace @sandpost/frontend lint
+      - name: Test frontend
+        run: yarn workspace @sandpost/frontend test
+      - name: Check desktop types
+        run: yarn workspace @sandpost/desktop check
+      - name: Test desktop
+        run: yarn workspace @sandpost/desktop test

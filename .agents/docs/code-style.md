@@ -22,7 +22,7 @@ runs directly, write the real one, `.ts`, and enable `allowImportingTsExtensions
 
 The frontend, its Vite configuration and its scripts follow the shared North Foundry rules:
 `@north-foundry/eslint-config` and `@north-foundry/typescript-config`. Run
-`yarn workspace @sandpost/frontend lint`, with `--fix` to correct formatting.
+`yarn workspace @sandpost/frontend lint`, with `--fix` to correct formatting; CI requires it to pass.
 The shared packages already hold the exceptions for tests and mocks, each with its reason: change a rule in
 its own repository rather than in `apps/frontend/eslint.config.ts`. The other JavaScript workspaces are not
 linted yet and extend `packages/typescript-config`.
