@@ -17,6 +17,11 @@ export type SplashReply = 'uncovering' | 'finished'
  */
 const LONGEST_STEP = 34
 
+/**
+ * How fast the animation plays, compared with the times it is written in.
+ */
+const SPEED = 1.2
+
 let time = 0
 
 /**
@@ -38,7 +43,7 @@ function play(canvas: OffscreenCanvas): void {
    * Draw one frame and ask for the next.
    */
   const step = (now: number): void => {
-    time += Math.min(LONGEST_STEP, now - (previous ?? now))
+    time += Math.min(LONGEST_STEP, now - (previous ?? now)) * SPEED
     if (time >= TIMELINE.end) {
       reply('finished')
       return

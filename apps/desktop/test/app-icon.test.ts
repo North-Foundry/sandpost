@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test } from 'vitest'
-import { ENVELOPE_COLORS, ENVELOPE_ROWS } from '../../frontend/src/features/splash/envelope'
-import { appIconFiles, envelopeWithGrains } from '../icon/artwork'
+import { ENVELOPE_COLORS, ENVELOPE_ROWS, ENVELOPE_SANDS } from '../../frontend/src/features/splash/envelope'
+import { appIconFiles, drawEnvelope, SANDS } from '../icon/artwork'
 import { animatedLogoSvg, faviconSvg, logoSvg } from '../icon/logo'
 
 const repository = path.resolve(import.meta.dirname, '../../..')
@@ -22,10 +22,11 @@ test.each([
 
 test('the opening animation starts from the envelope of the icon', () => {
   const splash = ENVELOPE_ROWS.flatMap((line, row) => [...line].flatMap((tone, column) => (
-    tone === '.' ? [] : [`${column},${row} #${ENVELOPE_COLORS[Number(tone)]!.toString(16).padStart(6, '0')}`]
+    tone === '.' ? [] : [`${column},${row} ${ENVELOPE_COLORS[Number(tone)]}`]
   )))
-  const icon = [...envelopeWithGrains().values()].map(({ column, row, color }) => `${column},${row} ${color}`)
-  expect(splash.sort()).toEqual(icon.sort())
+  const icon = [...drawEnvelope().values()].map(({ column, row, color }) => `${column},${row} ${color}`)
+  expect(splash).toEqual(icon)
+  expect(ENVELOPE_SANDS).toEqual(SANDS)
 })
 
 test('the animated logo stands still with reduced motion', () => {

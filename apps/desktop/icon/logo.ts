@@ -3,28 +3,14 @@
  * the app icon; the tab icon is a smaller drawing of it, because its cells would blur at 16 pixels.
  */
 import { drawEnvelope, envelopeWithGrains, SANDS, toPaths, type Cells } from './artwork.ts'
+import {
+  FALL, fallAt, GAP, LOOP, planCrumbling, STEPS_PER_SECOND, type Cell, type Trajectory,
+} from '../../frontend/src/features/splash/crumble.ts'
 
 /**
  * The size of the still logo in cells.
  */
 export const logoSize = { width: 24, height: 16 } as const
-
-/**
- * Seconds after which the animation starts again, and how long a grain of it falls.
- */
-const LOOP = 4.8
-const FALL = 1.7
-
-/**
- * Steps in a second of a grain's fall: it moves from cell to cell, never between them.
- */
-const STEPS_PER_SECOND = 14
-
-/**
- * How many grains fall in a loop, and how many different ways they fall.
- */
-const FALLING_GRAINS = 54
-const TRAJECTORIES = 24
 
 /**
  * The tab icon on 16 by 16 cells. Digits are blues and letters sands, both from light to dark.
@@ -83,17 +69,6 @@ export function faviconSvg(): string {
 }
 
 /**
- * Return a generator of repeatable numbers from zero to one, so the logo is the same every time.
- */
-function createRandom(seed: number): () => number {
-  let state = seed
-  return () => {
-    state = (state * 1103515245 + 12345) % 2147483648
-    return state / 2147483648
-  }
-}
-
-/**
  * Write a number with at most two decimals.
  */
 function short(value: number): string {
@@ -103,18 +78,12 @@ function short(value: number): string {
 /**
  * Write the keyframes of a grain that leaves the paper, falls to the right and fades out.
  */
-function fallKeyframes(name: string, random: () => number): string {
-  const speed = 0.9 + 3.1 * random()
-  const drop = 0.5 + 1.5 * random()
-  const gravity = 2.7 + 2.4 * random()
-  const sway = random() * Math.PI * 2
+function fallKeyframes(name: string, trajectory: Trajectory): string {
   let keyframes = ''
   let last = ''
   for (let step = 0; step <= FALL * STEPS_PER_SECOND; step++) {
     const time = step / STEPS_PER_SECOND
-    const x = Math.round(speed * time + 0.4 * (Math.sin(time * 4 + sway) - Math.sin(sway)))
-    const y = Math.round(drop * time + 0.5 * gravity * time ** 2)
-    const opacity = time < FALL / 2 ? 1 : time < FALL * 0.75 ? 0.75 : 0.4
+    const { x, y, opacity } = fallAt(trajectory, time)
     const state = `opacity: ${opacity}; transform: translate(${x}px, ${y}px)`
     if (state !== last) keyframes += `            ${short(time / LOOP * 100)}% { ${state} }\n`
     last = state
@@ -126,26 +95,19 @@ function fallKeyframes(name: string, random: () => number): string {
  * Return the logo of the app, whose worn corner keeps crumbling. With reduced motion it is the still logo.
  */
 export function animatedLogoSvg(): string {
-  const random = createRandom(7)
   const envelope = drawEnvelope()
-  const isFree = (column: number, row: number): boolean => !envelope.has(`${column},${row}`)
-  const sands: readonly string[] = SANDS
-  const edge = [...envelope].filter(([, { column, row, color }]) => (
-    sands.includes(color) && (isFree(column + 1, row) || isFree(column, row + 1))
-  )).map(([position, cell]) => ({ position, cell, order: random() })).sort((first, second) => first.order - second.order)
-
-  // Start times are spread over the loop in an order that keeps neighbours apart.
-  const delay = (index: number): string => `animation-delay: ${short((index * 29 % FALLING_GRAINS) / FALLING_GRAINS * LOOP - LOOP)}s`
-  const square = (className: string, { cell }: typeof edge[number], style: string): string => (
-    `    <rect class="${className}" x="${cell.column}" y="${cell.row}" width="1" height="1" fill="${cell.color}" style="${style}"/>\n`
+  const { edge, crumbs, trajectories } = planCrumbling([...envelope.values()], SANDS)
+  const square = (className: string, { column, row, color }: Cell, style: string): string => (
+    `    <rect class="${className}" x="${column}" y="${row}" width="1" height="1" fill="${color}" style="${style}"/>\n`
   )
-  const paper: Cells = new Map([...envelope].filter(([position]) => !edge.some((loose) => loose.position === position)))
+  const loose = new Set(edge.map(({ cell }) => cell))
+  const paper: Cells = new Map([...envelope].filter(([, cell]) => !loose.has(cell)))
   const still: Cells = new Map([...envelopeWithGrains()].filter(([position]) => !envelope.has(position)))
-  const crumbs = edge.map((loose, index) => square('crumb', loose, delay(index)))
-  const grains = Array.from({ length: FALLING_GRAINS }, (_, index) => (
-    square('grain', edge[index % edge.length]!, `animation-name: grain-${index % TRAJECTORIES}; ${delay(index)}`)
+  const gaps = edge.map(({ cell, delay }) => square('crumb', cell, `animation-delay: ${short(delay)}s`))
+  const grains = crumbs.map(({ cell, delay, trajectory }) => (
+    square('grain', cell, `animation-name: grain-${trajectory}; animation-delay: ${short(delay)}s`)
   ))
-  const falls = Array.from({ length: TRAJECTORIES }, (_, index) => fallKeyframes(`grain-${index}`, random))
+  const falls = trajectories.map((trajectory, index) => fallKeyframes(`grain-${index}`, trajectory))
 
   return svgDocument(26, 22, `    <style>
         .crumb, .grain { animation: ${LOOP}s step-end infinite }
@@ -159,10 +121,10 @@ export function animatedLogoSvg(): string {
         }
         @keyframes crumb {
             0% { opacity: 0 }
-            26%, to { opacity: 1 }
+            ${GAP * 100}%, to { opacity: 1 }
         }
 ${falls.join('')}    </style>
-${toPaths(paper)}${crumbs.join('')}${grains.join('')}    <g class="still">
+${toPaths(paper)}${gaps.join('')}${grains.join('')}    <g class="still">
 ${toPaths(still)}    </g>
 `)
 }

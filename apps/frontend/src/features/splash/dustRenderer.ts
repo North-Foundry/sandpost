@@ -1,4 +1,4 @@
-import { createGrains, GRAIN_STRIDE, grainSize, TIMELINE } from './dust'
+import { createGrains, GRAIN_STRIDE, GRAINS_PER_PIXEL, grainSize, PIECE_COUNT, placePieces, TIMELINE } from './dust'
 
 /**
  * Write a number the way shaders read decimals.
@@ -104,6 +104,9 @@ layout(location = 0) in vec2 home;
 layout(location = 1) in vec3 tint;
 layout(location = 2) in vec4 chance;
 layout(location = 3) in float isMark;
+layout(location = 4) in float piece;
+/* How far each piece of the mark fell, in its pixels, and how solid it is. */
+uniform vec3 pieces[${PIECE_COUNT}];
 uniform vec2 resolution;
 uniform float time;
 uniform float size;
@@ -133,7 +136,7 @@ float departure(float moment) {
 }
 
 vec2 place(float moment) {
-  vec2 rest = home * size;
+  vec2 rest = (home + pieces[int(piece)].xy * ${decimal(GRAINS_PER_PIXEL)}) * size;
   float away = 1.0 - arrival(moment);
   float pull = pow(away, 2.3);
   float flow = sin(home.y * 0.022 + moment * 0.0042 + chance.z * 1.4) + 0.5 * sin(home.x * 0.03 - moment * 0.0061 + chance.w * 2.0);
@@ -154,8 +157,9 @@ vec3 shade(vec3 deep, vec3 middle, vec3 bright) {
   return chance.z < 0.5 ? mix(deep, middle, chance.z * 2.0) : mix(middle, bright, chance.z * 2.0 - 1.0);
 }
 
+/* The band starts and ends clear of the mark, which shows its own colours before and after. */
 float shine(float start, float end) {
-  float band = mix(-190.0, 200.0, clamp((time - start) / (end - start), 0.0, 1.0));
+  float band = mix(-250.0, 250.0, clamp((time - start) / (end - start), 0.0, 1.0));
   float away = (home.x + home.y - band) / 26.0;
   return exp(-away * away);
 }
@@ -184,6 +188,7 @@ void main() {
 
   float loose = time < SCATTER ? 1.0 - smoothstep(0.45, 0.9, arrived) : smoothstep(0.03, 0.3, left);
   float alpha = mix(loose, 1.0, isMark) * smoothstep(0.0, 0.08, arrived) * (1.0 - smoothstep(0.8, 1.0, left));
+  alpha *= pieces[int(piece)].z;
   alpha *= mix(1.0, sqrt(thickness / (thickness + length(trail))), moving);
 
   color = vec4(mix(own, gold, gilded) * alpha, alpha);
@@ -235,7 +240,7 @@ export function createDustRenderer(canvas: HTMLCanvasElement | OffscreenCanvas):
   context.bindBuffer(context.ARRAY_BUFFER, context.createBuffer())
   context.bufferData(context.ARRAY_BUFFER, grains, context.STATIC_DRAW)
   let offset = 0
-  for (const [location, length] of [[0, 2], [1, 3], [2, 4], [3, 1]] as const) {
+  for (const [location, length] of [[0, 2], [1, 3], [2, 4], [3, 1], [4, 1]] as const) {
     context.enableVertexAttribArray(location)
     context.vertexAttribPointer(location, length, context.FLOAT, false, GRAIN_STRIDE * 4, offset * 4)
     context.vertexAttribDivisor(location, 1)
@@ -249,6 +254,7 @@ export function createDustRenderer(canvas: HTMLCanvasElement | OffscreenCanvas):
     context.uniform1f(context.getUniformLocation(program, 'size'), grainSize(width, height))
     return context.getUniformLocation(program, 'time')
   })
+  const pieces = context.getUniformLocation(programs.grains, 'pieces')
   context.viewport(0, 0, width, height)
   context.blendFunc(context.ONE, context.ONE_MINUS_SRC_ALPHA)
 
@@ -262,6 +268,7 @@ export function createDustRenderer(canvas: HTMLCanvasElement | OffscreenCanvas):
     context.enable(context.BLEND)
     context.useProgram(programs.grains)
     context.uniform1f(times[1], time)
+    context.uniform3fv(pieces, placePieces(time))
     context.bindVertexArray(grainArray)
     context.drawArraysInstanced(context.TRIANGLE_STRIP, 0, 4, grains.length / GRAIN_STRIDE)
   }
