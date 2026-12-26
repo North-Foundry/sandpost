@@ -8,6 +8,11 @@ import { backgroundState, LoginItem, setLoginStart } from '../src/main/login-ite
 import { PreferenceFile } from '../src/main/preferences'
 
 /**
+ * The agent exists only on macOS, and Windows does not allow the characters of the app's folder below.
+ */
+const agentTest = test.skipIf(process.platform === 'win32')
+
+/**
  * Give the login item a home folder and an app of its own, beside a new preference file.
  */
 function setup() {
@@ -21,7 +26,7 @@ function setup() {
   return { home, bundle, item, preferences, file, state: () => backgroundState(item, preferences) }
 }
 
-test('each choice about login is reported back', () => {
+agentTest('each choice about login is reported back', () => {
   const { file, item, preferences, state } = setup()
   assert.equal(state().loginStart, 'off')
   for (const choice of ['background', 'window', 'background', 'off', 'off'] as const) {
@@ -31,7 +36,7 @@ test('each choice about login is reported back', () => {
   }
 })
 
-test('without a server that goes on, opening at login opens the window', () => {
+agentTest('without a server that goes on, opening at login opens the window', () => {
   const { item, preferences, state } = setup()
   setLoginStart(item, preferences, 'background')
   preferences.update({ keepRunning: false })
@@ -40,7 +45,7 @@ test('without a server that goes on, opening at login opens the window', () => {
   assert.equal(state().loginStart, 'background')
 })
 
-test('a choice that cannot be saved is reported and changes nothing', () => {
+agentTest('a choice that cannot be saved is reported and changes nothing', () => {
   const { home, item, preferences, state } = setup()
   writeFileSync(path.join(home, 'Library'), 'not a folder')
   assert.throws(() => setLoginStart(item, preferences, 'window'))
@@ -48,7 +53,7 @@ test('a choice that cannot be saved is reported and changes nothing', () => {
   assert.equal(preferences.current.windowAtLogin, false)
 })
 
-test('the agent follows an app that was moved, but not another copy of it', () => {
+agentTest('the agent follows an app that was moved, but not another copy of it', () => {
   const { bundle, file, home, item } = setup()
   item.repair()
   assert.equal(item.enabled, false)
