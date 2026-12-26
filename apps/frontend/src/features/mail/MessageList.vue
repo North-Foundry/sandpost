@@ -740,7 +740,7 @@ watch(() => props.folder?.id, resetCopy)
         >
           <button
             type="button"
-            class="flex h-full min-w-[5.25rem] flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-inset"
+            class="flex h-full min-w-[5.25rem] flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-destructive-foreground outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-inset"
             :tabindex="swipe.offset >= SWIPE_REVEAL_WIDTH ? 0 : -1"
             :aria-label="inTrash ? `${t('mail.list.deletePermanently')}: ${row.subject}` : `${t('mail.list.moveToTrash')}: ${row.subject}`"
             @click.stop="deleteSwipedRow(row.id)"

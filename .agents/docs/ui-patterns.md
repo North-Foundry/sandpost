@@ -44,7 +44,8 @@ Components come from the shared library `@north-foundry/web-ui`, imported by com
   so publish a library version before relying on its changes.
 - Page titles and the name Sandpost have `font-redaction`, which changes the face only in the Sandpost
   theme. A mark of the current item reads `var(--current-mark, var(--primary))`: gold there, the
-  primary colour in the others.
+  primary colour in the others. Text on a `bg-destructive` ground, such as the swipe action
+  of a message, is `text-destructive-foreground`, never white: some themes have a pale red at night.
 - Use `font-mono`, `font-sans` and `rounded`, which follow the theme, and prefer `shadow-float` and the
   `h-control*` / `size-control*` scale to fixed values. For smaller buttons use the library's sizes,
   such as `xs` and `icon-xs`.
