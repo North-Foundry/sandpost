@@ -183,6 +183,7 @@ function createMenu(): ApplicationMenu {
       window.webContents.send('sandpost:menu:command', command)
     },
     openPage: (page) => { void shell.openExternal(helpPages[page]).catch((error: unknown) => console.error('Page not opened:', error)) },
+    reload: () => window?.webContents.reload(),
     copyDiagnostics: () => clipboard.writeText(diagnostics()),
   }, app.getLocale())
 }

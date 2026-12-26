@@ -27,6 +27,7 @@ function setup(options: Partial<ApplicationMenuHost> = {}, locale = 'en-US') {
     openWindow: () => calls.push(['open']),
     send: (command) => calls.push(['send', command]),
     openPage: (page) => calls.push(['page', page]),
+    reload: () => calls.push(['reload']),
     copyDiagnostics: () => calls.push(['diagnostics']),
     ...options,
   }, locale)
@@ -60,6 +61,15 @@ test('the size of the interface and full screen are not in the menu, so they hav
     const { item } = setup({ platform, development: true })
     for (const role of ['resetZoom', 'zoomIn', 'zoomOut', 'togglefullscreen']) assert.equal(item(role), undefined, role)
   }
+})
+
+test('reloading has no shortcut, and only development offers it', () => {
+  assert.equal(setup().item('reload'), undefined)
+  const { calls, item, click } = setup({ development: true })
+  assert.equal(item('reload')?.role, undefined)
+  assert.equal(item('reload')?.accelerator, undefined)
+  click('reload')
+  assert.deepEqual(calls, [['reload']])
 })
 
 test('shortcuts are unique', () => {

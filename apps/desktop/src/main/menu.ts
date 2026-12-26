@@ -68,6 +68,11 @@ export interface ApplicationMenuHost {
    */
   send(command: DesktopMenuCommand): void
   openPage(page: HelpPage): void
+
+  /**
+   * Load the interface again, during development.
+   */
+  reload(): void
   copyDiagnostics(): void
 }
 
@@ -228,7 +233,14 @@ export class ApplicationMenu {
       ...(this.host.development ? [{
         label: labels.view,
         submenu: [
-          { role: 'reload', label: labels.reload },
+          {
+            id: 'reload', label: labels.reload,
+
+            /**
+             * Reload without the `reload` role, which would bring its CmdOrCtrl+R shortcut along.
+             */
+            click: () => this.host.reload(),
+          },
           { role: 'toggleDevTools', label: labels.developerTools },
         ],
       } satisfies MenuItemConstructorOptions] : []),
