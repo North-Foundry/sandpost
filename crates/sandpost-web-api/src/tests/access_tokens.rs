@@ -59,7 +59,10 @@ async fn tokens_are_issued_once_listed_and_deleted() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(server, json!({ "enabled": false, "url": null }));
+    assert_eq!(
+        server,
+        json!({ "enabled": false, "url": null, "public": false })
+    );
     let (status, cache, issued) = request(
         &application,
         "POST",

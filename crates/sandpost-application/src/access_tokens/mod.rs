@@ -49,6 +49,8 @@ pub struct McpServerDetails {
     pub enabled: bool,
     /// Address for programs on this computer, or the public one when it is configured.
     pub url: Option<String>,
+    /// Whether `url` is the configured public address, which holds wherever the reader is.
+    pub public: bool,
 }
 
 /// The identity and limits of a verified token.
@@ -62,11 +64,11 @@ pub struct AccessTokenPrincipal {
 
 impl Application {
     /**
-     * Publish the runtime's MCP endpoint, or withdraw it with `None`.
+     * Publish where the runtime serves the MCP endpoint, or withdraw it with the default.
      */
-    pub fn set_mcp_server(&self, url: Option<String>) {
+    pub fn set_mcp_server(&self, details: McpServerDetails) {
         if let Ok(mut current) = self.mcp_server.write() {
-            *current = url;
+            *current = details;
         }
     }
 
@@ -123,16 +125,12 @@ impl AuthorizedApplication {
      */
     pub async fn mcp_server(&self) -> Result<McpServerDetails, ApplicationError> {
         self.account().await?;
-        let url = self
+        Ok(self
             .application
             .mcp_server
             .read()
-            .map(|url| url.clone())
-            .unwrap_or(None);
-        Ok(McpServerDetails {
-            enabled: url.is_some(),
-            url,
-        })
+            .map(|details| details.clone())
+            .unwrap_or_default())
     }
 
     /**

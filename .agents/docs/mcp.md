@@ -19,9 +19,11 @@ claude mcp add --transport http sandpost http://127.0.0.1:8025/mcp --header "Aut
 - `[mcp] enabled` or `SANDPOST_MCP_ENABLED` (default `true`) turns it off. `/mcp` then answers 404
   and tokens are kept. The answer never comes from the frontend, embedded or behind
   `frontend.proxy_url`.
-- `GET /api/v1/mcp/server` tells signed-in users `{ enabled, url }`. The URL uses the public origin
-  when it is configured, otherwise the address the listener is bound to. The browser interface shows
-  its own origin instead, because behind a port mapping the server does not know the outer address.
+- `GET /api/v1/mcp/server` tells signed-in users `{ enabled, url, public }`. The URL uses the public origin
+  (`http.public_url` or `SANDPOST_HTTP_PUBLIC_URL`) when it is configured, and `public` is then true;
+  otherwise it is the address the listener is bound to. The interface shows the public address
+  everywhere. Without one, the browser shows its own origin, because behind a port mapping the server
+  does not know the outer address, and the desktop app shows the listener's.
 - A reverse proxy must allow answers that take up to 60 seconds, because of the waiting tools.
 
 ## Access tokens

@@ -5,8 +5,8 @@ use crate::smtp_delivery::MailDelivery;
 use crate::smtp_listener::{MailEncryption, MailServer, authentication_policy};
 use crate::{Configuration, bootstrap};
 use sandpost_application::{
-    Application, Instance, LinkCheckSettings, ListenerProblem, ListenerService, OutboundSecretKey,
-    SearchCoordinator, SmtpAuthenticator,
+    Application, Instance, LinkCheckSettings, ListenerProblem, ListenerService, McpServerDetails,
+    OutboundSecretKey, SearchCoordinator, SmtpAuthenticator,
 };
 use sandpost_smtp::AuthenticationPolicy;
 use std::{error::Error, net::SocketAddr, sync::Arc};
@@ -140,17 +140,11 @@ impl SandpostRuntime {
         } else {
             sandpost_web_api::router(application.clone())
         };
-        application.set_mcp_server(configuration.mcp_enabled.then(|| {
-            match &configuration.public_origin {
-                Some(origin) => format!("{}/mcp", origin.as_str()),
-                // SocketAddr brackets IPv6; URLs escape the zone delimiter of a scoped address.
-                None => format!(
-                    "http://{}/mcp",
-                    crate::network::connection_address(web_listen_address)
-                )
-                .replace('%', "%25"),
-            }
-        }));
+        application.set_mcp_server(mcp_server_details(
+            configuration.mcp_enabled,
+            configuration.public_origin.as_ref(),
+            web_listen_address,
+        ));
         let application_router = application_router.merge(if configuration.mcp_enabled {
             sandpost_mcp::router(application.clone())
         } else {
@@ -336,6 +330,34 @@ impl Drop for RunningSandpost {
     /// Request bounded background draining if the host drops its running handle.
     fn drop(&mut self) {
         self.request_shutdown();
+    }
+}
+
+/**
+ * Describe where programs reach the MCP endpoint: the configured public address, or the listener's
+ * for programs on this computer.
+ */
+fn mcp_server_details(
+    enabled: bool,
+    public_origin: Option<&sandpost_web_api::PublicOrigin>,
+    listen_address: SocketAddr,
+) -> McpServerDetails {
+    if !enabled {
+        return McpServerDetails::default();
+    }
+    let url = match public_origin {
+        Some(origin) => format!("{}/mcp", origin.as_str()),
+        // SocketAddr brackets IPv6; URLs escape the zone delimiter of a scoped address.
+        None => format!(
+            "http://{}/mcp",
+            crate::network::connection_address(listen_address)
+        )
+        .replace('%', "%25"),
+    };
+    McpServerDetails {
+        enabled: true,
+        url: Some(url),
+        public: public_origin.is_some(),
     }
 }
 

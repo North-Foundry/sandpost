@@ -1013,10 +1013,11 @@ describe('HTTP adapter', () => {
 })
 
 describe('HTTP access tokens', () => {
-  it('reaches the endpoint through the page origin and sends only the token fields', async () => {
+  it('prefers the configured public address to the page origin and sends only the token fields', async () => {
     const token = { id: 'token/id', owner_id: 'owner', name: 'Agent', permission: 'read', created_at: 10, expires_at: null, last_used_at: 12 }
     const responses: unknown[] = [
-      { enabled: true, url: 'http://127.0.0.1:8025/mcp' }, { enabled: false, url: null },
+      { enabled: true, url: 'http://127.0.0.1:8025/mcp', public: false },
+      { enabled: true, url: 'https://sandpost.example.test/mcp', public: true }, { enabled: false, url: null, public: false },
       [token], { access_token: token, secret: 'token-shown-once' }, undefined,
     ]
     const fetchMock = vi.fn(async (_path: string, _init?: RequestInit) => {
@@ -1027,6 +1028,7 @@ describe('HTTP access tokens', () => {
     vi.stubGlobal('window', { location: { origin: 'https://mail.example.test' } })
     const client = createHttpClient()
     expect(await client.accessTokens.server()).toEqual({ enabled: true, url: 'https://mail.example.test/mcp' })
+    expect(await client.accessTokens.server()).toEqual({ enabled: true, url: 'https://sandpost.example.test/mcp' })
     expect(await client.accessTokens.server()).toEqual({ enabled: false, url: null })
     const normalized = { id: 'token/id', name: 'Agent', permission: 'read', createdAt: 10_000, expiresAt: null, lastUsedAt: 12_000 }
     expect(await client.accessTokens.list()).toEqual([normalized])
@@ -1034,9 +1036,9 @@ describe('HTTP access tokens', () => {
       .toEqual({ accessToken: normalized, secret: 'token-shown-once' })
     await client.accessTokens.delete('token/id')
     expect(fetchMock.mock.calls.map(([path, init]) => `${init?.method ?? 'GET'} ${path}`)).toEqual([
-      'GET /api/v1/mcp/server', 'GET /api/v1/mcp/server', 'GET /api/v1/access-tokens', 'POST /api/v1/access-tokens',
+      'GET /api/v1/mcp/server', 'GET /api/v1/mcp/server', 'GET /api/v1/mcp/server', 'GET /api/v1/access-tokens', 'POST /api/v1/access-tokens',
       'DELETE /api/v1/access-tokens/token%2Fid',
     ])
-    expect(JSON.parse(String(fetchMock.mock.calls[3]![1]!.body))).toEqual({ name: 'Agent', permission: 'read', expires_in_days: null })
+    expect(JSON.parse(String(fetchMock.mock.calls[4]![1]!.body))).toEqual({ name: 'Agent', permission: 'read', expires_in_days: null })
   })
 })

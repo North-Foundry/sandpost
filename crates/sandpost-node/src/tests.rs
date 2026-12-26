@@ -1294,7 +1294,7 @@ async fn native_access_tokens_return_their_secret_once() {
     login_owner(&runtime).await;
     assert_eq!(
         runtime.mcp_server_get().await.unwrap(),
-        json!({ "enabled": false, "url": null })
+        json!({ "enabled": false, "url": null, "public": false })
     );
     let issued = runtime
         .access_token_create(json!({ "name": "Agent", "permission": "organize" }))

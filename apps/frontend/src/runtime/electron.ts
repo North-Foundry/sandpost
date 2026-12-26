@@ -536,7 +536,10 @@ export function createElectronClient(
       /**
        * Read where programs reach the MCP endpoint.
        */
-      server: () => nativeCall(() => bridge.accessTokens.server()),
+      async server() {
+        const { enabled, url } = await nativeCall(() => bridge.accessTokens.server())
+        return { enabled, url }
+      },
 
       /**
        * List the user's access tokens.

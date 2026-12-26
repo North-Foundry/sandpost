@@ -211,7 +211,7 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
     );
     assert_eq!(
         client.get_json("/api/v1/mcp/server")?,
-        json!({"enabled": true, "url": format!("http://127.0.0.1:{}/mcp", configuration.web_port)})
+        json!({"enabled": true, "url": format!("http://127.0.0.1:{}/mcp", configuration.web_port), "public": false})
     );
     let agent = HttpClient {
         port: configuration.web_port,

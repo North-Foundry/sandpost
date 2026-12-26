@@ -273,7 +273,7 @@ HTTP, SMTP, and IMAP resolve each bind address and port independently from envir
 
 The web interface and API speak plain HTTP; a reverse proxy such as Caddy or Traefik terminates
 HTTPS. Set `http.public_url` or `SANDPOST_HTTP_PUBLIC_URL` to the address users open, for example
-`https://mail.example.com`. Without it, browser changes through the proxy fail with
+`https://mail.example.com`; the MCP page shows it as the server address too. Without it, browser changes through the proxy fail with
 `same_origin_required`, because the request reaches Sandpost as HTTP.
 
 - Cookie-authenticated changes are accepted from the public origin. Direct access through another
@@ -425,7 +425,7 @@ Roles serialize as `owner`, `member`, or `viewer`. Viewer mutation requests are 
 | `GET/POST /api/v1/smtp/accesses` | Owners: list SMTP accesses (never secrets) or create one from `{ name, username?, requires_encryption?, allowed_mechanisms? }` (mechanisms `plain`/`login`); creation returns `{ access, password, server }` once with 201 |
 | `PUT/DELETE /api/v1/smtp/accesses/<id>` | Owners: partially update `{ enabled?, requires_encryption?, allowed_mechanisms? }` or delete an access |
 | `POST /api/v1/smtp/accesses/<id>/password` | Owners: regenerate the password and return it once; the previous one stops working immediately |
-| `GET /api/v1/mcp/server` | Where programs reach the MCP endpoint: `{ enabled, url }` |
+| `GET /api/v1/mcp/server` | Where programs reach the MCP endpoint: `{ enabled, url, public }` |
 | `GET/POST /api/v1/access-tokens`, `DELETE /api/v1/access-tokens/<id>` | The caller's own access tokens for `/mcp`: list (never secrets), create from `{ name, permission, expires_in_days? }` (`read`/`organize`; returns `{ access_token, secret }` once), delete ([mcp.md](mcp.md)) |
 | `GET/POST /api/v1/scopes` | List assigned definitions for Members/Viewers, all definitions for Owners; only Owners create or update |
 | `POST /api/v1/scopes/preview` | Sample the newest mail an unsaved scope filter would select, with inherited filters and the caller's visibility |

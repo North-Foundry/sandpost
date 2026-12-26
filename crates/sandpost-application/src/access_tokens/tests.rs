@@ -367,10 +367,11 @@ async fn the_endpoint_is_described_once_published() {
         access.mcp_server().await.unwrap(),
         McpServerDetails::default()
     );
-    fixture
-        .application
-        .set_mcp_server(Some("http://127.0.0.1:8025/mcp".into()));
-    let details = access.mcp_server().await.unwrap();
-    assert!(details.enabled);
-    assert_eq!(details.url.as_deref(), Some("http://127.0.0.1:8025/mcp"));
+    let published = McpServerDetails {
+        enabled: true,
+        url: Some("https://mail.example.test/mcp".into()),
+        public: true,
+    };
+    fixture.application.set_mcp_server(published.clone());
+    assert_eq!(access.mcp_server().await.unwrap(), published);
 }

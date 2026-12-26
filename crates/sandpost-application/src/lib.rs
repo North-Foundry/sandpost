@@ -187,7 +187,7 @@ pub struct Application {
     /// Connection details of the runtime's IMAP service, when one runs.
     imap_server: Arc<std::sync::RwLock<Option<ImapServerDetails>>>,
     /// Address of the runtime's MCP endpoint, when it is served.
-    mcp_server: Arc<std::sync::RwLock<Option<String>>>,
+    mcp_server: Arc<std::sync::RwLock<McpServerDetails>>,
     /// Services whose configured address the runtime is still waiting for.
     listener_problems: Arc<std::sync::RwLock<BTreeMap<ListenerService, ListenerProblem>>>,
     /// Background link checks shared by every transport.
@@ -237,7 +237,7 @@ impl Application {
             mail_listeners: None,
             changes: broadcast::channel(1024).0,
             imap_server: Arc::new(std::sync::RwLock::new(None)),
-            mcp_server: Arc::new(std::sync::RwLock::new(None)),
+            mcp_server: Arc::new(std::sync::RwLock::new(McpServerDetails::default())),
             listener_problems: Arc::default(),
             link_checks: Arc::new(link_check::LinkCheckCoordinator::new(
                 LinkCheckSettings::default(),

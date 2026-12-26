@@ -716,12 +716,14 @@ export function createHttpClient(): SandpostClient {
     },
     accessTokens: {
       /**
-       * Read where programs reach the MCP endpoint. The page's own origin is used, because behind a
-       * port mapping or another host name the server does not know the address that reaches it.
+       * Read where programs reach the MCP endpoint: the configured public address, otherwise the
+       * page's own origin, because behind a port mapping or another host name the server does not
+       * know the address that reaches it.
        */
       async server() {
-        const { enabled } = await sendJson<WireMcpServer>('GET', '/api/v1/mcp/server')
-        return { enabled, url: enabled ? `${window.location.origin}/mcp` : null }
+        const server = await sendJson<WireMcpServer>('GET', '/api/v1/mcp/server')
+        if (!server.enabled) return { enabled: false, url: null }
+        return { enabled: true, url: server.public ? server.url : `${window.location.origin}/mcp` }
       },
 
       /**

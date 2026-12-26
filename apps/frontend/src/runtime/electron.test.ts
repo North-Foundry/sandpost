@@ -106,7 +106,7 @@ function makeBridge(): SandpostDesktopBridge {
     clipboard: { writeText: vi.fn(async () => { }) },
     events: { subscribe: vi.fn(async () => () => { }) },
     accessTokens: {
-      server: vi.fn(async () => ({ enabled: true, url: 'http://127.0.0.1:8025/mcp' })),
+      server: vi.fn(async () => ({ enabled: true, url: 'http://127.0.0.1:8025/mcp', public: false })),
       list: vi.fn(async () => [wireAccessToken]),
       create: vi.fn(async () => ({ access_token: wireAccessToken, secret: 'token-shown-once' })),
       delete: vi.fn(async () => { }),

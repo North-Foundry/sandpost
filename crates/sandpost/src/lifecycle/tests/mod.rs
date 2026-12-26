@@ -309,3 +309,29 @@ async fn self_proxying_frontend_proxy_fails_before_opening_storage() {
     );
     assert!(!directory.0.exists());
 }
+
+/**
+ * The configured public address wins over the listener's, which never shows a wildcard.
+ */
+#[test]
+fn the_public_address_describes_the_mcp_endpoint() {
+    let listener = "0.0.0.0:8025".parse().unwrap();
+    let origin: sandpost_web_api::PublicOrigin =
+        sandpost_web_api::PublicOrigin::parse("https://mail.example.test").unwrap();
+    let described = |public_origin| {
+        let details = mcp_server_details(true, public_origin, listener);
+        (details.url.unwrap(), details.public)
+    };
+    assert_eq!(
+        described(Some(&origin)),
+        ("https://mail.example.test/mcp".to_owned(), true)
+    );
+    assert_eq!(
+        described(None),
+        ("http://127.0.0.1:8025/mcp".to_owned(), false)
+    );
+    assert_eq!(
+        mcp_server_details(false, Some(&origin), listener),
+        McpServerDetails::default()
+    );
+}

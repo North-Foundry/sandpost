@@ -723,4 +723,6 @@ export interface WireIssuedAccessToken {
 export interface WireMcpServer {
   enabled: boolean
   url: string | null
+  /** Whether `url` is the configured public address, rather than the listener's. */
+  public: boolean
 }
