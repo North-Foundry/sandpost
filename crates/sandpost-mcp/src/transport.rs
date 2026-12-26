@@ -48,7 +48,9 @@ pub fn router(application: Application) -> Router {
     );
     let endpoint = Router::new()
         .route_service(ENDPOINT, service)
-        .layer(middleware::from_fn_with_state(application, authenticate));
+        // Only the endpoint asks for a token: `layer` would also cover the unknown paths of the router
+        // that this one is merged into.
+        .route_layer(middleware::from_fn_with_state(application, authenticate));
     AUTHORIZATION_METADATA_PATHS
         .into_iter()
         .fold(endpoint, |router, path| router.route(path, any(not_found)))
