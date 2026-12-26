@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { BellIcon, BellOffIcon, ChevronsUpDownIcon, LanguagesIcon, LogOutIcon, MoonIcon, SettingsIcon, SunIcon } from '@lucide/vue'
+import { BellIcon, BellOffIcon, ChevronsUpDownIcon, LanguagesIcon, LogOutIcon, PaletteIcon, SettingsIcon } from '@lucide/vue'
 import { describeError } from '@/utils/errors'
 import { cn } from '@/lib/utils'
 import { Avatar } from '@north-foundry/web-ui/avatar'
@@ -13,7 +13,7 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@north-foundry/web-ui/sidebar'
 import { Spinner } from '@north-foundry/web-ui/spinner'
 import { LOCALE_NAMES, SUPPORTED_LOCALES, setLocale } from '@/i18n'
-import { useTheme } from '@/composables/useTheme'
+import { COLOR_MODES, useTheme } from '@/composables/useTheme'
 import { useNotificationSetting } from '@/runtime/notifications'
 import { settingsShortcutLabel } from '@/runtime/settingsShortcut'
 import { useWorkspace } from './workspace'
@@ -22,7 +22,7 @@ const { t, locale } = useI18n()
 
 const router = useRouter()
 const workspace = useWorkspace()
-const { darkMode, theme, toggleMode } = useTheme()
+const { chooseMode, mode, theme } = useTheme()
 const { setEnabled: setNotificationsEnabled, undecided: notificationsUndecided } = useNotificationSetting()
 const loggingOut = ref(false)
 const logoutError = ref('')
@@ -110,9 +110,16 @@ async function logout(): Promise<void> {
                 </DropdownMenuRadioGroup>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
-            <DropdownMenuItem v-if="theme.schemes !== false" @select="toggleMode()">
-              <SunIcon v-if="darkMode" /><MoonIcon v-else />{{ darkMode ? t('common.lightAppearance') : t('common.darkAppearance') }}
-            </DropdownMenuItem>
+            <DropdownMenuSub v-if="theme.schemes !== false">
+              <DropdownMenuSubTrigger><PaletteIcon />{{ t('settings.appearance') }}</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuRadioGroup :model-value="mode" @update:model-value="chooseMode">
+                  <DropdownMenuRadioItem v-for="option in COLOR_MODES" :key="option" :value="option">
+                    {{ t(`settings.modes.${option}`) }}
+                  </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
             <DropdownMenuItem @select="router.push({ name: 'settings' })">
               <SettingsIcon />{{ t('settings.title') }}
               <DropdownMenuShortcut v-if="settingsShortcutLabel">{{ settingsShortcutLabel }}</DropdownMenuShortcut>

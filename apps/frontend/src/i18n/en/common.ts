@@ -22,8 +22,6 @@ export default {
   "common.reconnecting": "Reconnecting when available",
   "common.logoutFailed": "Logout could not be completed.",
   "common.accountAppearance": "Account and appearance",
-  "common.lightAppearance": "Light appearance",
-  "common.darkAppearance": "Dark appearance",
   "common.signOut": "Sign out",
   "common.signingOut": "Signing out…",
   "common.newFolder": "New folder",

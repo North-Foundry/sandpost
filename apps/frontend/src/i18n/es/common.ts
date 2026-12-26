@@ -22,8 +22,6 @@ export default {
   "common.reconnecting": "Reconexión cuando esté disponible",
   "common.logoutFailed": "No se pudo cerrar la sesión.",
   "common.accountAppearance": "Cuenta y apariencia",
-  "common.lightAppearance": "Apariencia clara",
-  "common.darkAppearance": "Apariencia oscura",
   "common.signOut": "Cerrar sesión",
   "common.signingOut": "Cerrando sesión…",
   "common.newFolder": "Nueva carpeta",

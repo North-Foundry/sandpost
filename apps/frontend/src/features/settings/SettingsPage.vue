@@ -16,7 +16,7 @@ import { SPLASH_STORAGE_KEY } from '@/features/splash/playSplash'
 import SettingRow from './SettingRow.vue'
 
 const { locale, t } = useI18n()
-const { accent, chooseAccent, chooseTheme, mode, theme } = useTheme()
+const { accent, chooseAccent, chooseMode, chooseTheme, mode, theme } = useTheme()
 
 /**
  * Only the desktop app has an opening animation and a size of its own; browsers have their zoom.
@@ -36,13 +36,6 @@ const accentOptions = computed(() => (theme.value.accents ?? []).map(({ value, n
  */
 function chooseZoom(size: number | null | undefined): void {
   if (zoom && size) zoom.level.value = size
-}
-
-/**
- * Apply a mode; pressing the active one again clears the toggle group, which keeps the mode.
- */
-function chooseMode(value: unknown): void {
-  mode.value = COLOR_MODES.find((choice) => choice === value) ?? mode.value
 }
 </script>
 

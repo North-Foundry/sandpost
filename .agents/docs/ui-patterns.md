@@ -26,7 +26,8 @@ Components come from the shared library `@north-foundry/web-ui`, imported by com
 - `composables/useTheme.ts` owns the appearance saved on the device and is the only writer of what
   the library reads from `<html>`: the class `paper` or `dark`, `data-theme` and `data-accent`. The
   Settings page (`/settings`, in the user menu; `⌘,` or `Ctrl+,` from the desktop app's native menu) changes it at
-  once: mode, then theme, then its accent only when the theme has any.
+  once: mode, then theme, then its accent only when the theme has any. The user menu offers the mode
+  alone, in its Appearance submenu, hidden for themes with a single look.
 - `composables/useZoom.ts` owns the size of the interface, saved on the device and offered only by the
   desktop app, since browsers have their own zoom. The settings offer 70% to 150% in steps of
   10 with the library's `NumberField`, joined. `sandpost:window:zoom` applies it and centres the macOS window controls;

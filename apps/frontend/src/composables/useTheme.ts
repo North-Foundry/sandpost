@@ -88,6 +88,14 @@ export const useTheme = createSharedComposable(() => {
   }
 
   /**
+   * Choose a mode from a control. Anything else keeps the current one, such as the empty value of a
+   * toggle group whose active button is pressed again.
+   */
+  function chooseMode(value: unknown): void {
+    mode.value = COLOR_MODES.find((choice) => choice === value) ?? mode.value
+  }
+
+  /**
    * Switch to the opposite of the current mode, whether it was chosen or came from the system.
    */
   function toggleMode(): void {
@@ -95,7 +103,7 @@ export const useTheme = createSharedComposable(() => {
   }
 
   return {
-    accent, chooseAccent, chooseTheme, darkMode, isDark, mode, theme, toggleMode,
+    accent, chooseAccent, chooseMode, chooseTheme, darkMode, isDark, mode, theme, toggleMode,
 
     /**
      * Wait for the theme in progress, so the first paint already has it.

@@ -22,8 +22,6 @@ export default {
   "common.reconnecting": "Erneute Verbindung, sobald verfügbar",
   "common.logoutFailed": "Abmeldung fehlgeschlagen.",
   "common.accountAppearance": "Konto und Darstellung",
-  "common.lightAppearance": "Helle Darstellung",
-  "common.darkAppearance": "Dunkle Darstellung",
   "common.signOut": "Abmelden",
   "common.signingOut": "Abmeldung läuft…",
   "common.newFolder": "Neuer Ordner",

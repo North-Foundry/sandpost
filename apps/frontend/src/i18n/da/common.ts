@@ -22,8 +22,6 @@ export default {
   "common.reconnecting": "Genopretter forbindelsen, når det er muligt",
   "common.logoutFailed": "Kunne ikke logge ud.",
   "common.accountAppearance": "Konto og udseende",
-  "common.lightAppearance": "Lyst udseende",
-  "common.darkAppearance": "Mørkt udseende",
   "common.signOut": "Log ud",
   "common.signingOut": "Logger ud…",
   "common.newFolder": "Ny mappe",

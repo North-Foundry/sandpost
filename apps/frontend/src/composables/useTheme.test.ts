@@ -77,6 +77,17 @@ describe('useTheme', () => {
     expect(document.documentElement.dataset.accent).toBe('black')
   })
 
+  it('takes every mode, back to the system one included, and ignores an empty choice', async () => {
+    const theme = await start()
+    theme.chooseMode('dark')
+    expect(theme.darkMode.value).toBe(true)
+    theme.chooseMode(undefined)
+    expect(theme.mode.value).toBe('dark')
+    theme.chooseMode('auto')
+    expect(theme.mode.value).toBe('auto')
+    expect(theme.darkMode.value).toBe(false)
+  })
+
   it('keeps the current look when a theme cannot be loaded', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const theme = await start()

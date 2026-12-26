@@ -22,8 +22,6 @@ export default {
   "common.reconnecting": "Reconnexion dès que possible",
   "common.logoutFailed": "La déconnexion a échoué.",
   "common.accountAppearance": "Compte et apparence",
-  "common.lightAppearance": "Apparence claire",
-  "common.darkAppearance": "Apparence sombre",
   "common.signOut": "Se déconnecter",
   "common.signingOut": "Déconnexion…",
   "common.newFolder": "Nouveau dossier",
