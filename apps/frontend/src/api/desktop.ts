@@ -81,9 +81,9 @@ export const LOGIN_STARTS = ['off', 'background', 'window'] as const
 export type LoginStart = typeof LOGIN_STARTS[number]
 
 /**
- * What the desktop app does while its window is not there.
+ * What the user chooses about the desktop app while its window is not there.
  */
-export interface BackgroundState {
+export interface BackgroundChoices {
   /**
    * Whether SMTP, IMAP and HTTP go on after the app quits.
    */
@@ -93,11 +93,21 @@ export interface BackgroundState {
    * How Sandpost starts at login; `background` needs `keepRunning`.
    */
   loginStart: LoginStart
+}
 
+/**
+ * The choices as they are, and what the interface still has to say about them.
+ */
+export interface BackgroundState extends BackgroundChoices {
   /**
    * Whether macOS waits for the user to allow it in System Settings.
    */
   loginNeedsApproval: boolean
+
+  /**
+   * Whether the user has answered the questions of the first start.
+   */
+  welcomed: boolean
 }
 
 /**
@@ -153,6 +163,11 @@ export interface SandpostDesktopBridge {
      * Choose how Sandpost starts at login.
      */
     setLoginStart(choice: LoginStart): Promise<BackgroundState | null>
+
+    /**
+     * Save the answers given at the first start, which are then not asked again.
+     */
+    welcome(choices: BackgroundChoices): Promise<BackgroundState | null>
   }
 
   /**

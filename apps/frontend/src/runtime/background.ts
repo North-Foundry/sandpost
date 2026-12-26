@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
-import { LOGIN_STARTS, type BackgroundState } from '@/api/desktop'
+import { LOGIN_STARTS, type BackgroundChoices, type BackgroundState } from '@/api/desktop'
 
 /**
  * The desktop app's choices about running in the background, for the settings. The state is null while
@@ -11,19 +11,28 @@ export function useBackgroundSetting() {
   const state = ref<BackgroundState | null>(null)
 
   /**
-   * Show the state the desktop app reports, keeping the last one if it cannot.
+   * Show the state the desktop app reports, keeping the last one if it cannot, and report which it was.
    */
-  async function follow(answer: Promise<BackgroundState | null> | undefined): Promise<void> {
+  async function follow(answer: Promise<BackgroundState | null> | undefined): Promise<boolean> {
     try {
       state.value = await answer ?? null
-    } catch (error) { console.error('Background setting not available:', error) }
+      return true
+    } catch (error) {
+      console.error('Background setting not available:', error)
+      return false
+    }
   }
-  void follow(bridge?.get())
+  const load = follow(bridge?.get()).then(() => state.value)
   // The user can change the login items in System Settings and come back.
   useEventListener(window, 'focus', () => follow(bridge?.get()))
 
   return {
     state,
+
+    /**
+     * The first state, once known.
+     */
+    load,
 
     /**
      * Choose whether the server goes on after the app quits.
@@ -38,5 +47,10 @@ export function useBackgroundSetting() {
       const choice = LOGIN_STARTS.find((known) => known === value)
       if (choice) await follow(bridge?.setLoginStart(choice))
     },
+
+    /**
+     * Save the answers of the first start, reporting whether that worked.
+     */
+    welcome: (choices: BackgroundChoices) => follow(bridge?.welcome(choices)),
   }
 }

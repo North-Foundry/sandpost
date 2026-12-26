@@ -77,6 +77,9 @@ of the list, and the footer changes to "Back" and the item's save button until i
 Do not open a second editing dialog on top; only confirmations and one-shot results may
 stack. Say in the tab that its changes apply immediately and Cancel does not undo them.
 
+The welcome dialog of the desktop app is the only wizard: one question per view of a `ViewStack`, answered
+with `ChoiceCard`, saved together at the end. Do not use steps to edit an entity.
+
 Optional help beside a form, such as the setup instructions of an IMAP account or the query and
 PersonaScript references, stays closed in the library's `Collapsible`, with its own trigger: a chevron
 and a fixed title, not a button. It opens in the flow of the dialog or page and scrolls with it: no

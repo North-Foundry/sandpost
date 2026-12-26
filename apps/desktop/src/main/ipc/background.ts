@@ -20,6 +20,11 @@ export interface BackgroundControl {
    * Save and apply what happens at login.
    */
   setLoginStart(choice: LoginStart): void
+
+  /**
+   * Remember that the questions of the first start were answered.
+   */
+  welcomed(): void
 }
 
 /**
@@ -35,6 +40,14 @@ export function registerBackgroundChannels(register: RegisterChannel, background
   register('background:login-start', (_context, choice: unknown) => {
     if (!isLoginStart(choice)) throw new TypeError('Invalid login choice')
     background.setLoginStart(choice)
+    return background.state()
+  })
+  register('background:welcome', (_context, choices: unknown) => {
+    const { keepRunning, loginStart } = (choices ?? {}) as { keepRunning?: unknown; loginStart?: unknown }
+    if (typeof keepRunning !== 'boolean' || !isLoginStart(loginStart)) throw new TypeError('Invalid welcome choices')
+    background.setKeepRunning(keepRunning)
+    background.setLoginStart(loginStart)
+    background.welcomed()
     return background.state()
   })
 }

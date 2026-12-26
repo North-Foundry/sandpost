@@ -24,7 +24,9 @@ if (window.sandpost) limitTextSelection()
 const client = createSandpostClient()
 syncLocale()
 connectMenu(window.sandpost?.menu)
-const app = createApp(App)
+let uncover = (): void => {}
+const uncovered = new Promise<void>((resolve) => { uncover = resolve })
+const app = createApp(App, { uncovered })
   .use(i18n)
   .provide(sandpostClientKey, client)
   .use(createAppRouter(client))
@@ -38,7 +40,8 @@ const sized = window.sandpost ? app.runWithContext(() => useZoom().ready()) : Pr
  * The desktop app opens on its mark, drawn in dust; it covers the window, at its final size, while the
  * app loads behind it.
  */
-if (shouldPlaySplash()) void sized.then(playSplash)
+if (shouldPlaySplash()) void sized.then(playSplash).finally(uncover)
+else uncover()
 
 /*
  * Themes are separate stylesheets: wait for the saved one instead of flashing the default.

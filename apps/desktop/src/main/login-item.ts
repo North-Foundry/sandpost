@@ -10,13 +10,14 @@ type LoginItemApp = Pick<App, 'getLoginItemSettings' | 'setLoginItemSettings'>
  * there is nothing to start alone, so the window opens.
  */
 export function backgroundState(app: LoginItemApp, preferences: PreferenceFile): BackgroundState {
-  const { keepRunning, windowAtLogin } = preferences.current
+  const { keepRunning, windowAtLogin, welcomed } = preferences.current
   const { status } = app.getLoginItemSettings()
   const registered = status === 'enabled' || status === 'requires-approval'
   return {
     keepRunning,
     loginStart: !registered ? 'off' : windowAtLogin || !keepRunning ? 'window' : 'background',
     loginNeedsApproval: status === 'requires-approval',
+    welcomed,
   }
 }
 

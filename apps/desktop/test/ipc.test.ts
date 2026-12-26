@@ -35,6 +35,7 @@ function setup(answers: Record<string, unknown> = {}) {
   const shown: string[] = []
   let keepRunning = true
   let loginStart = 'off'
+  let welcomed = 0
   registerDesktopIpc(
     { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) },
     () => runtime,
@@ -48,6 +49,7 @@ function setup(answers: Record<string, unknown> = {}) {
       state: () => ({ keepRunning, loginStart }),
       setKeepRunning: (enabled: boolean) => { keepRunning = enabled },
       setLoginStart: (choice: string) => { loginStart = choice },
+      welcomed: () => { welcomed += 1 },
     },
   )
 
@@ -57,7 +59,7 @@ function setup(answers: Record<string, unknown> = {}) {
   const invoke = (name: string, values: unknown[] = [], source: unknown = trustedEvent): Promise<unknown> => (
     handlers.get(`sandpost:${name}`)!(source, ...values)
   )
-  return { handlers, calls, runtime, subscribers, clipboard, menuStates, shown, invoke }
+  return { answers: () => welcomed, handlers, calls, runtime, subscribers, clipboard, menuStates, shown, invoke }
 }
 
 test('every channel refuses other senders and frames before reaching the runtime', async () => {
@@ -86,6 +88,17 @@ test('the choice to run in the background is saved and reported', async () => {
   await assert.rejects(invoke('background:login-start', ['on']), /Invalid login choice/)
   await assert.rejects(invoke('background:keep-running', ['no']), /Invalid background choice/)
   assert.deepEqual(await invoke('background:get'), { keepRunning: false, loginStart: 'window' })
+})
+
+test('the answers of the first start are saved together, or not at all', async () => {
+  const { answers, invoke } = setup()
+  for (const choices of [undefined, { keepRunning: false }, { keepRunning: false, loginStart: 'later' }]) {
+    await assert.rejects(invoke('background:welcome', [choices]), /Invalid welcome choices/)
+  }
+  assert.deepEqual(await invoke('background:get'), { keepRunning: true, loginStart: 'off' })
+  assert.equal(answers(), 0)
+  assert.deepEqual(await invoke('background:welcome', [{ keepRunning: false, loginStart: 'window' }]), { keepRunning: false, loginStart: 'window' })
+  assert.equal(answers(), 1)
 })
 
 test('channels report a runtime that is not ready', async () => {

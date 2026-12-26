@@ -16,12 +16,12 @@ export interface DesktopPreferences {
   windowAtLogin: boolean
 
   /**
-   * Whether the user was told, when quitting, that the server goes on.
+   * Whether the user has answered the questions of the first start.
    */
-  quitNoticeAnswered: boolean
+  welcomed: boolean
 }
 
-const defaults: DesktopPreferences = { keepRunning: true, windowAtLogin: false, quitNoticeAnswered: false }
+const defaults: DesktopPreferences = { keepRunning: true, windowAtLogin: false, welcomed: false }
 
 /**
  * Preferences saved in a file of the user data folder.

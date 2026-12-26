@@ -6,7 +6,6 @@ import { contentType, isPermissionGranted, resolveAsset, resolveDevelopmentUrl }
 import { registerDesktopIpc } from './ipc'
 import { ApplicationMenu, helpPages } from './menu'
 import type { MenuLabels } from './menu-labels'
-import { QuitNotice } from './quit-notice'
 import { runDesktopSmoke } from './smoke'
 import { EmailPreview, registerEmailPreviewIpc } from './email-preview'
 import { runEmailPreviewSmoke } from './preview-smoke'
@@ -186,23 +185,6 @@ function setKeepRunning(enabled: boolean): void {
 }
 
 /**
- * Tells once that the server outlives the app, over the window when there is one.
- */
-const quitNotice = new QuitNotice({
-  needed: () => runsInBackground() && !preferences.current.quitNoticeAnswered,
-  locale: () => menu?.language ?? 'en',
-  opensAtLogin: () => backgroundState(app, preferences).loginStart !== 'off',
-  show: (options) => window?.isVisible() ? dialog.showMessageBox(window, options) : dialog.showMessageBox(options),
-  answered: (atLogin) => {
-    preferences.update({ quitNoticeAnswered: true })
-    // The question is only whether to start: how, if already chosen, stays as it is.
-    if (!atLogin) setLoginStart(app, preferences, 'off')
-    else if (backgroundState(app, preferences).loginStart === 'off') setLoginStart(app, preferences, 'background')
-  },
-  quit: () => app.quit(),
-})
-
-/**
  * Whether macOS opened the app at login and the user wants only the server.
  */
 function startsOnlyServer(): boolean {
@@ -254,7 +236,6 @@ function createMenu(): ApplicationMenu {
     reload: () => window?.webContents.reload(),
     copyDiagnostics: () => clipboard.writeText(diagnostics()),
     runsInBackground,
-    quit: () => { void quitNotice.quit().catch(fail) },
     quitCompletely: () => {
       stoppingServer = true
       app.quit()
@@ -461,6 +442,7 @@ else {
       state: () => backgroundSupported ? backgroundState(app, preferences) : null,
       setKeepRunning,
       setLoginStart: (choice) => { if (backgroundSupported) setLoginStart(app, preferences, choice) },
+      welcomed: () => preferences.update({ welcomed: true }),
     })
     registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)
     eventLoop = forwardEvents(running)

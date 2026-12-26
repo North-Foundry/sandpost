@@ -45,6 +45,6 @@ test('without a server that goes on, opening at login opens the window', () => {
 })
 
 test('changes made in System Settings are followed', () => {
-  assert.deepEqual(setup('requires-approval').state(), { keepRunning: true, loginStart: 'background', loginNeedsApproval: true })
-  assert.deepEqual(setup('not-found').state(), { keepRunning: true, loginStart: 'off', loginNeedsApproval: false })
+  assert.deepEqual(setup('requires-approval').state(), { keepRunning: true, loginStart: 'background', loginNeedsApproval: true, welcomed: false })
+  assert.deepEqual(setup('not-found').state(), { keepRunning: true, loginStart: 'off', loginNeedsApproval: false, welcomed: false })
 })

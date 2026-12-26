@@ -81,11 +81,6 @@ export interface ApplicationMenuHost {
   runsInBackground(): boolean
 
   /**
-   * Quit, as the user asked from the menu.
-   */
-  quit(): void
-
-  /**
    * Quit and stop the server too.
    */
   quitCompletely(): void
@@ -126,13 +121,6 @@ export class ApplicationMenu {
       this.pending = undefined
       this.host.send(command)
     }
-  }
-
-  /**
-   * The language of the menu, for the dialogs of this process.
-   */
-  get language(): MenuLocale {
-    return this.locale
   }
 
   /**
@@ -213,16 +201,7 @@ export class ApplicationMenu {
     const separator: MenuItemConstructorOptions = { type: 'separator' }
     const about: MenuItemConstructorOptions = { role: 'about', label: labels.about }
     const settings = this.command('settings', labels.settings, 'CmdOrCtrl+,')
-    // While the server outlives the app, the first quit from the menu explains it. Other ways to quit, such as
-    // logging out, must not wait for an answer.
-    const quit: MenuItemConstructorOptions = this.host.runsInBackground() ? {
-      id: 'quit', label: labels.quit, accelerator: 'Cmd+Q',
-
-      /**
-       * Quit, or explain first.
-       */
-      click: () => this.host.quit(),
-    } : { role: 'quit', label: labels.quit }
+    const quit: MenuItemConstructorOptions = { role: 'quit', label: labels.quit }
 
     return [
       ...(mac ? [{

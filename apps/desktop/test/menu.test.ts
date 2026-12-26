@@ -30,7 +30,6 @@ function setup(options: Partial<ApplicationMenuHost> = {}, locale = 'en-US') {
     reload: () => calls.push(['reload']),
     copyDiagnostics: () => calls.push(['diagnostics']),
     runsInBackground: () => false,
-    quit: () => calls.push(['quit']),
     quitCompletely: () => calls.push(['quit completely']),
     ...options,
   }, locale)
@@ -63,8 +62,7 @@ test('stopping the server has its own item only while quitting would leave it ru
   let background = true
   const { menu, calls, item, click } = setup({ runsInBackground: () => background })
   click('quit-completely')
-  click('quit')
-  assert.deepEqual(calls, [['quit completely'], ['quit']])
+  assert.deepEqual(calls, [['quit completely']])
 
   background = false
   menu.refresh()
