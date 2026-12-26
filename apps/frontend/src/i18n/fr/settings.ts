@@ -26,7 +26,7 @@ export default {
   "settings.loginStartHints.background": "SMTP, IMAP et HTTP démarrent seuls. Ouvrez Sandpost quand vous en avez besoin.",
   "settings.loginStarts.window": "Avec la fenêtre",
   "settings.loginStartHints.window": "SMTP, IMAP et HTTP démarrent et la fenêtre s’ouvre.",
-  "settings.loginApproval": "Autorisez Sandpost dans Réglages Système > Général > Ouverture.",
+  "settings.backgroundFailed": "La modification n’a pas été enregistrée. Réessayez.",
   "settings.notifications": "Notifications de nouveaux e-mails",
   "settings.notificationHints.available": "Signale chaque nouvel e-mail que vous pouvez lire tant que Sandpost est ouvert.",
   "settings.notificationHints.unsupported": "Ce navigateur ne les prend pas en charge.",

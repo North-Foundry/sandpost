@@ -9,6 +9,7 @@ import { LOGIN_STARTS, type BackgroundChoices, type BackgroundState } from '@/ap
 export function useBackgroundSetting() {
   const bridge = window.sandpost?.background
   const state = ref<BackgroundState | null>(null)
+  const failed = ref(false)
 
   /**
    * Show the state the desktop app reports, keeping the last one if it cannot, and report which it was.
@@ -22,12 +23,25 @@ export function useBackgroundSetting() {
       return false
     }
   }
+
+  /**
+   * Save a choice, telling the settings when it could not be saved.
+   */
+  async function save(answer: Promise<BackgroundState | null> | undefined): Promise<void> {
+    failed.value = !await follow(answer)
+  }
+
   const load = follow(bridge?.get()).then(() => state.value)
-  // The user can change the login items in System Settings and come back.
+  // The login item is a file that can change while the user is elsewhere.
   useEventListener(window, 'focus', () => follow(bridge?.get()))
 
   return {
     state,
+
+    /**
+     * Whether the last choice could not be saved.
+     */
+    failed,
 
     /**
      * The first state, once known.
@@ -37,7 +51,7 @@ export function useBackgroundSetting() {
     /**
      * Choose whether the server goes on after the app quits.
      */
-    setKeepRunning: (enabled: boolean) => follow(bridge?.setKeepRunning(enabled)),
+    setKeepRunning: (enabled: boolean) => save(bridge?.setKeepRunning(enabled)),
 
     /**
      * Choose how Sandpost starts at login. Anything else changes nothing, such as the empty value of a
@@ -45,7 +59,7 @@ export function useBackgroundSetting() {
      */
     async chooseLoginStart(value: unknown): Promise<void> {
       const choice = LOGIN_STARTS.find((known) => known === value)
-      if (choice) await follow(bridge?.setLoginStart(choice))
+      if (choice) await save(bridge?.setLoginStart(choice))
     },
 
     /**

@@ -6,6 +6,7 @@ import { useStorage } from '@vueuse/core'
 import LanguageSelector from '@/components/LanguageSelector.vue'
 import { LOGIN_STARTS } from '@/api/desktop'
 import SelectField from '@/components/SelectField.vue'
+import { Alert, AlertDescription } from '@north-foundry/web-ui/alert'
 import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@north-foundry/web-ui/number-field'
 import { Switch } from '@north-foundry/web-ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@north-foundry/web-ui/toggle-group'
@@ -28,7 +29,7 @@ const splash = useStorage(SPLASH_STORAGE_KEY, true)
 
 const { enabled: notificationsEnabled, obstacle: notificationObstacle, setEnabled: setNotificationsEnabled } = useNotificationSetting()
 
-const { state: background, setKeepRunning, chooseLoginStart } = useBackgroundSetting()
+const { state: background, failed: backgroundFailed, setKeepRunning, chooseLoginStart } = useBackgroundSetting()
 
 const modeIcons = { auto: MonitorIcon, light: SunIcon, dark: MoonIcon }
 const themeOptions = availableThemes.map(({ value, name }) => ({ value, label: name }))
@@ -105,6 +106,7 @@ function chooseZoom(size: number | null | undefined): void {
 
       <section class="flex flex-col gap-2" aria-labelledby="settings-general">
         <h2 id="settings-general" class="text-sm font-medium text-muted-foreground">{{ t('settings.general') }}</h2>
+        <Alert v-if="backgroundFailed" variant="destructive"><AlertDescription>{{ t('settings.backgroundFailed') }}</AlertDescription></Alert>
         <div class="divide-y rounded border bg-card text-card-foreground">
           <SettingRow :title="t('settings.notifications')" :hint="t(`settings.notificationHints.${notificationObstacle ?? 'available'}`)" v-slot="{ hintIdentifier }">
             <Switch
@@ -123,7 +125,7 @@ function chooseZoom(size: number | null | undefined): void {
               @update:model-value="setKeepRunning"
             />
           </SettingRow>
-          <SettingRow v-if="background" :title="t('settings.loginStart')" :hint="t(background.loginNeedsApproval ? 'settings.loginApproval' : `settings.loginStartHints.${background.loginStart}`)" v-slot="{ hintIdentifier }">
+          <SettingRow v-if="background" :title="t('settings.loginStart')" :hint="t(`settings.loginStartHints.${background.loginStart}`)" v-slot="{ hintIdentifier }">
             <ToggleGroup type="single" :model-value="background.loginStart" :aria-label="t('settings.loginStart')" :aria-describedby="hintIdentifier" @update:model-value="chooseLoginStart">
               <ToggleGroupItem v-for="choice in LOGIN_STARTS" :key="choice" :value="choice" :disabled="choice === 'background' && !background.keepRunning">
                 {{ t(`settings.loginStarts.${choice}`) }}

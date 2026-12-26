@@ -11,7 +11,7 @@ export interface DesktopPreferences {
   keepRunning: boolean
 
   /**
-   * Whether opening at login also opens the window; macOS keeps whether it opens at all.
+   * Whether opening at login also opens the window; the login item tells whether it opens at all.
    */
   windowAtLogin: boolean
 

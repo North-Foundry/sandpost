@@ -9,7 +9,7 @@ import type { MenuLabels } from './menu-labels'
 import { runDesktopSmoke } from './smoke'
 import { EmailPreview, registerEmailPreviewIpc } from './email-preview'
 import { runEmailPreviewSmoke } from './preview-smoke'
-import { backgroundState, setLoginStart } from './login-item'
+import { backgroundState, LOGIN_ARGUMENT, LoginItem, setLoginStart } from './login-item'
 import { PreferenceFile } from './preferences'
 import { connectServer, startServerProcess, type RemoteRuntime } from './server-connection'
 import { serverSocketPath } from '../server/protocol'
@@ -46,6 +46,7 @@ const contentPolicy = "default-src 'self'; script-src 'self'; style-src 'self' '
  */
 const backgroundSupported = process.platform === 'darwin' && app.isPackaged && !smoke
 const preferences = new PreferenceFile(path.join(app.getPath('userData'), 'desktop.json'))
+const loginItem = new LoginItem(app.getPath('home'), path.resolve(app.getPath('exe'), '../../..'))
 let runtime: NativeRuntime | undefined
 
 /**
@@ -188,8 +189,8 @@ function setKeepRunning(enabled: boolean): void {
  * Whether macOS opened the app at login and the user wants only the server.
  */
 function startsOnlyServer(): boolean {
-  return backgroundSupported && app.getLoginItemSettings().wasOpenedAtLogin
-    && backgroundState(app, preferences).loginStart === 'background'
+  return backgroundSupported && process.argv.includes(LOGIN_ARGUMENT)
+    && backgroundState(loginItem, preferences).loginStart === 'background'
 }
 
 /**
@@ -398,6 +399,9 @@ else {
   process.once('SIGTERM', () => app.quit())
   void app.whenReady().then(async () => {
     if (quitting) return
+    if (backgroundSupported) {
+      try { loginItem.repair() } catch (error) { console.error('Login item not repaired:', error) }
+    }
     const onlyServer = startsOnlyServer()
     showDevelopmentDockIcon()
     menu = createMenu()
@@ -439,9 +443,9 @@ else {
     if (quitting) { await shutdown(); return }
     if (onlyServer) { app.quit(); return }
     registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text), (state) => menu?.update(state), openWindow, zoomWindow, {
-      state: () => backgroundSupported ? backgroundState(app, preferences) : null,
+      state: () => backgroundSupported ? backgroundState(loginItem, preferences) : null,
       setKeepRunning,
-      setLoginStart: (choice) => { if (backgroundSupported) setLoginStart(app, preferences, choice) },
+      setLoginStart: (choice) => { if (backgroundSupported) setLoginStart(loginItem, preferences, choice) },
       welcomed: () => preferences.update({ welcomed: true }),
     })
     registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)

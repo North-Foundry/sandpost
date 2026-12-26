@@ -100,11 +100,6 @@ export interface BackgroundChoices {
  */
 export interface BackgroundState extends BackgroundChoices {
   /**
-   * Whether macOS waits for the user to allow it in System Settings.
-   */
-  loginNeedsApproval: boolean
-
-  /**
    * Whether the user has answered the questions of the first start.
    */
   welcomed: boolean

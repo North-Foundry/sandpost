@@ -26,7 +26,7 @@ export default {
   "settings.loginStartHints.background": "SMTP, IMAP og HTTP starter af sig selv. Åbn Sandpost, når du har brug for det.",
   "settings.loginStarts.window": "Med vinduet",
   "settings.loginStartHints.window": "SMTP, IMAP og HTTP starter, og vinduet åbnes.",
-  "settings.loginApproval": "Tillad Sandpost i Systemindstillinger > Generelt > Log ind-emner.",
+  "settings.backgroundFailed": "Ændringen blev ikke gemt. Prøv igen.",
   "settings.notifications": "Notifikationer om nye e-mails",
   "settings.notificationHints.available": "Giver besked om hver ny e-mail, du kan læse, mens Sandpost er åben.",
   "settings.notificationHints.unsupported": "Denne browser understøtter dem ikke.",

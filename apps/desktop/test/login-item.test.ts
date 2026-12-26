@@ -1,50 +1,71 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { LoginItemSettings, Settings } from 'electron'
 import { onTestFinished, test } from 'vitest'
-import { backgroundState, setLoginStart } from '../src/main/login-item'
+import { backgroundState, LoginItem, setLoginStart } from '../src/main/login-item'
 import { PreferenceFile } from '../src/main/preferences'
 
 /**
- * Stand in for the login items of macOS, which follow the requests, beside a new preference file.
+ * Give the login item a home folder and an app of its own, beside a new preference file.
  */
-function setup(status: LoginItemSettings['status'] = 'not-registered') {
-  const directory = mkdtempSync(path.join(os.tmpdir(), 'sandpost-login-'))
-  onTestFinished(() => rmSync(directory, { recursive: true, force: true }))
-  const preferences = new PreferenceFile(path.join(directory, 'desktop.json'))
-  const requests: Settings[] = []
-  const app = {
-    getLoginItemSettings: () => ({ status }) as LoginItemSettings,
-    setLoginItemSettings: (settings: Settings) => {
-      requests.push(settings)
-      status = settings.openAtLogin ? 'enabled' : 'not-registered'
-    },
-  }
-  return { app, preferences, requests, state: () => backgroundState(app, preferences) }
+function setup() {
+  const home = mkdtempSync(path.join(os.tmpdir(), 'sandpost-login-'))
+  onTestFinished(() => rmSync(home, { recursive: true, force: true }))
+  const bundle = path.join(home, 'Tom & <Ada>', 'Sandpost.app')
+  mkdirSync(bundle, { recursive: true })
+  const item = new LoginItem(home, bundle)
+  const preferences = new PreferenceFile(path.join(home, 'desktop.json'))
+  const file = path.join(home, 'Library/LaunchAgents/eu.northfoundry.sandpost.login.plist')
+  return { home, bundle, item, preferences, file, state: () => backgroundState(item, preferences) }
 }
 
-test('each choice about login is reported back, asking macOS only when it changes', () => {
-  const { app, preferences, requests, state } = setup()
+test('each choice about login is reported back', () => {
+  const { file, item, preferences, state } = setup()
   assert.equal(state().loginStart, 'off')
   for (const choice of ['background', 'window', 'background', 'off', 'off'] as const) {
-    setLoginStart(app, preferences, choice)
+    setLoginStart(item, preferences, choice)
     assert.equal(state().loginStart, choice)
+    assert.equal(existsSync(file), choice !== 'off')
   }
-  assert.deepEqual(requests, [{ openAtLogin: true }, { openAtLogin: false }])
 })
 
 test('without a server that goes on, opening at login opens the window', () => {
-  const { app, preferences, state } = setup()
-  setLoginStart(app, preferences, 'background')
+  const { item, preferences, state } = setup()
+  setLoginStart(item, preferences, 'background')
   preferences.update({ keepRunning: false })
   assert.equal(state().loginStart, 'window')
   preferences.update({ keepRunning: true })
   assert.equal(state().loginStart, 'background')
 })
 
-test('changes made in System Settings are followed', () => {
-  assert.deepEqual(setup('requires-approval').state(), { keepRunning: true, loginStart: 'background', loginNeedsApproval: true, welcomed: false })
-  assert.deepEqual(setup('not-found').state(), { keepRunning: true, loginStart: 'off', loginNeedsApproval: false, welcomed: false })
+test('a choice that cannot be saved is reported and changes nothing', () => {
+  const { home, item, preferences, state } = setup()
+  writeFileSync(path.join(home, 'Library'), 'not a folder')
+  assert.throws(() => setLoginStart(item, preferences, 'window'))
+  assert.deepEqual(state(), { keepRunning: true, loginStart: 'off', welcomed: false })
+  assert.equal(preferences.current.windowAtLogin, false)
+})
+
+test('the agent follows an app that was moved, but not another copy of it', () => {
+  const { bundle, file, home, item } = setup()
+  item.repair()
+  assert.equal(item.enabled, false)
+  item.set(true)
+  const saved = readFileSync(file, 'utf8')
+  const copy = new LoginItem(home, path.join(home, 'Copy.app'))
+  copy.repair()
+  assert.equal(readFileSync(file, 'utf8'), saved)
+  rmSync(bundle, { recursive: true })
+  copy.repair()
+  assert.match(readFileSync(file, 'utf8'), /Copy\.app/)
+})
+
+test.runIf(process.platform === 'darwin')('macOS reads the agent and the path of the app', () => {
+  const { bundle, file, item } = setup()
+  item.set(true)
+  const agent = JSON.parse(execFileSync('/usr/bin/plutil', ['-convert', 'json', '-o', '-', file], { encoding: 'utf8' })) as Record<string, unknown>
+  assert.deepEqual(agent.ProgramArguments, ['/usr/bin/open', '-a', bundle, '--args', '--opened-at-login'])
+  assert.equal(agent.RunAtLoad, true)
 })
