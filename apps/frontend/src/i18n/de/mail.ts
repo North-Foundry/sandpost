@@ -59,6 +59,7 @@ export default {
   'mail.flags.multipleHint': 'Schlüsselwörter können jeweils nur für eine Nachricht bearbeitet werden.',
   'mail.flags.singleHint': 'Trenne Schlüsselwörter mit Leerzeichen oder Kommas.',
   'mail.list.messages': 'Nachrichten',
+  'mail.list.resize': 'Nachrichtenliste skalieren',
   'mail.list.filter': 'Nachrichtenfilter',
   'mail.list.all': 'Alle',
   'mail.list.unread': 'Ungelesen',

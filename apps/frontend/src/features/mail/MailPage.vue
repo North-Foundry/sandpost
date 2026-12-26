@@ -5,13 +5,13 @@ import { useRoute, useRouter } from 'vue-router'
 import type { MessageDetail, MessageFlagOperation, MessageFlags, MessageSummary } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { useMenuCommands } from '@/runtime/menuCommands'
-import { cn } from '@/lib/utils'
 import { describeError, isConflictError } from '@/utils/errors'
 import { Alert, AlertDescription } from '@north-foundry/web-ui/alert'
 import { Button } from '@north-foundry/web-ui/button'
 import { DialogBody, DialogFooter } from '@north-foundry/web-ui/dialog'
 import { Spinner } from '@north-foundry/web-ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
+import MailPanes from '@/features/mail/MailPanes.vue'
 import MessageList from '@/features/mail/MessageList.vue'
 import MessageDetailPane from '@/features/mail/MessageDetail.vue'
 import MessageSelectionPanel from '@/features/mail/MessageSelectionPanel.vue'
@@ -693,92 +693,98 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="grid h-full min-h-0 grid-cols-1 overflow-hidden lg:grid-cols-[minmax(19rem,22rem)_minmax(0,1fr)] xl:grid-cols-[minmax(22rem,26rem)_minmax(0,1fr)]">
-    <MessageList
-      :class="cn('min-h-0 lg:border-r', selectedId && !multipleSelected && 'max-lg:hidden')"
-      :folder="folder"
-      :folders="workspace.folders.value"
-      :search="appliedSearch"
-      :messages="visibleMessages"
-      :selected-id="selectedId"
-      :selection="selection"
-      :unread-only="unreadOnly"
-      :read-message-ids="readMessageIds"
-      :seen-busy="pendingSeenRequests > 0"
-      :loading="loading || folderPending"
-      :refreshing="refreshing"
-      :loading-older="loadingOlder"
-      :has-older="hasOlder"
-      :error="listError"
-      :show-empty-trash="canDeleteMail"
-      :can-mutate="canMutateMail"
-      :placing="deleting || trashing || copying"
-      :copy-source="copySource"
-      :checking-links="checkingLinks"
-      :link-check-notice="linkCheckNotice"
-      :current-user-id="workspace.user.value?.id ?? null"
-      :empty-trash-disabled="!messages.length || loading || refreshing || trashing || deleting || emptyingTrash"
-      @clear-search="clearAppliedSearch"
-      @filter="unreadOnly = $event"
-      @select="selectMessage"
-      @refresh="refreshMessages"
-      @older="loadOlder"
-      @update:selection="updateSelection"
-      @check-links="checkSelectedLinks"
-      @persona-activity="personaActivityOpen = true"
-      @persona-edit="personaEditOpen = true"
-      @delete="requestDelete"
-      @move="moveMessages"
-      @set-seen="updateSeen"
-      @empty-trash="confirmEmptyTrash"
-    />
-    <MessageSelectionPanel
-      v-if="multipleSelected"
-      class="min-h-0 max-lg:hidden"
-      :count="selectedInOrder.length"
-      :can-mutate="canMutateMail"
-      :checking-links="checkingLinks"
-      :link-check-notice="linkCheckNotice"
-      :current-user-id="workspace.user.value?.id ?? null"
-      :deleting="deleting || trashing || copying || pendingFlagRequests > 0"
-      :folders="workspace.folders.value"
-      :copy-source="copySource"
-      :flags="selectedFlags"
-      :trash="inTrash"
-      @delete="requestDelete(selectedInOrder)"
-      @move="moveMessages(selectedInOrder, $event)"
-      @copy="copyMessages(selectedInOrder, $event)"
-      @set-flags="(operation, flags) => updateFlags(selectedInOrder, operation, flags)"
-      @clear="selection = new Set()"
-      @check-links="checkSelectedLinks(selectedInOrder)"
-    />
-    <MessageDetailPane
-      v-else
-      :class="cn('min-h-0', !selectedId && 'max-lg:hidden')"
-      :message="detail"
-      :seen="selectedMessage?.seen ?? detailSeen"
-      :flags="selectedMessage?.flags"
-      :can-mutate="canMutateMail"
-      :show-deliveries="workspace.user.value?.role === 'owner'"
-      :seen-busy="pendingSeenRequests > 0"
-      :loading="detailLoading"
-      :error="detailError"
-      :mobile="true"
-      :downloading-attachment="downloadingAttachment"
-      :deleting="deleting || trashing || copying || pendingFlagRequests > 0"
-      :folders="workspace.folders.value"
-      :copy-source="selectedMessage ? copySource : undefined"
-      :trash="inTrash"
-      @back="closeMessage"
-      @retry="retryInspection"
-      @download="downloadRaw"
-      @attachment="downloadAttachment"
-      @delete="detail && requestDelete([detail.id])"
-      @move="detail && moveMessages([detail.id], $event)"
-      @copy="detail && copyMessages([detail.id], $event)"
-      @set-flags="updateDetailFlags"
-      @set-seen="detail && updateSeen([detail.id], $event)"
-    />
+  <div class="h-full min-h-0 overflow-hidden">
+    <MailPanes :message-open="Boolean(selectedId) && !multipleSelected">
+      <template #list>
+        <MessageList
+          class="h-full"
+          :folder="folder"
+          :folders="workspace.folders.value"
+          :search="appliedSearch"
+          :messages="visibleMessages"
+          :selected-id="selectedId"
+          :selection="selection"
+          :unread-only="unreadOnly"
+          :read-message-ids="readMessageIds"
+          :seen-busy="pendingSeenRequests > 0"
+          :loading="loading || folderPending"
+          :refreshing="refreshing"
+          :loading-older="loadingOlder"
+          :has-older="hasOlder"
+          :error="listError"
+          :show-empty-trash="canDeleteMail"
+          :can-mutate="canMutateMail"
+          :placing="deleting || trashing || copying"
+          :copy-source="copySource"
+          :checking-links="checkingLinks"
+          :link-check-notice="linkCheckNotice"
+          :current-user-id="workspace.user.value?.id ?? null"
+          :empty-trash-disabled="!messages.length || loading || refreshing || trashing || deleting || emptyingTrash"
+          @clear-search="clearAppliedSearch"
+          @filter="unreadOnly = $event"
+          @select="selectMessage"
+          @refresh="refreshMessages"
+          @older="loadOlder"
+          @update:selection="updateSelection"
+          @check-links="checkSelectedLinks"
+          @persona-activity="personaActivityOpen = true"
+          @persona-edit="personaEditOpen = true"
+          @delete="requestDelete"
+          @move="moveMessages"
+          @set-seen="updateSeen"
+          @empty-trash="confirmEmptyTrash"
+        />
+      </template>
+      <template #message>
+        <MessageSelectionPanel
+          v-if="multipleSelected"
+          class="h-full"
+          :count="selectedInOrder.length"
+          :can-mutate="canMutateMail"
+          :checking-links="checkingLinks"
+          :link-check-notice="linkCheckNotice"
+          :current-user-id="workspace.user.value?.id ?? null"
+          :deleting="deleting || trashing || copying || pendingFlagRequests > 0"
+          :folders="workspace.folders.value"
+          :copy-source="copySource"
+          :flags="selectedFlags"
+          :trash="inTrash"
+          @delete="requestDelete(selectedInOrder)"
+          @move="moveMessages(selectedInOrder, $event)"
+          @copy="copyMessages(selectedInOrder, $event)"
+          @set-flags="(operation, flags) => updateFlags(selectedInOrder, operation, flags)"
+          @clear="selection = new Set()"
+          @check-links="checkSelectedLinks(selectedInOrder)"
+        />
+        <MessageDetailPane
+          v-else
+          class="h-full"
+          :message="detail"
+          :seen="selectedMessage?.seen ?? detailSeen"
+          :flags="selectedMessage?.flags"
+          :can-mutate="canMutateMail"
+          :show-deliveries="workspace.user.value?.role === 'owner'"
+          :seen-busy="pendingSeenRequests > 0"
+          :loading="detailLoading"
+          :error="detailError"
+          :mobile="true"
+          :downloading-attachment="downloadingAttachment"
+          :deleting="deleting || trashing || copying || pendingFlagRequests > 0"
+          :folders="workspace.folders.value"
+          :copy-source="selectedMessage ? copySource : undefined"
+          :trash="inTrash"
+          @back="closeMessage"
+          @retry="retryInspection"
+          @download="downloadRaw"
+          @attachment="downloadAttachment"
+          @delete="detail && requestDelete([detail.id])"
+          @move="detail && moveMessages([detail.id], $event)"
+          @copy="detail && copyMessages([detail.id], $event)"
+          @set-flags="updateDetailFlags"
+          @set-seen="detail && updateSeen([detail.id], $event)"
+        />
+      </template>
+    </MailPanes>
 
     <BusyDialog
       v-model:open="deleteOpen"

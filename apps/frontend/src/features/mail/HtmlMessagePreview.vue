@@ -216,10 +216,11 @@ function isOverlayShown(element: HTMLElement): boolean {
 }
 
 /**
- * Native children sit above DOM content, so hide them while application overlays are present.
+ * Native children sit above DOM content, so hide them while application overlays are present, and
+ * while the message list is resized: they would take the pointer from the line being dragged.
  */
 function hasApplicationOverlay(): boolean {
-  return [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-slot="popover-content"], [data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="draggable-replica"]')]
+  return [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-slot="popover-content"], [data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="draggable-replica"], [data-slot="resizable-handle"][data-state="drag"]')]
     .some(isOverlayShown)
 }
 

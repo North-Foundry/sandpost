@@ -59,6 +59,7 @@ export default {
   'mail.flags.multipleHint': 'Le parole chiave si possono modificare per un messaggio alla volta.',
   'mail.flags.singleHint': 'Separa le parole chiave con spazi o virgole.',
   'mail.list.messages': 'Messaggi',
+  'mail.list.resize': 'Ridimensiona elenco messaggi',
   'mail.list.filter': 'Filtro messaggi',
   'mail.list.all': 'Tutti',
   'mail.list.unread': 'Non letti',

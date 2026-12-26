@@ -59,6 +59,7 @@ export default {
   'mail.flags.multipleHint': 'Nøgleord kan kun redigeres for én meddelelse ad gangen.',
   'mail.flags.singleHint': 'Adskil nøgleord med mellemrum eller kommaer.',
   'mail.list.messages': 'Meddelelser',
+  'mail.list.resize': 'Tilpas størrelsen på meddelelseslisten',
   'mail.list.filter': 'Meddelelsesfilter',
   'mail.list.all': 'Alle',
   'mail.list.unread': 'Ulæste',

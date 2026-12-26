@@ -59,6 +59,7 @@ export default {
   'mail.flags.multipleHint': 'La modification des mots-clés est disponible pour un seul message à la fois.',
   'mail.flags.singleHint': 'Séparez les mots-clés par des espaces ou des virgules.',
   'mail.list.messages': 'Messages',
+  'mail.list.resize': 'Redimensionner la liste des messages',
   'mail.list.filter': 'Filtre des messages',
   'mail.list.all': 'Tout',
   'mail.list.unread': 'Non lus',

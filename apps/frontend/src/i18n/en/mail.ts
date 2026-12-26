@@ -59,6 +59,7 @@ export default {
   'mail.flags.multipleHint': 'Edit keywords is available for one message at a time.',
   'mail.flags.singleHint': 'Separate keywords with spaces or commas.',
   'mail.list.messages': 'Messages',
+  'mail.list.resize': 'Resize message list',
   'mail.list.filter': 'Message filter',
   'mail.list.all': 'All',
   'mail.list.unread': 'Unread',

@@ -193,6 +193,17 @@ right-click menu.
 - In the desktop app links cannot be dragged, unless they set `draggable="true"`: they only carry an
   internal address.
 
+## Resizing panes
+
+- Side-by-side panes use the library's `Resizable`, without its grip: the line lights up under the
+  pointer like the edge of the sidebar, and moves with a drag or the arrow keys, Home and End.
+- Every pane has a smallest width, so none can close. In mail (`MailPanes.vue`) the list keeps 304 px and
+  the message 55% of the space the two share, so it is always the wider one; that also limits the list.
+- The width is saved on the device as the user chose it. A smaller window narrows the pane only while
+  it lasts. Below the `lg` breakpoint one pane shows at a time and there is no line.
+- In the desktop app the native preview hides during the drag, as it does under dialogs: it would take
+  the pointer from the line.
+
 ## Selecting text
 
 In the desktop app only fields and copyable values can be selected; the browser keeps its usual

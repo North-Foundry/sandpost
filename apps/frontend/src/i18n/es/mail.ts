@@ -59,6 +59,7 @@ export default {
   'mail.flags.multipleHint': 'Las palabras clave solo se pueden editar para un mensaje cada vez.',
   'mail.flags.singleHint': 'Separa las palabras clave con espacios o comas.',
   'mail.list.messages': 'Mensajes',
+  'mail.list.resize': 'Cambiar tamaño de la lista de mensajes',
   'mail.list.filter': 'Filtro de mensajes',
   'mail.list.all': 'Todos',
   'mail.list.unread': 'No leídos',

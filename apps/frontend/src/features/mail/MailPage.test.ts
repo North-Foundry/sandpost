@@ -109,6 +109,15 @@ vi.mock('@/features/mail/MessageSelectionPanel.vue', () => ({
   })
 }))
 
+vi.mock('@/features/mail/MailPanes.vue', () => ({
+  default: defineComponent({
+    /**
+     * Render both panes side by side, without the line that resizes them.
+     */
+    setup: (_, { slots }) => () => [slots.list?.(), slots.message?.()]
+  })
+}))
+
 vi.mock('@/features/mail/MessageList.vue', () => ({
   default: defineComponent({
     props: ['messages', 'folder', 'search', 'loading', 'hasOlder', 'error', 'selection', 'showEmptyTrash', 'emptyTrashDisabled', 'readMessageIds', 'seenBusy', 'canMutate', 'checkingLinks', 'linkCheckNotice', 'currentUserId'],
