@@ -12,6 +12,18 @@ use std::{
 const PROCESS_WAIT: Duration = Duration::from_secs(15);
 const NETWORK_WAIT: Duration = Duration::from_secs(5);
 
+/// Prepare the Sandpost executable without inheriting the developer's environment.
+fn isolated_command() -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_sandpost"));
+    command.env_clear();
+    // Windows cannot load its socket provider without SystemRoot, so listeners would not open.
+    #[cfg(windows)]
+    if let Some(system_root) = std::env::var_os("SystemRoot") {
+        command.env("SystemRoot", system_root);
+    }
+    command
+}
+
 /// Own isolated configuration and storage paths for one real-process scenario.
 struct TestInstallation {
     directory: PathBuf,
@@ -32,8 +44,7 @@ impl TestInstallation {
 
     /// Start the isolated runtime with only the requested command-line arguments.
     fn start_server(&self, arguments: &[&str], expected_origin: &str) -> RunningServer {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_sandpost"))
-            .env_clear()
+        let mut child = isolated_command()
             .env("SANDPOST_CONFIG", self.directory.join("config.toml"))
             .env("SANDPOST_DATA_DIRECTORY", &self.directory)
             .env("SANDPOST_HTTP_BIND_ADDRESS", "127.0.0.1")
@@ -291,8 +302,7 @@ fn run_rejected_command(
     installation: &TestInstallation,
     arguments: &[&str],
 ) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_sandpost"))
-        .env_clear()
+    isolated_command()
         .env(
             "SANDPOST_CONFIG",
             installation.directory.join("config.toml"),
