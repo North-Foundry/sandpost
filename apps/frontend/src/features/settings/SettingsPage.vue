@@ -4,6 +4,7 @@ import { MonitorIcon, MoonIcon, SunIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useStorage } from '@vueuse/core'
 import LanguageSelector from '@/components/LanguageSelector.vue'
+import { LOGIN_STARTS } from '@/api/desktop'
 import SelectField from '@/components/SelectField.vue'
 import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@north-foundry/web-ui/number-field'
 import { Switch } from '@north-foundry/web-ui/switch'
@@ -27,7 +28,7 @@ const splash = useStorage(SPLASH_STORAGE_KEY, true)
 
 const { enabled: notificationsEnabled, obstacle: notificationObstacle, setEnabled: setNotificationsEnabled } = useNotificationSetting()
 
-const { state: background, setKeepRunning, setOpenAtLogin } = useBackgroundSetting()
+const { state: background, setKeepRunning, chooseLoginStart } = useBackgroundSetting()
 
 const modeIcons = { auto: MonitorIcon, light: SunIcon, dark: MoonIcon }
 const themeOptions = availableThemes.map(({ value, name }) => ({ value, label: name }))
@@ -122,14 +123,12 @@ function chooseZoom(size: number | null | undefined): void {
               @update:model-value="setKeepRunning"
             />
           </SettingRow>
-          <SettingRow v-if="background" :title="t('settings.openAtLogin')" :hint="t(background.openAtLogin === 'needs-approval' ? 'settings.openAtLoginApproval' : 'settings.openAtLoginHint')" v-slot="{ hintIdentifier }">
-            <Switch
-              :model-value="background.openAtLogin !== 'off'"
-              :disabled="!background.keepRunning"
-              :aria-label="t('settings.openAtLogin')"
-              :aria-describedby="hintIdentifier"
-              @update:model-value="setOpenAtLogin"
-            />
+          <SettingRow v-if="background" :title="t('settings.loginStart')" :hint="t(background.loginNeedsApproval ? 'settings.loginApproval' : `settings.loginStartHints.${background.loginStart}`)" v-slot="{ hintIdentifier }">
+            <ToggleGroup type="single" :model-value="background.loginStart" :aria-label="t('settings.loginStart')" :aria-describedby="hintIdentifier" @update:model-value="chooseLoginStart">
+              <ToggleGroupItem v-for="choice in LOGIN_STARTS" :key="choice" :value="choice" :disabled="choice === 'background' && !background.keepRunning">
+                {{ t(`settings.loginStarts.${choice}`) }}
+              </ToggleGroupItem>
+            </ToggleGroup>
           </SettingRow>
           <SettingRow :title="t('common.language')"><LanguageSelector /></SettingRow>
         </div>

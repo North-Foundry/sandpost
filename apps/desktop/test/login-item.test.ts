@@ -1,38 +1,50 @@
 import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import type { LoginItemSettings, Settings } from 'electron'
-import { test } from 'vitest'
-import { openAtLogin, setOpenAtLogin } from '../src/main/login-item'
+import { onTestFinished, test } from 'vitest'
+import { backgroundState, setLoginStart } from '../src/main/login-item'
+import { PreferenceFile } from '../src/main/preferences'
 
 /**
- * Stand in for the login items of macOS, recording the requests to change them.
+ * Stand in for the login items of macOS, which follow the requests, beside a new preference file.
  */
-function loginItems(status: LoginItemSettings['status']) {
+function setup(status: LoginItemSettings['status'] = 'not-registered') {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'sandpost-login-'))
+  onTestFinished(() => rmSync(directory, { recursive: true, force: true }))
+  const preferences = new PreferenceFile(path.join(directory, 'desktop.json'))
   const requests: Settings[] = []
-  return {
-    requests,
+  const app = {
     getLoginItemSettings: () => ({ status }) as LoginItemSettings,
-    setLoginItemSettings: (settings: Settings) => { requests.push(settings) },
+    setLoginItemSettings: (settings: Settings) => {
+      requests.push(settings)
+      status = settings.openAtLogin ? 'enabled' : 'not-registered'
+    },
   }
+  return { app, preferences, requests, state: () => backgroundState(app, preferences) }
 }
 
-test('the state follows what macOS reports', () => {
-  assert.equal(openAtLogin(loginItems('enabled')), 'on')
-  assert.equal(openAtLogin(loginItems('requires-approval')), 'needs-approval')
-  assert.equal(openAtLogin(loginItems('not-registered')), 'off')
-  assert.equal(openAtLogin(loginItems('not-found')), 'off')
+test('each choice about login is reported back, asking macOS only when it changes', () => {
+  const { app, preferences, requests, state } = setup()
+  assert.equal(state().loginStart, 'off')
+  for (const choice of ['background', 'window', 'background', 'off', 'off'] as const) {
+    setLoginStart(app, preferences, choice)
+    assert.equal(state().loginStart, choice)
+  }
+  assert.deepEqual(requests, [{ openAtLogin: true }, { openAtLogin: false }])
 })
 
-test('macOS is asked only for real changes', () => {
-  for (const [status, enabled, requests] of [
-    ['not-registered', true, [{ openAtLogin: true }]],
-    ['not-registered', false, []],
-    ['enabled', true, []],
-    ['enabled', false, [{ openAtLogin: false }]],
-    ['requires-approval', true, []],
-    ['requires-approval', false, [{ openAtLogin: false }]],
-  ] as const) {
-    const items = loginItems(status)
-    setOpenAtLogin(items, enabled)
-    assert.deepEqual(items.requests, requests, `${status} ${enabled}`)
-  }
+test('without a server that goes on, opening at login opens the window', () => {
+  const { app, preferences, state } = setup()
+  setLoginStart(app, preferences, 'background')
+  preferences.update({ keepRunning: false })
+  assert.equal(state().loginStart, 'window')
+  preferences.update({ keepRunning: true })
+  assert.equal(state().loginStart, 'background')
+})
+
+test('changes made in System Settings are followed', () => {
+  assert.deepEqual(setup('requires-approval').state(), { keepRunning: true, loginStart: 'background', loginNeedsApproval: true })
+  assert.deepEqual(setup('not-found').state(), { keepRunning: true, loginStart: 'off', loginNeedsApproval: false })
 })

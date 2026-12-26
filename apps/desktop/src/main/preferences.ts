@@ -11,12 +11,17 @@ export interface DesktopPreferences {
   keepRunning: boolean
 
   /**
+   * Whether opening at login also opens the window; macOS keeps whether it opens at all.
+   */
+  windowAtLogin: boolean
+
+  /**
    * Whether the user was told, when quitting, that the server goes on.
    */
   quitNoticeAnswered: boolean
 }
 
-const defaults: DesktopPreferences = { keepRunning: true, quitNoticeAnswered: false }
+const defaults: DesktopPreferences = { keepRunning: true, windowAtLogin: false, quitNoticeAnswered: false }
 
 /**
  * Preferences saved in a file of the user data folder.

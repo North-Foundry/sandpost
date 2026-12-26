@@ -32,7 +32,7 @@ test('the first quit asks about login, and later ones do not', async () => {
   await notice.quit()
   await notice.quit()
   assert.equal(shown.length, 1)
-  assert.equal(shown[0].checkboxLabel, 'Avvia il server all’accesso')
+  assert.equal(shown[0].checkboxLabel, 'Avvia Sandpost in background all’accesso')
   assert.equal(shown[0].checkboxChecked, false)
   assert.deepEqual(calls, [['answered', true], ['quit'], ['quit']])
 })

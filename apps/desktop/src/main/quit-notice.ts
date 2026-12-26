@@ -19,32 +19,32 @@ export const noticeLabels: Record<MenuLocale, NoticeLabels> = {
   en: {
     message: 'Sandpost keeps running in the background',
     detail: 'SMTP, IMAP and HTTP stay on after you quit, so your mail client keeps working. You can change this in Settings, or choose Quit and Stop Server.',
-    openAtLogin: 'Start the server at login', quit: 'Quit', cancel: 'Cancel',
+    openAtLogin: 'Start Sandpost in the background at login', quit: 'Quit', cancel: 'Cancel',
   },
   fr: {
     message: 'Sandpost continue en arrière-plan',
     detail: 'SMTP, IMAP et HTTP restent actifs après la fermeture : votre client de messagerie continue de fonctionner. Vous pouvez changer cela dans les réglages, ou choisir Quitter et arrêter le serveur.',
-    openAtLogin: 'Démarrer le serveur à l’ouverture de session', quit: 'Quitter', cancel: 'Annuler',
+    openAtLogin: 'Démarrer Sandpost en arrière-plan à l’ouverture de session', quit: 'Quitter', cancel: 'Annuler',
   },
   it: {
     message: 'Sandpost continua in background',
     detail: 'SMTP, IMAP e HTTP restano attivi dopo l’uscita, così il tuo client di posta continua a funzionare. Puoi cambiarlo nelle Impostazioni, o scegliere Esci e ferma il server.',
-    openAtLogin: 'Avvia il server all’accesso', quit: 'Esci', cancel: 'Annulla',
+    openAtLogin: 'Avvia Sandpost in background all’accesso', quit: 'Esci', cancel: 'Annulla',
   },
   es: {
     message: 'Sandpost sigue en segundo plano',
     detail: 'SMTP, IMAP y HTTP siguen activos al salir, así que tu cliente de correo sigue funcionando. Puedes cambiarlo en Ajustes, o elegir Salir y detener el servidor.',
-    openAtLogin: 'Iniciar el servidor al iniciar sesión', quit: 'Salir', cancel: 'Cancelar',
+    openAtLogin: 'Iniciar Sandpost en segundo plano al iniciar sesión', quit: 'Salir', cancel: 'Cancelar',
   },
   de: {
     message: 'Sandpost läuft im Hintergrund weiter',
     detail: 'SMTP, IMAP und HTTP bleiben nach dem Beenden aktiv, dein Mailprogramm funktioniert also weiter. Du kannst das in den Einstellungen ändern oder „Beenden und Server stoppen“ wählen.',
-    openAtLogin: 'Server bei der Anmeldung starten', quit: 'Beenden', cancel: 'Abbrechen',
+    openAtLogin: 'Sandpost bei der Anmeldung im Hintergrund starten', quit: 'Beenden', cancel: 'Abbrechen',
   },
   da: {
     message: 'Sandpost fortsætter i baggrunden',
     detail: 'SMTP, IMAP og HTTP forbliver aktive, når du afslutter, så dit mailprogram fortsat virker. Du kan ændre det i Indstillinger eller vælge Afslut og stop serveren.',
-    openAtLogin: 'Start serveren ved login', quit: 'Afslut', cancel: 'Annuller',
+    openAtLogin: 'Start Sandpost i baggrunden ved login', quit: 'Afslut', cancel: 'Annuller',
   },
 }
 

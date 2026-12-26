@@ -10,7 +10,7 @@ import { QuitNotice } from './quit-notice'
 import { runDesktopSmoke } from './smoke'
 import { EmailPreview, registerEmailPreviewIpc } from './email-preview'
 import { runEmailPreviewSmoke } from './preview-smoke'
-import { openAtLogin, setOpenAtLogin } from './login-item'
+import { backgroundState, setLoginStart } from './login-item'
 import { PreferenceFile } from './preferences'
 import { connectServer, startServerProcess, type RemoteRuntime } from './server-connection'
 import { serverSocketPath } from '../server/protocol'
@@ -182,8 +182,6 @@ function setKeepRunning(enabled: boolean): void {
   if (!backgroundSupported) return
   preferences.update({ keepRunning: enabled })
   server?.keepRunning(enabled)
-  // Opened at login, the app only starts the server and quits: with nothing left running, it is useless.
-  if (!enabled) setOpenAtLogin(app, false)
   menu?.refresh()
 }
 
@@ -193,20 +191,23 @@ function setKeepRunning(enabled: boolean): void {
 const quitNotice = new QuitNotice({
   needed: () => runsInBackground() && !preferences.current.quitNoticeAnswered,
   locale: () => menu?.language ?? 'en',
-  opensAtLogin: () => openAtLogin(app) !== 'off',
+  opensAtLogin: () => backgroundState(app, preferences).loginStart !== 'off',
   show: (options) => window?.isVisible() ? dialog.showMessageBox(window, options) : dialog.showMessageBox(options),
   answered: (atLogin) => {
     preferences.update({ quitNoticeAnswered: true })
-    setOpenAtLogin(app, atLogin)
+    // The question is only whether to start: how, if already chosen, stays as it is.
+    if (!atLogin) setLoginStart(app, preferences, 'off')
+    else if (backgroundState(app, preferences).loginStart === 'off') setLoginStart(app, preferences, 'background')
   },
   quit: () => app.quit(),
 })
 
 /**
- * Whether macOS opened the app at login, when it only has to start the server.
+ * Whether macOS opened the app at login and the user wants only the server.
  */
 function startsOnlyServer(): boolean {
-  return runsInBackground() && app.getLoginItemSettings().wasOpenedAtLogin
+  return backgroundSupported && app.getLoginItemSettings().wasOpenedAtLogin
+    && backgroundState(app, preferences).loginStart === 'background'
 }
 
 /**
@@ -457,9 +458,9 @@ else {
     if (quitting) { await shutdown(); return }
     if (onlyServer) { app.quit(); return }
     registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text), (state) => menu?.update(state), openWindow, zoomWindow, {
-      state: () => backgroundSupported ? { keepRunning: preferences.current.keepRunning, openAtLogin: openAtLogin(app) } : null,
+      state: () => backgroundSupported ? backgroundState(app, preferences) : null,
       setKeepRunning,
-      setOpenAtLogin: (enabled) => { if (runsInBackground()) setOpenAtLogin(app, enabled) },
+      setLoginStart: (choice) => { if (backgroundSupported) setLoginStart(app, preferences, choice) },
     })
     registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)
     eventLoop = forwardEvents(running)

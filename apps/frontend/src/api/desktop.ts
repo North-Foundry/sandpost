@@ -75,9 +75,10 @@ export interface DesktopMenuState {
 }
 
 /**
- * Whether macOS opens the app at login, or would once the user allows it in System Settings.
+ * What happens at login: nothing, the server alone, or the server and the window.
  */
-export type OpenAtLogin = 'off' | 'on' | 'needs-approval'
+export const LOGIN_STARTS = ['off', 'background', 'window'] as const
+export type LoginStart = typeof LOGIN_STARTS[number]
 
 /**
  * What the desktop app does while its window is not there.
@@ -89,9 +90,14 @@ export interface BackgroundState {
   keepRunning: boolean
 
   /**
-   * Whether the server starts at login, without a window. It needs `keepRunning`.
+   * How Sandpost starts at login; `background` needs `keepRunning`.
    */
-  openAtLogin: OpenAtLogin
+  loginStart: LoginStart
+
+  /**
+   * Whether macOS waits for the user to allow it in System Settings.
+   */
+  loginNeedsApproval: boolean
 }
 
 /**
@@ -144,9 +150,9 @@ export interface SandpostDesktopBridge {
     setKeepRunning(enabled: boolean): Promise<BackgroundState | null>
 
     /**
-     * Choose whether the server starts at login.
+     * Choose how Sandpost starts at login.
      */
-    setOpenAtLogin(enabled: boolean): Promise<BackgroundState | null>
+    setLoginStart(choice: LoginStart): Promise<BackgroundState | null>
   }
 
   /**

@@ -1,21 +1,37 @@
 import type { App } from 'electron'
-import type { OpenAtLogin } from '../../../frontend/src/api/desktop'
+import { LOGIN_STARTS, type BackgroundState, type LoginStart } from '../../../frontend/src/api/desktop'
+import type { PreferenceFile } from './preferences'
 
 type LoginItemApp = Pick<App, 'getLoginItemSettings' | 'setLoginItemSettings'>
 
 /**
- * Read from macOS whether the app opens at login. The user can change it in System Settings at any
- * time, so nothing is saved here.
+ * Report the background choices. macOS keeps whether the app opens at login, because the user can also
+ * change it in System Settings; only how it opens is saved here. Without a server that outlives the app
+ * there is nothing to start alone, so the window opens.
  */
-export function openAtLogin(app: LoginItemApp): OpenAtLogin {
+export function backgroundState(app: LoginItemApp, preferences: PreferenceFile): BackgroundState {
+  const { keepRunning, windowAtLogin } = preferences.current
   const { status } = app.getLoginItemSettings()
-  if (status === 'enabled') return 'on'
-  return status === 'requires-approval' ? 'needs-approval' : 'off'
+  const registered = status === 'enabled' || status === 'requires-approval'
+  return {
+    keepRunning,
+    loginStart: !registered ? 'off' : windowAtLogin || !keepRunning ? 'window' : 'background',
+    loginNeedsApproval: status === 'requires-approval',
+  }
 }
 
 /**
- * Add the app to the login items, or remove it, only when that changes something.
+ * Tell a choice about login from any other value.
  */
-export function setOpenAtLogin(app: LoginItemApp, enabled: boolean): void {
-  if (enabled !== (openAtLogin(app) !== 'off')) app.setLoginItemSettings({ openAtLogin: enabled })
+export function isLoginStart(value: unknown): value is LoginStart {
+  return LOGIN_STARTS.some((choice) => choice === value)
+}
+
+/**
+ * Save how the app opens at login, changing the login items of macOS only when needed.
+ */
+export function setLoginStart(app: LoginItemApp, preferences: PreferenceFile, choice: LoginStart): void {
+  if (choice !== 'off') preferences.update({ windowAtLogin: choice === 'window' })
+  const registered = backgroundState(app, preferences).loginStart !== 'off'
+  if (registered !== (choice !== 'off')) app.setLoginItemSettings({ openAtLogin: choice !== 'off' })
 }

@@ -34,7 +34,7 @@ function setup(answers: Record<string, unknown> = {}) {
   const menuStates: unknown[] = []
   const shown: string[] = []
   let keepRunning = true
-  let openAtLogin = 'off'
+  let loginStart = 'off'
   registerDesktopIpc(
     { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) },
     () => runtime,
@@ -45,9 +45,9 @@ function setup(answers: Record<string, unknown> = {}) {
     () => shown.push('window'),
     () => {},
     {
-      state: () => ({ keepRunning, openAtLogin }),
+      state: () => ({ keepRunning, loginStart }),
       setKeepRunning: (enabled: boolean) => { keepRunning = enabled },
-      setOpenAtLogin: (enabled: boolean) => { openAtLogin = enabled ? 'on' : 'off' },
+      setLoginStart: (choice: string) => { loginStart = choice },
     },
   )
 
@@ -80,12 +80,12 @@ test('the interface can bring its window forward', async () => {
 
 test('the choice to run in the background is saved and reported', async () => {
   const { invoke } = setup()
-  assert.deepEqual(await invoke('background:get'), { keepRunning: true, openAtLogin: 'off' })
-  assert.deepEqual(await invoke('background:keep-running', [false]), { keepRunning: false, openAtLogin: 'off' })
-  assert.deepEqual(await invoke('background:open-at-login', [true]), { keepRunning: false, openAtLogin: 'on' })
-  await assert.rejects(invoke('background:open-at-login', [1]), /Invalid background choice/)
+  assert.deepEqual(await invoke('background:get'), { keepRunning: true, loginStart: 'off' })
+  assert.deepEqual(await invoke('background:keep-running', [false]), { keepRunning: false, loginStart: 'off' })
+  assert.deepEqual(await invoke('background:login-start', ['window']), { keepRunning: false, loginStart: 'window' })
+  await assert.rejects(invoke('background:login-start', ['on']), /Invalid login choice/)
   await assert.rejects(invoke('background:keep-running', ['no']), /Invalid background choice/)
-  assert.deepEqual(await invoke('background:get'), { keepRunning: false, openAtLogin: 'on' })
+  assert.deepEqual(await invoke('background:get'), { keepRunning: false, loginStart: 'window' })
 })
 
 test('channels report a runtime that is not ready', async () => {

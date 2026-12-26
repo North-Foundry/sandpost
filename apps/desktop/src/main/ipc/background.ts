@@ -1,4 +1,5 @@
-import type { BackgroundState } from '../../../../frontend/src/api/desktop'
+import type { BackgroundState, LoginStart } from '../../../../frontend/src/api/desktop'
+import { isLoginStart } from '../login-item'
 import type { RegisterChannel } from './channel'
 
 /**
@@ -16,9 +17,9 @@ export interface BackgroundControl {
   setKeepRunning(enabled: boolean): void
 
   /**
-   * Ask the system to start the server at login, or not to.
+   * Save and apply what happens at login.
    */
-  setOpenAtLogin(enabled: boolean): void
+  setLoginStart(choice: LoginStart): void
 }
 
 /**
@@ -31,9 +32,9 @@ export function registerBackgroundChannels(register: RegisterChannel, background
     background.setKeepRunning(enabled)
     return background.state()
   })
-  register('background:open-at-login', (_context, enabled: unknown) => {
-    if (typeof enabled !== 'boolean') throw new TypeError('Invalid background choice')
-    background.setOpenAtLogin(enabled)
+  register('background:login-start', (_context, choice: unknown) => {
+    if (!isLoginStart(choice)) throw new TypeError('Invalid login choice')
+    background.setLoginStart(choice)
     return background.state()
   })
 }

@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { useEventListener } from '@vueuse/core'
-import type { BackgroundState } from '@/api/desktop'
+import { LOGIN_STARTS, type BackgroundState } from '@/api/desktop'
 
 /**
  * The desktop app's choices about running in the background, for the settings. The state is null while
@@ -31,8 +31,12 @@ export function useBackgroundSetting() {
     setKeepRunning: (enabled: boolean) => follow(bridge?.setKeepRunning(enabled)),
 
     /**
-     * Choose whether the server starts at login.
+     * Choose how Sandpost starts at login. Anything else changes nothing, such as the empty value of a
+     * toggle group whose active button is pressed again.
      */
-    setOpenAtLogin: (enabled: boolean) => follow(bridge?.setOpenAtLogin(enabled)),
+    async chooseLoginStart(value: unknown): Promise<void> {
+      const choice = LOGIN_STARTS.find((known) => known === value)
+      if (choice) await follow(bridge?.setLoginStart(choice))
+    },
   }
 }

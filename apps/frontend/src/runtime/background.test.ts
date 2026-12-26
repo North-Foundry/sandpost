@@ -12,39 +12,50 @@ test('browsers have nothing to choose', async () => {
 })
 
 test('the setting shows what the desktop app reports', async () => {
-  let saved: BackgroundState = { keepRunning: true, openAtLogin: 'off' }
+  let saved: BackgroundState = { keepRunning: true, loginStart: 'off', loginNeedsApproval: false }
   vi.stubGlobal('window', Object.assign(new EventTarget(), { sandpost: { background: {
     get: async () => saved,
     setKeepRunning: async (enabled: boolean) => (saved = { ...saved, keepRunning: enabled }),
   } } }))
   const { state, setKeepRunning } = useBackgroundSetting()
-  await vi.waitFor(() => expect(state.value).toEqual({ keepRunning: true, openAtLogin: 'off' }))
+  await vi.waitFor(() => expect(state.value).toEqual({ keepRunning: true, loginStart: 'off', loginNeedsApproval: false }))
   await setKeepRunning(false)
-  expect(state.value).toEqual({ keepRunning: false, openAtLogin: 'off' })
+  expect(state.value).toEqual({ keepRunning: false, loginStart: 'off', loginNeedsApproval: false })
 })
 
 test('coming back to the app shows a login item changed in System Settings', async () => {
-  let openAtLogin: BackgroundState['openAtLogin'] = 'needs-approval'
+  let loginNeedsApproval = true
   const target = Object.assign(new EventTarget(), { sandpost: { background: {
-    get: async () => ({ keepRunning: true, openAtLogin }),
+    get: async () => ({ keepRunning: true, loginStart: 'window', loginNeedsApproval }),
   } } })
   vi.stubGlobal('window', target)
   const { state } = useBackgroundSetting()
-  await vi.waitFor(() => expect(state.value?.openAtLogin).toBe('needs-approval'))
-  openAtLogin = 'on'
+  await vi.waitFor(() => expect(state.value?.loginNeedsApproval).toBe(true))
+  loginNeedsApproval = false
   target.dispatchEvent(new Event('focus'))
-  await vi.waitFor(() => expect(state.value?.openAtLogin).toBe('on'))
+  await vi.waitFor(() => expect(state.value?.loginNeedsApproval).toBe(false))
+})
+
+test('only the known choices about login reach the desktop app', async () => {
+  const chosen: string[] = []
+  vi.stubGlobal('window', Object.assign(new EventTarget(), { sandpost: { background: {
+    get: async () => null,
+    setLoginStart: async (choice: string) => { chosen.push(choice); return null },
+  } } }))
+  const { chooseLoginStart } = useBackgroundSetting()
+  for (const value of ['window', undefined, '', 'background', 'off']) await chooseLoginStart(value)
+  expect(chosen).toEqual(['window', 'background', 'off'])
 })
 
 test('a choice that cannot be saved leaves the previous one on show', async () => {
   const report = vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.stubGlobal('window', Object.assign(new EventTarget(), { sandpost: { background: {
-    get: async () => ({ keepRunning: true, openAtLogin: 'off' }),
+    get: async () => ({ keepRunning: true, loginStart: 'off', loginNeedsApproval: false }),
     setKeepRunning: async () => { throw new Error('disk full') },
   } } }))
   const { state, setKeepRunning } = useBackgroundSetting()
   await vi.waitFor(() => expect(state.value).not.toBeNull())
   await setKeepRunning(false)
-  expect(state.value).toEqual({ keepRunning: true, openAtLogin: 'off' })
+  expect(state.value).toEqual({ keepRunning: true, loginStart: 'off', loginNeedsApproval: false })
   expect(report).toHaveBeenCalled()
 })
