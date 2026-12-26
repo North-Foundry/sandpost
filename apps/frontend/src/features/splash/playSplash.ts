@@ -9,10 +9,12 @@ const PLAYED_KEY = 'sandpost.splashPlayed'
 export const SPLASH_STORAGE_KEY = 'sandpost.splash'
 
 /**
- * Report whether the animation should play: once for each launch of the window, and never for who
- * turned it off in the settings, asked the system for less motion or while nobody can see it.
+ * Report whether the animation should play: once for each launch of the desktop app, in its first
+ * window, and never for who turned it off in the settings, asked the system for less motion or while
+ * nobody can see it. Reloading that window does not play it again.
  */
 export function shouldPlaySplash(): boolean {
+  if (!window.sandpost?.firstWindow) return false
   if (localStorage.getItem(SPLASH_STORAGE_KEY) === 'false') return false
   if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   if (sessionStorage.getItem(PLAYED_KEY)) return false

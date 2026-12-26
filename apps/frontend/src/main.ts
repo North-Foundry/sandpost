@@ -38,7 +38,7 @@ const sized = window.sandpost ? app.runWithContext(() => useZoom().ready()) : Pr
  * The desktop app opens on its mark, drawn in dust; it covers the window, at its final size, while the
  * app loads behind it.
  */
-if (window.sandpost && shouldPlaySplash()) void sized.then(playSplash)
+if (shouldPlaySplash()) void sized.then(playSplash)
 
 /*
  * Themes are separate stylesheets: wait for the saved one instead of flashing the default.

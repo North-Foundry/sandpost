@@ -38,7 +38,7 @@ async function loadPreload(argv: string[] = []) {
 
 test('preload exposes narrow immutable APIs and orders ready after subscribe acknowledgement', async () => {
   const { api, ipc, invoked } = await loadPreload()
-  assert.deepEqual(Object.keys(api).sort(), ['admin', 'clipboard', 'events', 'folders', 'imap', 'inboxes', 'instanceStatus', 'listenerProblems', 'login', 'logout', 'menu', 'messages', 'personas', 'preview', 'runtime', 'session', 'setup', 'titleBar', 'trash', 'views', 'window'])
+  assert.deepEqual(Object.keys(api).sort(), ['admin', 'clipboard', 'events', 'firstWindow', 'folders', 'imap', 'inboxes', 'instanceStatus', 'listenerProblems', 'login', 'logout', 'menu', 'messages', 'personas', 'preview', 'runtime', 'session', 'setup', 'titleBar', 'trash', 'views', 'window'])
   assert.equal(Object.isFrozen(api), true)
   for (const namespace of [api.admin, api.admin.scopes, api.admin.smtp, api.admin.users]) {
     assert.equal('endpoints' in api.admin || 'members' in api.admin, false)
@@ -56,6 +56,8 @@ test('preload exposes narrow immutable APIs and orders ready after subscribe ack
   assert.equal(api.runtime, 'electron')
   assert.equal(api.titleBar, 'native')
   assert.equal((await loadPreload(['--sandpost-title-bar=inset'])).api.titleBar, 'inset')
+  assert.equal(api.firstWindow, false)
+  assert.equal((await loadPreload(['--sandpost-first-window'])).api.firstWindow, true)
   await api.instanceStatus()
   await api.setup({ bootstrapSecret: 'secret', name: 'Owner', email: 'owner@example.test', password: 'pass' })
   await api.login({ email: 'owner@example.test', password: 'pass' })

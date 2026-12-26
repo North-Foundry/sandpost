@@ -9,6 +9,11 @@ type DesktopListener = (event: WireDesktopEvent) => void
 const titleBar = process.argv.includes('--sandpost-title-bar=inset') ? 'inset' : 'native'
 
 /**
+ * Main marks the first window it opens, the only one that plays the opening animation.
+ */
+const firstWindow = process.argv.includes('--sandpost-first-window')
+
+/**
  * Freeze an object and every object inside it.
  */
 function deepFreeze<Value extends object>(value: Value): Value {
@@ -24,6 +29,7 @@ function deepFreeze<Value extends object>(value: Value): Value {
 const desktop: SandpostDesktopBridge = deepFreeze({
   runtime: 'electron',
   titleBar,
+  firstWindow,
   preview: {
     show: (input) => ipcRenderer.invoke('sandpost:preview:show', input),
     layout: (input) => ipcRenderer.invoke('sandpost:preview:layout', input),

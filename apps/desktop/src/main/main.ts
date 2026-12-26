@@ -41,6 +41,7 @@ let window: BrowserWindow | undefined
 let emailPreview: EmailPreview | undefined
 let menu: ApplicationMenu | undefined
 let opening: Promise<void> | undefined
+let firstWindow = true
 let eventLoop: Promise<void> | undefined
 let quitting = false
 let exitCode = 0
@@ -231,6 +232,13 @@ function fail(error: unknown): void {
 }
 
 /**
+ * The color behind the page in the current appearance.
+ */
+function themeBackground(): string {
+  return nativeTheme.shouldUseDarkColors ? '#0a0d11' : '#eef1f5'
+}
+
+/**
  * Serialize window creation and retain a single Rust runtime across macOS activation.
  */
 async function openWindow(): Promise<void> {
@@ -247,16 +255,17 @@ async function openWindow(): Promise<void> {
     const created = new BrowserWindow({
       show: !smoke, width: 1380, height: 880, minWidth: 760, minHeight: 560,
       ...windowChrome(),
-      // Shown until the page paints: the blue the opening animation starts from.
-      backgroundColor: '#0e1b37',
+      // Shown until the page paints: the blue the opening animation starts from, only in the first window.
+      backgroundColor: firstWindow ? '#0e1b37' : themeBackground(),
       webPreferences: {
         preload: path.join(import.meta.dirname, 'preload.cjs'), contextIsolation: true,
         sandbox: true, nodeIntegration: false, webSecurity: true,
-        additionalArguments: [`--sandpost-title-bar=${titleBar}`],
+        additionalArguments: [`--sandpost-title-bar=${titleBar}`, ...(firstWindow ? ['--sandpost-first-window'] : [])],
       },
     })
     const webContents = created.webContents
     window = created
+    firstWindow = false
     emailPreview = new EmailPreview(created)
     created.on('closed', () => {
       if (window === created) { window = undefined; emailPreview = undefined; menu?.windowClosed() }
@@ -271,7 +280,7 @@ async function openWindow(): Promise<void> {
     webContents.on('destroyed', () => subscribers.delete(webContents))
     if (smoke) console.log('[desktop-smoke] loading renderer URL')
     await created.loadURL(developmentUrl ?? 'sandpost://app/')
-    created.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#0a0d11' : '#eef1f5')
+    created.setBackgroundColor(themeBackground())
     if (smoke) {
       console.log('[desktop-smoke] renderer URL loaded; starting smoke sequence')
       if (process.env.SANDPOST_DESKTOP_PREVIEW_SMOKE === '1') await runEmailPreviewSmoke(created, runtime!, developmentUrl)

@@ -4,7 +4,7 @@ import { shouldPlaySplash, SPLASH_STORAGE_KEY } from './playSplash'
 /**
  * Stand in for a visible window with these saved preferences.
  */
-function openWindow(saved: Record<string, string> = {}, reducedMotion = false): void {
+function openWindow(saved: Record<string, string> = {}, reducedMotion = false, sandpost: object | undefined = { firstWindow: true }): void {
   const session = new Map<string, string>()
   vi.stubGlobal('localStorage', { getItem: (key: string) => saved[key] ?? null })
   vi.stubGlobal('sessionStorage', {
@@ -12,7 +12,7 @@ function openWindow(saved: Record<string, string> = {}, reducedMotion = false): 
     setItem: (key: string, value: string) => session.set(key, value),
   })
   vi.stubGlobal('document', { hidden: false })
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: reducedMotion }) })
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: reducedMotion }), sandpost })
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -21,6 +21,13 @@ describe('shouldPlaySplash', () => {
   it('plays once for each launch unless told otherwise', () => {
     openWindow()
     expect(shouldPlaySplash()).toBe(true)
+    expect(shouldPlaySplash()).toBe(false)
+  })
+
+  it('stays out of windows opened after the first and of browsers', () => {
+    openWindow({}, false, { firstWindow: false })
+    expect(shouldPlaySplash()).toBe(false)
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) })
     expect(shouldPlaySplash()).toBe(false)
   })
 

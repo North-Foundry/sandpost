@@ -80,6 +80,11 @@ export interface SandpostDesktopBridge {
    * `inset` when native window controls are drawn over the top-left of the renderer.
    */
   titleBar?: 'inset' | 'native'
+
+  /**
+   * Whether this is the first window since the app started; macOS can close it and open another.
+   */
+  firstWindow?: boolean
   preview?: SandpostEmailPreviewBridge
   menu?: {
     /**
