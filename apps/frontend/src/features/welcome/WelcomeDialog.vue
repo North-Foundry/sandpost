@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { DialogTitle } from 'reka-ui'
 import { Alert, AlertDescription } from '@north-foundry/web-ui/alert'
 import { Button } from '@north-foundry/web-ui/button'
 import { ChoiceCard } from '@north-foundry/web-ui/choice-card'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@north-foundry/web-ui/dialog'
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter } from '@north-foundry/web-ui/dialog'
 import { RadioGroup } from '@north-foundry/web-ui/radio-group'
 import { ViewStack, ViewStackItem } from '@north-foundry/web-ui/view-stack'
 import { LOGIN_STARTS, type BackgroundChoices, type BackgroundState } from '@/api/desktop'
@@ -80,37 +81,43 @@ async function next(): Promise<void> {
   <Dialog v-model:open="open">
     <DialogContent :show-close-button="false" @pointer-down-outside.prevent @open-auto-focus.prevent="focusStart">
       <form ref="form" class="contents" @submit.prevent="next">
-        <!-- The mark on its grid of 26 × 22 pixels, six to one. It stands still when the system reduces motion. -->
-        <img :src="mark" class="mx-auto h-[132px] w-[156px]" alt="" draggable="false" />
-        <ViewStack :view="step" animation="dither">
-          <ViewStackItem value="welcome" class="flex flex-col gap-2 text-center">
-            <DialogTitle class="font-redaction text-2xl">{{ t('welcome.title') }}</DialogTitle>
-            <DialogDescription class="text-balance">{{ t('welcome.description') }}</DialogDescription>
-          </ViewStackItem>
-          <ViewStackItem value="quit" class="flex flex-col gap-4">
-            <div class="flex flex-col gap-2 text-center">
-              <DialogTitle class="font-redaction text-xl">{{ t('welcome.quit.title') }}</DialogTitle>
-              <DialogDescription class="text-balance">{{ t('welcome.quit.description') }}</DialogDescription>
-            </div>
-            <RadioGroup v-model="quitChoice" data-question="quit" :aria-label="t('welcome.quit.title')">
-              <ChoiceCard value="background" :title="t('welcome.quit.background')" :description="t('welcome.quit.backgroundHint')" />
-              <ChoiceCard value="stop" :title="t('welcome.quit.stop')" :description="t('welcome.quit.stopHint')" />
-            </RadioGroup>
-          </ViewStackItem>
-          <ViewStackItem value="login" class="flex flex-col gap-4">
-            <div class="flex flex-col gap-2 text-center">
-              <DialogTitle class="font-redaction text-xl">{{ t('welcome.login.title') }}</DialogTitle>
-              <DialogDescription class="text-balance">{{ t('welcome.login.description') }}</DialogDescription>
-            </div>
-            <RadioGroup v-model="loginStart" data-question="login" :aria-label="t('welcome.login.title')">
-              <ChoiceCard
-                v-for="choice in loginStarts" :key="choice" :value="choice"
-                :title="t(`settings.loginStarts.${choice}`)" :description="t(`settings.loginStartHints.${choice}`)"
-              />
-            </RadioGroup>
-          </ViewStackItem>
-        </ViewStack>
-        <Alert v-if="failed" variant="destructive"><AlertDescription>{{ t('welcome.failed') }}</AlertDescription></Alert>
+        <!--
+          The body is what animates the height. The titles come from Reka UI because many themes draw the
+          library's as the title bar of the window, while these stand inside the views.
+        -->
+        <DialogBody class="flex flex-col gap-4">
+          <!-- The mark on its grid of 26 × 22 pixels, six to one. It stands still when the system reduces motion. -->
+          <img :src="mark" class="mx-auto h-[132px] w-[156px]" alt="" draggable="false" />
+          <ViewStack :view="step" animation="dither">
+            <ViewStackItem value="welcome" class="flex flex-col gap-2 text-center">
+              <DialogTitle class="font-redaction font-semibold text-2xl">{{ t('welcome.title') }}</DialogTitle>
+              <DialogDescription class="text-balance">{{ t('welcome.description') }}</DialogDescription>
+            </ViewStackItem>
+            <ViewStackItem value="quit" class="flex flex-col gap-4">
+              <div class="flex flex-col gap-2 text-center">
+                <DialogTitle class="font-redaction font-semibold text-xl">{{ t('welcome.quit.title') }}</DialogTitle>
+                <DialogDescription class="text-balance">{{ t('welcome.quit.description') }}</DialogDescription>
+              </div>
+              <RadioGroup v-model="quitChoice" data-question="quit" :aria-label="t('welcome.quit.title')">
+                <ChoiceCard value="background" :title="t('welcome.quit.background')" :description="t('welcome.quit.backgroundHint')" />
+                <ChoiceCard value="stop" :title="t('welcome.quit.stop')" :description="t('welcome.quit.stopHint')" />
+              </RadioGroup>
+            </ViewStackItem>
+            <ViewStackItem value="login" class="flex flex-col gap-4">
+              <div class="flex flex-col gap-2 text-center">
+                <DialogTitle class="font-redaction font-semibold text-xl">{{ t('welcome.login.title') }}</DialogTitle>
+                <DialogDescription class="text-balance">{{ t('welcome.login.description') }}</DialogDescription>
+              </div>
+              <RadioGroup v-model="loginStart" data-question="login" :aria-label="t('welcome.login.title')">
+                <ChoiceCard
+                  v-for="choice in loginStarts" :key="choice" :value="choice"
+                  :title="t(`settings.loginStarts.${choice}`)" :description="t(`settings.loginStartHints.${choice}`)"
+                />
+              </RadioGroup>
+            </ViewStackItem>
+          </ViewStack>
+          <Alert v-if="failed" variant="destructive"><AlertDescription>{{ t('welcome.failed') }}</AlertDescription></Alert>
+        </DialogBody>
         <DialogFooter>
           <Button v-if="position === 0" type="button" variant="outline" @click="open = false">{{ t('welcome.later') }}</Button>
           <Button v-else type="button" variant="outline" :disabled="saving" @click="move(-1)">{{ t('welcome.back') }}</Button>

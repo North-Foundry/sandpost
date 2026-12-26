@@ -78,7 +78,8 @@ Do not open a second editing dialog on top; only confirmations and one-shot resu
 stack. Say in the tab that its changes apply immediately and Cancel does not undo them.
 
 The welcome dialog of the desktop app is the only wizard: one question per view of a `ViewStack`, answered
-with `ChoiceCard`, saved together at the end. Do not use steps to edit an entity.
+with `ChoiceCard`, saved together at the end. The `ViewStack` stands in a `DialogBody`, which animates the
+dialog's height between views; without it the height jumps. Do not use steps to edit an entity.
 
 Optional help beside a form, such as the setup instructions of an IMAP account or the query and
 PersonaScript references, stays closed in the library's `Collapsible`, with its own trigger: a chevron
