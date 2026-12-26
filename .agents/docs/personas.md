@@ -136,7 +136,9 @@ DURATION      = DIGITS ( "ms" | "s" | "m" )
   candidate when `src` is absent), `<input type="image" src>` and `background` attributes, at most
   32 distinct URLs per open, four at a time. `cid:` and `data:` images are counted as embedded.
   Stylesheets and CSS `url()` are not loaded and no script runs. Failed images do not fail `open`.
-  Opening never changes the owner's read state.
+  Opening also marks the message as read for the Persona's owner, before its images are requested,
+  with the same shared Seen flag as the Web and Mirror IMAP accounts. Other users' read state and
+  Independent accounts do not change, and a script without `open` leaves the message unread.
 - `click link("css")` takes the first matched element that is an `<a href>`/`<area href>`, or
   else the closest link enclosing a matched element (clicking it would follow that link).
   `link(text: "…")` matches the visible text (descendant text and image `alt`; an area's `alt`)

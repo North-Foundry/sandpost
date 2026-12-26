@@ -762,7 +762,7 @@ async fn creation_checks_address_against_scopes() {
 #[tokio::test]
 /**
  * A script runs in order: it waits, opens (loading remote images), branches, and clicks,
- * without changing the owner's read state.
+ * leaving the opened message read for the owner.
  */
 async fn executions_open_wait_branch_and_click_in_order() {
     let storage = storage().await;
@@ -845,9 +845,48 @@ async fn executions_open_wait_branch_and_click_in_order() {
         .unwrap();
     assert_eq!(summaries.len(), 1);
     assert!(
-        !summaries[0].seen,
-        "simulated opens never change the owner's read state"
+        summaries[0].seen,
+        "an opened message is read for the Persona's owner"
     );
+}
+
+#[tokio::test]
+/**
+ * Only `open` marks a message as read, and only for the Persona's owner.
+ */
+async fn opening_marks_mail_as_read_for_the_owner_alone() {
+    let storage = storage().await;
+    let application = application(storage.clone(), settings()).await;
+    let owner = user(&storage, GlobalRole::Member, MailAccess::All).await;
+    let colleague = user(&storage, GlobalRole::Member, MailAccess::All).await;
+    let access = application.authorized(&session(&owner));
+    for (script, opened) in [("wait 1ms;", false), ("open;", true)] {
+        let address = format!("{opened}@example.test");
+        let persona = access
+            .create_persona(request(&address, script))
+            .await
+            .unwrap()
+            .persona
+            .identifier;
+        let dispatcher = Dispatcher::start(&application);
+        let message = deliver(&application, &storage, &[&address], "Hello", "<p>Hi</p>").await;
+        let details = finished(&application, &owner, persona).await;
+        dispatcher.stop().await;
+        assert_eq!(details.execution.status, PersonaExecutionStatus::Completed);
+        application.search_coordinator().catch_up().await.unwrap();
+        for (reader, seen) in [(&owner, opened), (&colleague, false)] {
+            let messages = application
+                .authorized(&session(reader))
+                .query_messages(QueryOptions::default())
+                .await
+                .unwrap();
+            let found = messages
+                .iter()
+                .find(|candidate| candidate.identifier == message)
+                .unwrap();
+            assert_eq!(found.seen, seen, "script {script}");
+        }
+    }
 }
 
 #[tokio::test]

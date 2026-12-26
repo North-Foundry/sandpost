@@ -14,7 +14,7 @@
 //! retried, because a click or a tracking pixel may not be idempotent.
 use super::access::{Denial, eligibility};
 use crate::credentials::current_unix_seconds;
-use crate::{Application, ApplicationError};
+use crate::{Application, ApplicationError, AuthorizedApplication};
 use async_trait::async_trait;
 use sandpost_core::{
     MessageIdentifier, Persona, PersonaActionDetail, PersonaActionStatus, PersonaExecution,
@@ -435,6 +435,10 @@ impl PersonaRuntime {
         let mut handler = ExecutionHandler {
             runtime: self,
             storage,
+            owner: AuthorizedApplication {
+                application: application.clone(),
+                user_identifier: persona.owner_identifier,
+            },
             execution: identifier,
             persona: persona.identifier,
             message: execution.message_identifier,
@@ -492,6 +496,8 @@ async fn next_event(
 struct ExecutionHandler<'runtime> {
     runtime: &'runtime PersonaRuntime,
     storage: &'runtime Arc<dyn Storage>,
+    /// The Persona's owner, whose mail the script opens.
+    owner: AuthorizedApplication,
     execution: PersonaExecutionIdentifier,
     persona: PersonaIdentifier,
     message: MessageIdentifier,
@@ -631,7 +637,8 @@ impl ActionHandler for ExecutionHandler<'_> {
     }
 
     /**
-     * Load the message's remote images as a mail client would, then record every outcome.
+     * Mark the message as read for the Persona's owner and load its remote images, as a mail
+     * client would, then record every outcome.
      */
     async fn open(&mut self, step: Step) -> Result<(), Halt> {
         match self.replay(step)? {
@@ -652,6 +659,11 @@ impl ActionHandler for ExecutionHandler<'_> {
             embedded_images: u32::try_from(images.embedded).unwrap_or(u32::MAX),
             rejected_images: u32::try_from(images.rejected).unwrap_or(u32::MAX),
         };
+        // Marking again is harmless, so it precedes the journal: a restart in between repeats it.
+        self.owner
+            .set_web_messages_seen(vec![self.message], true)
+            .await
+            .map_err(Halt::Storage)?;
         let mut action = Self::action(step, PersonaActionStatus::Started, counts(Vec::new()));
         self.record(&action).await?;
         let started = Instant::now();
