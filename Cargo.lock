@@ -2278,7 +2278,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "sandpost"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "async-trait",
  "axum",
@@ -2311,7 +2311,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-application"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "argon2",
  "async-trait",
@@ -2341,7 +2341,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-core"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "serde",
  "thiserror 2.0.24",
@@ -2350,7 +2350,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-html-check"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "cssparser",
  "indexmap",
@@ -2362,7 +2362,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-imap"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "encodify",
  "imap-codec",
@@ -2376,7 +2376,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-link-check"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "async-trait",
  "http-body-util",
@@ -2394,7 +2394,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-mcp"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "axum",
  "encodify",
@@ -2416,7 +2416,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-mime"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "encodify",
  "mail-parser",
@@ -2427,7 +2427,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-node"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "napi",
  "napi-build",
@@ -2446,7 +2446,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-persona-script"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "async-trait",
  "sandpost-core",
@@ -2459,7 +2459,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-query"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "sandpost-core",
  "sha2",
@@ -2468,7 +2468,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-search"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "sandpost-core",
  "sandpost-query",
@@ -2480,7 +2480,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-smtp"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "encodify",
  "mail-parser",
@@ -2495,7 +2495,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-smtp-outbound"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "lettre",
  "rcgen",
@@ -2508,7 +2508,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-storage"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "async-trait",
  "sandpost-core",
@@ -2519,7 +2519,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-storage-conformance"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "sandpost-core",
  "sandpost-query",
@@ -2529,7 +2529,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-storage-sqlite"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "async-trait",
  "sandpost-core",
@@ -2544,7 +2544,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-test-runner"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "libc",
  "mail-parser",
@@ -2558,7 +2558,7 @@ dependencies = [
 
 [[package]]
 name = "sandpost-web-api"
-version = "0.3.0-alpha.5"
+version = "0.4.0-alpha.1"
 dependencies = [
  "axum",
  "http-body-util",
