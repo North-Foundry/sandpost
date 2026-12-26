@@ -94,6 +94,13 @@ between them never shifts the content:
 - Then problems and notices, then at most one plain note (`text-sm text-muted-foreground`), such as
   the server address, then the content.
 
+The header of the message list has the same three lines in every folder, since its column is narrow:
+
+1. icon, name and, at the end, the folder's actions as icon buttons, Refresh last;
+2. what the list contains: address, query, search or description. An address wraps, before its `@`
+   first, and is never cut; queries and searches may be, with the whole text in their `title`;
+3. the message count and the All/Unread filter, replaced by the commands for the selected messages.
+
 ## Tabs
 
 Group settings by concern so each screen shows as few fields as possible.

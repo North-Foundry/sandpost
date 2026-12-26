@@ -195,6 +195,15 @@ const icon = computed(() => props.search ? SearchIcon : folderIcon(props.folder?
  * Only a Persona's owner edits it; administrators may still read its activity.
  */
 const personaEditable = computed(() => Boolean(props.canMutate && props.folder?.persona && props.folder.persona.ownerId === props.currentUserId))
+
+/**
+ * The folder's address split before its `@`, where a line too long for the column breaks first.
+ */
+const addressParts = computed(() => {
+  const address = props.folder?.address ?? ''
+  const separator = Math.max(address.lastIndexOf('@'), 0)
+  return { local: address.slice(0, separator), domain: address.slice(separator) }
+})
 const countLabel = computed(() => {
   const count = props.messages.length
   const plus = props.hasOlder ? '+' : ''
@@ -565,26 +574,74 @@ watch(() => props.folder?.id, resetCopy)
 
 <template>
   <section class="flex min-h-0 min-w-0 flex-col bg-background" :aria-label="t('mail.list.messages')">
-    <header class="flex shrink-0 flex-col gap-1 border-b px-3 py-2">
+    <header class="flex shrink-0 flex-col border-b px-3 py-2">
       <div class="flex min-w-0 items-center gap-2">
         <component :is="icon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <h1 class="min-w-0 truncate font-redaction text-sm/6 font-semibold" :title="title">{{ title }}</h1>
-        <div class="ml-auto flex shrink-0 items-center gap-1">
-          <ToggleGroup type="single" size="sm" :model-value="filter" :aria-label="t('mail.list.filter')" @update:model-value="setFilter">
-            <ToggleGroupItem value="all">{{ t('mail.list.all') }}</ToggleGroupItem>
-            <ToggleGroupItem value="unread" :title="t('mail.list.unreadTitle')">{{ t('mail.list.unread') }}</ToggleGroupItem>
-          </ToggleGroup>
+        <div class="ml-auto flex shrink-0 items-center gap-0.5">
+          <template v-if="!props.search && props.folder?.persona">
+            <Button variant="ghost" size="icon-sm" :aria-label="t('personas.list.activity')" :title="t('personas.list.activity')" @click="emit('persona-activity')"><ActivityIcon /></Button>
+            <Button v-if="personaEditable" variant="ghost" size="icon-sm" :aria-label="t('personas.list.edit')" :title="t('personas.list.edit')" @click="emit('persona-edit')"><PencilIcon /></Button>
+          </template>
           <Button variant="ghost" size="icon-sm" :aria-label="t('mail.list.refresh')" :title="t('mail.list.refresh')" :disabled="props.refreshing" @click="emit('refresh')">
             <RefreshCwIcon :class="cn(props.refreshing && 'animate-spin')" />
           </Button>
         </div>
       </div>
       <!--
-        Context line: how many messages are listed and what this list contains. The count is here rather than beside the
-        title, which needs that room in the longer languages.
+        What this list contains, close under its name and on a line of its own: an address or a query needs the whole width.
       -->
-      <div v-if="props.selection.size" class="flex min-h-5 min-w-0 items-center gap-0.5 text-xs" role="toolbar" :aria-label="t('mail.list.selected')">
-        <span class="font-medium text-foreground tabular-nums" role="status">{{ t('mail.list.selectedCount', { count: props.selection.size }) }}</span>
+      <div class="-mt-1 flex min-h-5 min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+        <template v-if="props.search">
+          <code class="min-w-0 truncate rounded bg-muted px-1.5 py-px font-mono text-foreground" :title="props.search"><QueryHighlight v-if="canonicalSearch" :source="props.search" /><template v-else>{{ props.search }}</template></code>
+          <span class="shrink-0">{{ t('mail.list.allMail') }}</span>
+          <Button variant="ghost" size="icon-xs" class="ml-auto" :aria-label="t('mail.list.clearSearch')" :title="t('mail.list.clearSearch')" @click="emit('clearSearch')"><XIcon /></Button>
+        </template>
+        <!--
+          An address is there to be read and copied: it wraps, before its domain if that is enough, instead of being cut.
+        -->
+        <div v-else-if="props.folder?.address" class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+          <span class="flex max-w-full min-w-0 items-center gap-1">
+            <code class="min-w-0 font-mono wrap-anywhere text-foreground select-all">{{ addressParts.local }}<wbr>{{ addressParts.domain }}</code>
+            <Button variant="ghost" size="icon-xs" :aria-label="copied ? t('mail.list.addressCopied') : t('mail.list.copyAddress')" :title="copied ? t('mail.list.copied') : t('mail.list.copyAddress')" @click="copyAddress">
+              <CheckIcon v-if="copied" class="text-success" /><CopyIcon v-else />
+            </Button>
+          </span>
+          <template v-if="props.folder.persona">
+            <span v-if="!props.folder.persona.enabled" class="shrink-0 rounded-sm border px-1.5 py-px text-[11px] leading-4">{{ t('personas.list.disabled') }}</span>
+            <span
+              v-if="props.folder.persona.addressAccess !== 'confirmed'"
+              class="flex shrink-0 items-center"
+              :title="props.folder.persona.addressAccess === 'denied' ? t('personas.access.denied') : t('personas.access.perMessage')"
+            >
+              <InfoIcon class="size-3.5" aria-hidden="true" />
+              <span class="sr-only">{{ props.folder.persona.addressAccess === 'denied' ? t('personas.access.denied') : t('personas.access.perMessage') }}</span>
+            </span>
+          </template>
+        </div>
+        <code v-else-if="props.folder?.kind === 'smart'" class="min-w-0 truncate font-mono" :title="props.folder.view?.filter">
+          <QueryHighlight v-if="props.folder.view?.filter.trim()" :source="props.folder.view.filter" /><span v-else>{{ t('mail.list.allReadable') }}</span>
+        </code>
+        <template v-else-if="inTrash">
+          <span class="min-w-0 truncate">{{ t('mail.list.deletedMessages') }}</span>
+          <Button
+            v-if="props.showEmptyTrash"
+            variant="ghost"
+            size="xs"
+            class="ml-auto shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            :disabled="props.emptyTrashDisabled"
+            @click="emit('emptyTrash')"
+          >
+            {{ t('mail.list.emptyTrash') }}
+          </Button>
+        </template>
+        <span v-else class="truncate">{{ t('mail.list.allMailReadable') }}</span>
+      </div>
+      <!--
+        The messages below: how many are listed and the filter, or the commands for the selected ones.
+      -->
+      <div v-if="props.selection.size" class="mt-1 flex min-h-control-sm min-w-0 flex-wrap items-center gap-0.5 text-xs" role="toolbar" :aria-label="t('mail.list.selected')">
+        <span class="font-medium whitespace-nowrap text-foreground tabular-nums" role="status">{{ t('mail.list.selectedCount', { count: props.selection.size }) }}</span>
         <Button v-if="props.selection.size < rows.length" variant="ghost" size="xs" class="text-muted-foreground" @click="selectAll">{{ t('mail.list.selectAll') }}</Button>
         <MoveToMenu v-if="props.canMutate" :folders="props.folders" @move="emit('move', orderedSelection(rowOrder, props.selection), $event)" />
         <Button v-if="props.canMutate" variant="ghost" size="icon-xs" :disabled="props.seenBusy" :aria-label="selectionSeen ? t('mail.list.markUnread') : t('mail.list.markRead')" :title="selectionSeen ? t('mail.list.markUnread') : t('mail.list.markRead')" @click="emit('set-seen', orderedSelection(rowOrder, props.selection), !selectionSeen)">
@@ -606,55 +663,12 @@ watch(() => props.folder?.id, resetCopy)
         <span class="sr-only" role="status">{{ props.linkCheckNotice }}</span>
         <Button variant="ghost" size="icon-xs" :aria-label="t('mail.list.clearSelection')" :title="t('mail.list.clearSelectionEsc')" @click="emit('update:selection', new Set())"><XIcon /></Button>
       </div>
-      <div v-else class="flex min-h-5 min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-        <span v-if="!props.loading" class="shrink-0 font-medium tabular-nums">{{ countLabel }}</span>
-        <template v-if="props.search">
-          <code class="min-w-0 truncate rounded bg-muted px-1.5 py-px font-mono text-foreground" :title="props.search"><QueryHighlight v-if="canonicalSearch" :source="props.search" /><template v-else>{{ props.search }}</template></code>
-          <span class="shrink-0">{{ t('mail.list.allMail') }}</span>
-          <Button variant="ghost" size="icon-xs" class="ml-auto" :aria-label="t('mail.list.clearSearch')" :title="t('mail.list.clearSearch')" @click="emit('clearSearch')"><XIcon /></Button>
-        </template>
-        <template v-else-if="props.folder?.kind === 'address'">
-          <code class="min-w-0 truncate font-mono select-all" :title="props.folder.address ?? undefined">{{ props.folder.address }}</code>
-          <Button variant="ghost" size="icon-xs" :aria-label="copied ? t('mail.list.addressCopied') : t('mail.list.copyAddress')" :title="copied ? t('mail.list.copied') : t('mail.list.copyAddress')" @click="copyAddress">
-            <CheckIcon v-if="copied" class="text-success" /><CopyIcon v-else />
-          </Button>
-        </template>
-        <template v-else-if="props.folder?.kind === 'persona' && props.folder.persona">
-          <code class="min-w-0 truncate font-mono select-all" :title="props.folder.address ?? undefined">{{ props.folder.address }}</code>
-          <Button variant="ghost" size="icon-xs" :aria-label="copied ? t('mail.list.addressCopied') : t('mail.list.copyAddress')" :title="copied ? t('mail.list.copied') : t('mail.list.copyAddress')" @click="copyAddress">
-            <CheckIcon v-if="copied" class="text-success" /><CopyIcon v-else />
-          </Button>
-          <span v-if="!props.folder.persona.enabled" class="shrink-0 rounded-sm border px-1.5 py-px text-[11px] leading-4">{{ t('personas.list.disabled') }}</span>
-          <span
-            v-if="props.folder.persona.addressAccess !== 'confirmed'"
-            class="flex shrink-0 items-center"
-            :title="props.folder.persona.addressAccess === 'denied' ? t('personas.access.denied') : t('personas.access.perMessage')"
-          >
-            <InfoIcon class="size-3.5" aria-hidden="true" />
-            <span class="sr-only">{{ props.folder.persona.addressAccess === 'denied' ? t('personas.access.denied') : t('personas.access.perMessage') }}</span>
-          </span>
-          <span class="ml-auto flex shrink-0 items-center gap-0.5">
-            <Button variant="ghost" size="xs" @click="emit('persona-activity')"><ActivityIcon />{{ t('personas.list.activity') }}</Button>
-            <Button v-if="personaEditable" variant="ghost" size="xs" @click="emit('persona-edit')"><PencilIcon />{{ t('personas.list.edit') }}</Button>
-          </span>
-        </template>
-        <code v-else-if="props.folder?.kind === 'smart'" class="min-w-0 truncate font-mono" :title="props.folder.view?.filter">
-          <QueryHighlight v-if="props.folder.view?.filter.trim()" :source="props.folder.view.filter" /><span v-else>{{ t('mail.list.allReadable') }}</span>
-        </code>
-        <template v-else-if="inTrash">
-          <span class="min-w-0 truncate">{{ t('mail.list.deletedMessages') }}</span>
-          <Button
-            v-if="props.showEmptyTrash"
-            variant="ghost"
-            size="xs"
-            class="ml-auto shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
-            :disabled="props.emptyTrashDisabled"
-            @click="emit('emptyTrash')"
-          >
-            {{ t('mail.list.emptyTrash') }}
-          </Button>
-        </template>
-        <span v-else class="truncate">{{ t('mail.list.allMailReadable') }}</span>
+      <div v-else class="mt-1 flex min-h-control-sm min-w-0 items-center gap-2">
+        <span v-if="!props.loading" class="min-w-0 truncate text-xs font-medium text-muted-foreground tabular-nums">{{ countLabel }}</span>
+        <ToggleGroup class="ml-auto shrink-0" type="single" size="sm" :model-value="filter" :aria-label="t('mail.list.filter')" @update:model-value="setFilter">
+          <ToggleGroupItem value="all">{{ t('mail.list.all') }}</ToggleGroupItem>
+          <ToggleGroupItem value="unread" :title="t('mail.list.unreadTitle')">{{ t('mail.list.unread') }}</ToggleGroupItem>
+        </ToggleGroup>
       </div>
       <p v-if="copyError" class="text-xs text-destructive" role="status">{{ copyError }}</p>
     </header>
