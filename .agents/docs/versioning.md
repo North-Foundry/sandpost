@@ -142,3 +142,9 @@ versions also update `latest`. Draft releases and tag pushes alone do not publis
 Each architecture is uploaded by digest after its checks; the public version tag
 is assembled only after both builds pass. Container publication failure does not
 unpublish an already published GitHub release.
+
+After publication, the workflow attaches the verified image of each architecture
+to the release as `sandpost-container-VERSION-linux-ARCHITECTURE.tar.gz`, for
+`docker load`, and adds both files to `SHA256SUMS`. They therefore appear some
+minutes after the release. Earlier releases received theirs by hand from the
+images published on GHCR.
