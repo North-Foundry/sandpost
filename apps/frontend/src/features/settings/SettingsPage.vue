@@ -40,7 +40,7 @@ function chooseZoom(size: number | null | undefined): void {
 
 <template>
   <div class="min-h-0 flex-1 overflow-y-auto">
-    <div class="mx-auto flex max-w-2xl flex-col gap-6 p-4 sm:p-6">
+    <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <div class="flex flex-col gap-1">
         <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('settings.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('settings.description') }}</p>

@@ -82,6 +82,18 @@ PersonaScript references, stays closed in the library's `Collapsible`, with its 
 and a fixed title, not a button. It opens in the flow of the dialog or page and scrolls with it: no
 frame and no scroll area of its own.
 
+## Page layout
+
+Every page reached from the sidebar or the user menu, except mail, has the same frame, so moving
+between them never shifts the content:
+
+- The page's root fills the shell and scrolls (`h-full overflow-y-auto`; administration pages get it
+  from `AdminLayout`). Inside, one column: `mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6`. The
+  column must not be the root itself: in the shell's flex column it would shrink to its content.
+- First the title and one description; the page's main action sits beside them, aligned to the top.
+- Then problems and notices, then at most one plain note (`text-sm text-muted-foreground`), such as
+  the server address, then the content.
+
 ## Tabs
 
 Group settings by concern so each screen shows as few fields as possible.

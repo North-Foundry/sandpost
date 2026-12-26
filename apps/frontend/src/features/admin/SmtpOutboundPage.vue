@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  EllipsisIcon, HistoryIcon, InfoIcon, PencilIcon, PlugZapIcon, PlusIcon, SendIcon, ShieldAlertIcon, Trash2Icon, TriangleAlertIcon,
+  EllipsisIcon, HistoryIcon, PencilIcon, PlugZapIcon, PlusIcon, SendIcon, ShieldAlertIcon, Trash2Icon, TriangleAlertIcon,
 } from '@lucide/vue'
 import type { OutboundConnectionTest, OutboundPolicy, SmtpOutbound } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
@@ -174,7 +174,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
-    <div class="flex flex-wrap items-end justify-between gap-3 sm:flex-nowrap">
+    <div class="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
       <div class="flex flex-col gap-1">
         <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('outbound.page.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('outbound.page.description') }}</p>
@@ -204,12 +204,9 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
           <AlertTitle>{{ t('outbound.policy.credentialsTitle') }}</AlertTitle>
           <AlertDescription>{{ t('outbound.policy.credentialsUnavailable') }}</AlertDescription>
         </Alert>
-        <p v-if="policy" class="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
-          <InfoIcon class="mt-px size-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            {{ t('outbound.policy.retries', { attempts: policy.maximumAttempts, seconds: policy.retryDelaySeconds }) }}
-            <template v-if="!policy.allowInternalAddresses"> {{ t('outbound.policy.internalRefused') }}</template>
-          </span>
+        <p v-if="policy" class="text-sm text-muted-foreground">
+          {{ t('outbound.policy.retries', { attempts: policy.maximumAttempts, seconds: policy.retryDelaySeconds }) }}
+          <template v-if="!policy.allowInternalAddresses"> {{ t('outbound.policy.internalRefused') }}</template>
         </p>
 
         <Tabs v-model="activeTab" variant="border">
