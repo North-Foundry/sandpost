@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { MonitorIcon, MoonIcon, SunIcon } from '@lucide/vue'
+import { MinusIcon, MonitorIcon, MoonIcon, PlusIcon, SunIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useStorage } from '@vueuse/core'
 import { themes } from '@north-foundry/web-ui/themes'
 import LanguageSelector from '@/components/LanguageSelector.vue'
 import SelectField from '@/components/SelectField.vue'
+import { Button } from '@north-foundry/web-ui/button'
+import { ButtonGroup, ButtonGroupText } from '@north-foundry/web-ui/button-group'
 import { Switch } from '@north-foundry/web-ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@north-foundry/web-ui/toggle-group'
 import { COLOR_MODES, useTheme } from '@/composables/useTheme'
+import { useZoom } from '@/composables/useZoom'
 import { useNotificationSetting } from '@/runtime/notifications'
 import { SPLASH_STORAGE_KEY } from '@/features/splash/playSplash'
 import SettingRow from './SettingRow.vue'
@@ -17,9 +20,10 @@ const { t } = useI18n()
 const { accent, chooseAccent, chooseTheme, mode, theme } = useTheme()
 
 /**
- * Only the desktop app has an opening animation.
+ * Only the desktop app has an opening animation and a size of its own; browsers have their zoom.
  */
-const hasSplash = window.sandpost !== undefined
+const isDesktop = window.sandpost !== undefined
+const zoom = isDesktop ? useZoom() : null
 const splash = useStorage(SPLASH_STORAGE_KEY, true)
 
 const { enabled: notificationsEnabled, obstacle: notificationObstacle, setEnabled: setNotificationsEnabled } = useNotificationSetting()
@@ -78,7 +82,23 @@ function chooseMode(value: unknown): void {
               </template>
             </SelectField>
           </SettingRow>
-          <SettingRow v-if="hasSplash" :title="t('settings.splash')" :hint="t('settings.splashHint')" v-slot="{ hintIdentifier }">
+          <SettingRow v-if="zoom" :title="t('settings.zoom')" :hint="t('settings.zoomHint')" v-slot="{ hintIdentifier }">
+            <!--
+              At either end the button stays focusable, so the keyboard does not lose its place.
+            -->
+            <ButtonGroup :aria-label="t('settings.zoom')" :aria-describedby="hintIdentifier">
+              <Button
+                variant="outline" size="icon" :aria-label="t('settings.zoomOut')"
+                :aria-disabled="!zoom.smaller.value" :class="!zoom.smaller.value && 'opacity-50'" @click="zoom.zoomOut"
+              ><MinusIcon /></Button>
+              <ButtonGroupText role="status" class="w-16 justify-center tabular-nums">{{ zoom.level.value }}%</ButtonGroupText>
+              <Button
+                variant="outline" size="icon" :aria-label="t('settings.zoomIn')"
+                :aria-disabled="!zoom.larger.value" :class="!zoom.larger.value && 'opacity-50'" @click="zoom.zoomIn"
+              ><PlusIcon /></Button>
+            </ButtonGroup>
+          </SettingRow>
+          <SettingRow v-if="isDesktop" :title="t('settings.splash')" :hint="t('settings.splashHint')" v-slot="{ hintIdentifier }">
             <Switch v-model="splash" :aria-label="t('settings.splash')" :aria-describedby="hintIdentifier" />
           </SettingRow>
         </div>

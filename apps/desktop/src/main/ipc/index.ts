@@ -29,6 +29,7 @@ export function registerDesktopIpc(
   writeClipboard: (text: string) => Promise<void>,
   updateMenu: (state: unknown) => void,
   showWindow: () => Promise<void>,
+  zoomWindow: (factor: number) => void,
 ): void {
   const register = trustedChannels(ipcMain, getRuntime, isTrusted)
   registerSessionChannels(register, subscribers)
@@ -41,5 +42,5 @@ export function registerDesktopIpc(
   registerOutboundChannels(register)
   registerClipboardChannels(register, writeClipboard)
   registerMenuChannels(register, updateMenu)
-  registerWindowChannels(register, showWindow)
+  registerWindowChannels(register, showWindow, zoomWindow)
 }

@@ -97,6 +97,11 @@ export interface SandpostDesktopBridge {
      * Bring the application window forward, restoring it when minimized.
      */
     show(): Promise<void>
+
+    /**
+     * Size the interface; 1 is its normal size.
+     */
+    setZoom(factor: number): Promise<void>
   }
 
   /**

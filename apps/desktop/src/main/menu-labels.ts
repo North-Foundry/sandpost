@@ -28,10 +28,6 @@ export interface MenuLabels {
   selectAll: string
   search: string
   view: string
-  actualSize: string
-  zoomIn: string
-  zoomOut: string
-  fullScreen: string
   reload: string
   developerTools: string
   go: string
@@ -73,8 +69,7 @@ export const menuLabels = {
     folder: 'Folder…', persona: 'Persona…', closeWindow: 'Close Window',
     edit: 'Edit', undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste',
     pasteAndMatchStyle: 'Paste and Match Style', selectAll: 'Select All', search: 'Search',
-    view: 'View', actualSize: 'Actual Size', zoomIn: 'Zoom In', zoomOut: 'Zoom Out',
-    fullScreen: 'Toggle Full Screen', reload: 'Reload', developerTools: 'Developer Tools',
+    view: 'View', reload: 'Reload', developerTools: 'Developer Tools',
     go: 'Go', inbox: 'Inbox', trash: 'Trash', users: 'Users', scopes: 'Scopes',
     message: 'Message', markSeen: 'Mark as Read', markUnseen: 'Mark as Unread', flag: 'Flag',
     unflag: 'Remove Flag', checkLinks: 'Check Links', download: 'Download .eml',
@@ -91,8 +86,7 @@ export const menuLabels = {
     folder: 'Dossier…', persona: 'Persona…', closeWindow: 'Fermer la fenêtre',
     edit: 'Édition', undo: 'Annuler', redo: 'Rétablir', cut: 'Couper', copy: 'Copier', paste: 'Coller',
     pasteAndMatchStyle: 'Coller sans mise en forme', selectAll: 'Tout sélectionner', search: 'Rechercher',
-    view: 'Présentation', actualSize: 'Taille réelle', zoomIn: 'Zoom avant', zoomOut: 'Zoom arrière',
-    fullScreen: 'Activer/désactiver le plein écran', reload: 'Recharger', developerTools: 'Outils de développement',
+    view: 'Présentation', reload: 'Recharger', developerTools: 'Outils de développement',
     go: 'Aller', inbox: 'Boîte de réception', trash: 'Corbeille', users: 'Utilisateurs', scopes: 'Périmètres',
     message: 'Message', markSeen: 'Marquer comme lu', markUnseen: 'Marquer comme non lu', flag: 'Signaler',
     unflag: 'Retirer le signalement', checkLinks: 'Vérifier les liens', download: 'Télécharger le .eml',
@@ -109,8 +103,7 @@ export const menuLabels = {
     folder: 'Cartella…', persona: 'Persona…', closeWindow: 'Chiudi finestra',
     edit: 'Modifica', undo: 'Annulla', redo: 'Ripristina', cut: 'Taglia', copy: 'Copia', paste: 'Incolla',
     pasteAndMatchStyle: 'Incolla senza formattazione', selectAll: 'Seleziona tutto', search: 'Cerca',
-    view: 'Vista', actualSize: 'Dimensioni reali', zoomIn: 'Ingrandisci', zoomOut: 'Riduci',
-    fullScreen: 'Attiva/disattiva schermo intero', reload: 'Ricarica', developerTools: 'Strumenti di sviluppo',
+    view: 'Vista', reload: 'Ricarica', developerTools: 'Strumenti di sviluppo',
     go: 'Vai', inbox: 'Posta in arrivo', trash: 'Cestino', users: 'Utenti', scopes: 'Ambiti',
     message: 'Messaggio', markSeen: 'Segna come letto', markUnseen: 'Segna come da leggere', flag: 'Contrassegna',
     unflag: 'Rimuovi contrassegno', checkLinks: 'Controlla link', download: 'Scarica .eml',
@@ -127,8 +120,7 @@ export const menuLabels = {
     folder: 'Carpeta…', persona: 'Persona…', closeWindow: 'Cerrar ventana',
     edit: 'Edición', undo: 'Deshacer', redo: 'Rehacer', cut: 'Cortar', copy: 'Copiar', paste: 'Pegar',
     pasteAndMatchStyle: 'Pegar sin formato', selectAll: 'Seleccionar todo', search: 'Buscar',
-    view: 'Visualización', actualSize: 'Tamaño real', zoomIn: 'Ampliar', zoomOut: 'Reducir',
-    fullScreen: 'Activar/desactivar pantalla completa', reload: 'Recargar', developerTools: 'Herramientas de desarrollo',
+    view: 'Visualización', reload: 'Recargar', developerTools: 'Herramientas de desarrollo',
     go: 'Ir', inbox: 'Bandeja de entrada', trash: 'Papelera', users: 'Usuarios', scopes: 'Ámbitos',
     message: 'Mensaje', markSeen: 'Marcar como leído', markUnseen: 'Marcar como no leído', flag: 'Marcar con indicador',
     unflag: 'Quitar indicador', checkLinks: 'Comprobar enlaces', download: 'Descargar .eml',
@@ -145,8 +137,7 @@ export const menuLabels = {
     folder: 'Ordner…', persona: 'Persona…', closeWindow: 'Fenster schließen',
     edit: 'Bearbeiten', undo: 'Widerrufen', redo: 'Wiederholen', cut: 'Ausschneiden', copy: 'Kopieren', paste: 'Einsetzen',
     pasteAndMatchStyle: 'Ohne Formatierung einsetzen', selectAll: 'Alles auswählen', search: 'Suchen',
-    view: 'Darstellung', actualSize: 'Originalgröße', zoomIn: 'Vergrößern', zoomOut: 'Verkleinern',
-    fullScreen: 'Vollbildmodus ein/aus', reload: 'Neu laden', developerTools: 'Entwicklerwerkzeuge',
+    view: 'Darstellung', reload: 'Neu laden', developerTools: 'Entwicklerwerkzeuge',
     go: 'Gehe zu', inbox: 'Posteingang', trash: 'Papierkorb', users: 'Benutzer', scopes: 'Bereiche',
     message: 'Nachricht', markSeen: 'Als gelesen markieren', markUnseen: 'Als ungelesen markieren', flag: 'Markieren',
     unflag: 'Markierung entfernen', checkLinks: 'Links prüfen', download: '.eml herunterladen',
@@ -163,8 +154,7 @@ export const menuLabels = {
     folder: 'Mappe…', persona: 'Persona…', closeWindow: 'Luk vindue',
     edit: 'Rediger', undo: 'Fortryd', redo: 'Gentag', cut: 'Klip', copy: 'Kopier', paste: 'Indsæt',
     pasteAndMatchStyle: 'Indsæt uden formatering', selectAll: 'Vælg alt', search: 'Søg',
-    view: 'Oversigt', actualSize: 'Faktisk størrelse', zoomIn: 'Zoom ind', zoomOut: 'Zoom ud',
-    fullScreen: 'Fuld skærm til/fra', reload: 'Genindlæs', developerTools: 'Udviklerværktøjer',
+    view: 'Oversigt', reload: 'Genindlæs', developerTools: 'Udviklerværktøjer',
     go: 'Gå', inbox: 'Indbakke', trash: 'Papirkurv', users: 'Brugere', scopes: 'Områder',
     message: 'Besked', markSeen: 'Markér som læst', markUnseen: 'Markér som ulæst', flag: 'Markér med flag',
     unflag: 'Fjern flag', checkLinks: 'Kontrollér links', download: 'Download .eml',

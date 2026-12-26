@@ -56,7 +56,8 @@
   --window-controls-inset: 0px;
 }
 :root[data-title-bar="inset"] {
-  --window-controls-inset: 5.5rem;
+  /* The system draws the controls at their own size, whatever the size of the interface. */
+  --window-controls-inset: calc(5.5rem / var(--interface-zoom, 1));
 }
 
 @utility window-drag {

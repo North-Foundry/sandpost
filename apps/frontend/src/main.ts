@@ -6,6 +6,7 @@ import { connectMenu } from '@/runtime/menuCommands'
 import { limitTextSelection } from '@/runtime/textSelection'
 import { insetTitleBar } from '@/runtime/windowChrome'
 import { useTheme } from '@/composables/useTheme'
+import { useZoom } from '@/composables/useZoom'
 import { playSplash, shouldPlaySplash } from '@/features/splash/playSplash'
 import { i18n, syncLocale } from '@/i18n'
 import './style.css'
@@ -29,11 +30,17 @@ const app = createApp(App)
   .use(createAppRouter(client))
 
 /*
- * The desktop app opens on its mark, drawn in dust; it covers the window while the app loads behind it.
+ * The desktop app has the size of its interface among its settings.
  */
-if (window.sandpost && shouldPlaySplash()) void playSplash()
+const sized = window.sandpost ? app.runWithContext(() => useZoom().ready()) : Promise.resolve()
+
+/*
+ * The desktop app opens on its mark, drawn in dust; it covers the window, at its final size, while the
+ * app loads behind it.
+ */
+if (window.sandpost && shouldPlaySplash()) void sized.then(playSplash)
 
 /*
  * Themes are separate stylesheets: wait for the saved one instead of flashing the default.
  */
-void app.runWithContext(() => useTheme().ready()).finally(() => app.mount('#app'))
+void Promise.all([sized, app.runWithContext(() => useTheme().ready())]).finally(() => app.mount('#app'))

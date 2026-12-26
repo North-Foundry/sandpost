@@ -100,11 +100,27 @@ function persistentRuntime(running: NativeRuntime): NativeRuntime {
 }
 
 /**
- * Window chrome options matching `titleBar`; the light position centers them in the 48 px shell header.
+ * Center the 14 px traffic lights in the 48 px shell header, which grows with the interface.
+ */
+function trafficLightPosition(zoom: number): Electron.Point {
+  return { x: 18, y: Math.round((48 * zoom - 14) / 2) }
+}
+
+/**
+ * Window chrome options matching `titleBar`.
  */
 function windowChrome(): Electron.BrowserWindowConstructorOptions {
   if (titleBar !== 'inset') return {}
-  return { titleBarStyle: 'hidden', trafficLightPosition: { x: 18, y: 17 } }
+  return { titleBarStyle: 'hidden', trafficLightPosition: trafficLightPosition(1) }
+}
+
+/**
+ * Size the interface, keeping the window controls, which the system draws, in the middle of its header.
+ */
+function zoomWindow(factor: number): void {
+  if (!window) return
+  window.webContents.setZoomFactor(factor)
+  if (titleBar === 'inset') window.setWindowButtonPosition(trafficLightPosition(factor))
 }
 
 /**
@@ -357,7 +373,7 @@ else {
     }
     if (smoke) console.log('[desktop-smoke] native runtime ready; registering IPC and opening window')
     if (quitting) { await shutdown(); return }
-    registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text), (state) => menu?.update(state), openWindow)
+    registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text), (state) => menu?.update(state), openWindow, zoomWindow)
     registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)
     eventLoop = forwardEvents(running)
     void Promise.race([eventLoop, running.wait()]).then(() => {

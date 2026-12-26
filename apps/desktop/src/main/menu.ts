@@ -223,20 +223,14 @@ export class ApplicationMenu {
           this.command('search', labels.search, 'CmdOrCtrl+K'),
         ],
       },
-      {
+      // The size of the interface is in the settings, so users have nothing to do here.
+      ...(this.host.development ? [{
         label: labels.view,
         submenu: [
-          { role: 'resetZoom', label: labels.actualSize },
-          { role: 'zoomIn', label: labels.zoomIn },
-          { role: 'zoomOut', label: labels.zoomOut }, separator,
-          { role: 'togglefullscreen', label: labels.fullScreen },
-          ...(this.host.development ? [
-            separator,
-            { role: 'reload', label: labels.reload },
-            { role: 'toggleDevTools', label: labels.developerTools },
-          ] satisfies MenuItemConstructorOptions[] : []),
+          { role: 'reload', label: labels.reload },
+          { role: 'toggleDevTools', label: labels.developerTools },
         ],
-      },
+      } satisfies MenuItemConstructorOptions] : []),
       {
         label: labels.go,
         submenu: [
