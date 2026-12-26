@@ -1,6 +1,8 @@
 import { computed, watch } from 'vue'
 import { createSharedComposable, useColorMode, useStorage } from '@vueuse/core'
-import { accentFor, drawnScheme, themeFor, themes, type Theme, type ThemeAccent } from '@north-foundry/web-ui/themes'
+import {
+  accentFor, defineThemes, drawnScheme, sandpostTheme, themes, type Theme, type ThemeAccent,
+} from '@north-foundry/web-ui/themes'
 
 export const COLOR_MODES = ['light', 'dark', 'auto'] as const
 export type ColorMode = typeof COLOR_MODES[number]
@@ -9,9 +11,7 @@ export type ColorMode = typeof COLOR_MODES[number]
  * The library's themes with Sandpost's own first. The first one is what a device shows until its user
  * picks another.
  */
-export const availableThemes: readonly Theme[] = [...themes].sort((first, second) => (
-  Number(second.value === 'sandpost') - Number(first.value === 'sandpost')
-))
+export const { themes: availableThemes, themeFor } = defineThemes([sandpostTheme, ...themes])
 
 /**
  * Wait for the list a theme was picked from to close. Themes animate it differently, and one that
@@ -63,7 +63,7 @@ export const useTheme = createSharedComposable(() => {
     get: () => COLOR_MODES.find((choice) => choice === store.value) ?? 'auto',
     set: (value) => { store.value = value },
   })
-  const theme = computed<Theme>(() => storedTheme.value ? themeFor(storedTheme.value) : availableThemes[0]!)
+  const theme = computed<Theme>(() => themeFor(storedTheme.value))
   const accent = computed<ThemeAccent | undefined>(() => accentFor(theme.value, storedAccents.value[theme.value.value]))
 
   /**

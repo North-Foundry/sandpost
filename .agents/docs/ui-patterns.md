@@ -21,8 +21,8 @@ Components come from the shared library `@north-foundry/web-ui`, imported by com
 - Fonts come from the library, which bundles those of every theme: the app declares and downloads
   none.
 - The themes come from the library's catalog, `@north-foundry/web-ui/themes`: names, accents, which
-  schemes each has and how to load its stylesheet. The app only puts the `sandpost` one first, as
-  `availableThemes` in `useTheme.ts`, and shows it until another is picked. It holds none of their colours;
+  schemes each has and how to load its stylesheet. The app only makes its own list of
+  them with `defineThemes` in `useTheme.ts`, `sandpost` first, which it shows until another is picked. It holds none of their colours;
   the settings draw them with the library's `data-theme-sample` and `data-accent-sample`.
 - `composables/useTheme.ts` owns the appearance saved on the device and is the only writer of what
   the library reads from `<html>`: the class `paper` or `dark`, `data-theme` and `data-accent`. The

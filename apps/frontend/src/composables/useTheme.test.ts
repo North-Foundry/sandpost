@@ -22,17 +22,16 @@ vi.mock('@vueuse/core', async () => {
     },
   }
 })
-vi.mock('@north-foundry/web-ui/themes', () => {
+vi.mock('@north-foundry/web-ui/themes', async (importOriginal) => {
   const themes = [
     { value: 'plain', name: 'Plain' },
     { value: 'sandpost', name: 'Sandpost', load },
     { value: 'metal', name: 'Metal', accents: [{ value: 'silver', name: 'Silver' }, { value: 'black', name: 'Black', scheme: 'dark' }], schemes: false, load },
   ]
   return {
+    ...await importOriginal<typeof import('@north-foundry/web-ui/themes')>(),
     themes,
-    themeFor: (value: string) => themes.find((theme) => theme.value === value) ?? themes[0],
-    accentFor: (theme: { accents?: { value: string }[] }, picked?: string) => theme.accents?.find(({ value }) => value === picked) ?? theme.accents?.[0],
-    drawnScheme: (_theme: unknown, accent: { scheme?: string } | undefined, requested: string) => accent?.scheme ?? requested,
+    sandpostTheme: themes[1],
   }
 })
 
@@ -56,6 +55,13 @@ describe('useTheme', () => {
 
   it('offers Sandpost first and the others in the order of the library', () => {
     expect(availableThemes.map(({ value }) => value)).toEqual(['sandpost', 'plain', 'metal'])
+  })
+
+  it('shows Sandpost when the saved theme is gone from the library', async () => {
+    const theme = await start()
+    theme.chooseTheme('metal')
+    storage.get('sandpost.themeName')!.value = 'nova'
+    expect((await start()).theme.value.value).toBe('sandpost')
   })
 
   it('keeps the default theme of the library when it was picked', async () => {
