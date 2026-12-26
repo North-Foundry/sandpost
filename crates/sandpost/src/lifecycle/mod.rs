@@ -1,16 +1,16 @@
 //! Bind, supervise, and drain shared HTTP, SMTP, and IMAP transports without owning signals.
 
+use crate::listener_binding::{BindFailure, ServiceAddress, bind_tcp};
 use crate::smtp_delivery::MailDelivery;
 use crate::smtp_listener::{MailEncryption, MailServer, authentication_policy};
 use crate::{Configuration, bootstrap};
 use sandpost_application::{
-    Application, Instance, LinkCheckSettings, OutboundSecretKey, SearchCoordinator,
-    SmtpAuthenticator,
+    Application, Instance, LinkCheckSettings, ListenerProblem, ListenerService, OutboundSecretKey,
+    SearchCoordinator, SmtpAuthenticator,
 };
 use sandpost_smtp::AuthenticationPolicy;
 use std::{error::Error, net::SocketAddr, sync::Arc};
 use tokio::{
-    net::TcpListener,
     sync::{broadcast, watch},
     task::JoinHandle,
 };
@@ -20,7 +20,8 @@ mod indexing;
 mod supervision;
 
 use indexing::indexing_worker;
-use supervision::{run_shutdown_cleanup, supervise, wait_for_shutdown};
+pub(crate) use supervision::wait_for_shutdown;
+use supervision::{run_shutdown_cleanup, supervise};
 
 /// Startup, transport, or worker failure reported to the embedding host.
 pub type RuntimeError = Box<dyn Error + Send + Sync>;
@@ -31,8 +32,9 @@ pub struct SandpostRuntime;
 /// Running listeners and their application service, with explicit bounded shutdown.
 pub struct RunningSandpost {
     pub application: Application,
+    /// The HTTP server's bound address, or the configured one while it waits for it.
     pub web_listen_address: SocketAddr,
-    /// The global SMTP server's actual bound address at startup.
+    /// The global SMTP server's bound address at startup, or the configured one while it waits.
     pub mail_listen_address: SocketAddr,
     /// Whether SMTP sessions must authenticate on the startup listener.
     pub mail_authentication_required: bool,
@@ -40,14 +42,35 @@ pub struct RunningSandpost {
     pub mail_encryption: sandpost_application::MailListenerEncryption,
     /// The IMAP service's connection details, when IMAP is enabled.
     pub imap: Option<sandpost_application::ImapServerDetails>,
+    /// Services that startup left waiting for their address; the application has the current list.
+    pub listener_problems: Vec<ListenerProblem>,
     shutdown_sender: watch::Sender<bool>,
     supervisor: Option<JoinHandle<Result<(), RuntimeError>>>,
 }
 
 impl SandpostRuntime {
     /// Initialize shared services, bind configured HTTP/SMTP/IMAP listeners, and supervise their tasks.
+    /// An address that cannot be bound fails startup.
     /// No process signals or global tracing subscriber are installed by this operation.
     pub async fn start(configuration: Configuration) -> Result<RunningSandpost, RuntimeError> {
+        Self::start_with(configuration, BindFailure::Stop).await
+    }
+
+    /// Start like [`Self::start`], but without the services whose address cannot be bound.
+    ///
+    /// They start by themselves once the address is free; meanwhile
+    /// [`Application::listener_problems`] lists them. Every other failure still stops startup.
+    pub async fn start_with_available_listeners(
+        configuration: Configuration,
+    ) -> Result<RunningSandpost, RuntimeError> {
+        Self::start_with(configuration, BindFailure::Wait).await
+    }
+
+    /// Start the runtime with the host's choice about addresses that cannot be bound.
+    async fn start_with(
+        configuration: Configuration,
+        bind_failure: BindFailure,
+    ) -> Result<RunningSandpost, RuntimeError> {
         configuration.validate()?;
         // Load certificates before touching storage, so a bad path fails fast.
         let mail_encryption = MailEncryption::load(&configuration)?;
@@ -91,8 +114,19 @@ impl SandpostRuntime {
         ) == AuthenticationPolicy::Required;
         let startup_encryption = mail_encryption.describe(configuration.mail_listen_address);
         let (shutdown_sender, shutdown_receiver) = watch::channel(false);
-        let web_listener = TcpListener::bind(configuration.web_listen_address).await?;
-        let web_listen_address = web_listener.local_addr()?;
+        let web_service = ServiceAddress {
+            application: application.clone(),
+            service: ListenerService::Http,
+            address: configuration.web_listen_address,
+        };
+        let web_listener = web_service.accept(
+            bind_tcp("HTTP", configuration.web_listen_address).await,
+            bind_failure,
+        )?;
+        let web_listen_address = match &web_listener {
+            Some(listener) => listener.local_addr()?,
+            None => configuration.web_listen_address,
+        };
         let application_router = if let Some(url) = &configuration.frontend_proxy_url {
             let proxy = crate::frontend_proxy::FrontendProxy::from_url(url)?;
             proxy.validate_listener(web_listen_address)?;
@@ -114,34 +148,90 @@ impl SandpostRuntime {
             shutdown_receiver.clone(),
             http::cancel_on_shutdown,
         ));
-        let imap =
-            crate::imap_listener::bind(&configuration.imap, prepared_imap, &application).await?;
+        let imap = match prepared_imap {
+            Some(prepared) => {
+                let service = ServiceAddress {
+                    application: application.clone(),
+                    service: ListenerService::Imap,
+                    address: prepared.address,
+                };
+                let bound = service.accept(
+                    prepared.listen(&configuration.imap, &application).await,
+                    bind_failure,
+                )?;
+                Some((prepared, service, bound))
+            }
+            None => {
+                application.set_imap_server(None);
+                None
+            }
+        };
         // The SMTP listener starts serving immediately, so it binds after every fallible step.
-        let mail_listen_address = mail_server.start(configuration.mail_listen_address).await?;
+        let mail_service = ServiceAddress {
+            application: application.clone(),
+            service: ListenerService::Smtp,
+            address: configuration.mail_listen_address,
+        };
+        let bound_mail_address = mail_service.accept(
+            mail_server.start(configuration.mail_listen_address).await,
+            bind_failure,
+        )?;
+        let mail_listen_address = bound_mail_address.unwrap_or(configuration.mail_listen_address);
+        let listener_problems = application.listener_problems();
         tracing::debug!(web = %web_listen_address, mail = %mail_listen_address, "listeners initialized");
         let web_shutdown_receiver = shutdown_receiver.clone();
         let web_server_task = tokio::spawn(async move {
+            let web_listener = match web_listener {
+                Some(listener) => listener,
+                None => {
+                    let shutdown = web_shutdown_receiver.clone();
+                    let bind = || bind_tcp("HTTP", web_service.address);
+                    match web_service.wait_until_bound(shutdown, bind).await {
+                        Some(listener) => listener,
+                        None => return Ok(()),
+                    }
+                }
+            };
             axum::serve(web_listener, application_router)
                 .with_graceful_shutdown(wait_for_shutdown(web_shutdown_receiver))
                 .await
         });
         let mail_shutdown = shutdown_receiver.clone();
         let mail_server_task = tokio::spawn(async move {
+            if bound_mail_address.is_none() {
+                let bind = || mail_server.start(mail_service.address);
+                mail_service
+                    .wait_until_bound(mail_shutdown.clone(), bind)
+                    .await;
+            }
             wait_for_shutdown(mail_shutdown).await;
             mail_server.shutdown().await;
             Ok::<(), std::io::Error>(())
         });
-        let imap_details = imap.as_ref().map(|bound| bound.details.clone());
+        let imap_details = imap.as_ref().map(|(prepared, _, bound)| match bound {
+            Some((_, details)) => details.clone(),
+            None => prepared.details(&configuration.imap, prepared.address, None),
+        });
         let imap_shutdown = shutdown_receiver.clone();
+        let imap_application = application.clone();
+        let imap_configuration = configuration.imap.clone();
         let imap_server_task = tokio::spawn(async move {
-            match imap {
-                Some(bound) => {
-                    bound
-                        .server
-                        .serve(bound.listener, wait_for_shutdown(imap_shutdown))
-                        .await
+            let Some((prepared, service, bound)) = imap else {
+                wait_for_shutdown(imap_shutdown).await;
+                return Ok(());
+            };
+            let bound = match bound {
+                Some(bound) => Some(bound),
+                None => {
+                    let bind = || prepared.listen(&imap_configuration, &imap_application);
+                    service.wait_until_bound(imap_shutdown.clone(), bind).await
                 }
-                None => wait_for_shutdown(imap_shutdown).await,
+            };
+            if let Some((listener, _)) = bound {
+                prepared
+                    .server(&imap_configuration, &imap_application)
+                    .serve(listener, wait_for_shutdown(imap_shutdown))
+                    .await;
             }
             Ok::<(), std::io::Error>(())
         });
@@ -195,6 +285,7 @@ impl SandpostRuntime {
             mail_authentication_required,
             mail_encryption: startup_encryption,
             imap: imap_details,
+            listener_problems,
             shutdown_sender,
             supervisor: Some(supervisor),
         })

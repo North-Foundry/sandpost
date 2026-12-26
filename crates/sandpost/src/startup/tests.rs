@@ -6,6 +6,7 @@ fn frontend_proxy_reports_the_same_origin_web_url() {
     let mut configuration = Configuration::from_values(|_| None).unwrap();
     configuration.frontend_proxy_url = Some("http://127.0.0.1:5173".into());
     let output = StartupSummary {
+        listener_problems: &[],
         mail_listen_address: "127.0.0.1:1025".parse().unwrap(),
         mail_authentication_required: false,
         mail_encryption: MailListenerEncryption::None,
@@ -31,6 +32,7 @@ fn public_url_is_reported_with_the_local_address() {
     })
     .unwrap();
     let output = StartupSummary {
+        listener_problems: &[],
         mail_listen_address: "127.0.0.1:1025".parse().unwrap(),
         mail_authentication_required: false,
         mail_encryption: MailListenerEncryption::None,
@@ -65,6 +67,7 @@ fn row_value<'output>(output: &'output str, label: &str) -> &'output str {
 fn default_configuration_reports_current_transport_and_storage_capabilities() {
     let configuration = Configuration::from_values(|_| None).unwrap();
     let output = StartupSummary {
+        listener_problems: &[],
         mail_listen_address: "127.0.0.1:1025".parse().unwrap(),
         mail_authentication_required: false,
         mail_encryption: MailListenerEncryption::None,
@@ -122,6 +125,7 @@ fn storage_section_reports_the_configuration_file() {
     let mut configuration = Configuration::from_values(|_| None).unwrap();
     configuration.configuration_path = Some(std::path::PathBuf::from("/etc/sandpost/config.toml"));
     let output = StartupSummary {
+        listener_problems: &[],
         mail_listen_address: "127.0.0.1:1025".parse().unwrap(),
         mail_authentication_required: false,
         mail_encryption: MailListenerEncryption::None,
@@ -149,6 +153,7 @@ fn imap_section_reports_connection_details() {
         listen_address: Some("0.0.0.0:993".parse().unwrap()),
     };
     let output = StartupSummary {
+        listener_problems: &[],
         mail_listen_address: "127.0.0.1:1025".parse().unwrap(),
         mail_authentication_required: true,
         mail_encryption: MailListenerEncryption::None,
@@ -180,6 +185,7 @@ fn environment_overrides_are_reflected_without_printing_unrelated_settings() {
     })
     .unwrap();
     let output = StartupSummary {
+        listener_problems: &[],
         mail_listen_address: configuration.mail_listen_address,
         mail_authentication_required: true,
         mail_encryption: MailListenerEncryption::None,
@@ -217,6 +223,7 @@ fn bound_listener_addresses_take_precedence_over_requested_addresses() {
     })
     .unwrap();
     let output = StartupSummary {
+        listener_problems: &[],
         configuration: &configuration,
         imap: None,
         bootstrap_secret: None,
@@ -262,6 +269,7 @@ fn wildcard_and_specific_ipv6_addresses_have_usable_client_representations() {
         ),
     ] {
         let output = StartupSummary {
+            listener_problems: &[],
             configuration: &configuration,
             imap: None,
             bootstrap_secret: None,
@@ -294,6 +302,7 @@ fn bootstrap_summary_prints_secret_once_and_labels_local_setup_url() {
     })
     .unwrap();
     let output = StartupSummary {
+        listener_problems: &[],
         configuration: &configuration,
         mail_listen_address: configuration.mail_listen_address,
         mail_authentication_required: true,
@@ -315,6 +324,7 @@ fn bootstrap_summary_prints_secret_once_and_labels_local_setup_url() {
 fn smtp_listener_is_always_reported() {
     let configuration = Configuration::from_values(|_| None).unwrap();
     let output = StartupSummary {
+        listener_problems: &[],
         configuration: &configuration,
         mail_listen_address: "127.0.0.1:12345".parse().unwrap(),
         mail_authentication_required: false,
@@ -337,6 +347,7 @@ fn configured_path_controls_are_escaped_in_plain_text_output() {
     })
     .unwrap();
     let output = StartupSummary {
+        listener_problems: &[],
         mail_listen_address: configuration.mail_listen_address,
         mail_authentication_required: true,
         mail_encryption: MailListenerEncryption::None,
@@ -374,6 +385,7 @@ fn encryption_row_names_the_transport_protection() {
         (MailListenerEncryption::Implicit, "implicit TLS"),
     ] {
         let output = StartupSummary {
+            listener_problems: &[],
             mail_listen_address: "0.0.0.0:587".parse().unwrap(),
             mail_authentication_required: true,
             mail_encryption: encryption,
@@ -385,4 +397,33 @@ fn encryption_row_names_the_transport_protection() {
         .to_string();
         assert_eq!(row_value(&output, "Encryption"), expected);
     }
+}
+
+/// A service waiting for its address is not reported as listening.
+#[test]
+fn waiting_services_are_reported_instead_of_their_address() {
+    let configuration = Configuration::from_values(|_| None).unwrap();
+    let address = configuration.mail_listen_address;
+    let problem = ListenerProblem::new(
+        ListenerService::Smtp,
+        address,
+        &std::io::Error::new(std::io::ErrorKind::AddrInUse, "address in use"),
+    );
+    let output = StartupSummary {
+        listener_problems: &[problem],
+        mail_listen_address: address,
+        mail_authentication_required: false,
+        mail_encryption: MailListenerEncryption::None,
+        web_listen_address: configuration.web_listen_address,
+        configuration: &configuration,
+        imap: None,
+        bootstrap_secret: None,
+    }
+    .to_string();
+    assert_eq!(
+        row_value(&output, "Listening"),
+        "no, waiting for the address (address in use)"
+    );
+    assert!(output.contains("Not receiving mail yet."));
+    assert!(!output.contains("Ready to receive mail."));
 }

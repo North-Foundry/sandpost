@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -33,11 +33,14 @@ import SmtpCredentialsDialog from '@/features/admin/SmtpCredentialsDialog.vue'
 import { useAdminContext } from '@/features/admin/context'
 import { connectionProtection, credentialProtection } from '@/features/admin/encryption'
 import { configuredListenerAddress, connectionAddress } from '@/features/admin/listenAddress'
+import ListenerProblems from '@/features/shell/ListenerProblems.vue'
+import { useWorkspace } from '@/features/shell/workspace'
 import { useCopy } from '@/composables/useCopy'
 
 const client = useSandpostClient()
 const { t } = useI18n()
 const { isGlobalAdmin } = useAdminContext()
+const { listenerProblems } = useWorkspace()
 const route = useRoute()
 const router = useRouter()
 const accesses = ref<SmtpAccess[]>([])
@@ -73,6 +76,7 @@ const toggling = ref<string | null>(null)
 const { copied: copiedUsername, copy } = useCopy()
 
 const listener = computed(() => server.value?.listener ?? null)
+const waitingForAddress = computed(() => listenerProblems.value.some((problem) => problem.service === 'smtp'))
 const configuredBindAddress = computed(() => server.value ? configuredListenerAddress(server.value) : null)
 const connection = computed(() => {
   const address = listener.value?.boundAddress ?? listener.value?.configuredAddress ?? server.value?.listenAddress
@@ -127,6 +131,13 @@ async function load(): Promise<void> {
   } finally {
     loading.value = false
   }
+}
+
+/**
+ * Reread the server alone, keeping the shown status when that fails.
+ */
+async function refreshServer(): Promise<void> {
+  try { server.value = await client.admin.smtp.server() } catch (failure) { console.error('SMTP server status not loaded:', failure) }
 }
 
 /**
@@ -287,6 +298,7 @@ function credentialsClosed(): void {
 }
 
 onMounted(() => { if (isGlobalAdmin.value) void load() })
+watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() })
 </script>
 
 <template>
@@ -312,7 +324,8 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
         <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('admin.smtp.retry') }}</Button></AlertAction>
       </Alert>
 
-      <Alert v-if="!loading && listener?.state === 'failed'" variant="destructive" role="alert">
+      <ListenerProblems :services="['smtp', 'http']" />
+      <Alert v-if="!loading && listener?.state === 'failed' && !waitingForAddress" variant="destructive" role="alert">
         <CircleXIcon />
         <AlertTitle>{{ t('admin.smtp.server') }}: {{ t('admin.smtp.notListening') }}</AlertTitle>
         <AlertDescription>{{ asSentence(listener.error ?? t('admin.smtp.listenerStartError')) }}</AlertDescription>

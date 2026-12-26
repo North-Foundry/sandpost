@@ -135,6 +135,7 @@ impl ImapChangeWatch {
             tokio::select! {
                 change = self.changes.recv() => match change {
                     Ok(ApplicationChange::ImapAccount(account)) if account != self.account => {}
+                    Ok(ApplicationChange::Listeners) => {}
                     Ok(_) | Err(broadcast::error::RecvError::Lagged(_)) => return true,
                     Err(broadcast::error::RecvError::Closed) => return false,
                 },

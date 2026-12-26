@@ -311,4 +311,25 @@ describe('workspace', () => {
     expect(created.workspace.personaFolders.value).toEqual([])
     expect(created.workspace.foldersError.value).toBe('')
   })
+
+  it('rereads the services waiting for their address after a resync, not after each message', async () => {
+    const client = createClient(owner)
+    const waiting = { service: 'smtp' as const, address: '127.0.0.1:1025', reason: 'address_in_use' as const, error: 'in use' }
+    const listenerProblems = vi.fn(async () => [waiting])
+    client.listenerProblems = listenerProblems
+    const { workspace, start, stop: stopWorkspace } = createWorkspace(client, { onSignedOut: vi.fn() })
+    stop = stopWorkspace
+    start()
+    await flush()
+    expect(workspace.listenerProblems.value).toEqual([waiting])
+
+    const dispatch = vi.mocked(client.events.subscribe).mock.calls[0]![0]
+    listenerProblems.mockResolvedValue([])
+    dispatch({ type: 'message', id: 'new', sequence: 1 })
+    await flush()
+    expect(listenerProblems).toHaveBeenCalledOnce()
+    dispatch({ type: 'resync' })
+    await flush()
+    expect(workspace.listenerProblems.value).toEqual([])
+  })
 })

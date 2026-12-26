@@ -209,6 +209,16 @@ export interface WireListenerStatus {
 }
 
 /**
+ * Rust `ListenerProblem`.
+ */
+export interface WireListenerProblem {
+  service: 'smtp' | 'imap' | 'http'
+  address: string
+  reason: 'address_in_use' | 'permission_denied' | 'other'
+  error: string
+}
+
+/**
  * Rust `SmtpServerDetails`.
  */
 export interface WireSmtpServer {

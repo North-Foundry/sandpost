@@ -1,16 +1,19 @@
 //! Startup, listener supervision, shutdown, and the native runtime's lifetime.
 
 use crate::NativeRuntime;
-use crate::boundary::{instance_error, native_error};
+use crate::boundary::{application_error, instance_error, native_error, serialize};
 use napi::{Error, Result, Status};
 use napi_derive::napi;
 use sandpost::{Configuration, SandpostRuntime, StartupSummary};
+use serde_json::Value;
 use std::io::Write;
 use tokio::sync::{Mutex, watch};
 
 #[napi]
 impl NativeRuntime {
     /// Start the shared HTTP/SMTP/IMAP runtime using shared environment and file configuration.
+    /// A service whose address is taken does not stop the app: it waits, and `listenerProblems`
+    /// lists it.
     #[napi(factory)]
     pub async fn start() -> Result<Self> {
         let configuration = Configuration::from_environment().map_err(native_error)?;
@@ -21,7 +24,7 @@ impl NativeRuntime {
             .with_writer(std::io::stderr)
             .with_ansi(false)
             .try_init();
-        let mut running = SandpostRuntime::start(configuration.clone())
+        let mut running = SandpostRuntime::start_with_available_listeners(configuration.clone())
             .await
             .map_err(native_error)?;
         let application = running.application.clone();
@@ -37,6 +40,7 @@ impl NativeRuntime {
             web_listen_address: running.web_listen_address,
             imap: running.imap.as_ref(),
             bootstrap_secret: bootstrap_secret.as_deref(),
+            listener_problems: &running.listener_problems,
         };
         let mut stdout = std::io::stdout().lock();
         write!(stdout, "{startup}")
@@ -74,7 +78,7 @@ impl NativeRuntime {
     }
 
     /// Report the global SMTP server's actual bind address at startup, including a
-    /// system-allocated port.
+    /// system-allocated port, or its configured address while it waits for it.
     #[napi(getter)]
     pub fn smtp_address(&self) -> String {
         self.smtp_address.clone()
@@ -84,6 +88,20 @@ impl NativeRuntime {
     #[napi(getter)]
     pub fn http_address(&self) -> String {
         self.http_address.clone()
+    }
+
+    /// List the services that are not running because their address is taken, as far as the
+    /// session user may know.
+    #[napi]
+    pub async fn listener_problems(&self) -> Result<Value> {
+        let user = self.ensure_authenticated().await?;
+        serialize(
+            self.application
+                .authorized(&user)
+                .listener_problems()
+                .await
+                .map_err(application_error)?,
+        )
     }
 
     /// Observe listener termination and propagate runtime failures to the desktop host.

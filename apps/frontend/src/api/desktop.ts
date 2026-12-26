@@ -20,6 +20,7 @@ import type {
   WireBulkLinkCheckResult,
   WireCompatibilityReport,
   WireLinkCheckReport,
+  WireListenerProblem,
   WireMessageDetail,
   WireMessageSummary,
   WireOutboundDelivery,
@@ -122,6 +123,11 @@ export interface SandpostDesktopBridge {
    * End the current authenticated session.
    */
   logout(): Promise<void>
+
+  /**
+   * List the services waiting for their address.
+   */
+  listenerProblems(): Promise<WireListenerProblem[]>
   inboxes: {
     /**
      * List the records available through this client method.

@@ -3,11 +3,12 @@
 //! The listener is configured from TOML and environment overrides at startup. Its TLS policy follows the
 //! configuration: implicit TLS or STARTTLS with a certificate, required STARTTLS on network
 //! addresses, and clear text only on loopback unless explicitly allowed. The certificate is loaded
-//! by [`prepare`] before storage opens; a certificate or bind failure stops startup, like the
-//! HTTP listener.
+//! by [`prepare`] before storage opens, and a certificate failure stops startup. Whether a bind
+//! failure does too is the host's choice; see [`crate::listener_binding`].
 use crate::configuration::{ImapConfiguration, ImapEncryptionMode, ImapEncryptionSetting};
 use crate::imap_backend::ImapAccounts;
 use crate::lifecycle::RuntimeError;
+use crate::listener_binding::bind_tcp;
 use crate::network::{connection_address, connection_host};
 use sandpost_application::{Application, ImapSecurity, ImapServerDetails};
 use sandpost_imap::{ImapServer, Limits, TlsConfiguration, TransportSecurity};
@@ -16,16 +17,9 @@ use tokio::net::TcpListener;
 
 /// The enabled IMAP listener's address and loaded transport security, ready to bind.
 pub(crate) struct PreparedImap {
-    address: SocketAddr,
+    pub address: SocketAddr,
     transport_security: TransportSecurity,
     security: ImapSecurity,
-}
-
-/// A bound IMAP listener ready to serve.
-pub(crate) struct BoundImap {
-    pub listener: TcpListener,
-    pub server: ImapServer<ImapAccounts>,
-    pub details: ImapServerDetails,
 }
 
 /// Decide transport security for the configured address.
@@ -84,53 +78,71 @@ pub(crate) fn prepare(
     }))
 }
 
-/// Bind the IMAP listener when configured and describe it to the application.
-pub(crate) async fn bind(
-    configuration: &ImapConfiguration,
-    prepared: Option<PreparedImap>,
-    application: &Application,
-) -> Result<Option<BoundImap>, RuntimeError> {
-    let Some(PreparedImap {
-        address,
-        transport_security,
-        security,
-    }) = prepared
-    else {
-        application.set_imap_server(None);
-        return Ok(None);
-    };
-    let listener = TcpListener::bind(address)
-        .await
-        .map_err(|error| format!("IMAP listener {address}: {error}"))?;
-    let bound = listener.local_addr()?;
-    let details = ImapServerDetails {
-        enabled: true,
-        host: Some(
-            configuration
-                .advertised_host
-                .clone()
-                .unwrap_or_else(|| connection_host(connection_address(bound))),
-        ),
-        port: Some(bound.port()),
-        security,
-        listen_address: Some(bound),
-    };
-    application.set_imap_server(Some(details.clone()));
-    let server = ImapServer::new(ImapAccounts {
-        service: application.imap_service(),
-    })
-    .transport_security(transport_security)
-    .limits(Limits {
-        maximum_connection_count: configuration.maximum_connection_count,
-        ..Limits::default()
-    })
-    .greeting("Sandpost IMAP");
-    tracing::info!(listen = %bound, security = ?security, "IMAP listener bound");
-    Ok(Some(BoundImap {
-        listener,
-        server,
-        details,
-    }))
+impl PreparedImap {
+    /// Bind the configured address and publish how clients reach it.
+    ///
+    /// While the address is unavailable the published details still carry the configured host and
+    /// port, which clients use once the service runs, but no bound address.
+    pub(crate) async fn listen(
+        &self,
+        configuration: &ImapConfiguration,
+        application: &Application,
+    ) -> std::io::Result<(TcpListener, ImapServerDetails)> {
+        let bound = async {
+            let listener = bind_tcp("IMAP", self.address).await?;
+            let address = listener.local_addr()?;
+            Ok((listener, address))
+        }
+        .await;
+        let (result, details) = match bound {
+            Ok((listener, address)) => {
+                let details = self.details(configuration, address, Some(address));
+                tracing::info!(listen = %address, security = ?self.security, "IMAP listener bound");
+                (Ok((listener, details.clone())), details)
+            }
+            Err(error) => (Err(error), self.details(configuration, self.address, None)),
+        };
+        application.set_imap_server(Some(details));
+        result
+    }
+
+    /// Describe the service for clients connecting to an address.
+    pub(crate) fn details(
+        &self,
+        configuration: &ImapConfiguration,
+        address: SocketAddr,
+        listen_address: Option<SocketAddr>,
+    ) -> ImapServerDetails {
+        ImapServerDetails {
+            enabled: true,
+            host: Some(
+                configuration
+                    .advertised_host
+                    .clone()
+                    .unwrap_or_else(|| connection_host(connection_address(address))),
+            ),
+            port: Some(address.port()),
+            security: self.security,
+            listen_address,
+        }
+    }
+
+    /// Build the IMAP service that a bound listener serves.
+    pub(crate) fn server(
+        &self,
+        configuration: &ImapConfiguration,
+        application: &Application,
+    ) -> ImapServer<ImapAccounts> {
+        ImapServer::new(ImapAccounts {
+            service: application.imap_service(),
+        })
+        .transport_security(self.transport_security.clone())
+        .limits(Limits {
+            maximum_connection_count: configuration.maximum_connection_count,
+            ..Limits::default()
+        })
+        .greeting("Sandpost IMAP")
+    }
 }
 
 #[cfg(test)]

@@ -18,6 +18,8 @@ pub enum ApplicationChange {
     Visibility,
     /// An IMAP account's settings, credentials, mailboxes, or flags changed.
     ImapAccount(ImapAccountIdentifier),
+    /// A network service stopped waiting for its address, or started to.
+    Listeners,
 }
 
 impl Application {

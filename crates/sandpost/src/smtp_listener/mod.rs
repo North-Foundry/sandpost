@@ -6,6 +6,7 @@ use crate::configuration::{
     Configuration, MailAuthenticationSetting, MailEncryptionMode, MailEncryptionSetting,
 };
 use crate::lifecycle::RuntimeError;
+use crate::listener_binding::bind_tcp;
 use crate::smtp_delivery::MailDelivery;
 use async_trait::async_trait;
 use sandpost_application::{
@@ -109,10 +110,10 @@ impl MailEncryption {
     }
 }
 
-/// The configured listener and its bound socket.
+/// The configured listener and its bound socket, or why it could not be bound.
 struct ListenerEntry {
     configured_address: SocketAddr,
-    running: RunningListener,
+    running: Result<RunningListener, String>,
 }
 
 /// A bound listener task.
@@ -157,13 +158,20 @@ impl MailServer {
         }
     }
 
-    /// Bind the configured startup listener and return its actual address; any bind failure
-    /// fails startup.
-    pub(crate) async fn start(&self, address: SocketAddr) -> Result<SocketAddr, RuntimeError> {
+    /// Bind the configured listener and return its actual address. After a failure the status
+    /// explains it, and the caller may call this again.
+    pub(crate) async fn start(&self, address: SocketAddr) -> std::io::Result<SocketAddr> {
         let mut state = self.shared.state.lock().await;
-        let running = self.bind(address).await.map_err(|error| {
-            std::io::Error::new(error.kind(), format!("SMTP listener {address}: {error}"))
-        })?;
+        let running = match self.bind(address).await {
+            Ok(running) => running,
+            Err(error) => {
+                *state = Some(ListenerEntry {
+                    configured_address: address,
+                    running: Err(error.to_string()),
+                });
+                return Err(error);
+            }
+        };
         let bound_address = running.bound_address;
         if !address.ip().to_canonical().is_loopback() {
             if authentication_policy(self.shared.authentication, address)
@@ -177,7 +185,7 @@ impl MailServer {
         }
         *state = Some(ListenerEntry {
             configured_address: address,
-            running,
+            running: Ok(running),
         });
         Ok(bound_address)
     }
@@ -185,15 +193,15 @@ impl MailServer {
     /// Stop accepting and wait for in-flight sessions to drain.
     pub(crate) async fn shutdown(&self) {
         let entry = self.shared.state.lock().await.take();
-        if let Some(entry) = entry {
-            let _ = entry.running.stop.send(true);
-            let _ = entry.running.task.await;
+        if let Some(Ok(running)) = entry.map(|entry| entry.running) {
+            let _ = running.stop.send(true);
+            let _ = running.task.await;
         }
     }
 
     /// Bind an address and spawn its SMTP service.
     async fn bind(&self, address: SocketAddr) -> std::io::Result<RunningListener> {
-        let listener = TcpListener::bind(address).await?;
+        let listener = bind_tcp("SMTP", address).await?;
         let bound_address = listener.local_addr()?;
         let (stop, stop_receiver) = watch::channel(false);
         let server = SmtpServer::new(self.shared.delivery.clone())
@@ -215,10 +223,17 @@ impl MailListenerControl for MailServer {
             .as_ref()
             .map(|entry| MailListenerStatus {
                 configured_address: Some(entry.configured_address),
-                bound_address: Some(entry.running.bound_address),
+                bound_address: entry
+                    .running
+                    .as_ref()
+                    .ok()
+                    .map(|running| running.bound_address),
                 source: MailListenerSource::Configuration,
-                state: MailListenerState::Listening,
-                error: None,
+                state: match entry.running {
+                    Ok(_) => MailListenerState::Listening,
+                    Err(_) => MailListenerState::Failed,
+                },
+                error: entry.running.as_ref().err().cloned(),
                 authentication_required: authentication_policy(
                     self.shared.authentication,
                     entry.configured_address,

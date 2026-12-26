@@ -24,6 +24,7 @@ import ImapAccountCreateDialog from '@/features/imap/ImapAccountCreateDialog.vue
 import ImapAccountDialogs from '@/features/imap/ImapAccountDialogs.vue'
 import ImapAccountEditDialog from '@/features/imap/ImapAccountEditDialog.vue'
 import ImapServerNotice from '@/features/imap/ImapServerNotice.vue'
+import ListenerProblems from '@/features/shell/ListenerProblems.vue'
 import { describeRestoration, useImapAccountActions } from '@/features/imap/accountActions'
 import { imapSecurityLabel, mailboxCountLabel } from '@/features/imap/security'
 import { useCopy } from '@/composables/useCopy'
@@ -164,6 +165,7 @@ onMounted(load)
         <Skeleton v-for="index in 3" :key="index" class="h-12 w-full" />
       </div>
       <template v-else-if="server">
+        <ListenerProblems :services="['imap']" />
         <ImapServerNotice :server="server" />
         <p v-if="server.enabled" class="text-sm text-muted-foreground">
           {{ t('imap.accounts.serverConnection', { address: `${server.host}:${server.port}`, security: imapSecurityLabel(server.security) }) }}

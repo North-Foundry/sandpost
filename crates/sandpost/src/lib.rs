@@ -6,6 +6,7 @@ mod frontend_proxy;
 mod imap_backend;
 mod imap_listener;
 mod lifecycle;
+mod listener_binding;
 mod maintenance;
 mod network;
 mod smtp_delivery;

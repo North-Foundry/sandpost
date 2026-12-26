@@ -57,6 +57,7 @@ const desktop: SandpostDesktopBridge = deepFreeze({
   login: (input) => ipcRenderer.invoke('sandpost:login', input),
   session: () => ipcRenderer.invoke('sandpost:session'),
   logout: () => ipcRenderer.invoke('sandpost:logout'),
+  listenerProblems: () => ipcRenderer.invoke('sandpost:listener-problems'),
   inboxes: {
     list: () => ipcRenderer.invoke('sandpost:inboxes:list'),
     create: (name, address) => ipcRenderer.invoke('sandpost:inboxes:create', name, address),

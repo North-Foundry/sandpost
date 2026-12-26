@@ -33,8 +33,8 @@ pub use link_check::{
     LinkCheckSummary, LinkReport, MAXIMUM_BULK_LINK_CHECKS,
 };
 pub use listeners::{
-    MailListenerControl, MailListenerEncryption, MailListenerSource, MailListenerState,
-    MailListenerStatus,
+    ListenerProblem, ListenerProblemReason, ListenerService, MailListenerControl,
+    MailListenerEncryption, MailListenerSource, MailListenerState, MailListenerStatus,
 };
 pub use mailbox::WebFolderRequest;
 pub use management::{
@@ -63,7 +63,7 @@ pub use smtp_access::{
     IssuedSmtpCredentials, NewSmtpAccessRequest, SmtpAccessUpdate, SmtpAuthentication,
     SmtpAuthenticator, SmtpPrincipal, SmtpServerDetails,
 };
-use std::sync::Arc;
+use std::{collections::BTreeMap, sync::Arc};
 use thiserror::Error;
 use tokio::sync::broadcast;
 
@@ -179,6 +179,8 @@ pub struct Application {
     changes: broadcast::Sender<ApplicationChange>,
     /// Connection details of the runtime's IMAP service, when one runs.
     imap_server: Arc<std::sync::RwLock<Option<ImapServerDetails>>>,
+    /// Services whose configured address the runtime is still waiting for.
+    listener_problems: Arc<std::sync::RwLock<BTreeMap<ListenerService, ListenerProblem>>>,
     /// Background link checks shared by every transport.
     link_checks: Arc<link_check::LinkCheckCoordinator>,
     /// Background Persona executions shared by every transport.
@@ -226,6 +228,7 @@ impl Application {
             mail_listeners: None,
             changes: broadcast::channel(1024).0,
             imap_server: Arc::new(std::sync::RwLock::new(None)),
+            listener_problems: Arc::default(),
             link_checks: Arc::new(link_check::LinkCheckCoordinator::new(
                 LinkCheckSettings::default(),
             )),

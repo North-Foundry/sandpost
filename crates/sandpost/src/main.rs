@@ -57,6 +57,7 @@ async fn main() -> Result<(), RuntimeError> {
                 web_listen_address: running.web_listen_address,
                 imap: running.imap.as_ref(),
                 bootstrap_secret: bootstrap_secret.as_deref(),
+                listener_problems: &running.listener_problems,
             }
         )
         .and_then(|()| output.flush())

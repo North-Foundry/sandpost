@@ -2,13 +2,15 @@
 
 use crate::configuration::Configuration;
 use crate::network::{connection_address, connection_host};
-use sandpost_application::{ImapSecurity, ImapServerDetails, MailListenerEncryption};
+use sandpost_application::{
+    ImapSecurity, ImapServerDetails, ListenerProblem, ListenerService, MailListenerEncryption,
+};
 use std::{
     fmt::{self, Display, Formatter},
     net::SocketAddr,
 };
 
-/// Operator-facing state after storage initialization and successful listener binds.
+/// Operator-facing state after storage initialization and listener binds.
 pub struct StartupSummary<'configuration> {
     pub configuration: &'configuration Configuration,
     /// The global SMTP server's actual bound address.
@@ -21,6 +23,25 @@ pub struct StartupSummary<'configuration> {
     /// The IMAP service's connection details, or `None` when IMAP is disabled.
     pub imap: Option<&'configuration ImapServerDetails>,
     pub bootstrap_secret: Option<&'configuration str>,
+    /// Services still waiting for their address.
+    pub listener_problems: &'configuration [ListenerProblem],
+}
+
+impl StartupSummary<'_> {
+    /// Tell what a service's `Listening` row shows: its bound address, or why it has none.
+    fn listening(&self, service: ListenerService, address: SocketAddr) -> String {
+        match self.problem(service) {
+            Some(problem) => format!("no, waiting for the address ({})", problem.error),
+            None => address.to_string(),
+        }
+    }
+
+    /// Find why a service is not running.
+    fn problem(&self, service: ListenerService) -> Option<&ListenerProblem> {
+        self.listener_problems
+            .iter()
+            .find(|problem| problem.service == service)
+    }
 }
 
 impl Display for StartupSummary<'_> {
@@ -56,7 +77,10 @@ impl Display for StartupSummary<'_> {
                     "optional (unauthenticated local mail accepted)".into()
                 },
             ),
-            ("Listening", self.mail_listen_address.to_string()),
+            (
+                "Listening",
+                self.listening(ListenerService::Smtp, self.mail_listen_address),
+            ),
         ];
         write_section(formatter, "SMTP", &mail_rows)?;
         let imap_rows = match self.imap {
@@ -82,7 +106,12 @@ impl Display for StartupSummary<'_> {
                     "Accounts",
                     "personal IMAP accounts are created in the web interface".into(),
                 ));
-                if let Some(address) = imap.listen_address {
+                if let Some(problem) = self.problem(ListenerService::Imap) {
+                    rows.push((
+                        "Listening",
+                        self.listening(ListenerService::Imap, problem.address),
+                    ));
+                } else if let Some(address) = imap.listen_address {
                     rows.push(("Listening", address.to_string()));
                 }
                 rows
@@ -104,7 +133,10 @@ impl Display for StartupSummary<'_> {
         }
         // Link to an implemented resource; the API prefix itself has no route.
         web_rows.push(("API", format!("{web_url}/api/v1/messages")));
-        web_rows.push(("Listening", self.web_listen_address.to_string()));
+        web_rows.push((
+            "Listening",
+            self.listening(ListenerService::Http, self.web_listen_address),
+        ));
         write_section(formatter, "HTTP", &web_rows)?;
         write_section(
             formatter,
@@ -137,6 +169,9 @@ impl Display for StartupSummary<'_> {
                 formatter,
                 "Local setup URL: {web_url}/setup\n\nBootstrap secret:\n{secret}"
             )?;
+        }
+        if self.problem(ListenerService::Smtp).is_some() {
+            return writeln!(formatter, "\nNot receiving mail yet.\n");
         }
         writeln!(formatter, "\nReady to receive mail.\n")
     }

@@ -2396,3 +2396,60 @@ async fn viewer_reads_preserve_state_and_all_personal_mutations_are_refused() {
     assert!(!messages[0].seen);
     assert_eq!(messages[0].identifier, visible);
 }
+
+/// Owners see every waiting service, other users only IMAP, and repeated reports stay silent.
+#[tokio::test]
+async fn listener_problems_follow_roles_and_announce_only_changes() {
+    let storage = empty_storage().await;
+    let application = application(storage.clone()).await;
+    let owner = create_user(&storage, "Owner", GlobalRole::Owner, MailAccess::All, None).await;
+    let member = create_user(
+        &storage,
+        "Member",
+        GlobalRole::Member,
+        MailAccess::All,
+        None,
+    )
+    .await;
+    let problem = |service| {
+        crate::ListenerProblem::new(
+            service,
+            socket("127.0.0.1:1025"),
+            &std::io::Error::from(std::io::ErrorKind::AddrInUse),
+        )
+    };
+    let mut changes = application.subscribe_changes();
+    application.report_listener_problem(problem(crate::ListenerService::Smtp));
+    application.report_listener_problem(problem(crate::ListenerService::Smtp));
+    application.report_listener_problem(problem(crate::ListenerService::Imap));
+    for _ in 0..2 {
+        assert_eq!(
+            changes.try_recv().unwrap(),
+            crate::ApplicationChange::Listeners
+        );
+    }
+    assert!(changes.try_recv().is_err());
+
+    for (user, expected) in [
+        (
+            &owner,
+            vec![crate::ListenerService::Smtp, crate::ListenerService::Imap],
+        ),
+        (&member, vec![crate::ListenerService::Imap]),
+    ] {
+        let services: Vec<_> = application
+            .authorized(&session(user))
+            .listener_problems()
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|problem| problem.service)
+            .collect();
+        assert_eq!(services, expected);
+    }
+
+    application.clear_listener_problem(crate::ListenerService::Smtp);
+    application.clear_listener_problem(crate::ListenerService::Smtp);
+    assert!(changes.try_recv().is_ok());
+    assert!(changes.try_recv().is_err());
+}

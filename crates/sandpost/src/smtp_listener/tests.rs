@@ -62,7 +62,17 @@ async fn startup_binds_configured_listener_and_fails_on_occupied_port() {
 
     let occupied = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = occupied.local_addr().unwrap();
-    assert!(test_server().await.start(address).await.is_err());
+    let server = test_server().await;
+    assert!(server.start(address).await.is_err());
+    let status = server.status().await;
+    assert_eq!(status.state, MailListenerState::Failed);
+    assert_eq!(status.configured_address, Some(address));
+    assert_eq!(status.bound_address, None);
+    assert!(status.error.unwrap().contains(&address.to_string()));
+    drop(occupied);
+    assert_eq!(server.start(address).await.unwrap(), address);
+    assert_eq!(server.status().await.state, MailListenerState::Listening);
+    server.shutdown().await;
 }
 
 /// Status reports the configured address and the actual bound socket.

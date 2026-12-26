@@ -65,6 +65,7 @@ vi.mock('@/features/shell/workspace', () => ({
  * Expose the event-subscription contract used by the account page.
  */
   useWorkspace: () => ({
+    listenerProblems: { value: [] },
     user: { value: { role: harness.role } },
 
     /**

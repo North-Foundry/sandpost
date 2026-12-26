@@ -28,6 +28,7 @@ function makeBridge(): SandpostDesktopBridge {
     login: vi.fn(async () => ({ id: 'owner', name: 'Owner', email: 'owner@example.test', role: 'owner' as const })),
     session: vi.fn(async () => ({ id: 'owner', name: 'Owner', email: 'owner@example.test', role: 'owner' as const })),
     logout: vi.fn(async () => { }),
+    listenerProblems: vi.fn(async () => []),
     inboxes: {
       list: vi.fn(async () => [{ id: 'inbox-id', name: 'Inbox', address: null, system: true }]),
       create: vi.fn(async () => ({ id: 'created-id', name: 'QA', address: 'qa+tag@example.test', system: false })),

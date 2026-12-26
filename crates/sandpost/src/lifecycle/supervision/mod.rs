@@ -76,7 +76,7 @@ where
 }
 
 /// Resolve when shutdown is requested or the shutdown sender is dropped.
-pub(super) async fn wait_for_shutdown(mut shutdown_receiver: watch::Receiver<bool>) {
+pub(crate) async fn wait_for_shutdown(mut shutdown_receiver: watch::Receiver<bool>) {
     if *shutdown_receiver.borrow() {
         return;
     }

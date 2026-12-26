@@ -284,6 +284,11 @@ export function createElectronClient(
      * End the current authenticated session.
      */
     logout: () => nativeCall(() => bridge.logout()),
+
+    /**
+     * List the services waiting for their address.
+     */
+    listenerProblems: () => nativeCall(() => bridge.listenerProblems()),
     inboxes: {
       /**
        * List the records available through this client method.

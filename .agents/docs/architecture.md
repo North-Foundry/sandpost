@@ -214,7 +214,8 @@ is written after owner commit, never controls setup, and missing/malformed metad
 does not block initialized instances. Publication failure leaves setup locked.
 
 `MailListenerControl` exposes read-only SMTP listener status from the runtime.
-SMTP always binds the resolved configuration address; bind failure stops startup. Accept failures
+SMTP always binds the resolved configuration address; bind failure stops startup in the
+CLI, while the desktop app opens and waits for the address (see [project.md](project.md)). Accept failures
 are logged/skipped/retried; stopping acceptance releases the port before draining.
 AUTH/TLS `auto` policies are reevaluated per bind: AUTH optional on loopback,
 required elsewhere; with a certificate, TLS requires STARTTLS off loopback.

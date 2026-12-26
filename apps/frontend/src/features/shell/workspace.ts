@@ -1,6 +1,6 @@
 import { i18n } from '@/i18n'
 import { computed, inject, ref, type ComputedRef, type InjectionKey, type Ref } from 'vue'
-import type { Inbox, InboxInput, ImapAccount, Persona, PersonaInput, SandpostClient, SandpostEvent, SavedView, SessionUser, WebFolder, WebFolderInput } from '@/api/contracts'
+import type { Inbox, InboxInput, ImapAccount, ListenerProblem, Persona, PersonaInput, SandpostClient, SandpostEvent, SavedView, SessionUser, WebFolder, WebFolderInput } from '@/api/contracts'
 import { describeError } from '@/utils/errors'
 import { collectReadableIds, deleteEach, type BulkDeleteResult } from '@/features/mail/bulkDelete'
 
@@ -90,6 +90,11 @@ export interface Workspace {
    */
   personasAvailable: boolean
   imapAccounts: Ref<ImapAccount[]>
+
+  /**
+   * Services waiting for their address, which only the desktop app starts without.
+   */
+  listenerProblems: Ref<ListenerProblem[]>
   foldersLoading: Ref<boolean>
   foldersLoaded: Ref<boolean>
   foldersError: Ref<string>
@@ -223,6 +228,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
   const manualFolders = ref<WebFolder[]>([])
   const personas = ref<Persona[]>([])
   const imapAccounts = ref<ImapAccount[]>([])
+  const listenerProblems = ref<ListenerProblem[]>([])
   const foldersLoading = ref(false)
   const foldersLoaded = ref(false)
   const foldersError = ref('')
@@ -237,6 +243,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
   let retryTimer: ReturnType<typeof setTimeout> | null = null
   let stopped = false
   let folderRequest = 0
+  let listenerRequest = 0
   let unreadRequest = 0
   let unreadTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -387,6 +394,18 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
   }
 
   /**
+   * Reread which services wait for their address; a failed read keeps the last answer until the next event.
+   */
+  async function reloadListenerProblems(): Promise<void> {
+    if (!client.listenerProblems) return
+    const request = ++listenerRequest
+    try {
+      const loaded = await client.listenerProblems()
+      if (!stopped && request === listenerRequest) listenerProblems.value = loaded
+    } catch (error) { console.error('Service status not loaded:', error) }
+  }
+
+  /**
    * Create a recipient inbox and keep it even if an older list request resolves afterward.
    */
   async function createAddressInbox(input: InboxInput): Promise<Inbox> {
@@ -527,7 +546,10 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
   function dispatch(event: SandpostEvent): void {
     if (event.type === 'disconnected') { connection.value = 'disconnected' } else {
       connection.value = 'connected'
-      if (event.type !== 'message') void reloadFolders()
+      if (event.type !== 'message') {
+        void reloadFolders()
+        void reloadListenerProblems()
+      }
       refreshInboxUnread()
     }
     notify(event)
@@ -566,6 +588,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     personaFolders,
     personasAvailable: Boolean(client.personas),
     imapAccounts,
+    listenerProblems,
     foldersLoading,
     foldersLoaded,
     foldersError,
@@ -628,6 +651,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     start(): void {
       void loadCapabilities()
       void reloadFolders()
+      void reloadListenerProblems()
       void recountInboxUnread()
       void connectEvents()
     },

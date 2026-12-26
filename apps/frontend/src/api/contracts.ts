@@ -404,6 +404,25 @@ export interface ListenerStatus {
 }
 
 /**
+ * A network service the runtime offers.
+ */
+export type ListenerService = 'smtp' | 'imap' | 'http'
+
+/**
+ * A service that is not running yet because its address could not be taken; it keeps trying.
+ */
+export interface ListenerProblem {
+  service: ListenerService
+
+  /**
+   * Configured `host:port` the service is waiting for.
+   */
+  address: string
+  reason: 'address_in_use' | 'permission_denied' | 'other'
+  error: string
+}
+
+/**
  * The single global SMTP server shared by every SMTP access.
  */
 export interface SmtpServer {
@@ -1453,6 +1472,12 @@ export interface SandpostClient {
    * End the current authenticated session.
    */
   logout(): Promise<void>
+
+  /**
+   * List the services waiting for their address. Only the desktop app starts without them, so other
+   * clients leave it out.
+   */
+  listenerProblems?(): Promise<ListenerProblem[]>
   inboxes: {
     /**
      * List the records available through this client method.

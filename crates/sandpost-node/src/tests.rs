@@ -1247,3 +1247,35 @@ async fn native_link_checks_share_wire_contracts_and_message_access() {
             .is_err()
     );
 }
+
+/// Report services waiting for their address to a signed-in Owner and announce the change.
+#[tokio::test]
+async fn native_listener_problems_require_a_session_and_request_a_resync() {
+    let (runtime, application, _storage, _completion_sender, _directory) =
+        authenticated_test_host().await;
+    assert_eq!(
+        runtime.listener_problems().await.unwrap_err().reason,
+        "authentication required"
+    );
+    login_owner(&runtime).await;
+    assert_eq!(runtime.listener_problems().await.unwrap(), json!([]));
+
+    application.report_listener_problem(sandpost_application::ListenerProblem::new(
+        sandpost_application::ListenerService::Smtp,
+        "127.0.0.1:1025".parse().unwrap(),
+        &std::io::Error::new(std::io::ErrorKind::AddrInUse, "address in use"),
+    ));
+    assert_eq!(
+        runtime.next_event().await.unwrap(),
+        Some(json!({"type": "resync"}))
+    );
+    assert_eq!(
+        runtime.listener_problems().await.unwrap(),
+        json!([{
+            "service": "smtp",
+            "address": "127.0.0.1:1025",
+            "reason": "address_in_use",
+            "error": "address in use",
+        }])
+    );
+}

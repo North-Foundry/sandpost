@@ -18,6 +18,7 @@ export interface DesktopRuntime {
   login: (input: unknown) => Promise<unknown>
   session: () => Promise<unknown>
   logout: () => Promise<void>
+  listenerProblems: () => Promise<unknown>
 
   inboxesList: () => Promise<WireInbox[]>
   inboxCreate: (name: string, address: string) => Promise<WireInbox>
