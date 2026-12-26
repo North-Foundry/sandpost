@@ -132,7 +132,7 @@ export class EmailPreview {
     }
     this.onHostGone = () => this.release()
     this.onWindowClosed = () => this.dispose()
-    this.onWindowResize = () => this.hideUntilLayout()
+    this.onWindowResize = () => this.keepUntilLayout()
     this.onWindowMinimize = () => this.hideViews()
     this.onWindowRestore = () => this.hideUntilLayout()
     this.hostContents.on('did-start-navigation', this.onHostNavigation)
@@ -522,6 +522,15 @@ export class EmailPreview {
     this.awaitingLayout = true
     this.lastLayout = undefined
     this.hideViews()
+    this.notifyLayoutRequired()
+  }
+
+  /**
+   * Keeps the views where they are until the renderer places them in the resized window. Hiding them
+   * meanwhile would flash at every step of a drag of the window's edge.
+   */
+  private keepUntilLayout(): void {
+    this.hidePopover()
     this.notifyLayoutRequired()
   }
 

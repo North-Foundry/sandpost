@@ -122,6 +122,10 @@ test('native lifecycle retains only the email target, handles close, clipping, z
   const layout = { id: 'first', theme: 'light', preview: { x: 10.2, y: 15.2, width: 200.5, height: 150.5 }, devtools: { x: 10.2, y: 180, width: 200.5, height: 100 } }
   controller.layout(layout)
   assert.deepEqual(preview.bounds, { x: 21, y: 31, width: 400, height: 300 })
+  const statesBeforeResize = window.webContents.states.length
+  window.emit('resize')
+  assert.equal(preview.visible, true)
+  assert.equal(window.webContents.states.length, statesBeforeResize + 1)
   window.emit('minimize')
   assert.equal(preview.visible, false)
   window.emit('restore')

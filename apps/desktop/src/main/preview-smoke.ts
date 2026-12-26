@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, WebContentsView } from 'electron'
+import { app, BrowserWindow, Menu, screen, WebContentsView } from 'electron'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -206,6 +206,45 @@ async function verifyListResize(window: BrowserWindow, preview: WebContentsView)
 }
 
 /**
+ * Resize the window in small steps on every screen, as dragging its edge does: the native email must
+ * follow without ever leaving the screen, since hiding it even for a frame shows as a flash. A large
+ * window matters: in a short one the email does not fit and the page draws it instead.
+ */
+async function verifyWindowResize(window: BrowserWindow, preview: WebContentsView): Promise<void> {
+  const original = window.getBounds()
+  const setVisible = preview.setVisible.bind(preview)
+  let hidden = 0
+  try {
+    for (const display of screen.getAllDisplays()) {
+      const area = display.workArea
+      const large = { x: area.x + 20, y: area.y + 20, width: area.width - 40, height: area.height - 40 }
+      window.setBounds(large)
+      await waitFor(() => window.getBounds().width === large.width && preview.getVisible(), 'Native email was not visible in the large window')
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      const before = preview.getBounds()
+      hidden = 0
+      preview.setVisible = (visible) => {
+        if (!visible && preview.getVisible()) hidden++
+        setVisible(visible)
+      }
+      for (let step = 1; step <= 60; step++) {
+        const distance = step <= 30 ? step : 60 - step
+        window.setBounds({ ...large, width: large.width - distance * 12, height: large.height - distance * 4 })
+        await new Promise((resolve) => setTimeout(resolve, 16))
+      }
+      await waitFor(() => preview.getVisible() && preview.getBounds().width === before.width && preview.getBounds().height === before.height, 'Native email did not follow the window size')
+      preview.setVisible = setVisible
+      console.log(`[preview-smoke] window resized on ${large.width}x${large.height} at ${display.scaleFactor}x; native email hidden ${hidden} times`)
+      if (hidden) throw new Error(`Native email flashed ${hidden} times while the window was resized`)
+    }
+  } finally {
+    preview.setVisible = setVisible
+    window.setBounds(original)
+  }
+  await waitFor(() => preview.getVisible(), 'Native email did not return to the original window')
+}
+
+/**
  * Verify the feature through the real SMTP runtime, preload and production Vue viewer.
  */
 export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smtpAddress: string | null }, developmentUrl?: string): Promise<void> {
@@ -248,6 +287,7 @@ export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smt
   preview.webContents.debugger.detach()
   if (secure.process !== 'undefined' || secure.require !== 'undefined' || secure.bridge !== 'undefined' || secure.compromised || !secure.parentIsSelf || !secure.storageBlocked || secure.color !== 'rgb(12, 34, 56)') throw new Error(`Preview isolation failed: ${JSON.stringify(secure)}`)
   await verifyListResize(window, preview)
+  await verifyWindowResize(window, preview)
   const startup = observeInspectorStartup(window)
   app.focus({ steal: true })
   window.focus()
