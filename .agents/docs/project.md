@@ -141,6 +141,8 @@ On macOS the Rust runtime lives in a server process of its own (`apps/desktop/sr
 
 Quitting the packaged app, with `⌘Q` or in any other way, leaves the server running: SMTP, IMAP, HTTP, Personas and outbound deliveries go on, and the next start finds it. macOS itself shows the dot and "Running in Background" in the Dock, because a process started by the app outlives it; its "Stop Running in Background" stops the server with SIGTERM, handled as a normal shutdown. "Quit and Stop Server" (`⌥⌘Q`) in the app menu stops it from the app. The setting "Keep running in the background" turns this off; it is saved with the other choices of the main process in `desktop.json` in the user data folder, and is on from the start.
 
+The setting "Start the server at login" adds the app to the login items of macOS, which keeps the choice: the user can change it in System Settings, and may have to allow it there first. Opened at login, the app starts the server and quits without a window. It needs the server to go on, so turning that off removes the login item too.
+
 - The server ends with the app unless told to go on, so a crash of an app that did not ask for it leaves nothing behind. A failure of the server closes the app with an error, as before.
 - A server of another build (version, commit, addon) is stopped and replaced when the app starts.
 - Leaving a running server signs out a session that is not remembered. Remembered ones are restored from the app's cookie.

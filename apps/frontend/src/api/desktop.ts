@@ -75,6 +75,11 @@ export interface DesktopMenuState {
 }
 
 /**
+ * Whether macOS opens the app at login, or would once the user allows it in System Settings.
+ */
+export type OpenAtLogin = 'off' | 'on' | 'needs-approval'
+
+/**
  * What the desktop app does while its window is not there.
  */
 export interface BackgroundState {
@@ -82,6 +87,11 @@ export interface BackgroundState {
    * Whether SMTP, IMAP and HTTP go on after the app quits.
    */
   keepRunning: boolean
+
+  /**
+   * Whether the server starts at login, without a window. It needs `keepRunning`.
+   */
+  openAtLogin: OpenAtLogin
 }
 
 /**
@@ -132,6 +142,11 @@ export interface SandpostDesktopBridge {
      * Choose whether the server goes on after the app quits.
      */
     setKeepRunning(enabled: boolean): Promise<BackgroundState | null>
+
+    /**
+     * Choose whether the server starts at login.
+     */
+    setOpenAtLogin(enabled: boolean): Promise<BackgroundState | null>
   }
 
   /**

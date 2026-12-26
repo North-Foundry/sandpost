@@ -9,6 +9,7 @@ import type { MenuLabels } from './menu-labels'
 import { runDesktopSmoke } from './smoke'
 import { EmailPreview, registerEmailPreviewIpc } from './email-preview'
 import { runEmailPreviewSmoke } from './preview-smoke'
+import { openAtLogin, setOpenAtLogin } from './login-item'
 import { PreferenceFile } from './preferences'
 import { connectServer, startServerProcess, type RemoteRuntime } from './server-connection'
 import { serverSocketPath } from '../server/protocol'
@@ -180,7 +181,16 @@ function setKeepRunning(enabled: boolean): void {
   if (!backgroundSupported) return
   preferences.update({ keepRunning: enabled })
   server?.keepRunning(enabled)
+  // Opened at login, the app only starts the server and quits: with nothing left running, it is useless.
+  if (!enabled) setOpenAtLogin(app, false)
   menu?.refresh()
+}
+
+/**
+ * Whether macOS opened the app at login, when it only has to start the server.
+ */
+function startsOnlyServer(): boolean {
+  return runsInBackground() && app.getLoginItemSettings().wasOpenedAtLogin
 }
 
 /**
@@ -389,6 +399,7 @@ else {
   process.once('SIGTERM', () => app.quit())
   void app.whenReady().then(async () => {
     if (quitting) return
+    const onlyServer = startsOnlyServer()
     showDevelopmentDockIcon()
     menu = createMenu()
     if (smoke) console.log('[desktop-smoke] app ready; preparing runtime')
@@ -427,9 +438,11 @@ else {
     }
     if (smoke) console.log('[desktop-smoke] native runtime ready; registering IPC and opening window')
     if (quitting) { await shutdown(); return }
+    if (onlyServer) { app.quit(); return }
     registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text), (state) => menu?.update(state), openWindow, zoomWindow, {
-      state: () => backgroundSupported ? { keepRunning: preferences.current.keepRunning } : null,
+      state: () => backgroundSupported ? { keepRunning: preferences.current.keepRunning, openAtLogin: openAtLogin(app) } : null,
       setKeepRunning,
+      setOpenAtLogin: (enabled) => { if (runsInBackground()) setOpenAtLogin(app, enabled) },
     })
     registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)
     eventLoop = forwardEvents(running)

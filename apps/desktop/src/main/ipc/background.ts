@@ -14,6 +14,11 @@ export interface BackgroundControl {
    * Save and apply a new choice.
    */
   setKeepRunning(enabled: boolean): void
+
+  /**
+   * Ask the system to start the server at login, or not to.
+   */
+  setOpenAtLogin(enabled: boolean): void
 }
 
 /**
@@ -24,6 +29,11 @@ export function registerBackgroundChannels(register: RegisterChannel, background
   register('background:keep-running', (_context, enabled: unknown) => {
     if (typeof enabled !== 'boolean') throw new TypeError('Invalid background choice')
     background.setKeepRunning(enabled)
+    return background.state()
+  })
+  register('background:open-at-login', (_context, enabled: unknown) => {
+    if (typeof enabled !== 'boolean') throw new TypeError('Invalid background choice')
+    background.setOpenAtLogin(enabled)
     return background.state()
   })
 }

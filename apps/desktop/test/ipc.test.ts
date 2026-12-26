@@ -34,6 +34,7 @@ function setup(answers: Record<string, unknown> = {}) {
   const menuStates: unknown[] = []
   const shown: string[] = []
   let keepRunning = true
+  let openAtLogin = 'off'
   registerDesktopIpc(
     { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) },
     () => runtime,
@@ -44,8 +45,9 @@ function setup(answers: Record<string, unknown> = {}) {
     () => shown.push('window'),
     () => {},
     {
-      state: () => ({ keepRunning }),
+      state: () => ({ keepRunning, openAtLogin }),
       setKeepRunning: (enabled: boolean) => { keepRunning = enabled },
+      setOpenAtLogin: (enabled: boolean) => { openAtLogin = enabled ? 'on' : 'off' },
     },
   )
 
@@ -78,10 +80,12 @@ test('the interface can bring its window forward', async () => {
 
 test('the choice to run in the background is saved and reported', async () => {
   const { invoke } = setup()
-  assert.deepEqual(await invoke('background:get'), { keepRunning: true })
-  assert.deepEqual(await invoke('background:keep-running', [false]), { keepRunning: false })
+  assert.deepEqual(await invoke('background:get'), { keepRunning: true, openAtLogin: 'off' })
+  assert.deepEqual(await invoke('background:keep-running', [false]), { keepRunning: false, openAtLogin: 'off' })
+  assert.deepEqual(await invoke('background:open-at-login', [true]), { keepRunning: false, openAtLogin: 'on' })
+  await assert.rejects(invoke('background:open-at-login', [1]), /Invalid background choice/)
   await assert.rejects(invoke('background:keep-running', ['no']), /Invalid background choice/)
-  assert.deepEqual(await invoke('background:get'), { keepRunning: false })
+  assert.deepEqual(await invoke('background:get'), { keepRunning: false, openAtLogin: 'on' })
 })
 
 test('channels report a runtime that is not ready', async () => {
