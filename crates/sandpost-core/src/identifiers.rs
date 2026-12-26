@@ -45,6 +45,7 @@ opaque_identifier!(SmtpAccessIdentifier);
 opaque_identifier!(ImapAccountIdentifier);
 opaque_identifier!(ImapFolderIdentifier);
 opaque_identifier!(ImapMailboxIdentifier);
+opaque_identifier!(AccessTokenIdentifier);
 opaque_identifier!(PersonaIdentifier);
 opaque_identifier!(PersonaExecutionIdentifier);
 opaque_identifier!(SmtpOutboundIdentifier);

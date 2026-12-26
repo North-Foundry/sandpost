@@ -118,6 +118,8 @@ pub struct Configuration {
     pub mail_certificate: Option<MailCertificatePaths>,
     /// The single IMAP service shared by every user's IMAP accounts.
     pub imap: ImapConfiguration,
+    /// Whether `/mcp` is served, from `mcp.enabled` or `SANDPOST_MCP_ENABLED`; on by default.
+    pub mcp_enabled: bool,
     pub data_directory: PathBuf,
     pub database_path: PathBuf,
     /// Maximum scope depth, counting roots as zero; defaults to two.
@@ -537,6 +539,12 @@ impl Configuration {
             [&file.smtp.tls_certificate, &file.smtp.tls_private_key],
         )?;
         let imap = imap_configuration(environment_value, &file.imap, mail_certificate.as_ref())?;
+        let mcp_enabled = environment_setting(
+            environment_value,
+            "SANDPOST_MCP_ENABLED",
+            file.mcp.enabled.unwrap_or(true),
+            "true or false",
+        )?;
         let link_check_allow_internal_addresses = environment_setting(
             environment_value,
             "SANDPOST_LINK_CHECK_ALLOW_INTERNAL_ADDRESSES",
@@ -662,6 +670,7 @@ impl Configuration {
             data_directory,
             database_path,
             maximum_scope_depth,
+            mcp_enabled,
             link_check_allow_internal_addresses,
             personas,
             outbound,

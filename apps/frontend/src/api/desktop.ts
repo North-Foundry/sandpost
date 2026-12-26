@@ -16,6 +16,10 @@ import type {
   WireImapServer,
   WireInbox,
   WireIssuedImapCredentials,
+  WireAccessToken,
+  WireAccessTokenInput,
+  WireIssuedAccessToken,
+  WireMcpServer,
   WireIssuedSmtpCredentials,
   WireBulkLinkCheckResult,
   WireCompatibilityReport,
@@ -58,7 +62,7 @@ export type WireDesktopEvent =
 export type DesktopMenuCommand =
   | 'settings' | 'search'
   | 'new-smart-folder' | 'new-address-inbox' | 'new-folder' | 'new-persona'
-  | 'go-inbox' | 'go-trash' | 'go-imap' | 'go-users' | 'go-scopes' | 'go-smtp-access' | 'go-smtp-outbound'
+  | 'go-inbox' | 'go-trash' | 'go-imap' | 'go-access-tokens' | 'go-users' | 'go-scopes' | 'go-smtp-access' | 'go-smtp-outbound'
   | 'message-mark-seen' | 'message-mark-unseen' | 'message-flag' | 'message-unflag'
   | 'message-check-links' | 'message-download' | 'message-move-inbox' | 'message-trash' | 'message-delete'
 
@@ -322,6 +326,31 @@ export interface SandpostDesktopBridge {
     subscribe(listener: (event: WireDesktopEvent) => void): Promise<() => void>
   }
   imap: SandpostDesktopImapBridge
+
+  /**
+   * The user's access tokens and the address of the MCP endpoint (`access-tokens:*`).
+   */
+  accessTokens: {
+    /**
+     * Read where programs reach the MCP endpoint.
+     */
+    server(): Promise<WireMcpServer>
+
+    /**
+     * List the user's access tokens.
+     */
+    list(): Promise<WireAccessToken[]>
+
+    /**
+     * Create an access token; only this call returns its secret.
+     */
+    create(input: WireAccessTokenInput): Promise<WireIssuedAccessToken>
+
+    /**
+     * Delete one of the user's access tokens.
+     */
+    delete(id: string): Promise<void>
+  }
 
   /**
    * Persona management; absent in preloads that predate Personas.
@@ -805,6 +834,7 @@ export function isSandpostDesktopBridge(
     typeof bridge.messages.getAttachment === 'function' &&
     typeof bridge.clipboard?.writeText === 'function' &&
     typeof bridge.events?.subscribe === 'function' &&
+    typeof bridge.accessTokens?.list === 'function' &&
     typeof bridge.imap?.list === 'function' &&
     typeof bridge.imap.folders?.create === 'function' &&
     typeof bridge.admin?.smtp?.list === 'function' &&

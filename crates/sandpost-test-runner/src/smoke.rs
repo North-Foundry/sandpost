@@ -197,7 +197,34 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
         configuration.mail_port,
     )?;
     wait_for_messages(&client, 2)?;
-    check_logs(&configuration, &[&imap_password])?;
+    progress.start("Issue an access token and use the MCP endpoint");
+    let issued_token = client.post_json(
+        "/api/v1/access-tokens",
+        json!({"name": "Smoke agent", "permission": "read"}),
+    )?;
+    let access_token = text(&issued_token, "secret")?;
+    assert!(
+        !client
+            .get_json("/api/v1/access-tokens")?
+            .to_string()
+            .contains(&access_token)
+    );
+    assert_eq!(
+        client.get_json("/api/v1/mcp/server")?,
+        json!({"enabled": true, "url": format!("http://127.0.0.1:{}/mcp", configuration.web_port)})
+    );
+    let agent = HttpClient {
+        port: configuration.web_port,
+        session_token: Some(access_token.clone()),
+    };
+    check_mcp(
+        &client,
+        &agent,
+        &message_identifier,
+        configuration.mail_port,
+    )?;
+    wait_for_messages(&client, 3)?;
+    check_logs(&configuration, &[&imap_password, &access_token])?;
     drop(events);
     process.stop()?;
 
@@ -211,7 +238,10 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
         configuration.imap_port,
         2,
     );
-    check_logs(&configuration, &[&smtp_password, &imap_password])?;
+    check_logs(
+        &configuration,
+        &[&smtp_password, &imap_password, &access_token],
+    )?;
     assert_eq!(
         client.get_json("/api/v1/instance")?,
         json!({"initialized": true, "setupKeyRequired": false})
@@ -232,6 +262,12 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
             .iter()
             .any(|message| message["id"] == message_identifier)
     );
+    let kept = mcp_tool(
+        &agent,
+        "search_messages",
+        json!({"query": "subject == \"Sand Post smoke\""}),
+    )?;
+    assert_eq!(kept["messages"][0]["id"], message_identifier);
     mail::send_mail(
         configuration.mail_port,
         "",
@@ -239,7 +275,7 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
         b"Subject: null sender\r\n\r\nbounce\r\n",
         None,
     )?;
-    wait_for_messages(&client, 3)?;
+    wait_for_messages(&client, 4)?;
     mail::send_mail(
         configuration.mail_port,
         "app@sender.test",
@@ -247,7 +283,7 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
         b"Subject: authenticated\r\n\r\nvia SMTP access\r\n",
         Some((&smtp_username, &smtp_password)),
     )?;
-    wait_for_messages(&client, 4)?;
+    wait_for_messages(&client, 5)?;
     mail::check_imap_restart(
         configuration.imap_port,
         &imap_username,
@@ -275,7 +311,10 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
     #[cfg(unix)]
     assert!(configuration.stderr()?.contains("shutting down listeners"));
     assert!(!configuration.stdout()?.contains("shutting down listeners"));
-    check_logs(&configuration, &[&smtp_password, &imap_password])?;
+    check_logs(
+        &configuration,
+        &[&smtp_password, &imap_password, &access_token],
+    )?;
 
     progress.start("Verify startup bind failure");
     let occupied = TcpListener::bind(("127.0.0.1", 0))?;
@@ -308,7 +347,7 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
     check_port_zero(&configuration)?;
     progress.finish();
     println!(
-        "PASS: startup summary, bind/storage failures, port 0, SMTP, normalization, API, raw MIME, SSE, search status/rebuild/locking, IMAP (IDLE, MOVE, UID persistence), persistence, restart, shutdown{}",
+        "PASS: startup summary, bind/storage failures, port 0, SMTP, normalization, API, raw MIME, SSE, search status/rebuild/locking, IMAP (IDLE, MOVE, UID persistence), MCP, persistence, restart, shutdown{}",
         if frontend.is_some() {
             ", static assets and SPA routing"
         } else {
@@ -316,6 +355,53 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
         }
     );
     Ok(())
+}
+
+/// Check the endpoint's credential boundary, its tool list, and a wait for mail sent after a cursor.
+fn check_mcp(
+    client: &HttpClient,
+    agent: &HttpClient,
+    message_identifier: &str,
+    mail_port: u16,
+) -> Result<()> {
+    let list = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"});
+    assert_eq!(client.request("POST", "/mcp", Some(&list))?.status, 401);
+    assert_eq!(agent.request("GET", "/api/v1/messages", None)?.status, 401);
+    let tools = agent.post_json("/mcp", list)?["result"]["tools"].to_string();
+    assert!(tools.contains("wait_for_message"));
+    assert!(
+        !tools.contains("trash_messages"),
+        "a read token was offered an organizing tool"
+    );
+    let search = mcp_tool(agent, "search_messages", json!({}))?;
+    assert!(search.to_string().contains(message_identifier));
+    mail::send_mail(
+        mail_port,
+        "app@sender.test",
+        "user@recipient.test",
+        b"Subject: Confirm your account\r\n\r\nhttps://example.test/confirm\r\n",
+        None,
+    )?;
+    let arrived = mcp_tool(
+        agent,
+        "wait_for_message",
+        json!({"after": search["cursor"], "timeout_seconds": 4}),
+    )?;
+    assert_eq!(arrived["messages"][0]["subject"], "Confirm your account");
+    Ok(())
+}
+
+/// Call an MCP tool and decode the JSON in its first content block.
+fn mcp_tool(agent: &HttpClient, tool: &str, arguments: Value) -> Result<Value> {
+    let answer = agent.post_json(
+        "/mcp",
+        json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": arguments}}),
+    )?;
+    let content = answer["result"]["content"][0]["text"]
+        .as_str()
+        .filter(|_| answer["result"]["isError"] != true)
+        .ok_or_else(|| format!("{tool} failed: {answer}"))?;
+    Ok(serde_json::from_str(content)?)
 }
 
 /// Require a nonempty string in a JSON response rather than accepting missing credentials.
@@ -527,7 +613,7 @@ async fn check_persisted_database(
         sqlx::query_scalar::<_, i64>("select count(*) from mail")
             .fetch_one(&mut connection)
             .await?,
-        4
+        5
     );
     for query in [
         "select count(*) from imap_accounts where last_used_at is not null",

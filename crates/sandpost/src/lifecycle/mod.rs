@@ -140,6 +140,22 @@ impl SandpostRuntime {
         } else {
             sandpost_web_api::router(application.clone())
         };
+        application.set_mcp_server(configuration.mcp_enabled.then(|| {
+            match &configuration.public_origin {
+                Some(origin) => format!("{}/mcp", origin.as_str()),
+                // SocketAddr brackets IPv6; URLs escape the zone delimiter of a scoped address.
+                None => format!(
+                    "http://{}/mcp",
+                    crate::network::connection_address(web_listen_address)
+                )
+                .replace('%', "%25"),
+            }
+        }));
+        let application_router = application_router.merge(if configuration.mcp_enabled {
+            sandpost_mcp::router(application.clone())
+        } else {
+            sandpost_mcp::disabled_router()
+        });
         let application_router = match &configuration.public_origin {
             Some(origin) => application_router.layer(axum::Extension(origin.clone())),
             None => application_router,

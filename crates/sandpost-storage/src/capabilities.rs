@@ -1,5 +1,6 @@
 //! Storage capabilities grouped by domain.
 
+mod access_tokens;
 mod health;
 mod link_checks;
 mod messages;
@@ -12,6 +13,7 @@ mod storage;
 mod users;
 mod views;
 
+pub use access_tokens::AccessTokenStorage;
 pub use health::StorageHealth;
 pub use link_checks::LinkCheckStorage;
 pub use messages::MessageStorage;

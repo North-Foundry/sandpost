@@ -17,7 +17,7 @@ boundary, and nothing in the contract depends on a backend.
 
 `sandpost-storage` defines the capability traits `UserStorage`,
 `SmtpServerStorage`, `ImapStorage`, `ScopeStorage`, `ViewStorage`, `MessageStorage`,
-`LinkCheckStorage`, `OutboundStorage`, `SearchSynchronizationStorage`, and `StorageHealth`, and composes them into the
+`LinkCheckStorage`, `AccessTokenStorage`, `OutboundStorage`, `SearchSynchronizationStorage`, and `StorageHealth`, and composes them into the
 object-safe `Storage` trait through a blanket implementation for any type that
 implements every capability. No database driver type, SQL text, connection, transaction object, or
 backend-specific error appears here.
@@ -173,7 +173,7 @@ Full behavior, protocol decisions, subscriptions, and notifications: [imap.md](i
 
 ## SQLite backend, startup, and migrations
 
-`sandpost-storage-sqlite` keeps one ordered sequence of 59 SQL scripts (0001–0059, without gaps),
+`sandpost-storage-sqlite` keeps one ordered sequence of 60 SQL scripts (0001–0060, without gaps),
 with table/index definitions and trigger groups in separate files. The `migrations` table records
 applied script names and a positive integer `batch`. Every execution with pending scripts records
 all of them in the same batch, one greater than the largest applied batch; fresh databases use batch
@@ -218,6 +218,9 @@ allowlist), `scope_routing_actions` (cascading from `scopes`, `RESTRICT` on `smt
 cascading from `mail`, `SET NULL` on scope/action/outbound deletion), `outbound_delivery_recipients`
 and `outbound_delivery_attempts` (cascading from their delivery). Their down scripts drop the tables
 and delivery history.
+Migration 0060 creates `access_tokens` (unique secret digest, constrained permission, cascading from
+`users`). Each row keeps the owner's password hash verified at creation, so a password change
+invalidates the token even if its row survived. Its down script drops the table and every token.
 
 The application has not shipped. Its pre-release baseline was consolidated: historical ALTERs,
 data backfills, trigger replacements, and fingerprint invalidation scripts were removed. Scripts

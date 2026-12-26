@@ -22,6 +22,8 @@ source of conventions/contracts; read applicable documents before editing:
 - `.agents/docs/outbound.md` — SMTP Outbounds, scope relay/forward routing actions, routing
   scope resolution, durable delivery jobs, retries/restart and duplicates, credential encryption,
   recipient/destination safety, configuration and interfaces.
+- `.agents/docs/mcp.md` — MCP endpoint, user-owned access tokens and permissions, tools and limits,
+  waiting for mail, security, configuration and what is not implemented.
 - `.agents/docs/code-style.md` — TypeScript source policy for JavaScript-platform
   code, complete Rust/SQL naming and function/helper/test documentation rules.
 - `.agents/docs/ui-patterns.md` — frontend interaction standard: dialog/detail view/sheet

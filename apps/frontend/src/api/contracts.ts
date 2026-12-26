@@ -723,6 +723,87 @@ export interface SandpostImapClient {
   }
 }
 
+/**
+ * What an access token may do, never more than its owner: `organize` also allows moving and marking
+ * mail, checking links and saving Smart Folders and Personas.
+ */
+export type AccessTokenPermission = 'read' | 'organize'
+
+/**
+ * A credential for programs that use the MCP endpoint. It never carries the secret.
+ */
+export interface AccessToken {
+  id: string
+  name: string
+  permission: AccessTokenPermission
+
+  /**
+   * Milliseconds since the Unix epoch.
+   */
+  createdAt: number
+
+  /**
+   * Milliseconds since the Unix epoch from which the token is refused; null when it does not expire.
+   */
+  expiresAt: number | null
+
+  /**
+   * Milliseconds since the Unix epoch of a recent use.
+   */
+  lastUsedAt: number | null
+}
+
+export interface AccessTokenInput {
+  name: string
+  permission: AccessTokenPermission
+
+  /**
+   * Days until the token stops working; null for a token that does not expire.
+   */
+  expiresInDays: number | null
+}
+
+/**
+ * A token with its secret, returned once by its creation. The secret cannot be read again.
+ */
+export interface IssuedAccessToken {
+  accessToken: AccessToken
+  secret: string
+}
+
+/**
+ * Where programs reach the MCP endpoint; without an address it is disabled.
+ */
+export interface McpServer {
+  enabled: boolean
+  url: string | null
+}
+
+/**
+ * The signed-in user's own access tokens; other users' tokens are not found.
+ */
+export interface SandpostAccessTokenClient {
+  /**
+   * Read where programs reach the MCP endpoint.
+   */
+  server(): Promise<McpServer>
+
+  /**
+   * List the tokens, newest first.
+   */
+  list(): Promise<AccessToken[]>
+
+  /**
+   * Create a token and return its secret once.
+   */
+  create(input: AccessTokenInput): Promise<IssuedAccessToken>
+
+  /**
+   * Delete a token, which stops working immediately.
+   */
+  delete(id: string): Promise<void>
+}
+
 export interface Scope {
   id: string
   parentId: string | null
@@ -1659,6 +1740,7 @@ export interface SandpostClient {
    * Personal IMAP accounts for mail clients such as Apple Mail and Thunderbird.
    */
   imap: SandpostImapClient
+  accessTokens: SandpostAccessTokenClient
 
   /**
    * Personas; absent when the transport does not offer them, such as an older desktop preload.

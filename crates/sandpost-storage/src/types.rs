@@ -6,6 +6,7 @@
 /// backend compiles it into its own execution strategy but never receives raw SQL.
 pub type FilterExpression = sandpost_query::Expression;
 
+mod access_tokens;
 mod messages;
 mod outbound;
 mod personas;
@@ -13,6 +14,7 @@ mod search;
 mod smtp;
 mod users;
 
+pub use access_tokens::{AccessTokenCredential, NewAccessToken};
 pub use messages::{MessageListQuery, MessageSummary};
 pub use outbound::{
     NewOutboundDelivery, NewOutboundRecipient, NewRoutingAction, NewSmtpOutbound,

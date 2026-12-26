@@ -1675,6 +1675,32 @@ fn invalid_application_file_settings() {
     assert!(tracing_subscriber::EnvFilter::try_new(&configuration.log_level).is_err());
 }
 
+/**
+ * The MCP endpoint is served by default, and the environment overrides TOML in both directions.
+ */
+#[test]
+fn mcp_can_be_disabled_from_toml_and_environment() {
+    let disabled = "[mcp]\nenabled = false";
+    assert!(listener_sources("", &[]).unwrap().mcp_enabled);
+    assert!(!listener_sources(disabled, &[]).unwrap().mcp_enabled);
+    assert!(
+        listener_sources(disabled, &[("SANDPOST_MCP_ENABLED", "true")])
+            .unwrap()
+            .mcp_enabled
+    );
+    assert!(
+        !listener_sources("", &[("SANDPOST_MCP_ENABLED", "false")])
+            .unwrap()
+            .mcp_enabled
+    );
+    let error = listener_sources("", &[("SANDPOST_MCP_ENABLED", "yes")]).unwrap_err();
+    assert!(
+        error.to_string().contains("SANDPOST_MCP_ENABLED"),
+        "{error}"
+    );
+    assert!(listener_sources("[mcp]\nport = 1", &[]).is_err());
+}
+
 /// Link checks refuse internal destinations unless TOML or the environment explicitly allows them.
 #[test]
 fn link_check_internal_addresses_require_an_explicit_opt_in() {

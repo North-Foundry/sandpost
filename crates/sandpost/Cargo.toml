@@ -19,6 +19,7 @@ sandpost-imap.workspace = true
 sandpost-storage.workspace = true
 sandpost-storage-sqlite.workspace = true
 sandpost-web-api.workspace = true
+sandpost-mcp.workspace = true
 sandpost-application.workspace = true
 axum.workspace = true
 hyper.workspace = true

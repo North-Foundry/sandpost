@@ -44,6 +44,7 @@ embeds Rust through a Node-API addon. No external database, queue, or cache is r
 | `sandpost-smtp` | Bounded `SmtpServer`: selected RFC 5321 behavior, SIZE/8BITMIME, AUTH PLAIN/LOGIN, STARTTLS/implicit TLS (rustls), enhanced status/trace fields; MIME parsing and `SessionHandler` delivery. |
 | `sandpost-imap` | `ImapServer`: IMAP4rev1 framing/sessions/ENVELOPE/BODYSTRUCTURE/sections/SEARCH; IDLE, UIDPLUS, MOVE, UNSELECT, NAMESPACE, ID, CHILDREN, LITERAL-, SASL-IR, STARTTLS/implicit TLS. `ImapBackend` supplies accounts/mailboxes/UIDs/flags/access; no storage/search dependency. |
 | `sandpost-web-api` | HTTP/session middleware/SSE/SPA hosting, embedded at build time or served from a directory. |
+| `sandpost-mcp` | MCP endpoint over `rmcp` on the HTTP listener: token and origin checks, one permission gate, tools calling `AuthorizedApplication`, bounded waits. |
 | `sandpost` | CLI/config/bootstrap/listeners, SMTP delivery and IMAP backend adapters, embedded runtime. |
 | `sandpost-node` | Electron Node-API boundary. |
 | `sandpost-test-runner` | `smoke-test` verifies real-binary SMTP/HTTP/SSE/IMAP, SQLite/search, startup and restart with independent clients; `mail-burst full`/`tiny` generate finite or repeating SMTP traffic with fixed/random counts and pauses. Both share persistent SMTP sessions. |
@@ -269,3 +270,11 @@ attempts as independent tasks bounded instance-wide and per outbound. Attempts r
 decrypt the password with the key file, deliver through `sandpost-smtp-outbound` and record
 per-recipient outcomes with exponential-backoff retries. Jobs left `processing` by a stopped process
 are retried after restart, accepting possible duplicates. Contracts: [outbound.md](outbound.md).
+
+## MCP
+
+`sandpost-mcp` is merged into the HTTP router beside `sandpost-web-api`, before the public-origin and
+shutdown layers, so it also works when the frontend is proxied. Each request verifies a user-owned
+access token, builds an `AuthorizedApplication` for its owner and runs one tool; there are no protocol
+sessions. `wait_for_message` follows the same message events as SSE and stops when the client leaves,
+the token is revoked or the server stops. Contracts and limits: [mcp.md](mcp.md).

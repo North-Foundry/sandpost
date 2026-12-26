@@ -2,7 +2,7 @@
 
 use crate::{ApplicationError, AuthorizedApplication, authorization};
 use sandpost_core::MessageIdentifier;
-pub use sandpost_html_check::CompatibilityReport;
+pub use sandpost_html_check::{CompatibilityReport, SupportLevel};
 
 impl AuthorizedApplication {
     /**

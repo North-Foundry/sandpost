@@ -4,7 +4,7 @@
 pub(crate) type MigrationScript = (&'static str, &'static str);
 
 /// Apply each script once, in order; append new scripts to evolve released databases.
-pub(crate) const MIGRATIONS: [MigrationScript; 59] = [
+pub(crate) const MIGRATIONS: [MigrationScript; 60] = [
     (
         "0001_create_migrations_table.sql",
         include_str!("../../migrations/0001_create_migrations_table.sql"),
@@ -240,5 +240,9 @@ pub(crate) const MIGRATIONS: [MigrationScript; 59] = [
     (
         "0059_create_outbound_delivery_attempts_table.sql",
         include_str!("../../migrations/0059_create_outbound_delivery_attempts_table.sql"),
+    ),
+    (
+        "0060_create_access_tokens_table.sql",
+        include_str!("../../migrations/0060_create_access_tokens_table.sql"),
     ),
 ];

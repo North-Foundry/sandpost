@@ -425,7 +425,7 @@ impl Instance {
 /**
  * Hash a random bearer token before using it as a durable storage key.
  */
-fn token_fingerprint(token: &str) -> String {
+pub(crate) fn token_fingerprint(token: &str) -> String {
     Sha256::digest(token.as_bytes())
         .iter()
         .map(|byte| format!("{byte:02x}"))
@@ -488,7 +488,7 @@ pub(crate) fn normalize_email(value: &str) -> Result<String, InstanceError> {
 }
 
 /// Convert a persisted user into the minimal session identity.
-fn session_user(user: User) -> SessionUser {
+pub(crate) fn session_user(user: User) -> SessionUser {
     SessionUser {
         id: user.identifier,
         name: user.name,
@@ -505,7 +505,7 @@ pub(crate) fn random_bytes<const LENGTH: usize>() -> Result<[u8; LENGTH], Instan
 }
 
 /// Encode 256 random bits in copyable, grouped uppercase hexadecimal.
-fn random_secret(prefix: &str) -> Result<String, InstanceError> {
+pub(crate) fn random_secret(prefix: &str) -> Result<String, InstanceError> {
     let bytes = random_bytes::<32>()?;
     let mut secret = String::from(prefix);
     for group in bytes.chunks(4) {

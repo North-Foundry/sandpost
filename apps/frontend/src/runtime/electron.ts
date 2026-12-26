@@ -1,3 +1,4 @@
+import { accessTokenWire, normalizeAccessToken, normalizeIssuedAccessToken } from '@/api/accessTokens'
 import type {
   SandpostDesktopBridge,
   SandpostDesktopDeliveryBridge,
@@ -531,6 +532,27 @@ export function createElectronClient(
       },
     },
     personas: bridge.personas ? personaClient(bridge.personas) : undefined,
+    accessTokens: {
+      /**
+       * Read where programs reach the MCP endpoint.
+       */
+      server: () => nativeCall(() => bridge.accessTokens.server()),
+
+      /**
+       * List the user's access tokens.
+       */
+      list: async () => (await nativeCall(() => bridge.accessTokens.list())).map(normalizeAccessToken),
+
+      /**
+       * Create a token and return its secret once.
+       */
+      create: async (input) => normalizeIssuedAccessToken(await nativeCall(() => bridge.accessTokens.create(accessTokenWire(input)))),
+
+      /**
+       * Delete a token, which stops working immediately.
+       */
+      delete: (id) => nativeCall(() => bridge.accessTokens.delete(id)),
+    },
     imap: {
       /**
        * Read the global SMTP listener configuration and runtime status.

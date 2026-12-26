@@ -94,6 +94,8 @@ fn is_protected_api_route(path: &str) -> bool {
         | "/api/v1/imap/server"
         | "/api/v1/imap/accounts"
         | "/api/v1/personas"
+        | "/api/v1/access-tokens"
+        | "/api/v1/mcp/server"
         | "/api/v1/events" => true,
         _ => {
             if path.starts_with("/api/v1/scopes/")
@@ -106,6 +108,7 @@ fn is_protected_api_route(path: &str) -> bool {
                 || path.starts_with("/api/v1/imap/accounts/")
                 || path.starts_with("/api/v1/folders/")
                 || path.starts_with("/api/v1/personas/")
+                || path.starts_with("/api/v1/access-tokens/")
             {
                 return true;
             }
@@ -154,7 +157,7 @@ fn same_origin(headers: &HeaderMap, secure: bool) -> bool {
 ///
 /// A request naming the public host must come from the public origin itself, so a clear-text page
 /// spoofing an HTTPS host cannot act on its sessions.
-fn allowed_origin(
+pub fn allowed_origin(
     headers: &HeaderMap,
     direct_secure: bool,
     public_origin: Option<&PublicOrigin>,

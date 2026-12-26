@@ -2,11 +2,12 @@
 //!
 //! A third-party backend runs this suite against one dyn Storage implementation to prove it
 //! satisfies the behaviour the application relies on. The suite is self-contained: it creates
-//! its own users, SMTP accesses, IMAP accounts, scopes, views, messages, link checks, Personas, SMTP Outbounds and routing actions with fresh identifiers and depends only
+//! its own users, access tokens, SMTP accesses, IMAP accounts, scopes, views, messages, link checks, Personas, SMTP Outbounds and routing actions with fresh identifiers and depends only
 //! on the storage contract, the shared domain types, the canonical query AST, and Tokio.
 //!
 //! The storage under test must have no users when run_all starts, because the first check proves
 //! bootstrap behaviour that is only observable before any user exists.
+mod access_tokens;
 mod imap;
 mod link_checks;
 mod messages;
@@ -19,6 +20,7 @@ mod support;
 mod users;
 mod views;
 
+pub use access_tokens::access_tokens;
 pub use imap::{
     imap_account_configuration, imap_account_credentials, imap_copy_then_expunge_transfers,
     imap_flags_and_expunge, imap_mailbox_identities, imap_membership_synchronization,
@@ -90,6 +92,7 @@ pub async fn run_all(storage: &dyn Storage) -> Result<(), ConformanceFailure> {
     duplicate_user_email(storage).await?;
     global_roles(storage).await?;
     last_owner_invariant(storage).await?;
+    access_tokens(storage).await?;
     smtp_access_credentials(storage).await?;
     smtp_access_authentication_rules(storage).await?;
     scope_crud(storage).await?;

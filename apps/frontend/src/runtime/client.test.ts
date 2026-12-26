@@ -52,6 +52,7 @@ const bridge = {
  */
     subscribe: async () => () => { }
   },
+  accessTokens: { list: vi.fn(async () => []) },
   imap: { list: vi.fn(async () => []), folders: { create: vi.fn(), update: vi.fn(), delete: vi.fn() } },
   admin: {
     smtp: { list: vi.fn(async () => []) },
@@ -87,6 +88,7 @@ describe('Electron preload bridge shape', () => {
     expect(isSandpostDesktopBridge({ ...bridge, admin: undefined })).toBe(false)
     expect(isSandpostDesktopBridge({ ...bridge, trash: undefined })).toBe(false)
     expect(isSandpostDesktopBridge({ ...bridge, trash: { listMessages: bridge.trash.listMessages } })).toBe(false)
+    expect(isSandpostDesktopBridge({ ...bridge, accessTokens: undefined })).toBe(false)
     expect(isSandpostDesktopBridge({ ...bridge, imap: undefined })).toBe(false)
     expect(isSandpostDesktopBridge({ ...bridge, imap: { list: bridge.imap.list } })).toBe(false)
   })

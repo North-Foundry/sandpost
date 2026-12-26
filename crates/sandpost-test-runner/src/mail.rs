@@ -154,8 +154,8 @@ pub fn check_imap_restart(port: u16, username: &str, password: &str, validity: &
     client.command(&format!("LOGIN {} {}", quote(username), quote(password)))?;
     let selection = client.command("EXAMINE INBOX")?;
     verify(
-        response_has_line(&selection, b"* 3 EXISTS"),
-        "restarted INBOX count was not three",
+        response_has_line(&selection, b"* 4 EXISTS"),
+        "restarted INBOX count was not four",
     )?;
     verify(
         response_code_value(&selection, "UIDVALIDITY").as_deref() == Some(validity),
@@ -163,7 +163,7 @@ pub fn check_imap_restart(port: u16, username: &str, password: &str, validity: &
     )?;
     let search = client.command("UID SEARCH ALL")?;
     verify(
-        response_has_line(&search, b"* SEARCH 1 3 4"),
+        response_has_line(&search, b"* SEARCH 1 3 4 5"),
         "restarted INBOX UIDs differ",
     )?;
     let flags = client.command("UID FETCH 1 (FLAGS)")?;

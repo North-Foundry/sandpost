@@ -1011,3 +1011,32 @@ describe('HTTP adapter', () => {
     expect(JSON.parse(String(calls[2]![1].body))).toEqual({ enabled: false })
   })
 })
+
+describe('HTTP access tokens', () => {
+  it('reaches the endpoint through the page origin and sends only the token fields', async () => {
+    const token = { id: 'token/id', owner_id: 'owner', name: 'Agent', permission: 'read', created_at: 10, expires_at: null, last_used_at: 12 }
+    const responses: unknown[] = [
+      { enabled: true, url: 'http://127.0.0.1:8025/mcp' }, { enabled: false, url: null },
+      [token], { access_token: token, secret: 'token-shown-once' }, undefined,
+    ]
+    const fetchMock = vi.fn(async (_path: string, _init?: RequestInit) => {
+      const body = responses.shift()
+      return body === undefined ? new Response(null, { status: 204 }) : Response.json(body)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    vi.stubGlobal('window', { location: { origin: 'https://mail.example.test' } })
+    const client = createHttpClient()
+    expect(await client.accessTokens.server()).toEqual({ enabled: true, url: 'https://mail.example.test/mcp' })
+    expect(await client.accessTokens.server()).toEqual({ enabled: false, url: null })
+    const normalized = { id: 'token/id', name: 'Agent', permission: 'read', createdAt: 10_000, expiresAt: null, lastUsedAt: 12_000 }
+    expect(await client.accessTokens.list()).toEqual([normalized])
+    expect(await client.accessTokens.create({ name: 'Agent', permission: 'read', expiresInDays: null }))
+      .toEqual({ accessToken: normalized, secret: 'token-shown-once' })
+    await client.accessTokens.delete('token/id')
+    expect(fetchMock.mock.calls.map(([path, init]) => `${init?.method ?? 'GET'} ${path}`)).toEqual([
+      'GET /api/v1/mcp/server', 'GET /api/v1/mcp/server', 'GET /api/v1/access-tokens', 'POST /api/v1/access-tokens',
+      'DELETE /api/v1/access-tokens/token%2Fid',
+    ])
+    expect(JSON.parse(String(fetchMock.mock.calls[3]![1]!.body))).toEqual({ name: 'Agent', permission: 'read', expires_in_days: null })
+  })
+})

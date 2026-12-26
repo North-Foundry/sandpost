@@ -1,0 +1,27 @@
+[package]
+name = "sandpost-mcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+sandpost-application.workspace = true
+sandpost-core.workspace = true
+sandpost-web-api.workspace = true
+axum.workspace = true
+encodify.workspace = true
+rmcp.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+sandpost-mime.workspace = true
+sandpost-storage.workspace = true
+sandpost-storage-sqlite.workspace = true
+http-body-util.workspace = true
+tower.workspace = true

@@ -20,10 +20,18 @@ pub(super) struct FileConfiguration {
     pub http: HttpConfiguration,
     pub smtp: MailConfiguration,
     pub imap: ImapConfiguration,
+    pub mcp: McpFileConfiguration,
     pub frontend: FrontendConfiguration,
     pub link_check: LinkCheckConfiguration,
     pub personas: PersonaFileConfiguration,
     pub outbound: OutboundFileConfiguration,
+}
+
+/// Model Context Protocol endpoint; it is served unless disabled.
+#[derive(Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub(super) struct McpFileConfiguration {
+    pub enabled: Option<bool>,
 }
 
 /// Persona execution limits and network policy; omitted fields keep their defaults.

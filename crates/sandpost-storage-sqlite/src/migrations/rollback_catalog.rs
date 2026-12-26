@@ -63,4 +63,5 @@ pub(crate) const ROLLBACKS: [&str; super::MIGRATIONS.len()] = [
     include_str!("../../migrations/down/0057_create_outbound_deliveries_table.sql"),
     include_str!("../../migrations/down/0058_create_outbound_delivery_recipients_table.sql"),
     include_str!("../../migrations/down/0059_create_outbound_delivery_attempts_table.sql"),
+    include_str!("../../migrations/down/0060_create_access_tokens_table.sql"),
 ];

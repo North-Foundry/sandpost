@@ -1,3 +1,4 @@
+mod access_tokens;
 mod connection;
 mod error;
 mod filter;
@@ -18,7 +19,7 @@ mod views;
 pub use connection::SqliteStorage;
 pub use migrations::AppliedMigration;
 pub use sandpost_storage::{
-    ImapStorage, LinkCheckStorage, MessageStorage, OutboundStorage, PersonaStorage, ScopeStorage,
-    SearchSynchronizationStorage, SmtpServerStorage, Storage, StorageError, StorageHealth,
-    UserStorage, ViewStorage,
+    AccessTokenStorage, ImapStorage, LinkCheckStorage, MessageStorage, OutboundStorage,
+    PersonaStorage, ScopeStorage, SearchSynchronizationStorage, SmtpServerStorage, Storage,
+    StorageError, StorageHealth, UserStorage, ViewStorage,
 };

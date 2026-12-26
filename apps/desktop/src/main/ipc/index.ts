@@ -1,4 +1,5 @@
 import type { IpcMain, WebContents, WebFrameMain } from 'electron'
+import { registerAccessTokenChannels } from './access-tokens'
 import { registerAdministrationChannels } from './administration'
 import { trustedChannels } from './channel'
 import { registerClipboardChannels } from './clipboard'
@@ -37,6 +38,7 @@ export function registerDesktopIpc(
   registerMessageChannels(register)
   registerPersonaChannels(register)
   registerImapChannels(register)
+  registerAccessTokenChannels(register)
   registerAdministrationChannels(register)
   registerSmtpChannels(register)
   registerOutboundChannels(register)

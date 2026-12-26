@@ -17,6 +17,11 @@ const wireImapAccount = {
   ],
 }
 
+const wireAccessToken = {
+  id: 'token-id', owner_id: 'owner', name: 'Agent', permission: 'organize' as const,
+  created_at: 10, expires_at: 20, last_used_at: null,
+}
+
 /**
  * Build a preload bridge double with representative responses for every adapter operation.
  */
@@ -100,6 +105,12 @@ function makeBridge(): SandpostDesktopBridge {
     },
     clipboard: { writeText: vi.fn(async () => { }) },
     events: { subscribe: vi.fn(async () => () => { }) },
+    accessTokens: {
+      server: vi.fn(async () => ({ enabled: true, url: 'http://127.0.0.1:8025/mcp' })),
+      list: vi.fn(async () => [wireAccessToken]),
+      create: vi.fn(async () => ({ access_token: wireAccessToken, secret: 'token-shown-once' })),
+      delete: vi.fn(async () => { }),
+    },
     imap: {
       server: vi.fn(async () => ({
         enabled: true, host: 'mail.example.test', port: 993, security: 'implicit' as const, listen_address: '0.0.0.0:993',
@@ -400,6 +411,19 @@ describe('Electron bridge adapter', () => {
     await expect(client.admin.smtp.regeneratePassword('missing')).rejects.toThrow('access not found')
     await client.admin.smtp.delete('access-id')
     expect(bridge.admin.smtp.delete).toHaveBeenCalledWith('access-id')
+  })
+
+  it('adapts access tokens and passes the issued secret through untouched', async () => {
+    const bridge = makeBridge()
+    const client = createElectronClient(bridge)
+    const token = { id: 'token-id', name: 'Agent', permission: 'organize', createdAt: 10_000, expiresAt: 20_000, lastUsedAt: null }
+    expect(await client.accessTokens.server()).toEqual({ enabled: true, url: 'http://127.0.0.1:8025/mcp' })
+    expect(await client.accessTokens.list()).toEqual([token])
+    expect(await client.accessTokens.create({ name: 'Agent', permission: 'organize', expiresInDays: 30 }))
+      .toEqual({ accessToken: token, secret: 'token-shown-once' })
+    expect(bridge.accessTokens.create).toHaveBeenCalledWith({ name: 'Agent', permission: 'organize', expires_in_days: 30 })
+    await client.accessTokens.delete('token-id')
+    expect(bridge.accessTokens.delete).toHaveBeenCalledWith('token-id')
   })
 
   it('adapts IMAP accounts and folders and passes issued passwords through untouched', async () => {

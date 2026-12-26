@@ -17,6 +17,7 @@ pub struct NativeRuntime {
 }
 
 // napi-rs must parse the exported class before expanding its factory in a child module.
+mod access_tokens;
 mod authentication;
 mod boundary;
 mod events;

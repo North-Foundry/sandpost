@@ -19,6 +19,7 @@ sandpost-storage = { path = "crates/sandpost-storage" }
 sandpost-storage-sqlite = { path = "crates/sandpost-storage-sqlite" }
 sandpost-storage-conformance = { path = "crates/sandpost-storage-conformance" }
 sandpost-web-api = { path = "crates/sandpost-web-api" }
+sandpost-mcp = { path = "crates/sandpost-mcp" }
 sandpost-application = { path = "crates/sandpost-application" }
 sandpost-search = { path = "crates/sandpost-search" }
 sandpost-html-check = { path = "crates/sandpost-html-check" }
@@ -46,6 +47,8 @@ dirs = "7"
 toml = { version = "1.2", default-features = false, features = ["std", "serde", "parse"] }
 mail-parser = "1.1"
 encodify = "1.0"
+rmcp = { version = "=3.17.0", default-features = false, features = ["server", "transport-streamable-http-server"] }
+schemars = "1"
 sha2 = "0.11"
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"

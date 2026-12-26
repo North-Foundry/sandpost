@@ -1,3 +1,4 @@
+mod access_tokens;
 mod identifiers;
 mod imap;
 mod inbox_addresses;
@@ -9,11 +10,12 @@ mod scopes;
 mod smtp_access;
 mod users;
 
+pub use access_tokens::{AccessToken, AccessTokenPermission};
 pub use identifiers::{
-    ImapAccountIdentifier, ImapFolderIdentifier, ImapMailboxIdentifier, InboxIdentifier,
-    MessageIdentifier, MessageSequence, OutboundDeliveryIdentifier, PersonaExecutionIdentifier,
-    PersonaIdentifier, RoutingActionIdentifier, ScopeIdentifier, SmtpAccessIdentifier,
-    SmtpOutboundIdentifier, UserIdentifier, ViewIdentifier,
+    AccessTokenIdentifier, ImapAccountIdentifier, ImapFolderIdentifier, ImapMailboxIdentifier,
+    InboxIdentifier, MessageIdentifier, MessageSequence, OutboundDeliveryIdentifier,
+    PersonaExecutionIdentifier, PersonaIdentifier, RoutingActionIdentifier, ScopeIdentifier,
+    SmtpAccessIdentifier, SmtpOutboundIdentifier, UserIdentifier, ViewIdentifier,
 };
 pub use imap::{
     ImapAccount, ImapAccountMode, ImapFolderKind, ImapLinkedView, ImapLocalFolder,

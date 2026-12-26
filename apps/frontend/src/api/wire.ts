@@ -686,3 +686,41 @@ export interface WireOutboundDeliveryListOptions {
   before?: number
   limit?: number
 }
+
+/**
+ * Rust `AccessToken`; timestamps are Unix seconds.
+ */
+export interface WireAccessToken {
+  id: string
+  owner_id: string
+  name: string
+  permission: 'read' | 'organize'
+  created_at: number
+  expires_at: number | null
+  last_used_at: number | null
+}
+
+/**
+ * Rust `NewAccessTokenRequest`.
+ */
+export interface WireAccessTokenInput {
+  name: string
+  permission: 'read' | 'organize'
+  expires_in_days: number | null
+}
+
+/**
+ * Rust `IssuedAccessToken`, the only representation carrying a secret.
+ */
+export interface WireIssuedAccessToken {
+  access_token: WireAccessToken
+  secret: string
+}
+
+/**
+ * Rust `McpServerDetails`.
+ */
+export interface WireMcpServer {
+  enabled: boolean
+  url: string | null
+}

@@ -363,6 +363,7 @@ impl AuthorizedApplication {
         if let Some(name) = changes.name {
             user.name = validated_name(&name)?;
         }
+        let password_changed = changes.password.is_some();
         if let Some(password) = changes.password {
             user.password_hash = instance::hash_password(&password)?;
         }
@@ -392,6 +393,13 @@ impl AuthorizedApplication {
             .await
             .map_err(map_conflict)?
             .ok_or(ApplicationError::NotFound)?;
+        // Tokens are bound to the replaced password, so none of them can work again.
+        if password_changed {
+            self.application
+                .storage
+                .delete_user_access_tokens(identifier)
+                .await?;
+        }
         self.application
             .instance
             .revoke_user_sessions(identifier)

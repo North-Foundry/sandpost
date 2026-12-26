@@ -86,7 +86,7 @@ impl HttpClient {
         stream.set_write_timeout(Some(REQUEST_TIMEOUT))?;
         write!(
             stream,
-            "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nConnection: close\r\n",
+            "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nConnection: close\r\nAccept: application/json, text/event-stream\r\n",
             self.port
         )?;
         if body.is_some() {

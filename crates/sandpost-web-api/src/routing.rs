@@ -1,7 +1,7 @@
 //! Versioned API routing, health checks, and optional static SPA hosting.
 
 use crate::{
-    ApplicationState, authentication,
+    ApplicationState, access_tokens, authentication,
     error::{HttpError, map_application_error},
     events, imap, inboxes, link_checks, mailbox, management, messages, outbound, personas,
     read_status, smtp,
@@ -67,6 +67,15 @@ fn api_router() -> Router<ApplicationState> {
             axum::routing::post(authentication::logout),
         )
         .route("/api/v1/health", get(health))
+        .route("/api/v1/mcp/server", get(access_tokens::mcp_server))
+        .route(
+            "/api/v1/access-tokens",
+            get(access_tokens::list_access_tokens).post(access_tokens::create_access_token),
+        )
+        .route(
+            "/api/v1/access-tokens/{identifier}",
+            axum::routing::delete(access_tokens::delete_access_token),
+        )
         .route(
             "/api/v1/inboxes",
             get(inboxes::list_inboxes).post(inboxes::create_inbox),

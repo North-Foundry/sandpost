@@ -99,6 +99,8 @@ test('inputs reach the runtime unchanged, because the runtime validates them', a
     ['messages:move', 'messagesMove', [input]],
     ['personas:enabled', 'personaSetEnabled', [id, false]],
     ['imap:folders:update', 'imapFolderUpdate', [id, other, input]],
+    ['access-tokens:create', 'accessTokenCreate', [input]],
+    ['access-tokens:delete', 'accessTokenDelete', [id]],
     ['admin:users:update', 'userUpdate', [id, input]],
     ['admin:smtp:accesses:update', 'smtpAccessUpdate', [id, input]],
     ['admin:outbound:test-draft', 'outboundTestDraft', [input, null]],

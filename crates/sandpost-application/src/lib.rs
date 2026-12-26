@@ -1,4 +1,5 @@
 //! Transport-independent authorization, authoritative messages, and disposable search.
+mod access_tokens;
 mod authorization;
 mod changes;
 mod credentials;
@@ -15,8 +16,12 @@ mod outbound;
 mod personas;
 mod read_status;
 mod smtp_access;
+pub use access_tokens::{
+    AccessTokenPrincipal, IssuedAccessToken, MAXIMUM_ACCESS_TOKENS_PER_USER, McpServerDetails,
+    NewAccessTokenRequest,
+};
 pub use changes::ApplicationChange;
-pub use html_check::CompatibilityReport;
+pub use html_check::{CompatibilityReport, SupportLevel};
 pub use imap::{
     ImapAccessError, ImapAccountDetails, ImapAccountSession, ImapAccountUpdate, ImapChangeWatch,
     ImapFolderRequest, ImapLogin, ImapMailboxHandle, ImapMailboxListing, ImapMailboxPreview,
@@ -56,7 +61,9 @@ use sandpost_core::{
     GlobalRole, MessageFacts, MessageIdentifier, MessageSequence, UserIdentifier, ViewIdentifier,
 };
 use sandpost_query::{Expression, Field, Operator, Predicate, Value};
-pub use sandpost_storage::{MessageSummary, SearchSynchronization};
+pub use sandpost_storage::{
+    ImapFlagChange, ImapFlagOperation, MessageSummary, SearchSynchronization,
+};
 use sandpost_storage::{Storage, StorageError};
 use serde::Serialize;
 pub use smtp_access::{
@@ -179,6 +186,8 @@ pub struct Application {
     changes: broadcast::Sender<ApplicationChange>,
     /// Connection details of the runtime's IMAP service, when one runs.
     imap_server: Arc<std::sync::RwLock<Option<ImapServerDetails>>>,
+    /// Address of the runtime's MCP endpoint, when it is served.
+    mcp_server: Arc<std::sync::RwLock<Option<String>>>,
     /// Services whose configured address the runtime is still waiting for.
     listener_problems: Arc<std::sync::RwLock<BTreeMap<ListenerService, ListenerProblem>>>,
     /// Background link checks shared by every transport.
@@ -228,6 +237,7 @@ impl Application {
             mail_listeners: None,
             changes: broadcast::channel(1024).0,
             imap_server: Arc::new(std::sync::RwLock::new(None)),
+            mcp_server: Arc::new(std::sync::RwLock::new(None)),
             listener_problems: Arc::default(),
             link_checks: Arc::new(link_check::LinkCheckCoordinator::new(
                 LinkCheckSettings::default(),

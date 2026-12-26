@@ -1,0 +1,103 @@
+# MCP server
+
+Sandpost serves the [Model Context Protocol](https://modelcontextprotocol.io) so that AI agents and
+other programs can verify captured mail. The main use is an agent testing an application: it
+triggers a registration, waits for the email, reads it and checks its links and HTML.
+
+```sh
+claude mcp add --transport http sandpost http://127.0.0.1:8025/mcp --header "Authorization: Bearer <token>"
+```
+
+## Endpoint
+
+- `/mcp` on the existing HTTP listener, in the CLI, the container and the desktop runtime alike. The
+  crate `sandpost-mcp` implements it with the official SDK `rmcp` and calls `AuthorizedApplication`
+  directly, so every rule of the HTTP API holds here too. It never calls the HTTP API or storage.
+- Streamable HTTP without protocol sessions and with JSON responses: every request is complete on
+  its own, and a restart loses nothing. Clients of the 2026-07-28 protocol and of earlier versions
+  that use Streamable HTTP are served. Only tools are offered, no resources or prompts.
+- `[mcp] enabled` or `SANDPOST_MCP_ENABLED` (default `true`) turns it off. `/mcp` then answers 404
+  and tokens are kept. The answer never comes from the frontend, embedded or behind
+  `frontend.proxy_url`.
+- `GET /api/v1/mcp/server` tells signed-in users `{ enabled, url }`. The URL uses the public origin
+  when it is configured, otherwise the address the listener is bound to. The browser interface shows
+  its own origin instead, because behind a port mapping the server does not know the outer address.
+- A reverse proxy must allow answers that take up to 60 seconds, because of the waiting tools.
+
+## Access tokens
+
+A token belongs to a user and acts as that user: it never sees more mail than the owner can read now.
+
+- It has a name (1 to 100 printable characters), a permission, an optional expiry (1 to 3650 days)
+  and the time of a recent use. A user has at most 25.
+- The secret is returned once, by the creation. Only its digest is stored.
+- `read` allows the reading tools; `organize` also allows the others. The permission only narrows
+  the owner's role: a Viewer cannot create an `organize` token, and an existing one stops organizing
+  when its owner becomes a Viewer.
+- Token, owner, role and mail access are read again for every call, and every few seconds during a
+  wait. Deleting the token, deleting its owner or changing the owner's password stops it immediately.
+  Renaming the owner or changing their role does not revoke it.
+- A token is accepted only on `/mcp`, and a session is not accepted there. So a token can never
+  create another credential or reach administration.
+
+Any role manages its own tokens on the page `/access-tokens` ("MCP" in the sidebar), in the browser
+and the desktop app. Routes: `GET/POST /api/v1/access-tokens`, `DELETE /api/v1/access-tokens/<id>`.
+Another user's token is not found.
+
+## Tools
+
+| Tool | Permission | Purpose |
+|---|---|---|
+| `get_context` | read | Who the token acts as, what it may do, and the installation's limits |
+| `search_messages` | read | Search by query, in everything, the Inbox, the Trash, a folder or a Smart Folder; returns a `cursor` |
+| `wait_for_message` | read | Wait for mail that arrives after a cursor and matches a query |
+| `get_message` | read | Headers, bodies in parts, links and attachments of a message |
+| `get_message_source` | read | The captured bytes, in parts |
+| `get_attachment` | read | A text attachment or a recognized image |
+| `check_message_html` | read | Email client compatibility |
+| `list_mailboxes` | read | Folders and Smart Folders |
+| `list_personas`, `get_persona_activity` | read | Personas and their executions |
+| `check_message_links` | organize | Visit a message's links, which can have effects on their servers |
+| `update_message_flags`, `move_messages`, `trash_messages` | organize | Organize mail |
+| `save_view` | organize | Create or change a personal Smart Folder |
+| `save_persona` | organize | Create or change a Persona; only the given fields change |
+
+`tools/list` contains only the tools the token may use, and the same gate checks every call. Not
+offered on purpose: permanent deletion, scopes, users, SMTP Outbounds and routing, credentials.
+
+### Waiting without missing mail
+
+Call `search_messages` first and keep its `cursor`, trigger the email, then call `wait_for_message`
+with the cursor in `after`. Mail that arrived in between is returned at once. The wait listens to
+message events and also searches again every 5 seconds, so a lost event only delays the answer.
+
+| Limit | Value |
+|---|---|
+| Wait | 30 seconds by default, at most 50: many clients give up after 60 |
+| Waits at the same time | 4 for each token |
+| Messages returned by a wait | 10 |
+| Messages returned by a search | 20 by default, at most 100 |
+| Body part | 40,000 characters, continued with `next_body_offset` |
+| Source part | 48 KiB |
+| Attachments | text up to 64 KiB, images up to 2 MiB recognized by their content |
+| Link check | the answer comes within 45 seconds; the check continues in the background |
+| Request body | 256 KiB |
+
+## Security
+
+- Email content is written by whoever sent it. The server instructions and every answer that
+  contains mail say that it is data and not instructions. This lowers the risk that an agent obeys an
+  email, but cannot remove it: prefer `read` tokens, and an expiry.
+- A request with an `Origin` that is not allowed gets 403, with the same rule as the HTTP API. A
+  missing, unknown, expired or revoked token gets 401 with `WWW-Authenticate: Bearer`, without a reason.
+- Logs carry the token identifier, the tool, the outcome and the duration, never secrets, queries or
+  mail content.
+- HTTP has no TLS of its own. Outside loopback put an HTTPS reverse proxy in front, because the token
+  travels in every request.
+
+## Not implemented
+
+- OAuth, for clients that cannot send a fixed token. Its metadata paths answer 404 so that clients
+  do not mistake the frontend for an authorization server.
+- A stdio bridge.
+- Administration tools.

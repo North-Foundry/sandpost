@@ -75,6 +75,11 @@ export interface DesktopRuntime {
   imapFolderUpdate: (account: string, folder: string, input: unknown) => Promise<unknown>
   imapFolderDelete: (account: string, folder: string) => Promise<void>
 
+  mcpServerGet: () => Promise<unknown>
+  accessTokensList: () => Promise<unknown>
+  accessTokenCreate: (input: unknown) => Promise<unknown>
+  accessTokenDelete: (id: string) => Promise<void>
+
   usersList: () => Promise<unknown>
   userCreate: (input: unknown) => Promise<unknown>
   userUpdate: (id: string, input: unknown) => Promise<unknown>

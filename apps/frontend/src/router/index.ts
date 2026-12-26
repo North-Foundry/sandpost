@@ -93,6 +93,18 @@ export function createAppRouter(client: SandpostClient, history: RouterHistory =
             component: () => import('@/features/imap/ImapAccountsPage.vue')
           },
           /*
+           * Access tokens belong to every signed-in user. The address is not `/mcp`, which is the endpoint.
+           */
+          {
+            path: 'access-tokens',
+            name: 'access-tokens',
+
+            /**
+             * Load the signed-in user's access tokens for the MCP endpoint.
+             */
+            component: () => import('@/features/access-tokens/AccessTokensPage.vue')
+          },
+          /*
            * Appearance and language are saved on the device, so every signed-in user has them.
            */
           {

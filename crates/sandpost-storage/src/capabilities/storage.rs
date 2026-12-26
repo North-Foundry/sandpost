@@ -1,7 +1,8 @@
 //! Composite storage dependency.
 use crate::{
-    ImapStorage, LinkCheckStorage, MessageStorage, OutboundStorage, PersonaStorage, ScopeStorage,
-    SearchSynchronizationStorage, SmtpServerStorage, StorageHealth, UserStorage, ViewStorage,
+    AccessTokenStorage, ImapStorage, LinkCheckStorage, MessageStorage, OutboundStorage,
+    PersonaStorage, ScopeStorage, SearchSynchronizationStorage, SmtpServerStorage, StorageHealth,
+    UserStorage, ViewStorage,
 };
 
 /// The complete storage dependency used by application and transport layers.
@@ -11,6 +12,7 @@ use crate::{
 /// whole application.
 pub trait Storage:
     UserStorage
+    + AccessTokenStorage
     + SmtpServerStorage
     + ImapStorage
     + ScopeStorage
@@ -26,6 +28,7 @@ pub trait Storage:
 
 impl<T> Storage for T where
     T: UserStorage
+        + AccessTokenStorage
         + SmtpServerStorage
         + ImapStorage
         + ScopeStorage

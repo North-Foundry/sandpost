@@ -1,3 +1,4 @@
+import { accessTokenWire, normalizeAccessToken, normalizeIssuedAccessToken } from '@/api/accessTokens'
 import type {
   InstanceStatus,
   LoginInput,
@@ -9,11 +10,14 @@ import type {
 } from '@/api/contracts'
 import type {
   WireAccount,
+  WireAccessToken,
   WireImapAccount,
   WireImapLocalFolder,
   WireImapServer,
   WireInbox,
+  WireIssuedAccessToken,
   WireIssuedImapCredentials,
+  WireMcpServer,
   WireIssuedSmtpCredentials,
   WireBulkLinkCheckResult,
   WireCompatibilityReport,
@@ -709,6 +713,37 @@ export function createHttpClient(): SandpostClient {
           )
         )
       },
+    },
+    accessTokens: {
+      /**
+       * Read where programs reach the MCP endpoint. The page's own origin is used, because behind a
+       * port mapping or another host name the server does not know the address that reaches it.
+       */
+      async server() {
+        const { enabled } = await sendJson<WireMcpServer>('GET', '/api/v1/mcp/server')
+        return { enabled, url: enabled ? `${window.location.origin}/mcp` : null }
+      },
+
+      /**
+       * List the user's access tokens.
+       */
+      async list() {
+        return (await sendJson<WireAccessToken[]>('GET', '/api/v1/access-tokens')).map(normalizeAccessToken)
+      },
+
+      /**
+       * Create a token and return its secret once.
+       */
+      async create(input) {
+        return normalizeIssuedAccessToken(
+          await sendJson<WireIssuedAccessToken>('POST', '/api/v1/access-tokens', accessTokenWire(input))
+        )
+      },
+
+      /**
+       * Delete a token, which stops working immediately.
+       */
+      delete: (id) => sendEmpty('DELETE', `/api/v1/access-tokens/${segment(id)}`),
     },
     imap: {
       /**

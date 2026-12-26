@@ -172,6 +172,7 @@ Vue sends viewport rectangles over `sandpost:preview:*` IPC, validating the owne
 | `SANDPOST_IMAP_TLS_CERTIFICATE`, `SANDPOST_IMAP_TLS_PRIVATE_KEY` | the SMTP pair | PEM certificate chain and key for IMAP; set both or neither. An unreadable or mismatched pair stops startup |
 | `SANDPOST_IMAP_HOST` | bound address | Advertised host shown in IMAP connection instructions; blank after trimming uses the bound address |
 | `SANDPOST_IMAP_MAX_CONNECTIONS` | `64` | Concurrent IMAP sessions (1 to 10000) |
+| `SANDPOST_MCP_ENABLED` | `true` | Serve the MCP endpoint at `/mcp` on the HTTP listener; overrides `mcp.enabled`; exactly `true` or `false`. Access tokens are kept while it is disabled ([mcp.md](mcp.md)) |
 | `SANDPOST_SMTP_ENDPOINT`, `SANDPOST_SMTP_ENDPOINTS` | removed | SMTP endpoints no longer exist; setting either fails startup with a migration hint |
 | `SANDPOST_DATA_DIRECTORY` | platform data directory | Local data directory; overrides `storage.data_directory` in the configuration file; blank after trimming is treated as unset |
 | `SANDPOST_DATABASE_PATH` | `<data directory>/sandpost.sqlite3` | SQLite file; overrides `storage.database_path`; blank after trimming is treated as unset |
@@ -219,6 +220,9 @@ tls_mode = "implicit"
 # tls_private_key = "certs/imap-key.pem"
 # host = "imap.example.test"
 max_connections = 64
+
+[mcp]
+enabled = true
 
 [storage]
 data_directory = ""
@@ -280,7 +284,8 @@ HTTPS. Set `http.public_url` or `SANDPOST_HTTP_PUBLIC_URL` to the address users 
 - The value must be an origin without credentials, path, query or fragment; anything else stops
   startup. Serving Sandpost under a subpath is not supported.
 
-The proxy must not buffer `/api/v1/events`, which streams live updates. A minimal Caddyfile:
+The proxy must not buffer `/api/v1/events`, which streams live updates. Requests to `/mcp` can take up
+to 60 seconds, so its read timeout must be longer. A minimal Caddyfile:
 
 ```caddyfile
 mail.example.com {
@@ -420,6 +425,8 @@ Roles serialize as `owner`, `member`, or `viewer`. Viewer mutation requests are 
 | `GET/POST /api/v1/smtp/accesses` | Owners: list SMTP accesses (never secrets) or create one from `{ name, username?, requires_encryption?, allowed_mechanisms? }` (mechanisms `plain`/`login`); creation returns `{ access, password, server }` once with 201 |
 | `PUT/DELETE /api/v1/smtp/accesses/<id>` | Owners: partially update `{ enabled?, requires_encryption?, allowed_mechanisms? }` or delete an access |
 | `POST /api/v1/smtp/accesses/<id>/password` | Owners: regenerate the password and return it once; the previous one stops working immediately |
+| `GET /api/v1/mcp/server` | Where programs reach the MCP endpoint: `{ enabled, url }` |
+| `GET/POST /api/v1/access-tokens`, `DELETE /api/v1/access-tokens/<id>` | The caller's own access tokens for `/mcp`: list (never secrets), create from `{ name, permission, expires_in_days? }` (`read`/`organize`; returns `{ access_token, secret }` once), delete ([mcp.md](mcp.md)) |
 | `GET/POST /api/v1/scopes` | List assigned definitions for Members/Viewers, all definitions for Owners; only Owners create or update |
 | `POST /api/v1/scopes/preview` | Sample the newest mail an unsaved scope filter would select, with inherited filters and the caller's visibility |
 | `POST /api/v1/query/validate` | Report the first DSL compilation error and its UTF-8 byte position without running the query |
@@ -532,7 +539,7 @@ cargo build --workspace --locked
 cargo run --locked -p sandpost-test-runner -- smoke-test --frontend apps/frontend/dist
 ```
 
-`cargo test --workspace --locked` and `yarn workspace @sandpost/frontend test` run the suites. The `sandpost-test-runner` crate provides `sandpost-test-runner smoke-test`: it starts the binary with isolated configuration, ports and temporary data, sends SMTP, checks MIME, HTTP authorization/search/raw/SSE, then uses independent Rust wire clients for IMAP login, LIST/SELECT/FETCH/SEARCH/STORE/IDLE push/MOVE and verifies restart persistence, UIDVALIDITY, UIDs and flags. It also checks startup summaries, bind/storage failures, port zero and offline search maintenance. No Python interpreter is required. The default server executable is `sandpost` beside the runner; `--binary PATH` selects another build. `--frontend apps/frontend/dist` additionally checks embedded assets, deep SPA routes and API 404 boundaries against that directory; build the frontend and then rebuild Rust before running it. The flag supplies expected bytes for verification and does not configure the server. Run from a source checkout so migration filenames can be compared with the SQLite history.
+`cargo test --workspace --locked` and `yarn workspace @sandpost/frontend test` run the suites. The `sandpost-test-runner` crate provides `sandpost-test-runner smoke-test`: it starts the binary with isolated configuration, ports and temporary data, sends SMTP, checks MIME, HTTP authorization/search/raw/SSE, then uses independent Rust wire clients for IMAP login, LIST/SELECT/FETCH/SEARCH/STORE/IDLE push/MOVE and verifies restart persistence, UIDVALIDITY, UIDs and flags. It also calls the MCP endpoint with an access token, before and after the restart. It also checks startup summaries, bind/storage failures, port zero and offline search maintenance. No Python interpreter is required. The default server executable is `sandpost` beside the runner; `--binary PATH` selects another build. `--frontend apps/frontend/dist` additionally checks embedded assets, deep SPA routes and API 404 boundaries against that directory; build the frontend and then rebuild Rust before running it. The flag supplies expected bytes for verification and does not configure the server. Run from a source checkout so migration filenames can be compared with the SQLite history.
 
 The Rust smoke runner reports numbered phases to stderr with `[RUN ]`, `[PASS]` or `[FAIL]`, per-phase duration and total elapsed time. An error or assertion failure marks the active phase failed and preserves the original diagnostic. Colors require an interactive terminal, no `NO_COLOR`, and `TERM` other than `dumb`; redirected/CI output stays plain text with one line per status. Checks still run in a separate server process with temporary configuration/data and dedicated loopback ports; cleanup kills/reaps unfinished children and removes temporary files on failure too.
 

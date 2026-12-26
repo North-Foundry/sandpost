@@ -38,7 +38,7 @@ async function loadPreload(argv: string[] = []) {
 
 test('preload exposes narrow immutable APIs and orders ready after subscribe acknowledgement', async () => {
   const { api, ipc, invoked } = await loadPreload()
-  assert.deepEqual(Object.keys(api).sort(), ['admin', 'clipboard', 'events', 'firstWindow', 'folders', 'imap', 'inboxes', 'instanceStatus', 'listenerProblems', 'login', 'logout', 'menu', 'messages', 'personas', 'preview', 'runtime', 'session', 'setup', 'titleBar', 'trash', 'views', 'window'])
+  assert.deepEqual(Object.keys(api).sort(), ['accessTokens', 'admin', 'clipboard', 'events', 'firstWindow', 'folders', 'imap', 'inboxes', 'instanceStatus', 'listenerProblems', 'login', 'logout', 'menu', 'messages', 'personas', 'preview', 'runtime', 'session', 'setup', 'titleBar', 'trash', 'views', 'window'])
   assert.equal(Object.isFrozen(api), true)
   for (const namespace of [api.admin, api.admin.scopes, api.admin.smtp, api.admin.users]) {
     assert.equal('endpoints' in api.admin || 'members' in api.admin, false)
@@ -49,6 +49,7 @@ test('preload exposes narrow immutable APIs and orders ready after subscribe ack
   assert.equal(Object.isFrozen(api.views), true)
   assert.equal(Object.isFrozen(api.folders), true)
   assert.equal(Object.isFrozen(api.trash), true)
+  assert.equal(Object.isFrozen(api.accessTokens), true)
   assert.equal(Object.isFrozen(api.imap), true)
   assert.equal(Object.isFrozen(api.imap.folders), true)
   assert.equal(Object.isFrozen(api.personas), true)
@@ -225,4 +226,18 @@ test('the preload reports the menu state and hands over only the chosen command'
   ipc.emit('sandpost:menu:command', {}, 'search')
   assert.deepEqual(invoked, [['sandpost:menu:update', state]])
   assert.deepEqual(commands, [['settings']])
+})
+
+test('preload forwards access token operations to their dedicated channels', async () => {
+  const { api, invoked } = await loadPreload()
+  await api.accessTokens.server()
+  await api.accessTokens.list()
+  await api.accessTokens.create({ name: 'Agent', permission: 'read', expires_in_days: 30 })
+  await api.accessTokens.delete('token-id')
+  assert.deepEqual(invoked, [
+    ['sandpost:access-tokens:server'],
+    ['sandpost:access-tokens:list'],
+    ['sandpost:access-tokens:create', { name: 'Agent', permission: 'read', expires_in_days: 30 }],
+    ['sandpost:access-tokens:delete', 'token-id'],
+  ])
 })

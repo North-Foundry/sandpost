@@ -38,7 +38,8 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       strictPort: true,
       proxy: {
-        '/api': 'http://127.0.0.1:8025'
+        '/api': 'http://127.0.0.1:8025',
+        '/mcp': 'http://127.0.0.1:8025'
       },
     },
   }

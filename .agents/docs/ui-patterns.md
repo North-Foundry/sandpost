@@ -60,7 +60,7 @@ are edited in a dialog, so every table behaves alike:
 | Surface | Use for | Examples |
 |---|---|---|
 | **Detail view** (master-detail, tabs in the URL) | entities browsed as a tree or beside their list, with sub-collections or relationships | Scopes |
-| **Dialog** (`BusyDialog`) | creating or editing an entity listed in a table or menu, with tabs when it has several concerns or a small collection; one-shot results such as issued credentials | users, SMTP accesses, SMTP Outbounds, IMAP accounts, routing actions, Personas, folders |
+| **Dialog** (`BusyDialog`) | creating or editing an entity listed in a table or menu, with tabs when it has several concerns or a small collection; one-shot results such as issued credentials | users, SMTP accesses, SMTP Outbounds, IMAP accounts, access tokens, routing actions, Personas, folders |
 | **Sheet** (side panel) | read-only inspection of something related, without leaving the current context | delivery details, Persona activity |
 | **Confirmation dialog** (`BusyDialog`) | destructive or irreversible actions | delete, empty, regenerate a password |
 
@@ -193,6 +193,7 @@ across several rows copies no labels. The HTML preview is a document of its own 
 | SMTP Access | conforms: Accesses/Server page tabs; one create/edit dialog; row click edits |
 | SMTP Outbound | conforms: Outbounds/Deliveries page tabs; dialog with Connection, Authentication, Sender and recipients, Advanced tabs |
 | IMAP accounts | conforms: row click edits; `⋯` menu; dialog with General/Connection/Mailboxes tabs, opened by the address `/imap/:id`; Independent Smart Folders are edited inside the Mailboxes tab |
+| Access tokens | conforms: tokens cannot be edited, so rows have no primary action; `⋯` menu with Delete; create dialog, then the secret shown once with the client command |
 | Personas | conforms: dialog with General and Script tabs; activity stays a sheet |
 | Settings | conforms: preferences of the device, applied immediately, without a Save button |
 | Mail folders | partial: Inbox and Trash sidebar menus hold their bulk actions and every folder menu uses the shared labels, but the list header still shows its own quick actions (Empty Trash, Persona Activity/Edit) instead of the folder's full `⋯` list |

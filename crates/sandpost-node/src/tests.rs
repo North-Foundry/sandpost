@@ -1279,3 +1279,59 @@ async fn native_listener_problems_require_a_session_and_request_a_resync() {
         }])
     );
 }
+
+/**
+ * Access tokens are created, listed without their secret, and deleted through the native API.
+ */
+#[tokio::test]
+async fn native_access_tokens_return_their_secret_once() {
+    let (runtime, application, _storage, _completion_sender, _directory) =
+        authenticated_test_host().await;
+    assert_eq!(
+        runtime.access_tokens_list().await.unwrap_err().reason,
+        "authentication required"
+    );
+    login_owner(&runtime).await;
+    assert_eq!(
+        runtime.mcp_server_get().await.unwrap(),
+        json!({ "enabled": false, "url": null })
+    );
+    let issued = runtime
+        .access_token_create(json!({ "name": "Agent", "permission": "organize" }))
+        .await
+        .unwrap();
+    let secret = issued["secret"].as_str().unwrap();
+    application.authenticate_access_token(secret).await.unwrap();
+    let listed = runtime.access_tokens_list().await.unwrap();
+    assert_eq!(listed[0]["permission"], "organize");
+    assert!(!listed.to_string().contains(secret));
+    let identifier = listed[0]["id"].as_str().unwrap().to_owned();
+    runtime
+        .access_token_delete(identifier.clone())
+        .await
+        .unwrap();
+    assert_eq!(
+        runtime
+            .access_token_delete(identifier)
+            .await
+            .unwrap_err()
+            .reason,
+        "access token not found"
+    );
+    assert_eq!(
+        runtime
+            .access_token_delete("invalid".into())
+            .await
+            .unwrap_err()
+            .reason,
+        "invalid access token identifier"
+    );
+    assert_eq!(
+        runtime
+            .access_token_create(json!({ "name": "Agent", "secret": "chosen" }))
+            .await
+            .unwrap_err()
+            .reason,
+        "invalid access token"
+    );
+}

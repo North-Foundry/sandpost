@@ -96,6 +96,7 @@ useMenuCommands(() => {
     'go-inbox': () => open('mail'),
     'go-trash': () => open('mail', { folder: TRASH_FOLDER_ID }),
     'go-imap': () => open('imap'),
+    'go-access-tokens': () => open('access-tokens'),
     'go-users': owner && (() => open('admin-users')),
     'go-scopes': owner && (() => open('admin-scopes')),
     'go-smtp-access': owner && (() => open('admin-smtp-access')),

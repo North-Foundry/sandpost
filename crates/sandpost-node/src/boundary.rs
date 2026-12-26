@@ -3,10 +3,10 @@
 use napi::{Error, Result, Status};
 use sandpost_application::{ApplicationError, InstanceError};
 use sandpost_core::{
-    ImapAccountIdentifier, ImapFolderIdentifier, InboxIdentifier, MessageIdentifier,
-    MessageSequence, OutboundDeliveryIdentifier, PersonaExecutionIdentifier, PersonaIdentifier,
-    RoutingActionIdentifier, ScopeIdentifier, SmtpAccessIdentifier, SmtpOutboundIdentifier,
-    UserIdentifier, ViewIdentifier,
+    AccessTokenIdentifier, ImapAccountIdentifier, ImapFolderIdentifier, InboxIdentifier,
+    MessageIdentifier, MessageSequence, OutboundDeliveryIdentifier, PersonaExecutionIdentifier,
+    PersonaIdentifier, RoutingActionIdentifier, ScopeIdentifier, SmtpAccessIdentifier,
+    SmtpOutboundIdentifier, UserIdentifier, ViewIdentifier,
 };
 use serde::Serialize;
 use serde_json::Value;
@@ -106,6 +106,15 @@ pub(super) fn parse_smtp_access_identifier(value: &str) -> Result<SmtpAccessIden
     value
         .parse()
         .map_err(|_| Error::new(Status::InvalidArg, "invalid SMTP access identifier"))
+}
+
+/**
+ * Parse an access token UUID at the native trust boundary.
+ */
+pub(super) fn parse_access_token_identifier(value: &str) -> Result<AccessTokenIdentifier> {
+    value
+        .parse()
+        .map_err(|_| Error::new(Status::InvalidArg, "invalid access token identifier"))
 }
 
 /// Parse an IMAP account UUID at the native trust boundary.

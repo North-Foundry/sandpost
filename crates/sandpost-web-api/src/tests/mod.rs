@@ -110,6 +110,7 @@ async fn build_test_application() -> Router {
     initialized_router(storage).await
 }
 
+mod access_tokens;
 mod authentication;
 mod events;
 mod imap;

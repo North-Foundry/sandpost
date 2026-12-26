@@ -117,6 +117,12 @@ const desktop: SandpostDesktopBridge = deepFreeze({
       delete: (accountId, folderId) => ipcRenderer.invoke('sandpost:imap:folders:delete', accountId, folderId),
     },
   },
+  accessTokens: {
+    server: () => ipcRenderer.invoke('sandpost:access-tokens:server'),
+    list: () => ipcRenderer.invoke('sandpost:access-tokens:list'),
+    create: (input) => ipcRenderer.invoke('sandpost:access-tokens:create', input),
+    delete: (id) => ipcRenderer.invoke('sandpost:access-tokens:delete', id),
+  },
   personas: {
     list: () => ipcRenderer.invoke('sandpost:personas:list'),
     get: (id) => ipcRenderer.invoke('sandpost:personas:get', id),

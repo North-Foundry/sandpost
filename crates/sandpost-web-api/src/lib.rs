@@ -1,5 +1,6 @@
 //! Versioned HTTP transport for the local development catcher.
 
+mod access_tokens;
 mod authentication;
 mod embedded;
 mod error;
@@ -17,6 +18,7 @@ mod read_status;
 mod routing;
 mod smtp;
 
+pub use authentication::allowed_origin;
 pub use embedded::EMBEDDED_FRONTEND;
 pub use public_origin::{InvalidPublicOrigin, PublicOrigin};
 pub use routing::{router, router_with_embedded_frontend, router_with_frontend};

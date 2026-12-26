@@ -25,6 +25,9 @@ Implement each capability trait for one concrete type, then expose that type as
 - `UserStorage` — canonical users, credentials, global roles, mail access, bootstrap.
 - `SmtpServerStorage` — SMTP access credentials (hashes only) and per-access authentication rules
   (TLS requirement, non-empty set of allowed mechanisms). Listener configuration is runtime-owned.
+- `AccessTokenStorage` — user-owned access tokens (secret digests only). The credential returned
+  for a digest includes expired tokens, whose refusal belongs to the application; the last use never
+  decreases, and tokens disappear with their user.
 - `ImapStorage` — user-owned IMAP accounts (hashes only), linked Views, IMAP-local folders, mailbox
   identities with UIDVALIDITY and UID counters, materialized UID-keyed membership, flags,
   exclusions, and subscriptions (see section 11.1).
