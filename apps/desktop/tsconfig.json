@@ -9,5 +9,5 @@
     "types": ["node", "vite-plugin-electron/electron-env"],
     "noEmit": true
   },
-  "include": ["*.ts", "installer/**/*.ts", "scripts/**/*.mts", "src/**/*.ts", "test/**/*.ts", "vite-plugins/**/*.ts"]
+  "include": ["*.ts", "icon/**/*.ts", "installer/**/*.ts", "scripts/**/*.mts", "src/**/*.ts", "test/**/*.ts", "vite-plugins/**/*.ts"]
 }
