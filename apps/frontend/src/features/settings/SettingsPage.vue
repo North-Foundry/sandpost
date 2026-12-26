@@ -10,6 +10,7 @@ import { Switch } from '@north-foundry/web-ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@north-foundry/web-ui/toggle-group'
 import { availableThemes, COLOR_MODES, useTheme } from '@/composables/useTheme'
 import { useZoom, ZOOM_RANGE } from '@/composables/useZoom'
+import { useBackgroundSetting } from '@/runtime/background'
 import { useNotificationSetting } from '@/runtime/notifications'
 import { SPLASH_STORAGE_KEY } from '@/features/splash/playSplash'
 import SettingRow from './SettingRow.vue'
@@ -25,6 +26,8 @@ const zoom = isDesktop ? useZoom() : null
 const splash = useStorage(SPLASH_STORAGE_KEY, true)
 
 const { enabled: notificationsEnabled, obstacle: notificationObstacle, setEnabled: setNotificationsEnabled } = useNotificationSetting()
+
+const { state: background, setKeepRunning } = useBackgroundSetting()
 
 const modeIcons = { auto: MonitorIcon, light: SunIcon, dark: MoonIcon }
 const themeOptions = availableThemes.map(({ value, name }) => ({ value, label: name }))
@@ -109,6 +112,14 @@ function chooseZoom(size: number | null | undefined): void {
               :aria-label="t('settings.notifications')"
               :aria-describedby="hintIdentifier"
               @update:model-value="setNotificationsEnabled"
+            />
+          </SettingRow>
+          <SettingRow v-if="background" :title="t('settings.background')" :hint="t('settings.backgroundHint')" v-slot="{ hintIdentifier }">
+            <Switch
+              :model-value="background.keepRunning"
+              :aria-label="t('settings.background')"
+              :aria-describedby="hintIdentifier"
+              @update:model-value="setKeepRunning"
             />
           </SettingRow>
           <SettingRow :title="t('common.language')"><LanguageSelector /></SettingRow>

@@ -11,6 +11,7 @@ export interface MenuLabels {
   hideOthers: string
   showAll: string
   quit: string
+  quitCompletely: string
   file: string
   newItem: string
   smartFolder: string
@@ -65,6 +66,7 @@ export const menuLabels = {
     description: 'Catch and inspect email while you develop.', license: 'MIT License',
     about: 'About Sandpost', settings: 'Settings…', services: 'Services', hide: 'Hide Sandpost',
     hideOthers: 'Hide Others', showAll: 'Show All', quit: 'Quit Sandpost',
+    quitCompletely: 'Quit and Stop Server',
     file: 'File', newItem: 'New', smartFolder: 'Smart Folder…', addressInbox: 'Address Inbox…',
     folder: 'Folder…', persona: 'Persona…', closeWindow: 'Close Window',
     edit: 'Edit', undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste',
@@ -82,6 +84,7 @@ export const menuLabels = {
     description: 'Capturez et inspectez les e-mails pendant le développement.', license: 'Licence MIT',
     about: 'À propos de Sandpost', settings: 'Réglages…', services: 'Services', hide: 'Masquer Sandpost',
     hideOthers: 'Masquer les autres', showAll: 'Tout afficher', quit: 'Quitter Sandpost',
+    quitCompletely: 'Quitter et arrêter le serveur',
     file: 'Fichier', newItem: 'Nouveau', smartFolder: 'Dossier intelligent…', addressInbox: 'Boîte par adresse…',
     folder: 'Dossier…', persona: 'Persona…', closeWindow: 'Fermer la fenêtre',
     edit: 'Édition', undo: 'Annuler', redo: 'Rétablir', cut: 'Couper', copy: 'Copier', paste: 'Coller',
@@ -99,6 +102,7 @@ export const menuLabels = {
     description: 'Cattura e ispeziona le email durante lo sviluppo.', license: 'Licenza MIT',
     about: 'Informazioni su Sandpost', settings: 'Impostazioni…', services: 'Servizi', hide: 'Nascondi Sandpost',
     hideOthers: 'Nascondi altre', showAll: 'Mostra tutte', quit: 'Esci da Sandpost',
+    quitCompletely: 'Esci e ferma il server',
     file: 'File', newItem: 'Nuovo', smartFolder: 'Cartella smart…', addressInbox: 'Casella per indirizzo…',
     folder: 'Cartella…', persona: 'Persona…', closeWindow: 'Chiudi finestra',
     edit: 'Modifica', undo: 'Annulla', redo: 'Ripristina', cut: 'Taglia', copy: 'Copia', paste: 'Incolla',
@@ -116,6 +120,7 @@ export const menuLabels = {
     description: 'Captura e inspecciona correos durante el desarrollo.', license: 'Licencia MIT',
     about: 'Acerca de Sandpost', settings: 'Ajustes…', services: 'Servicios', hide: 'Ocultar Sandpost',
     hideOthers: 'Ocultar otros', showAll: 'Mostrar todo', quit: 'Salir de Sandpost',
+    quitCompletely: 'Salir y detener el servidor',
     file: 'Archivo', newItem: 'Nuevo', smartFolder: 'Carpeta inteligente…', addressInbox: 'Bandeja por dirección…',
     folder: 'Carpeta…', persona: 'Persona…', closeWindow: 'Cerrar ventana',
     edit: 'Edición', undo: 'Deshacer', redo: 'Rehacer', cut: 'Cortar', copy: 'Copiar', paste: 'Pegar',
@@ -133,6 +138,7 @@ export const menuLabels = {
     description: 'E-Mails während der Entwicklung abfangen und prüfen.', license: 'MIT-Lizenz',
     about: 'Über Sandpost', settings: 'Einstellungen…', services: 'Dienste', hide: 'Sandpost ausblenden',
     hideOthers: 'Andere ausblenden', showAll: 'Alle einblenden', quit: 'Sandpost beenden',
+    quitCompletely: 'Beenden und Server stoppen',
     file: 'Datei', newItem: 'Neu', smartFolder: 'Intelligenter Ordner…', addressInbox: 'Adresspostfach…',
     folder: 'Ordner…', persona: 'Persona…', closeWindow: 'Fenster schließen',
     edit: 'Bearbeiten', undo: 'Widerrufen', redo: 'Wiederholen', cut: 'Ausschneiden', copy: 'Kopieren', paste: 'Einsetzen',
@@ -150,6 +156,7 @@ export const menuLabels = {
     description: 'Opfang og undersøg e-mails under udvikling.', license: 'MIT-licens',
     about: 'Om Sandpost', settings: 'Indstillinger…', services: 'Tjenester', hide: 'Skjul Sandpost',
     hideOthers: 'Skjul andre', showAll: 'Vis alle', quit: 'Afslut Sandpost',
+    quitCompletely: 'Afslut og stop serveren',
     file: 'Arkiv', newItem: 'Ny', smartFolder: 'Smart mappe…', addressInbox: 'Adresseindbakke…',
     folder: 'Mappe…', persona: 'Persona…', closeWindow: 'Luk vindue',
     edit: 'Rediger', undo: 'Fortryd', redo: 'Gentag', cut: 'Klip', copy: 'Kopier', paste: 'Indsæt',

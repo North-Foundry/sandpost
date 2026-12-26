@@ -17,6 +17,8 @@ export default {
   "settings.modes.auto": "System",
   "settings.modes.light": "Hell",
   "settings.modes.dark": "Dunkel",
+  "settings.background": "Im Hintergrund weiterlaufen",
+  "settings.backgroundHint": "Nach dem Beenden bleiben SMTP, IMAP und HTTP aktiv, und das Dock zeigt an, dass Sandpost im Hintergrund läuft. Mit „Beenden und Server stoppen“ stoppst du auch sie.",
   "settings.notifications": "Benachrichtigungen über neue E-Mails",
   "settings.notificationHints.available": "Meldet jede neue E-Mail, die Sie lesen können, solange Sandpost geöffnet ist.",
   "settings.notificationHints.unsupported": "Dieser Browser unterstützt sie nicht.",

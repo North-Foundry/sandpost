@@ -198,7 +198,8 @@ default. Relative file data paths resolve from the configuration file's director
 path resolves relative paths against the effective data directory,
 preserves absolute paths, and defaults to `sandpost.sqlite3` inside that directory. The desktop
 runtime takes no data-directory argument, while Electron keeps its separate userData
-directory for browser preferences. Embedding hosts can edit configuration values,
+directory for browser preferences. On macOS the desktop runtime runs in a separate server process that can outlive the
+app; elsewhere it runs in Electron's main process (see [project.md](project.md#running-in-the-background)). Embedding hosts can edit configuration values,
 but startup rechecks TLS requirements, network IMAP plaintext opt-in, connection
 limits, and advertised hosts before opening storage or binding listeners.
 

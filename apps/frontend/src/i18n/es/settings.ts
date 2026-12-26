@@ -17,6 +17,8 @@ export default {
   "settings.modes.auto": "Sistema",
   "settings.modes.light": "Claro",
   "settings.modes.dark": "Oscuro",
+  "settings.background": "Seguir en segundo plano",
+  "settings.backgroundHint": "Al salir, SMTP, IMAP y HTTP siguen activos y el Dock indica que Sandpost se ejecuta en segundo plano. Para detenerlos también, elige Salir y detener el servidor.",
   "settings.notifications": "Notificaciones de correo nuevo",
   "settings.notificationHints.available": "Avisa de cada correo nuevo que puedes leer mientras Sandpost está abierto.",
   "settings.notificationHints.unsupported": "Este navegador no las admite.",

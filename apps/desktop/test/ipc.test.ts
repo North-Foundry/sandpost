@@ -33,6 +33,7 @@ function setup(answers: Record<string, unknown> = {}) {
   const clipboard: string[] = []
   const menuStates: unknown[] = []
   const shown: string[] = []
+  let keepRunning = true
   registerDesktopIpc(
     { handle: (channel: string, handler: Handler) => handlers.set(channel, handler) },
     () => runtime,
@@ -41,6 +42,11 @@ function setup(answers: Record<string, unknown> = {}) {
     (text: string) => clipboard.push(text),
     (state: unknown) => menuStates.push(state),
     () => shown.push('window'),
+    () => {},
+    {
+      state: () => ({ keepRunning }),
+      setKeepRunning: (enabled: boolean) => { keepRunning = enabled },
+    },
   )
 
   /**
@@ -68,6 +74,14 @@ test('the interface can bring its window forward', async () => {
   const { shown, invoke } = setup()
   await invoke('window:show')
   assert.deepEqual(shown, ['window'])
+})
+
+test('the choice to run in the background is saved and reported', async () => {
+  const { invoke } = setup()
+  assert.deepEqual(await invoke('background:get'), { keepRunning: true })
+  assert.deepEqual(await invoke('background:keep-running', [false]), { keepRunning: false })
+  await assert.rejects(invoke('background:keep-running', ['no']), /Invalid background choice/)
+  assert.deepEqual(await invoke('background:get'), { keepRunning: false })
 })
 
 test('channels report a runtime that is not ready', async () => {

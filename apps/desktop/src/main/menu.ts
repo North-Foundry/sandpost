@@ -74,6 +74,16 @@ export interface ApplicationMenuHost {
    */
   reload(): void
   copyDiagnostics(): void
+
+  /**
+   * Whether the server goes on after the app quits.
+   */
+  runsInBackground(): boolean
+
+  /**
+   * Quit and stop the server too.
+   */
+  quitCompletely(): void
 }
 
 /**
@@ -111,6 +121,13 @@ export class ApplicationMenu {
       this.pending = undefined
       this.host.send(command)
     }
+  }
+
+  /**
+   * Show the menu again after a setting it depends on has changed.
+   */
+  refresh(): void {
+    this.install()
   }
 
   /**
@@ -196,6 +213,14 @@ export class ApplicationMenu {
           { role: 'hideOthers', label: labels.hideOthers },
           { role: 'unhide', label: labels.showAll }, separator,
           quit,
+          ...(this.host.runsInBackground() ? [{
+            id: 'quit-completely', label: labels.quitCompletely, accelerator: 'Alt+Cmd+Q',
+
+            /**
+             * Leave nothing running.
+             */
+            click: () => this.host.quitCompletely(),
+          } satisfies MenuItemConstructorOptions] : []),
         ],
       } satisfies MenuItemConstructorOptions] : []),
       {

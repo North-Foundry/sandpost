@@ -1,15 +1,18 @@
 import { createRequire } from 'node:module'
 import path from 'node:path'
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, nativeTheme, protocol, session, shell } from 'electron'
 import { contentType, isPermissionGranted, resolveAsset, resolveDevelopmentUrl } from './security'
-import { registerDesktopIpc, type DesktopRuntime } from './ipc'
+import { registerDesktopIpc } from './ipc'
 import { ApplicationMenu, helpPages } from './menu'
 import type { MenuLabels } from './menu-labels'
 import { runDesktopSmoke } from './smoke'
 import { EmailPreview, registerEmailPreviewIpc } from './email-preview'
 import { runEmailPreviewSmoke } from './preview-smoke'
-import type { WireDesktopEvent } from '../../../frontend/src/api/desktop'
+import { PreferenceFile } from './preferences'
+import { connectServer, startServerProcess, type RemoteRuntime } from './server-connection'
+import { serverSocketPath } from '../server/protocol'
+import type { NativeAddon, NativeRuntime } from '../server/native'
 
 /**
  * Short commit this build comes from, written in by Vite.
@@ -35,7 +38,19 @@ const frontendRoot = app.isPackaged ? path.join(resourceRoot, 'frontend') : path
 const loadNative = createRequire(import.meta.url)
 const subscribers = new Map<Electron.WebContents, number>()
 const contentPolicy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+
+/**
+ * Only the packaged macOS app leaves its server running: there the Dock shows it and can stop it.
+ * During development every start must run the code just built.
+ */
+const backgroundSupported = process.platform === 'darwin' && app.isPackaged && !smoke
+const preferences = new PreferenceFile(path.join(app.getPath('userData'), 'desktop.json'))
 let runtime: NativeRuntime | undefined
+
+/**
+ * The same runtime, when it lives in the server process.
+ */
+let server: RemoteRuntime | undefined
 let startingRuntime: Promise<NativeRuntime> | undefined
 let window: BrowserWindow | undefined
 let emailPreview: EmailPreview | undefined
@@ -44,21 +59,8 @@ let opening: Promise<void> | undefined
 let firstWindow = true
 let eventLoop: Promise<void> | undefined
 let quitting = false
+let stoppingServer = false
 let exitCode = 0
-
-/**
- * The whole Rust runtime: what IPC exposes, plus sessions, events and shutdown, which stay in this process.
- */
-interface NativeRuntime extends DesktopRuntime {
-  rememberedSessionToken(): Promise<string | null>
-  restoreSession(token: string): Promise<unknown>
-  nextEvent(): Promise<WireDesktopEvent | null>
-  cancelEvents(): void
-  shutdown(): Promise<void>
-  wait(): Promise<void>
-  readonly smtpAddress: string | null
-  readonly httpAddress: string
-}
 
 /**
  * macOS draws the traffic lights over the renderer header; other platforms keep the native frame.
@@ -165,6 +167,45 @@ function diagnostics(): string {
 }
 
 /**
+ * Whether quitting leaves the server running.
+ */
+function runsInBackground(): boolean {
+  return backgroundSupported && preferences.current.keepRunning
+}
+
+/**
+ * Save whether the server outlives the app, and tell it.
+ */
+function setKeepRunning(enabled: boolean): void {
+  if (!backgroundSupported) return
+  preferences.update({ keepRunning: enabled })
+  server?.keepRunning(enabled)
+  menu?.refresh()
+}
+
+/**
+ * Start the Rust runtime. On macOS it lives in a process of its own, which may already be running;
+ * elsewhere it is part of this one and ends with it.
+ */
+async function startRuntime(): Promise<NativeRuntime> {
+  const addonPath = path.join(resourceRoot, 'native', `${process.platform}-${process.arch}`, 'sandpost.node')
+  // Browsers that open the HTTP address get the same files as the window, once they are built.
+  const servedFrontend = resolveAsset(frontendRoot, '/index.html') ? frontendRoot : undefined
+  if (process.platform !== 'darwin') {
+    return (loadNative(addonPath) as NativeAddon).NativeRuntime.start(servedFrontend)
+  }
+  const build = [app.getVersion(), __SANDPOST_COMMIT__, addonPath, (await stat(addonPath)).mtimeMs].join(' ')
+  const socketPath = serverSocketPath(app.getPath('userData'))
+  server = await connectServer({
+    socketPath,
+    build,
+    start: () => startServerProcess(path.join(import.meta.dirname, 'server.js'), [socketPath, addonPath, servedFrontend ?? '', build]),
+  })
+  server.keepRunning(runsInBackground())
+  return server
+}
+
+/**
  * Create the native menu, whose commands the interface carries out.
  */
 function createMenu(): ApplicationMenu {
@@ -185,6 +226,11 @@ function createMenu(): ApplicationMenu {
     openPage: (page) => { void shell.openExternal(helpPages[page]).catch((error: unknown) => console.error('Page not opened:', error)) },
     reload: () => window?.webContents.reload(),
     copyDiagnostics: () => clipboard.writeText(diagnostics()),
+    runsInBackground,
+    quitCompletely: () => {
+      stoppingServer = true
+      app.quit()
+    },
   }, app.getLocale())
 }
 
@@ -314,13 +360,14 @@ async function forwardEvents(running: NativeRuntime): Promise<void> {
 }
 
 /**
- * Cancel event delivery and await the shared bounded Rust shutdown before exiting.
+ * Cancel event delivery, then leave the server running or await the shared bounded Rust shutdown.
  */
 async function shutdown(): Promise<void> {
   const running = runtime ?? await startingRuntime
   if (!running) return
   running.cancelEvents()
-  try { await running.shutdown() } finally {
+  const leaveRunning = server && runsInBackground() && !stoppingServer && exitCode === 0
+  try { await (leaveRunning ? server!.disconnect() : running.shutdown()) } finally {
     await eventLoop?.catch(() => {})
     runtime = undefined
   }
@@ -366,11 +413,7 @@ else {
         } })
       })
     }
-    const addon = loadNative(path.join(resourceRoot, 'native', `${process.platform}-${process.arch}`, 'sandpost.node')) as {
-      NativeRuntime: { start(frontendDirectory?: string): Promise<NativeRuntime> }
-    }
-    // Browsers that open the HTTP address get the same files as the window, once they are built.
-    startingRuntime = addon.NativeRuntime.start(resolveAsset(frontendRoot, '/index.html') ? frontendRoot : undefined)
+    startingRuntime = startRuntime()
     const running = await startingRuntime
     runtime = persistentRuntime(running)
     if (!smoke) {
@@ -384,7 +427,10 @@ else {
     }
     if (smoke) console.log('[desktop-smoke] native runtime ready; registering IPC and opening window')
     if (quitting) { await shutdown(); return }
-    registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text), (state) => menu?.update(state), openWindow, zoomWindow)
+    registerDesktopIpc(ipcMain, () => runtime, trustedFrame, subscribers, (text: string) => clipboard.writeText(text), (state) => menu?.update(state), openWindow, zoomWindow, {
+      state: () => backgroundSupported ? { keepRunning: preferences.current.keepRunning } : null,
+      setKeepRunning,
+    })
     registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)
     eventLoop = forwardEvents(running)
     void Promise.race([eventLoop, running.wait()]).then(() => {

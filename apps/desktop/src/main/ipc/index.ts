@@ -1,6 +1,7 @@
 import type { IpcMain, WebContents, WebFrameMain } from 'electron'
 import { registerAccessTokenChannels } from './access-tokens'
 import { registerAdministrationChannels } from './administration'
+import { registerBackgroundChannels, type BackgroundControl } from './background'
 import { trustedChannels } from './channel'
 import { registerClipboardChannels } from './clipboard'
 import { registerImapChannels } from './imap'
@@ -31,6 +32,7 @@ export function registerDesktopIpc(
   updateMenu: (state: unknown) => void,
   showWindow: () => Promise<void>,
   zoomWindow: (factor: number) => void,
+  background: BackgroundControl,
 ): void {
   const register = trustedChannels(ipcMain, getRuntime, isTrusted)
   registerSessionChannels(register, subscribers)
@@ -45,4 +47,5 @@ export function registerDesktopIpc(
   registerClipboardChannels(register, writeClipboard)
   registerMenuChannels(register, updateMenu)
   registerWindowChannels(register, showWindow, zoomWindow)
+  registerBackgroundChannels(register, background)
 }

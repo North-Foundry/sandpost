@@ -75,6 +75,16 @@ export interface DesktopMenuState {
 }
 
 /**
+ * What the desktop app does while its window is not there.
+ */
+export interface BackgroundState {
+  /**
+   * Whether SMTP, IMAP and HTTP go on after the app quits.
+   */
+  keepRunning: boolean
+}
+
+/**
  * Narrow renderer API exposed by Electron's context-isolated preload.
  */
 export interface SandpostDesktopBridge {
@@ -111,6 +121,17 @@ export interface SandpostDesktopBridge {
      * Size the interface; 1 is its normal size.
      */
     setZoom(factor: number): Promise<void>
+  }
+  background?: {
+    /**
+     * Read the choices about running in the background; null where the app cannot.
+     */
+    get(): Promise<BackgroundState | null>
+
+    /**
+     * Choose whether the server goes on after the app quits.
+     */
+    setKeepRunning(enabled: boolean): Promise<BackgroundState | null>
   }
 
   /**

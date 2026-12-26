@@ -59,6 +59,10 @@ const desktop: SandpostDesktopBridge = deepFreeze({
     show: () => ipcRenderer.invoke('sandpost:window:show'),
     setZoom: (factor) => ipcRenderer.invoke('sandpost:window:zoom', factor),
   },
+  background: {
+    get: () => ipcRenderer.invoke('sandpost:background:get'),
+    setKeepRunning: (enabled) => ipcRenderer.invoke('sandpost:background:keep-running', enabled),
+  },
   instanceStatus: () => ipcRenderer.invoke('sandpost:instance-status'),
   setup: (input) => ipcRenderer.invoke('sandpost:setup', input),
   login: (input) => ipcRenderer.invoke('sandpost:login', input),

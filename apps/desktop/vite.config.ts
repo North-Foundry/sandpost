@@ -44,7 +44,11 @@ export default defineConfig((environment) => {
       nativeAddon({ release: environment.mode === 'production' }),
       electron({
         main: {
-          entry: path.join(desktopRoot, 'src/main/main.ts'),
+          entry: {
+            main: path.join(desktopRoot, 'src/main/main.ts'),
+            // Runs in a process of its own on macOS, without Electron.
+            server: path.join(desktopRoot, 'src/server/server.ts'),
+          },
           /**
            * Start Electron, or restart it after a change, without the plugin's default `--no-sandbox`.
            */

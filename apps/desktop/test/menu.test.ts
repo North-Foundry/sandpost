@@ -29,6 +29,8 @@ function setup(options: Partial<ApplicationMenuHost> = {}, locale = 'en-US') {
     openPage: (page) => calls.push(['page', page]),
     reload: () => calls.push(['reload']),
     copyDiagnostics: () => calls.push(['diagnostics']),
+    runsInBackground: () => false,
+    quitCompletely: () => calls.push(['quit completely']),
     ...options,
   }, locale)
 
@@ -54,6 +56,18 @@ test('the menu follows the platform, and keeps developer tools out of releases',
   assert.deepEqual(windows.titles(), ['File', 'Edit', 'View', 'Go', 'Message', 'Help'])
   for (const name of ['about', 'quit', 'settings', 'toggleDevTools']) assert.ok(windows.item(name), name)
   assert.equal(windows.item('services'), undefined)
+})
+
+test('stopping the server has its own item only while quitting would leave it running', () => {
+  let background = true
+  const { menu, calls, item, click } = setup({ runsInBackground: () => background })
+  click('quit-completely')
+  assert.deepEqual(calls, [['quit completely']])
+
+  background = false
+  menu.refresh()
+  assert.equal(item('quit-completely'), undefined)
+  assert.ok(item('quit'))
 })
 
 test('the size of the interface and full screen are not in the menu, so they have no shortcuts', () => {

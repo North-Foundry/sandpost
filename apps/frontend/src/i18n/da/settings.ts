@@ -17,6 +17,8 @@ export default {
   "settings.modes.auto": "System",
   "settings.modes.light": "Lys",
   "settings.modes.dark": "Mørk",
+  "settings.background": "Fortsæt i baggrunden",
+  "settings.backgroundHint": "Når du afslutter, forbliver SMTP, IMAP og HTTP aktive, og Dock viser, at Sandpost kører i baggrunden. Vælg Afslut og stop serveren for også at stoppe dem.",
   "settings.notifications": "Notifikationer om nye e-mails",
   "settings.notificationHints.available": "Giver besked om hver ny e-mail, du kan læse, mens Sandpost er åben.",
   "settings.notificationHints.unsupported": "Denne browser understøtter dem ikke.",
