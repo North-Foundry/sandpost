@@ -147,7 +147,7 @@ onMounted(load)
     <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <div class="flex flex-wrap items-end justify-between gap-3 sm:flex-nowrap">
         <div class="flex flex-col gap-1">
-          <h1 id="imap-accounts-title" class="text-lg font-semibold tracking-tight">{{ t('imap.accounts.title') }}</h1>
+          <h1 id="imap-accounts-title" class="font-redaction text-lg font-semibold tracking-tight">{{ t('imap.accounts.title') }}</h1>
           <p class="text-sm text-muted-foreground">
             {{ t('imap.accounts.description') }}
           </p>

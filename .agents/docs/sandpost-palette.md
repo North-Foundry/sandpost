@@ -5,6 +5,8 @@ Record of the shadcn-vue "neutral" theme the application used before it adopted
 ported to the shared library as a theme of its own. Git keeps the original in
 `apps/frontend/src/style.css` at commit `d96542d`.
 
+The library's `sandpost` theme does not come from these values: it follows the icon and the landing page.
+
 ## Character
 
 - Neutral greys without a hue; the primary action is near-black on light and near-white on dark.

@@ -3,13 +3,12 @@ import { computed } from 'vue'
 import { MonitorIcon, MoonIcon, SunIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useStorage } from '@vueuse/core'
-import { themes } from '@north-foundry/web-ui/themes'
 import LanguageSelector from '@/components/LanguageSelector.vue'
 import SelectField from '@/components/SelectField.vue'
 import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@north-foundry/web-ui/number-field'
 import { Switch } from '@north-foundry/web-ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@north-foundry/web-ui/toggle-group'
-import { COLOR_MODES, useTheme } from '@/composables/useTheme'
+import { availableThemes, COLOR_MODES, useTheme } from '@/composables/useTheme'
 import { useZoom, ZOOM_RANGE } from '@/composables/useZoom'
 import { useNotificationSetting } from '@/runtime/notifications'
 import { SPLASH_STORAGE_KEY } from '@/features/splash/playSplash'
@@ -28,7 +27,7 @@ const splash = useStorage(SPLASH_STORAGE_KEY, true)
 const { enabled: notificationsEnabled, obstacle: notificationObstacle, setEnabled: setNotificationsEnabled } = useNotificationSetting()
 
 const modeIcons = { auto: MonitorIcon, light: SunIcon, dark: MoonIcon }
-const themeOptions = themes.map(({ value, name }) => ({ value, label: name }))
+const themeOptions = availableThemes.map(({ value, name }) => ({ value, label: name }))
 const accentOptions = computed(() => (theme.value.accents ?? []).map(({ value, name }) => ({ value, label: name })))
 
 /**
@@ -43,7 +42,7 @@ function chooseZoom(size: number | null | undefined): void {
   <div class="min-h-0 flex-1 overflow-y-auto">
     <div class="mx-auto flex max-w-2xl flex-col gap-6 p-4 sm:p-6">
       <div class="flex flex-col gap-1">
-        <h1 class="text-lg font-semibold tracking-tight">{{ t('settings.title') }}</h1>
+        <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('settings.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('settings.description') }}</p>
       </div>
 

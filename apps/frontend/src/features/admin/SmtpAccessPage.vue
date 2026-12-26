@@ -305,7 +305,7 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
   <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
     <div class="flex flex-wrap items-end justify-between gap-3 sm:flex-nowrap">
       <div class="flex flex-col gap-1">
-        <h1 class="text-lg font-semibold tracking-tight">{{ t('admin.smtp.title') }}</h1>
+        <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('admin.smtp.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('admin.smtp.description') }}</p>
       </div>
       <Button v-if="isGlobalAdmin" class="loading-disabled" :disabled="loading || Boolean(error)" @click="openCreate"><PlusIcon />{{ t('admin.smtp.createAccess') }}</Button>

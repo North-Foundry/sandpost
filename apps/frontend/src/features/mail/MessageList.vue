@@ -568,8 +568,7 @@ watch(() => props.folder?.id, resetCopy)
     <header class="flex shrink-0 flex-col gap-1 border-b px-3 py-2">
       <div class="flex min-w-0 items-center gap-2">
         <component :is="icon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <h1 class="min-w-0 truncate text-sm font-semibold">{{ title }}</h1>
-        <span class="shrink-0 text-xs text-muted-foreground tabular-nums">{{ props.loading ? '' : countLabel }}</span>
+        <h1 class="min-w-0 truncate font-redaction text-sm/6 font-semibold" :title="title">{{ title }}</h1>
         <div class="ml-auto flex shrink-0 items-center gap-1">
           <ToggleGroup type="single" size="sm" :model-value="filter" :aria-label="t('mail.list.filter')" @update:model-value="setFilter">
             <ToggleGroupItem value="all">{{ t('mail.list.all') }}</ToggleGroupItem>
@@ -581,7 +580,8 @@ watch(() => props.folder?.id, resetCopy)
         </div>
       </div>
       <!--
-        Context line: what this list contains.
+        Context line: how many messages are listed and what this list contains. The count is here rather than beside the
+        title, which needs that room in the longer languages.
       -->
       <div v-if="props.selection.size" class="flex min-h-5 min-w-0 items-center gap-0.5 text-xs" role="toolbar" :aria-label="t('mail.list.selected')">
         <span class="font-medium text-foreground tabular-nums" role="status">{{ t('mail.list.selectedCount', { count: props.selection.size }) }}</span>
@@ -607,6 +607,7 @@ watch(() => props.folder?.id, resetCopy)
         <Button variant="ghost" size="icon-xs" :aria-label="t('mail.list.clearSelection')" :title="t('mail.list.clearSelectionEsc')" @click="emit('update:selection', new Set())"><XIcon /></Button>
       </div>
       <div v-else class="flex min-h-5 min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+        <span v-if="!props.loading" class="shrink-0 font-medium tabular-nums">{{ countLabel }}</span>
         <template v-if="props.search">
           <code class="min-w-0 truncate rounded bg-muted px-1.5 py-px font-mono text-foreground" :title="props.search"><QueryHighlight v-if="canonicalSearch" :source="props.search" /><template v-else>{{ props.search }}</template></code>
           <span class="shrink-0">{{ t('mail.list.allMail') }}</span>
@@ -752,7 +753,7 @@ watch(() => props.folder?.id, resetCopy)
           :class="cn(
             'relative grid w-full grid-cols-[0.375rem_minmax(0,1fr)_auto] items-baseline gap-x-2.5 gap-y-0.5 bg-background py-2 pr-3 pl-3 text-left outline-none select-none',
             'hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset',
-            isHighlighted(row.id) && 'bg-accent on-accent before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary hover:bg-accent focus-visible:bg-accent',
+            isHighlighted(row.id) && 'bg-accent on-accent before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-(--current-mark,var(--primary)) hover:bg-accent focus-visible:bg-accent',
             swipe.id === row.id && !swipe.dragging && 'transition-transform duration-200 ease-out',
           )"
           :style="swipe.id === row.id ? { transform: `translateX(${-swipe.offset}px)` } : undefined"

@@ -21,7 +21,8 @@ Components come from the shared library `@north-foundry/web-ui`, imported by com
 - Fonts come from the library, which bundles those of every theme: the app declares and downloads
   none.
 - The themes come from the library's catalog, `@north-foundry/web-ui/themes`: names, accents, which
-  schemes each has and how to load its stylesheet. The app lists none and holds none of their colours;
+  schemes each has and how to load its stylesheet. The app only puts the `sandpost` one first, as
+  `availableThemes` in `useTheme.ts`, and shows it until another is picked. It holds none of their colours;
   the settings draw them with the library's `data-theme-sample` and `data-accent-sample`.
 - `composables/useTheme.ts` owns the appearance saved on the device and is the only writer of what
   the library reads from `<html>`: the class `paper` or `dark`, `data-theme` and `data-accent`. The
@@ -34,13 +35,16 @@ Components come from the shared library `@north-foundry/web-ui`, imported by com
   `--interface-zoom` lets the stylesheet keep room for them, since the system does not scale them.
 - Themes may fill the accent with a solid colour, so pair `bg-accent` with `on-accent`, and use
   `bg-muted` for tints. A menu trigger in the sidebar keeps its own `data-slot`, otherwise themes draw
-  it as a push button. Check new screens in North Foundry, Nova and one Windows theme.
+  it as a push button. Check new screens in Sandpost, North Foundry, New York and one Windows theme.
 - The library comes from npm. `.yarnrc.yml` exempts `@north-foundry/*` from Yarn's one-day age gate, so
   a new release can be installed at once; other packages keep the gate.
 - To see library changes at once while developing, set `SANDPOST_UI_LIBRARY` in
   `apps/frontend/.env.local` to a `web-ui` checkout, relative to `apps/frontend`. The development
   server then reads its sources through `liveLibrary.ts`. Builds and tests always use the package,
   so publish a library version before relying on its changes.
+- Page titles and the name Sandpost have `font-redaction`, which changes the face only in the Sandpost
+  theme. A mark of the current item reads `var(--current-mark, var(--primary))`: gold there, the
+  primary colour in the others.
 - Use `font-mono`, `font-sans` and `rounded`, which follow the theme, and prefer `shadow-float` and the
   `h-control*` / `size-control*` scale to fixed values. For smaller buttons use the library's sizes,
   such as `xs` and `icon-xs`.

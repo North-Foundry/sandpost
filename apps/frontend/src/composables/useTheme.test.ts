@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useTheme } from './useTheme'
+import { availableThemes, useTheme } from './useTheme'
 
 const load = vi.hoisted(() => vi.fn(async () => {}))
 const storage = vi.hoisted(() => new Map<string, import('vue').Ref<unknown>>())
@@ -25,6 +25,7 @@ vi.mock('@vueuse/core', async () => {
 vi.mock('@north-foundry/web-ui/themes', () => {
   const themes = [
     { value: 'plain', name: 'Plain' },
+    { value: 'sandpost', name: 'Sandpost', load },
     { value: 'metal', name: 'Metal', accents: [{ value: 'silver', name: 'Silver' }, { value: 'black', name: 'Black', scheme: 'dark' }], schemes: false, load },
   ]
   return {
@@ -53,9 +54,21 @@ describe('useTheme', () => {
 
   afterEach(() => vi.unstubAllGlobals())
 
+  it('offers Sandpost first and the others in the order of the library', () => {
+    expect(availableThemes.map(({ value }) => value)).toEqual(['sandpost', 'plain', 'metal'])
+  })
+
+  it('keeps the default theme of the library when it was picked', async () => {
+    const theme = await start()
+    theme.chooseTheme('plain')
+    await theme.ready()
+    expect(document.documentElement.dataset.theme).toBeUndefined()
+    expect((await start()).theme.value.value).toBe('plain')
+  })
+
   it('puts the chosen theme on the document and keeps it after a reload', async () => {
     const theme = await start()
-    expect(document.documentElement.dataset.theme).toBeUndefined()
+    expect(document.documentElement.dataset.theme).toBe('sandpost')
 
     theme.chooseTheme('metal')
     await theme.ready()
@@ -94,7 +107,7 @@ describe('useTheme', () => {
     load.mockRejectedValue(new Error('offline'))
     theme.chooseTheme('metal')
     await theme.ready()
-    expect(document.documentElement.dataset.theme).toBeUndefined()
+    expect(document.documentElement.dataset.theme).toBe('sandpost')
     expect(error).toHaveBeenCalled()
     error.mockRestore()
   })
