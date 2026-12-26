@@ -21,13 +21,13 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.5",
     "@lezer/highlight": "^1.2.5",
-    "@lucide/vue": "^1.95.0",
+    "@lucide/vue": "^1.96.0",
     "@north-foundry/web-ui": "^0.8.2",
     "@vueuse/core": "^15.1.0",
-    "reka-ui": "^2.12.0",
+    "reka-ui": "^2.13.0",
     "vue": "^3.5.48",
-    "vue-i18n": "^11.4.22",
-    "vue-router": "^5.4.0"
+    "vue-i18n": "^11.6.0",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
     "@north-foundry/eslint-config": "^0.1.2",
@@ -35,13 +35,13 @@
     "@sandpost/vite-plugin-hot-file": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.5",
-    "@vitejs/plugin-vue": "^6.0.10",
+    "@vitejs/plugin-vue": "^6.1.2",
     "eslint": "^10.17.0",
     "jiti": "^2.7.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.3.13"
+    "vue-tsc": "^3.4.4"
   }
 }
