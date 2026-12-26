@@ -338,4 +338,16 @@ describe('workspace', () => {
     await flush()
     expect(workspace.listenerProblems.value).toEqual([])
   })
+
+  it('offers sharing only once the server says so, and never without the client', async () => {
+    const client = createClient(owner)
+    client.shares = { server: vi.fn(async () => ({ enabled: true, publicUrl: null })) } as unknown as SandpostClient['shares']
+    const { workspace, start, stop: stopWorkspace } = createWorkspace(client, { onSignedOut: vi.fn() })
+    stop = stopWorkspace
+    expect(workspace.messageSharing.value.enabled).toBe(false)
+    start()
+    await flush()
+    expect(workspace.messageSharing.value.enabled).toBe(true)
+    expect(createWorkspace(createClient(owner), { onSignedOut: vi.fn() }).workspace.messageSharing.value.enabled).toBe(false)
+  })
 })

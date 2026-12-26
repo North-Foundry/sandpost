@@ -7,12 +7,12 @@ use std::collections::BTreeMap;
 
 /// Mailbox addresses grouped by their original semantic role and order.
 #[derive(Default)]
-pub(super) struct MailRecipients {
-    pub(super) envelope_from: Option<Mailbox>,
-    pub(super) envelope_to: Vec<Mailbox>,
-    pub(super) from: Vec<Mailbox>,
-    pub(super) to: Vec<Mailbox>,
-    pub(super) carbon_copy: Vec<Mailbox>,
+pub(crate) struct MailRecipients {
+    pub(crate) envelope_from: Option<Mailbox>,
+    pub(crate) envelope_to: Vec<Mailbox>,
+    pub(crate) from: Vec<Mailbox>,
+    pub(crate) to: Vec<Mailbox>,
+    pub(crate) carbon_copy: Vec<Mailbox>,
 }
 
 /// Persist each ordered recipient, header value, and attachment inside the insert transaction.
@@ -109,7 +109,7 @@ pub(super) async fn store_parts(
 
 /// Load ordered recipient roles for a bounded page, transferring one JSON row per message.
 /// The transient projection reduces SQLite worker row/value copies without changing stored facts.
-pub(super) async fn load_recipients(
+pub(crate) async fn load_recipients(
     connection: &mut SqliteConnection,
     sequences: &[i64],
 ) -> Result<BTreeMap<i64, MailRecipients>, StorageError> {

@@ -28,6 +28,9 @@ Implement each capability trait for one concrete type, then expose that type as
 - `AccessTokenStorage` — user-owned access tokens (secret digests only). The credential returned
   for a digest includes expired tokens, whose refusal belongs to the application; the last use never
   decreases, and tokens disappear with their user.
+- `MessageShareStorage` — public message links. Creation returns the unchanged existing link for the
+  same owner and message; a share retains its message like a user who has not deleted it, and
+  deleting the last retaining share collects the message in the same transaction.
 - `ImapStorage` — user-owned IMAP accounts (hashes only), linked Views, IMAP-local folders, mailbox
   identities with UIDVALIDITY and UID counters, materialized UID-keyed membership, flags,
   exclusions, and subscriptions (see section 11.1).
@@ -68,7 +71,7 @@ operations:
 - `delete_user_messages` inserts primary tombstones atomically under current authorization;
   Mirror memberships disappear, while Independent references survive. Repeated calls
   count only new tombstones. Physical collection is allowed only after every primary
-  user and Independent reference releases the content; child facts and search-outbox
+  user, Independent reference and public share releases the content; child facts and search-outbox
   deletion must be atomic with physical removal.
 - `replace_message_link_check` replaces the previous check and all its results atomically;
   readers never observe a mixture of two checks.

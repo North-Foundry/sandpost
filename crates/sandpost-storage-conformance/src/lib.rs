@@ -2,7 +2,7 @@
 //!
 //! A third-party backend runs this suite against one dyn Storage implementation to prove it
 //! satisfies the behaviour the application relies on. The suite is self-contained: it creates
-//! its own users, access tokens, SMTP accesses, IMAP accounts, scopes, views, messages, link checks, Personas, SMTP Outbounds and routing actions with fresh identifiers and depends only
+//! its own users, access tokens, SMTP accesses, IMAP accounts, scopes, views, messages, message shares, link checks, Personas, SMTP Outbounds and routing actions with fresh identifiers and depends only
 //! on the storage contract, the shared domain types, the canonical query AST, and Tokio.
 //!
 //! The storage under test must have no users when run_all starts, because the first check proves
@@ -10,6 +10,7 @@
 mod access_tokens;
 mod imap;
 mod link_checks;
+mod message_shares;
 mod messages;
 mod outbound;
 mod personas;
@@ -27,6 +28,7 @@ pub use imap::{
     web_manual_folders_and_placements, web_trash,
 };
 pub use link_checks::link_check_results;
+pub use message_shares::message_shares;
 pub use messages::{
     index_messages_revisions, message_deletion, message_filter_equivalence,
     message_ingestion_and_retrieval, message_ordering_and_pagination, user_message_deletions,
@@ -103,6 +105,7 @@ pub async fn run_all(storage: &dyn Storage) -> Result<(), ConformanceFailure> {
     message_filter_equivalence(storage).await?;
     user_message_deletions(storage).await?;
     message_deletion(storage).await?;
+    message_shares(storage).await?;
     link_check_results(storage).await?;
     index_messages_revisions(storage).await?;
     search_outbox(storage).await?;

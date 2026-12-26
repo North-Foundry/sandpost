@@ -688,6 +688,35 @@ export interface WireOutboundDeliveryListOptions {
 }
 
 /**
+ * Rust `MessageSharingDetails`.
+ */
+export interface WireMessageSharing {
+  enabled: boolean,
+  public_url: string | null
+}
+
+/**
+ * Rust `MessageShare`; timestamps are Unix seconds.
+ */
+export interface WireMessageShare {
+  id: string,
+  token: string,
+  message_id: string,
+  owner_id: string,
+  created_at: number
+}
+
+/**
+ * Rust `MessageShareSummary`.
+ */
+export interface WireMessageShareSummary extends WireMessageShare {
+  owner_name: string,
+  subject: string,
+  from: WireMailbox[],
+  deleted_from_mailbox: boolean
+}
+
+/**
  * Rust `AccessToken`; timestamps are Unix seconds.
  */
 export interface WireAccessToken {

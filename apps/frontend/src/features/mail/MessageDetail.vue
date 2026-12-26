@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import { AppWindowIcon, ArrowLeftIcon, CheckIcon, ChevronDownIcon, CodeXmlIcon, CopyIcon, DownloadIcon, FileTextIcon, LinkIcon, MailIcon, MailOpenIcon, MonitorSmartphoneIcon, PanelBottomIcon, PaperclipIcon, RotateCwIcon, Rows3Icon, SendIcon, ShieldCheckIcon, Trash2Icon } from '@lucide/vue'
+import { AppWindowIcon, ArrowLeftIcon, CheckIcon, ChevronDownIcon, CodeXmlIcon, CopyIcon, DownloadIcon, FileTextIcon, LinkIcon, MailIcon, MailOpenIcon, MonitorSmartphoneIcon, PanelBottomIcon, PaperclipIcon, RotateCwIcon, Rows3Icon, SendIcon, Share2Icon, ShieldCheckIcon, Trash2Icon } from '@lucide/vue'
 import type { MessageDetail, MessageFlags, MessageFlagOperation } from '@/api/contracts'
 import { formatBytes, formatFullDate, mailboxName, senderInitial } from '@/utils/format'
 import { cn } from '@/lib/utils'
@@ -41,6 +41,11 @@ const props = withDefaults(defineProps<{
   seen?: boolean,
   seenBusy?: boolean,
   canMutate?: boolean,
+
+  /**
+   * Offer a public link to the message.
+   */
+  canShare?: boolean,
   flags?: MessageFlags,
   folders?: MailFolder[],
 
@@ -82,6 +87,11 @@ const emit = defineEmits<{
    * Requests downloading the original message.
    */
   (event: 'download'): void,
+
+  /**
+   * Requests a public link to the message.
+   */
+  (event: 'share'): void,
 
   /**
    * Requests downloading the attachment at this index.
@@ -340,6 +350,17 @@ async function copyAllHeaders(): Promise<void> {
           @click="emit('download')"
         >
           <DownloadIcon /><span class="max-sm:sr-only">.eml</span>
+        </Button>
+        <Button
+          v-if="props.canShare"
+          variant="ghost"
+          size="icon-sm"
+          class="text-muted-foreground"
+          :aria-label="t('shares.dialogTitle')"
+          :title="t('shares.dialogTitle')"
+          @click="emit('share')"
+        >
+          <Share2Icon />
         </Button>
         <MessageFlagsMenu
           v-if="props.canMutate && props.flags"

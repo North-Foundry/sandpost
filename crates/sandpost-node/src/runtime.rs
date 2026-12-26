@@ -19,6 +19,8 @@ impl NativeRuntime {
     pub async fn start(frontend_directory: Option<String>) -> Result<Self> {
         let mut configuration = Configuration::from_environment().map_err(native_error)?;
         configuration.frontend_directory = frontend_directory.map(PathBuf::from);
+        // The app runs on a personal computer, whose links other people could not open.
+        configuration.message_sharing_enabled = false;
         let filter = tracing_subscriber::EnvFilter::try_new(&configuration.log_level)
             .map_err(native_error)?;
         let _ = tracing_subscriber::fmt()

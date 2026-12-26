@@ -1042,3 +1042,33 @@ describe('HTTP access tokens', () => {
     expect(JSON.parse(String(fetchMock.mock.calls[4][1]!.body))).toEqual({ name: 'Agent', permission: 'read', expires_in_days: null })
   })
 })
+
+describe('HTTP message shares', () => {
+  it('manages links and opens them by token', async () => {
+    const share = { id: 'share/id', token: 'abc', message_id: 'message', owner_id: 'owner', created_at: 10 }
+    const detail = { id: 'message', facts: { subject: 'Order', from: [], to: [], cc: [], received_at: 1, text: '', html: '', headers: {} }, attachments: [], html_generated: true }
+    const responses: unknown[] = [
+      { enabled: true, public_url: null }, share,
+      [{ ...share, owner_name: 'Owner', subject: 'Order', from: [{ address: 'shop@example.test', domain: 'example.test' }], deleted_from_mailbox: true }],
+      undefined, detail, {}, {}
+    ]
+    const fetchMock = vi.fn(async (_path: string, _init?: RequestInit) => {
+      const body = responses.shift()
+      return body === undefined ? new Response(null, { status: 204 }) : Response.json(body)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const shares = createHttpClient().shares!
+    const normalized = { id: 'share/id', token: 'abc', messageId: 'message', ownerId: 'owner', createdAt: 10_000 }
+    expect(await shares.server()).toEqual({ enabled: true, publicUrl: null })
+    expect(await shares.create('message')).toEqual(normalized)
+    expect(await shares.list()).toEqual([{ ...normalized, ownerName: 'Owner', subject: 'Order', from: ['shop@example.test'], deletedFromMailbox: true }])
+    await shares.revoke('share/id')
+    expect((await shares.open('abc')).subject).toBe('Order')
+    await shares.openRaw('abc')
+    await shares.openAttachment('abc', 1)
+    expect(fetchMock.mock.calls.map(([path, init]) => `${init?.method ?? 'GET'} ${path}`)).toEqual([
+      'GET /api/v1/message-shares/server', 'POST /api/v1/messages/message/share', 'GET /api/v1/message-shares',
+      'DELETE /api/v1/message-shares/share%2Fid', 'GET /api/v1/shared/abc', 'GET /api/v1/shared/abc/raw', 'GET /api/v1/shared/abc/attachments/1'
+    ])
+  })
+})

@@ -1,4 +1,5 @@
 import { accessTokenWire, normalizeAccessToken, normalizeIssuedAccessToken } from '@/api/accessTokens'
+import { normalizeShare, normalizeShareSummary } from '@/api/shares'
 import type {
   InstanceStatus,
   LoginInput,
@@ -23,6 +24,9 @@ import type {
   WireCompatibilityReport,
   WireLinkCheckReport,
   WireMessageDetail,
+  WireMessageShare,
+  WireMessageShareSummary,
+  WireMessageSharing,
   WireMessageSummary,
   WireQueryValidation,
   WireScope,
@@ -748,6 +752,55 @@ export function createHttpClient(): SandpostClient {
        * Delete a token, which stops working immediately.
        */
       delete: (id) => sendEmpty('DELETE', `/api/v1/access-tokens/${segment(id)}`)
+    },
+    shares: {
+      /**
+       * Read whether messages can be shared and under which address.
+       */
+      async server() {
+        const sharing = await sendJson<WireMessageSharing>('GET', '/api/v1/message-shares/server')
+        return { enabled: sharing.enabled, publicUrl: sharing.public_url }
+      },
+
+      /**
+       * List the links the user manages.
+       */
+      async list() {
+        return (await sendJson<WireMessageShareSummary[]>('GET', '/api/v1/message-shares')).map(normalizeShareSummary)
+      },
+
+      /**
+       * Share a message or return its existing link.
+       */
+      async create(messageId) {
+        return normalizeShare(await sendJson<WireMessageShare>('POST', `/api/v1/messages/${segment(messageId)}/share`))
+      },
+
+      /**
+       * Revoke a link.
+       */
+      revoke: (id) => sendEmpty('DELETE', `/api/v1/message-shares/${segment(id)}`),
+
+      /**
+       * Read the message behind a link.
+       */
+      async open(token) {
+        return normalizeDetail(await sendJson<WireMessageDetail>('GET', `/api/v1/shared/${segment(token)}`))
+      },
+
+      /**
+       * Download the original message behind a link.
+       */
+      async openRaw(token) {
+        return new Uint8Array(await (await request(`/api/v1/shared/${segment(token)}/raw`)).arrayBuffer())
+      },
+
+      /**
+       * Download one attachment behind a link.
+       */
+      async openAttachment(token, index) {
+        return new Uint8Array(await (await request(`/api/v1/shared/${segment(token)}/attachments/${index}`)).arrayBuffer())
+      }
     },
     imap: {
       /**

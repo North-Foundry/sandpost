@@ -4,6 +4,7 @@ import { createMockLinkChecks } from './linkChecks'
 import { mockAttachments, mockDetail, mockSummaries } from './messages'
 import { createMockAdmin, matches } from './admin'
 import { createMockAccessTokens } from './accessTokens'
+import { createMockShares } from './shares'
 import { createMockImap } from './imap'
 import { createMockPersonas } from './personas'
 import { normalizeInboxAddress } from '@/api/inboxAddress'
@@ -556,6 +557,7 @@ export function createMockClient(): SandpostClient {
     },
     imap: mockImap,
     accessTokens: createMockAccessTokens(() => activeUser),
+    shares: createMockShares(() => activeUser, mockDetail, (id) => deleted.has(id)),
     personas: createMockPersonas(() => activeUser, () => mockSummaries
       .filter(({ id }) => !deleted.has(id) && !trashed.has(id))
       .map((message) => ({ ...withFlags(message), from: [...message.from], to: [...message.to], envelopeTo: [...(message.envelopeTo ?? message.to)] }))),

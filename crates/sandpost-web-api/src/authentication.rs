@@ -95,6 +95,8 @@ fn is_protected_api_route(path: &str) -> bool {
         | "/api/v1/imap/accounts"
         | "/api/v1/personas"
         | "/api/v1/access-tokens"
+        | "/api/v1/message-shares"
+        | "/api/v1/message-shares/server"
         | "/api/v1/mcp/server"
         | "/api/v1/events" => true,
         _ => {
@@ -109,6 +111,7 @@ fn is_protected_api_route(path: &str) -> bool {
                 || path.starts_with("/api/v1/folders/")
                 || path.starts_with("/api/v1/personas/")
                 || path.starts_with("/api/v1/access-tokens/")
+                || path.starts_with("/api/v1/message-shares/")
             {
                 return true;
             }
@@ -120,7 +123,7 @@ fn is_protected_api_route(path: &str) -> bool {
                 || (segments.len() == 2
                     && matches!(
                         segments[1],
-                        "raw" | "html-check" | "link-check" | "deliveries"
+                        "raw" | "html-check" | "link-check" | "deliveries" | "share"
                     ))
                 || (segments.len() == 3 && segments[1] == "attachments")
         }

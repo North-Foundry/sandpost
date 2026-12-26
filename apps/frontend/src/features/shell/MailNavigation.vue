@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  AtSignIcon, CheckIcon, CopyIcon, EllipsisIcon, FolderIcon, FolderSearchIcon, InboxIcon, PencilIcon, PlusIcon, RotateCwIcon, Trash2Icon
+  AtSignIcon, CheckIcon, CopyIcon, EllipsisIcon, FolderIcon, FolderSearchIcon, InboxIcon, PencilIcon, PlusIcon, RotateCwIcon, Share2Icon, Trash2Icon
 } from '@lucide/vue'
 import type { SavedView, WebFolder } from '@/api/contracts'
 import { describeError } from '@/utils/errors'
@@ -280,150 +280,160 @@ async function deleteFolder(): Promise<void> {
           </SidebarMenuItem>
         </template>
         <template v-else>
-          <SidebarNavItem
+          <template
             v-for="folder in workspace.folders.value"
             :key="folder.id"
-            :to="folderLocation(folder)"
-            :icon="folderIcon(folder.view?.icon ?? folder.manual?.icon, folder.kind)"
-            :label="folder.name"
-            :hint="folder.address ?? undefined"
-            :badge="folder.kind === 'inbox' ? inboxUnread?.badge : undefined"
-            :badge-label="folder.kind === 'inbox' ? inboxUnread?.label : undefined"
-            :active="browsingFolder && activeFolderId === folder.id"
-            :drop-target="folder"
           >
-            <template
-              v-if="folder.kind === 'inbox' && canDeleteMail"
-              #action
+            <SidebarNavItem
+              :to="folderLocation(folder)"
+              :icon="folderIcon(folder.view?.icon ?? folder.manual?.icon, folder.kind)"
+              :label="folder.name"
+              :hint="folder.address ?? undefined"
+              :badge="folder.kind === 'inbox' ? inboxUnread?.badge : undefined"
+              :badge-label="folder.kind === 'inbox' ? inboxUnread?.label : undefined"
+              :active="browsingFolder && activeFolderId === folder.id"
+              :drop-target="folder"
             >
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  as-child
-                  data-slot="sidebar-menu-action"
-                >
-                  <SidebarMenuAction
-                    show-on-hover
-                    :aria-label="t('common.folderActions', { name: folder.name })"
+              <template
+                v-if="folder.kind === 'inbox' && canDeleteMail"
+                #action
+              >
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    as-child
+                    data-slot="sidebar-menu-action"
                   >
-                    <EllipsisIcon />
-                  </SidebarMenuAction>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  side="right"
-                  align="start"
-                  class="w-52"
-                >
-                  <DropdownMenuItem
-                    variant="destructive"
-                    @select="confirmDeleteAll"
+                    <SidebarMenuAction
+                      show-on-hover
+                      :aria-label="t('common.folderActions', { name: folder.name })"
+                    >
+                      <EllipsisIcon />
+                    </SidebarMenuAction>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    side="right"
+                    align="start"
+                    class="w-52"
                   >
-                    <Trash2Icon />{{ t('common.deleteAllMenu') }}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </template>
-            <template
-              v-else-if="folder.kind === 'trash' && canDeleteMail"
-              #action
-            >
-              <DropdownMenu @update:open="checkTrash">
-                <DropdownMenuTrigger
-                  as-child
-                  data-slot="sidebar-menu-action"
-                >
-                  <SidebarMenuAction
-                    show-on-hover
-                    :aria-label="t('common.folderActions', { name: folder.name })"
-                  >
-                    <EllipsisIcon />
-                  </SidebarMenuAction>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  side="right"
-                  align="start"
-                  class="w-52"
-                >
-                  <DropdownMenuItem
-                    variant="destructive"
-                    :disabled="trashEmpty"
-                    @select="confirmEmptyTrash"
-                  >
-                    <Trash2Icon />{{ t('common.emptyTrashMenu') }}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </template>
-            <template
-              v-else-if="canDeleteMail && folder.kind !== 'inbox' && folder.kind !== 'trash'"
-              #action
-            >
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  as-child
-                  data-slot="sidebar-menu-action"
-                >
-                  <SidebarMenuAction
-                    show-on-hover
-                    :aria-label="t('common.folderActions', { name: folder.name })"
-                  >
-                    <EllipsisIcon />
-                  </SidebarMenuAction>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  side="right"
-                  align="start"
-                  class="w-52"
-                >
-                  <DropdownMenuLabel
-                    v-if="folder.address"
-                    class="truncate font-mono"
-                  >
-                    {{ folder.address }}
-                  </DropdownMenuLabel>
-                  <DropdownMenuGroup>
                     <DropdownMenuItem
+                      variant="destructive"
+                      @select="confirmDeleteAll"
+                    >
+                      <Trash2Icon />{{ t('common.deleteAllMenu') }}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </template>
+              <template
+                v-else-if="folder.kind === 'trash' && canDeleteMail"
+                #action
+              >
+                <DropdownMenu @update:open="checkTrash">
+                  <DropdownMenuTrigger
+                    as-child
+                    data-slot="sidebar-menu-action"
+                  >
+                    <SidebarMenuAction
+                      show-on-hover
+                      :aria-label="t('common.folderActions', { name: folder.name })"
+                    >
+                      <EllipsisIcon />
+                    </SidebarMenuAction>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    side="right"
+                    align="start"
+                    class="w-52"
+                  >
+                    <DropdownMenuItem
+                      variant="destructive"
+                      :disabled="trashEmpty"
+                      @select="confirmEmptyTrash"
+                    >
+                      <Trash2Icon />{{ t('common.emptyTrashMenu') }}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </template>
+              <template
+                v-else-if="canDeleteMail && folder.kind !== 'inbox' && folder.kind !== 'trash'"
+                #action
+              >
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    as-child
+                    data-slot="sidebar-menu-action"
+                  >
+                    <SidebarMenuAction
+                      show-on-hover
+                      :aria-label="t('common.folderActions', { name: folder.name })"
+                    >
+                      <EllipsisIcon />
+                    </SidebarMenuAction>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    side="right"
+                    align="start"
+                    class="w-52"
+                  >
+                    <DropdownMenuLabel
                       v-if="folder.address"
-                      @select="(event: Event) => { event.preventDefault(); void copyAddress(folder) }"
+                      class="truncate font-mono"
                     >
-                      <CheckIcon
-                        v-if="copiedFolder === folder.id"
-                        class="text-success! *:text-success!"
-                      /><CopyIcon v-else />{{ copiedFolder === folder.id ? t('common.copied') : t('common.copyAddress') }}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      v-if="folder.kind === 'smart' && manageable(folder)"
-                      @select="editSmartFolder(folder.view)"
-                    >
-                      <PencilIcon />{{ t('common.editMenu') }}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      v-if="folder.kind === 'address' && manageable(folder)"
-                      @select="editSmartFolder(folder.view, folder.address)"
-                    >
-                      <PencilIcon />{{ t('common.editMenu') }}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      v-if="folder.kind === 'folder'"
-                      @select="editManualFolder(folder.manual ?? null)"
-                    >
-                      <PencilIcon />{{ t('common.editMenu') }}
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                  <template v-if="manageable(folder)">
-                    <DropdownMenuSeparator />
+                      {{ folder.address }}
+                    </DropdownMenuLabel>
                     <DropdownMenuGroup>
                       <DropdownMenuItem
-                        variant="destructive"
-                        @select="deleteError = ''; deleteTarget = folder"
+                        v-if="folder.address"
+                        @select="(event: Event) => { event.preventDefault(); void copyAddress(folder) }"
                       >
-                        <Trash2Icon />{{ t('common.deleteMenu') }}
+                        <CheckIcon
+                          v-if="copiedFolder === folder.id"
+                          class="text-success! *:text-success!"
+                        /><CopyIcon v-else />{{ copiedFolder === folder.id ? t('common.copied') : t('common.copyAddress') }}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        v-if="folder.kind === 'smart' && manageable(folder)"
+                        @select="editSmartFolder(folder.view)"
+                      >
+                        <PencilIcon />{{ t('common.editMenu') }}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        v-if="folder.kind === 'address' && manageable(folder)"
+                        @select="editSmartFolder(folder.view, folder.address)"
+                      >
+                        <PencilIcon />{{ t('common.editMenu') }}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        v-if="folder.kind === 'folder'"
+                        @select="editManualFolder(folder.manual ?? null)"
+                      >
+                        <PencilIcon />{{ t('common.editMenu') }}
                       </DropdownMenuItem>
                     </DropdownMenuGroup>
-                  </template>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </template>
-          </SidebarNavItem>
+                    <template v-if="manageable(folder)">
+                      <DropdownMenuSeparator />
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem
+                          variant="destructive"
+                          @select="deleteError = ''; deleteTarget = folder"
+                        >
+                          <Trash2Icon />{{ t('common.deleteMenu') }}
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                    </template>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </template>
+            </SidebarNavItem>
+            <SidebarNavItem
+              v-if="folder.kind === 'trash' && canDeleteMail && workspace.messageSharing.value.enabled"
+              :to="{ name: 'shared-messages' }"
+              :icon="Share2Icon"
+              :label="t('shares.navigation')"
+              :active="route.name === 'shared-messages'"
+            />
+          </template>
         </template>
       </SidebarMenu>
       <div

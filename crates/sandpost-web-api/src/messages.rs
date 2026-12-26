@@ -175,14 +175,19 @@ pub(super) async fn attachment(
         .get_attachment(identifier, index)
         .await
         .map_err(map_application_error)?;
-    Ok((
+    Ok(attachment_response(bytes))
+}
+
+/// Send attachment bytes as a download that browsers never interpret.
+pub(super) fn attachment_response(bytes: Vec<u8>) -> Response {
+    (
         [
             (header::CONTENT_TYPE, "application/octet-stream"),
             (header::CONTENT_DISPOSITION, "attachment"),
         ],
         bytes,
     )
-        .into_response())
+        .into_response()
 }
 
 /// Parse an inbox UUID at the HTTP trust boundary.
@@ -227,7 +232,12 @@ pub(super) async fn raw_message(
         .get_raw_message(identifier)
         .await
         .map_err(map_application_error)?;
-    Ok((
+    Ok(raw_message_response(raw_message))
+}
+
+/// Send original MIME as an `.eml` download.
+pub(super) fn raw_message_response(raw_message: Vec<u8>) -> Response {
+    (
         [
             (header::CONTENT_TYPE, "message/rfc822"),
             (
@@ -237,5 +247,5 @@ pub(super) async fn raw_message(
         ],
         raw_message,
     )
-        .into_response())
+        .into_response()
 }

@@ -12,6 +12,7 @@ mod link_check;
 mod listeners;
 mod mailbox;
 mod management;
+mod message_shares;
 mod outbound;
 mod personas;
 mod read_status;
@@ -45,6 +46,7 @@ pub use mailbox::WebFolderRequest;
 pub use management::{
     AccountDetails, NewAccount, QueryDiagnostic, QueryValidation, ScopePreview, UpdateAccount,
 };
+pub use message_shares::MessageSharingDetails;
 pub use outbound::{
     ConnectionTestResult, MAXIMUM_ALLOWED_RECIPIENT_PATTERNS, MAXIMUM_FORWARD_RECIPIENTS,
     OutboundDeliveryDetails, OutboundDeliveryListRequest, OutboundPolicy, OutboundSecretKey,
@@ -62,7 +64,7 @@ use sandpost_core::{
 };
 use sandpost_query::{Expression, Field, Operator, Predicate, Value};
 pub use sandpost_storage::{
-    ImapFlagChange, ImapFlagOperation, MessageSummary, SearchSynchronization,
+    ImapFlagChange, ImapFlagOperation, MessageShareSummary, MessageSummary, SearchSynchronization,
 };
 use sandpost_storage::{Storage, StorageError};
 use serde::Serialize;
@@ -188,6 +190,8 @@ pub struct Application {
     imap_server: Arc<std::sync::RwLock<Option<ImapServerDetails>>>,
     /// Address of the runtime's MCP endpoint, when it is served.
     mcp_server: Arc<std::sync::RwLock<McpServerDetails>>,
+    /// Whether the runtime shares messages by link, and under which address.
+    message_sharing: Arc<std::sync::RwLock<MessageSharingDetails>>,
     /// Services whose configured address the runtime is still waiting for.
     listener_problems: Arc<std::sync::RwLock<BTreeMap<ListenerService, ListenerProblem>>>,
     /// Background link checks shared by every transport.
@@ -238,6 +242,7 @@ impl Application {
             changes: broadcast::channel(1024).0,
             imap_server: Arc::new(std::sync::RwLock::new(None)),
             mcp_server: Arc::new(std::sync::RwLock::new(McpServerDetails::default())),
+            message_sharing: Arc::default(),
             listener_problems: Arc::default(),
             link_checks: Arc::new(link_check::LinkCheckCoordinator::new(
                 LinkCheckSettings::default(),
@@ -423,22 +428,7 @@ impl AuthorizedApplication {
             &message.facts,
         )
         .await?;
-        // The stored markup body does not record whether it was generated from text, so the
-        // captured MIME decides; uninterpretable MIME keeps any stored markup as original.
-        tokio::task::spawn_blocking(move || {
-            let markup_generated = match sandpost_mime::ParsedMessage::parse(&message.raw_message) {
-                Ok(parsed) => !parsed.has_native_html(),
-                Err(_) => message.facts.markup_body.is_empty(),
-            };
-            MessageDetail {
-                identifier,
-                facts: message.facts,
-                attachments: message.attachments,
-                markup_generated,
-            }
-        })
-        .await
-        .map_err(ApplicationError::from)
+        message_detail(message).await
     }
     /// Read original MIME through the same direct-access authorization boundary.
     pub async fn get_raw_message(
@@ -539,6 +529,27 @@ impl AuthorizedApplication {
         }
         Ok(deleted)
     }
+}
+/// Describe a message a caller was allowed to read, without its raw bytes.
+pub(crate) async fn message_detail(
+    message: sandpost_core::Message,
+) -> Result<MessageDetail, ApplicationError> {
+    // The stored markup body does not record whether it was generated from text, so the
+    // captured MIME decides; uninterpretable MIME keeps any stored markup as original.
+    tokio::task::spawn_blocking(move || {
+        let markup_generated = match sandpost_mime::ParsedMessage::parse(&message.raw_message) {
+            Ok(parsed) => !parsed.has_native_html(),
+            Err(_) => message.facts.markup_body.is_empty(),
+        };
+        MessageDetail {
+            identifier: message.identifier,
+            facts: message.facts,
+            attachments: message.attachments,
+            markup_generated,
+        }
+    })
+    .await
+    .map_err(ApplicationError::from)
 }
 /// Build a literal search expression from existing DSL fields and operators.
 fn literal_search(value: &str) -> Expression {

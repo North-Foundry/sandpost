@@ -3,6 +3,7 @@
 mod access_tokens;
 mod health;
 mod link_checks;
+mod message_shares;
 mod messages;
 mod outbound;
 mod personas;
@@ -16,6 +17,7 @@ mod views;
 pub use access_tokens::AccessTokenStorage;
 pub use health::StorageHealth;
 pub use link_checks::LinkCheckStorage;
+pub use message_shares::MessageShareStorage;
 pub use messages::MessageStorage;
 pub use outbound::{OUTBOUND_ATTEMPT_RETENTION, OUTBOUND_DELIVERY_RETENTION, OutboundStorage};
 pub use personas::{PERSONA_EXECUTION_RETENTION, PERSONA_PENDING_EXECUTION_LIMIT, PersonaStorage};

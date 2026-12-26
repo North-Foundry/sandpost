@@ -121,6 +121,7 @@ impl AuthorizedApplication {
         authorization::validate_scope_tree(storage, &scope, self.application.maximum_scope_depth)
             .await?;
         storage.save_scope(&scope).await?;
+        self.application.drop_unauthorized_shares(None).await;
         self.notify(ApplicationChange::Visibility);
         Ok(scope)
     }
@@ -140,6 +141,7 @@ impl AuthorizedApplication {
                 error => ApplicationError::Storage(error),
             })?;
         if deleted {
+            self.application.drop_unauthorized_shares(None).await;
             self.notify(ApplicationChange::Visibility);
             Ok(())
         } else {
@@ -255,6 +257,9 @@ impl AuthorizedApplication {
             .storage
             .remove_user_from_scope(assigned_user, scope)
             .await?;
+        self.application
+            .drop_unauthorized_shares(Some(assigned_user))
+            .await;
         self.notify(ApplicationChange::Visibility);
         Ok(())
     }
@@ -404,6 +409,9 @@ impl AuthorizedApplication {
             .instance
             .revoke_user_sessions(identifier)
             .await?;
+        self.application
+            .drop_unauthorized_shares(Some(identifier))
+            .await;
         self.notify(ApplicationChange::Visibility);
         Ok(account_details(updated))
     }

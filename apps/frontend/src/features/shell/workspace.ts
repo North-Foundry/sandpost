@@ -1,6 +1,6 @@
 import { i18n } from '@/i18n'
 import { computed, inject, ref, type ComputedRef, type InjectionKey, type Ref } from 'vue'
-import type { Inbox, InboxInput, ImapAccount, ListenerProblem, Persona, PersonaInput, SandpostClient, SandpostEvent, SavedView, SessionUser, WebFolder, WebFolderInput } from '@/api/contracts'
+import type { Inbox, InboxInput, ImapAccount, ListenerProblem, MessageSharing, Persona, PersonaInput, SandpostClient, SandpostEvent, SavedView, SessionUser, WebFolder, WebFolderInput } from '@/api/contracts'
 import { describeError } from '@/utils/errors'
 import { collectReadableIds, deleteEach, type BulkDeleteResult } from '@/features/mail/bulkDelete'
 
@@ -95,6 +95,11 @@ export interface Workspace {
    * Services waiting for their address, which only the desktop app starts without.
    */
   listenerProblems: Ref<ListenerProblem[]>,
+
+  /**
+   * Whether messages can be shared with public links, and under which address; never in the desktop app.
+   */
+  messageSharing: Ref<MessageSharing>,
   foldersLoading: Ref<boolean>,
   foldersLoaded: Ref<boolean>,
   foldersError: Ref<string>,
@@ -229,6 +234,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
   const personas = ref<Persona[]>([])
   const imapAccounts = ref<ImapAccount[]>([])
   const listenerProblems = ref<ListenerProblem[]>([])
+  const messageSharing = ref<MessageSharing>({ enabled: false, publicUrl: null })
   const foldersLoading = ref(false)
   const foldersLoaded = ref(false)
   const foldersError = ref('')
@@ -409,6 +415,18 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
       if (!stopped && request === listenerRequest) listenerProblems.value = loaded
     }
     catch (error) { console.error('Service status not loaded:', error) }
+  }
+
+  /**
+   * Ask once whether messages can be shared; the interface does not offer it until the answer.
+   */
+  async function loadMessageSharing(): Promise<void> {
+    if (!client.shares) return
+    try {
+      const loaded = await client.shares.server()
+      if (!stopped) messageSharing.value = loaded
+    }
+    catch (error) { console.error('Message sharing not loaded:', error) }
   }
 
   /**
@@ -601,6 +619,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     personasAvailable: Boolean(client.personas),
     imapAccounts,
     listenerProblems,
+    messageSharing,
     foldersLoading,
     foldersLoaded,
     foldersError,
@@ -662,6 +681,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
      */
     start: (): void => {
       void loadCapabilities()
+      void loadMessageSharing()
       void reloadFolders()
       void reloadListenerProblems()
       void recountInboxUnread()

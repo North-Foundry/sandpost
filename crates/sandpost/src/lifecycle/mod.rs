@@ -6,7 +6,7 @@ use crate::smtp_listener::{MailEncryption, MailServer, authentication_policy};
 use crate::{Configuration, bootstrap};
 use sandpost_application::{
     Application, Instance, LinkCheckSettings, ListenerProblem, ListenerService, McpServerDetails,
-    OutboundSecretKey, SearchCoordinator, SmtpAuthenticator,
+    MessageSharingDetails, OutboundSecretKey, SearchCoordinator, SmtpAuthenticator,
 };
 use sandpost_smtp::AuthenticationPolicy;
 use std::{error::Error, net::SocketAddr, sync::Arc};
@@ -147,6 +147,13 @@ impl SandpostRuntime {
             configuration.public_origin.as_ref(),
             web_listen_address,
         ));
+        application.set_message_sharing(MessageSharingDetails {
+            enabled: configuration.message_sharing_enabled,
+            public_url: configuration
+                .public_origin
+                .as_ref()
+                .map(|origin| origin.as_str().to_owned()),
+        });
         let application_router = application_router.merge(if configuration.mcp_enabled {
             sandpost_mcp::router(application.clone())
         } else {

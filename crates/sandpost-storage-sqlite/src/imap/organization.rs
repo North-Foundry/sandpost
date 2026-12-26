@@ -457,12 +457,13 @@ pub(super) async fn delete_folder_occurrences(
 ///
 /// Primary users implicitly retain all non-tombstoned mail, conservatively including mail
 /// temporarily outside their scope. Independent references are retained while dormant or denied.
+/// Public shares retain their message until they are revoked.
 /// Foreign-key cascades remove facts/attachments; the existing mail trigger queues index deletion.
 pub(crate) async fn collect_unreferenced_messages(
     connection: &mut SqliteConnection,
 ) -> Result<u64, StorageError> {
     // ponytail: scan on reference release; restrict to released sequences if large pools make it costly.
-    Ok(sqlx::query("DELETE FROM mail WHERE EXISTS(SELECT 1 FROM users) AND NOT EXISTS(SELECT 1 FROM users WHERE NOT EXISTS(SELECT 1 FROM user_message_deletions WHERE user_identifier=users.identifier AND mail_sequence=mail.sequence)) AND NOT EXISTS(SELECT 1 FROM imap_account_messages WHERE mail_sequence=mail.sequence)").execute(connection).await.storage()?.rows_affected())
+    Ok(sqlx::query("DELETE FROM mail WHERE EXISTS(SELECT 1 FROM users) AND NOT EXISTS(SELECT 1 FROM users WHERE NOT EXISTS(SELECT 1 FROM user_message_deletions WHERE user_identifier=users.identifier AND mail_sequence=mail.sequence)) AND NOT EXISTS(SELECT 1 FROM imap_account_messages WHERE mail_sequence=mail.sequence) AND NOT EXISTS(SELECT 1 FROM message_shares WHERE message_identifier=mail.identifier)").execute(connection).await.storage()?.rows_affected())
 }
 
 /// Apply normal-folder deletion to the primary state even when no Mirror credential exists.

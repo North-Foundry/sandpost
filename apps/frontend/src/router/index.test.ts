@@ -27,6 +27,15 @@ describe('authentication route guards', () => {
     expect(router.currentRoute.value.name).toBe('mail')
   })
 
+  it('opens shared messages without asking about the instance or the session', async () => {
+    const client = { instanceStatus: vi.fn(), session: vi.fn() } as unknown as SandpostClient
+    const router = createAppRouter(client, createMemoryHistory())
+    await router.push('/s/token')
+    expect(router.currentRoute.value.name).toBe('shared-message')
+    expect(client.instanceStatus).not.toHaveBeenCalled()
+    expect(client.session).not.toHaveBeenCalled()
+  })
+
   it('does not repeat status checks when selecting messages inside the mail interface', async () => {
     const client = {
       instanceStatus: vi.fn(async () => ({ initialized: true })),

@@ -1521,6 +1521,84 @@ export interface SandpostPersonaClient {
   execution(id: string, executionId: string): Promise<PersonaExecutionDetails>
 }
 
+/**
+ * Whether the server shares messages, and the configured address its links start with.
+ */
+export interface MessageSharing {
+  enabled: boolean,
+
+  /**
+   * Null when links use the address the browser has open.
+   */
+  publicUrl: string | null
+}
+
+/**
+ * One user's public link to one message.
+ */
+export interface MessageShare {
+  id: string,
+
+  /**
+   * Last segment of the link; whoever knows it can read the message.
+   */
+  token: string,
+  messageId: string,
+  ownerId: string,
+  createdAt: number
+}
+
+/**
+ * A link with what its list shows.
+ */
+export interface MessageShareSummary extends MessageShare {
+  ownerName: string,
+  subject: string,
+  from: string[],
+
+  /**
+   * The link's owner deleted the message, which only stays because of links like this one.
+   */
+  deletedFromMailbox: boolean
+}
+
+export interface SandpostShareClient {
+  /**
+   * Read whether messages can be shared.
+   */
+  server(): Promise<MessageSharing>,
+
+  /**
+   * List the user's links, or everyone's for Owners.
+   */
+  list(): Promise<MessageShareSummary[]>,
+
+  /**
+   * Share a message, returning the user's existing link when there is one.
+   */
+  create(messageId: string): Promise<MessageShare>,
+
+  /**
+   * Revoke a link, which stops working immediately.
+   */
+  revoke(id: string): Promise<void>,
+
+  /**
+   * Read the message behind a link, without a session.
+   */
+  open(token: string): Promise<MessageDetail>,
+
+  /**
+   * Download the original message behind a link.
+   */
+  openRaw(token: string): Promise<Uint8Array>,
+
+  /**
+   * Download one attachment of the message behind a link.
+   */
+  openAttachment(token: string, index: number): Promise<Uint8Array>
+}
+
 export interface SandpostClient {
   /**
    * Read whether initial setup is complete and whether a setup key is required.
@@ -1741,6 +1819,11 @@ export interface SandpostClient {
    */
   imap: SandpostImapClient,
   accessTokens: SandpostAccessTokenClient,
+
+  /**
+   * Public message links; absent in the desktop app, whose links other people could not open.
+   */
+  shares?: SandpostShareClient,
 
   /**
    * Personas; absent when the transport does not offer them, such as an older desktop preload.

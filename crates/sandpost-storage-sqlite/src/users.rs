@@ -99,6 +99,9 @@ async fn read_user_by_identifier(
 }
 
 /// Insert one user row, assuming duplicate email has already been rejected.
+///
+/// Mail that every existing user deleted may still be retained by a share or an independent IMAP
+/// account. It starts deleted for the new user too, or it would reappear in their mail.
 async fn insert_user(
     connection: &mut SqliteConnection,
     user: &NewUser,
@@ -117,6 +120,13 @@ async fn insert_user(
     .bind(now)
     .bind(now)
     .bind(mail_access_text(user.mail_access))
+    .execute(&mut *connection)
+    .await
+    .storage()?;
+    sqlx::query(
+        "INSERT INTO user_message_deletions(user_identifier,mail_sequence) SELECT ?1,mail_sequence FROM user_message_deletions GROUP BY mail_sequence HAVING COUNT(*)=(SELECT COUNT(*) FROM users WHERE identifier<>?1)",
+    )
+    .bind(identifier.to_string())
     .execute(&mut *connection)
     .await
     .storage()?;

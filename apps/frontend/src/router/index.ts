@@ -34,6 +34,18 @@ export function createAppRouter(client: SandpostClient, history: RouterHistory =
         component: () => import('@/features/setup/SetupPage.vue')
       },
       {
+        /*
+         * Public: anyone with the link reads this one message, with or without an account.
+         */
+        path: '/s/:token',
+        name: 'shared-message',
+
+        /**
+         * Load the page of a shared message.
+         */
+        component: () => import('@/features/shares/SharedMessagePage.vue')
+      },
+      {
         path: '/login',
         name: 'login',
 
@@ -104,6 +116,15 @@ export function createAppRouter(client: SandpostClient, history: RouterHistory =
              */
             component: () => import('@/features/access-tokens/AccessTokensPage.vue')
           },
+          {
+            path: 'shared',
+            name: 'shared-messages',
+
+            /**
+             * Load the links to messages this user manages.
+             */
+            component: () => import('@/features/shares/SharedMessagesPage.vue')
+          },
           /*
            * Appearance and language are saved on the device, so every signed-in user has them.
            */
@@ -169,6 +190,8 @@ export function createAppRouter(client: SandpostClient, history: RouterHistory =
   })
 
   router.beforeEach(async (to, from) => {
+    if (to.name === 'shared-message') return true
+
     /*
      * Selecting a message only changes the route parameter; the mail page handles API session errors itself.
      */

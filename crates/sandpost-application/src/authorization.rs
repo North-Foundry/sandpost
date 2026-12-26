@@ -142,14 +142,23 @@ pub(crate) fn matches_snapshot(query: &MessageQuery, facts: &sandpost_core::Mess
         && query.filter.evaluate(facts)
 }
 
+/// Report whether a user's access covers these facts, whether or not they deleted the message.
+pub(crate) async fn may_read(
+    storage: &Arc<dyn Storage>,
+    user: UserIdentifier,
+    facts: &sandpost_core::MessageFacts,
+) -> Result<bool, ApplicationError> {
+    let query = compose(storage, user, &QueryOptions::default(), None).await?;
+    Ok(matches_snapshot(&query, facts))
+}
+
 /// Authorize the exact snapshot a caller will return without fetching another message version.
 pub(crate) async fn require_snapshot(
     storage: &Arc<dyn Storage>,
     user: UserIdentifier,
     facts: &sandpost_core::MessageFacts,
 ) -> Result<(), ApplicationError> {
-    let query = compose(storage, user, &QueryOptions::default(), None).await?;
-    if matches_snapshot(&query, facts) {
+    if may_read(storage, user, facts).await? {
         Ok(())
     } else {
         Err(ApplicationError::NotFound)

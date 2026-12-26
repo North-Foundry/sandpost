@@ -1,6 +1,6 @@
 //! SQLx implementation of atomic mail writes, snapshot reads, summaries, and index projections.
 mod indexing;
-mod parts;
+pub(crate) mod parts;
 mod reads;
 pub(crate) mod summaries;
 mod tombstones;

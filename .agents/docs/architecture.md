@@ -121,7 +121,7 @@ invalidate old/racing logins after password changes. Only Owners may change role
 Multiple Owners are supported; immediate storage transactions protect the final Owner. Full composition/admin contracts: [scope-engine.md](scope-engine.md).
 
 Web deletion enters primary Trash; permanent deletion inserts a primary tombstone.
-Independent references and other primary users retain physical mail. Reference-safe
+Independent references, public shares and other primary users retain physical mail. Reference-safe
 collection follows final release, with cascades and durable index-outbox deletion.
 Permission checks remain separate from retained organization. No active
 message-to-scope ingest materialization exists.

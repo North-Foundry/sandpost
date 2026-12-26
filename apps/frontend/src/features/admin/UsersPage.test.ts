@@ -477,6 +477,9 @@ describe('UsersPage scoped access editing', () => {
     submitForm(); await flush()
     expect(harness.client.admin.scopes.assign).toHaveBeenCalledWith('scope-two', existingUser.id)
     expect(harness.client.admin.scopes.unassign).toHaveBeenCalledWith('scope-one', existingUser.id)
+    // Removing the old scope first would drop the user's links to mail that both scopes select.
+    expect(vi.mocked(harness.client.admin.scopes.assign).mock.invocationCallOrder[0])
+      .toBeLessThan(vi.mocked(harness.client.admin.scopes.unassign).mock.invocationCallOrder[0])
     expect(harness.client.admin.users.update).not.toHaveBeenCalled()
   })
 

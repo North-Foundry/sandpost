@@ -176,20 +176,21 @@ function scopeParentPath(scope: Scope): string {
 }
 
 /**
- * Save only membership differences, retaining each success so a partial failure can be retried.
+ * Save only membership differences, retaining each success so a partial failure can be retried. New
+ * scopes come first: the user keeps the access both sides give, and with it their public links.
  */
 async function saveScopeAssignments(identifier: string): Promise<void> {
   const desired = new Set(selectedScopeIdentifiers.value)
-  for (const scope of [...savedScopeIdentifiers.value]) {
-    if (!desired.has(scope)) {
-      await client.admin.scopes.unassign(scope, identifier)
-      savedScopeIdentifiers.value.delete(scope)
-    }
-  }
   for (const scope of desired) {
     if (!savedScopeIdentifiers.value.has(scope)) {
       await client.admin.scopes.assign(scope, identifier)
       savedScopeIdentifiers.value.add(scope)
+    }
+  }
+  for (const scope of [...savedScopeIdentifiers.value]) {
+    if (!desired.has(scope)) {
+      await client.admin.scopes.unassign(scope, identifier)
+      savedScopeIdentifiers.value.delete(scope)
     }
   }
 }

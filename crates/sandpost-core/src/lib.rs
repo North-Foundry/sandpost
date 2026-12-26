@@ -3,6 +3,7 @@ mod identifiers;
 mod imap;
 mod inbox_addresses;
 mod link_checks;
+mod message_shares;
 mod messages;
 mod outbound;
 mod personas;
@@ -13,9 +14,10 @@ mod users;
 pub use access_tokens::{AccessToken, AccessTokenPermission};
 pub use identifiers::{
     AccessTokenIdentifier, ImapAccountIdentifier, ImapFolderIdentifier, ImapMailboxIdentifier,
-    InboxIdentifier, MessageIdentifier, MessageSequence, OutboundDeliveryIdentifier,
-    PersonaExecutionIdentifier, PersonaIdentifier, RoutingActionIdentifier, ScopeIdentifier,
-    SmtpAccessIdentifier, SmtpOutboundIdentifier, UserIdentifier, ViewIdentifier,
+    InboxIdentifier, MessageIdentifier, MessageSequence, MessageShareIdentifier,
+    OutboundDeliveryIdentifier, PersonaExecutionIdentifier, PersonaIdentifier,
+    RoutingActionIdentifier, ScopeIdentifier, SmtpAccessIdentifier, SmtpOutboundIdentifier,
+    UserIdentifier, ViewIdentifier,
 };
 pub use imap::{
     ImapAccount, ImapAccountMode, ImapFolderKind, ImapLinkedView, ImapLocalFolder,
@@ -23,6 +25,7 @@ pub use imap::{
 };
 pub use inbox_addresses::normalize_inbox_address;
 pub use link_checks::{LinkCheckErrorKind, LinkCheckResult, LinkOutcome, MessageLinkCheck};
+pub use message_shares::MessageShare;
 pub use messages::{Attachment, Mailbox, Message, MessageFacts};
 pub use outbound::{
     OutboundAttemptOutcome, OutboundDelivery, OutboundDeliveryAttempt, OutboundDeliveryStatus,

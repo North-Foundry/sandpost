@@ -51,6 +51,7 @@ opaque_identifier!(PersonaExecutionIdentifier);
 opaque_identifier!(SmtpOutboundIdentifier);
 opaque_identifier!(RoutingActionIdentifier);
 opaque_identifier!(OutboundDeliveryIdentifier);
+opaque_identifier!(MessageShareIdentifier);
 
 /// Internal SQLite AUTOINCREMENT key; opaque UUIDs are used in public APIs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]

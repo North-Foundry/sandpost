@@ -3,8 +3,8 @@
 use crate::{
     ApplicationState, access_tokens, authentication,
     error::{HttpError, map_application_error},
-    events, imap, inboxes, link_checks, mailbox, management, messages, outbound, personas,
-    read_status, smtp,
+    events, imap, inboxes, link_checks, mailbox, management, message_shares, messages, outbound,
+    personas, read_status, smtp,
 };
 use axum::{
     Json, Router,
@@ -25,6 +25,7 @@ pub fn router(state: ApplicationState) -> Router {
             state,
             authentication::authenticate,
         ))
+        .layer(middleware::from_fn(message_shares::protect_shared_links))
 }
 
 /// Build the API router with a static frontend and single-page-app fallback.
@@ -38,6 +39,7 @@ pub fn router_with_frontend(state: ApplicationState, directory: PathBuf) -> Rout
             state,
             authentication::authenticate,
         ))
+        .layer(middleware::from_fn(message_shares::protect_shared_links))
 }
 
 /// Build the API router serving the frontend embedded at compile time, with the same fallback.
@@ -49,6 +51,7 @@ pub fn router_with_embedded_frontend(state: ApplicationState) -> Router {
             state,
             authentication::authenticate,
         ))
+        .layer(middleware::from_fn(message_shares::protect_shared_links))
 }
 
 /// Build versioned API routes, including a non-HTML fallback for unknown API paths.
@@ -306,6 +309,34 @@ fn api_router() -> Router<ApplicationState> {
         .route(
             "/api/v1/messages/{identifier}/link-check",
             get(link_checks::link_check).post(link_checks::start_link_check),
+        )
+        .route(
+            "/api/v1/messages/{identifier}/share",
+            axum::routing::post(message_shares::share_message),
+        )
+        .route(
+            "/api/v1/message-shares",
+            get(message_shares::list_message_shares),
+        )
+        .route(
+            "/api/v1/message-shares/server",
+            get(message_shares::message_sharing),
+        )
+        .route(
+            "/api/v1/message-shares/{identifier}",
+            axum::routing::delete(message_shares::revoke_message_share),
+        )
+        .route(
+            "/api/v1/shared/{token}",
+            get(message_shares::shared_message),
+        )
+        .route(
+            "/api/v1/shared/{token}/raw",
+            get(message_shares::shared_raw_message),
+        )
+        .route(
+            "/api/v1/shared/{token}/attachments/{index}",
+            get(message_shares::shared_attachment),
         )
         .route("/api/v1/events", get(events::events))
         .route("/api", any(api_not_found))

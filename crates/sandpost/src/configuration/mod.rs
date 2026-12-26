@@ -109,6 +109,9 @@ pub struct Configuration {
     /// Built frontend an embedding host ships as files, served instead of the embedded one. Only
     /// the host sets it; no file, variable or option does.
     pub frontend_directory: Option<PathBuf>,
+    /// Whether mail can be shared with public links. Only an embedding host turns it off, when the
+    /// links could not be reached; no file, variable or option does.
+    pub message_sharing_enabled: bool,
     /// SMTP listener address from environment, TOML, or the 127.0.0.1:1025 default.
     pub mail_listen_address: SocketAddr,
     /// SMTP AUTH requirement, from `smtp.auth` or `SANDPOST_SMTP_AUTH`.
@@ -666,6 +669,7 @@ impl Configuration {
                 .map(str::to_owned)
                 .or_else(|| file.frontend.proxy_url.clone()),
             frontend_directory: None,
+            message_sharing_enabled: true,
             mail_listen_address,
             mail_authentication,
             mail_encryption,

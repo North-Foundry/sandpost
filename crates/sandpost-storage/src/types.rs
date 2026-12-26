@@ -7,6 +7,7 @@
 pub type FilterExpression = sandpost_query::Expression;
 
 mod access_tokens;
+mod message_shares;
 mod messages;
 mod outbound;
 mod personas;
@@ -15,6 +16,7 @@ mod smtp;
 mod users;
 
 pub use access_tokens::{AccessTokenCredential, NewAccessToken};
+pub use message_shares::{MessageShareSummary, NewMessageShare};
 pub use messages::{MessageListQuery, MessageSummary};
 pub use outbound::{
     NewOutboundDelivery, NewOutboundRecipient, NewRoutingAction, NewSmtpOutbound,

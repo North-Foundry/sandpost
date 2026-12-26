@@ -17,7 +17,7 @@ boundary, and nothing in the contract depends on a backend.
 
 `sandpost-storage` defines the capability traits `UserStorage`,
 `SmtpServerStorage`, `ImapStorage`, `ScopeStorage`, `ViewStorage`, `MessageStorage`,
-`LinkCheckStorage`, `AccessTokenStorage`, `OutboundStorage`, `SearchSynchronizationStorage`, and `StorageHealth`, and composes them into the
+`LinkCheckStorage`, `AccessTokenStorage`, `MessageShareStorage`, `OutboundStorage`, `SearchSynchronizationStorage`, and `StorageHealth`, and composes them into the
 object-safe `Storage` trait through a blanket implementation for any type that
 implements every capability. No database driver type, SQL text, connection, transaction object, or
 backend-specific error appears here.
@@ -161,9 +161,16 @@ ordered sequence of migration scripts.
   and report `all_new = false`. EXPUNGE removes the selected occurrence, promotes
   a surviving copy, otherwise moves final normal membership into Trash, and finally
   releases a last Trash occurrence. Independent operations stay account-local.
+- **Public shares.** `message_shares` holds at most one link per user and message, with its
+  token readable so the owner can copy it again. A share retains its physical message until it is
+  deleted; deleting it collects the message in the same transaction when nothing else retains it.
+  Deleting the user or the message cascades to it. Storage never decides whether the owner may
+  still read the message: the application does, on every opening ([scope-engine.md](scope-engine.md)).
+- **New users and retained mail.** Mail that every existing user tombstoned, retained only by a
+  share or an Independent account, starts tombstoned for a new user, so it cannot reappear in mail.
 - **Garbage collection.** Reference release/account deletion collects a physical
-  message only when every primary user tombstoned it and no Independent reference
-  remains. This deliberately conservative rule retains primary mail temporarily
+  message only when every primary user tombstoned it and neither an Independent reference
+  nor a public share remains. This deliberately conservative rule retains primary mail temporarily
   outside current scopes. Cascading child facts/attachment metadata and raw MIME bytes
   disappear with the message; the existing mail-delete trigger queues search removal.
   Search rebuilding remains derived and never authorizes access. Privileged physical
@@ -173,7 +180,7 @@ Full behavior, protocol decisions, subscriptions, and notifications: [imap.md](i
 
 ## SQLite backend, startup, and migrations
 
-`sandpost-storage-sqlite` keeps one ordered sequence of 60 SQL scripts (0001–0060, without gaps),
+`sandpost-storage-sqlite` keeps one ordered sequence of 61 SQL scripts (0001–0061, without gaps),
 with table/index definitions and trigger groups in separate files. The `migrations` table records
 applied script names and a positive integer `batch`. Every execution with pending scripts records
 all of them in the same batch, one greater than the largest applied batch; fresh databases use batch
@@ -221,6 +228,8 @@ and delivery history.
 Migration 0060 creates `access_tokens` (unique secret digest, constrained permission, cascading from
 `users`). Each row keeps the owner's password hash verified at creation, so a password change
 invalidates the token even if its row survived. Its down script drops the table and every token.
+Migration 0061 creates `message_shares` (unique token, unique message/owner pair, cascading from
+`mail` and `users`). Its down script drops the table, so every public link stops working.
 
 The application has not shipped. Its pre-release baseline was consolidated: historical ALTERs,
 data backfills, trigger replacements, and fingerprint invalidation scripts were removed. Scripts

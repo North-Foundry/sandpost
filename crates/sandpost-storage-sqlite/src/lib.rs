@@ -4,6 +4,7 @@ mod error;
 mod filter;
 mod imap;
 mod link_checks;
+mod message_shares;
 pub(crate) mod messages;
 mod migrations;
 mod outbound;
@@ -19,7 +20,7 @@ mod views;
 pub use connection::SqliteStorage;
 pub use migrations::AppliedMigration;
 pub use sandpost_storage::{
-    AccessTokenStorage, ImapStorage, LinkCheckStorage, MessageStorage, OutboundStorage,
-    PersonaStorage, ScopeStorage, SearchSynchronizationStorage, SmtpServerStorage, Storage,
-    StorageError, StorageHealth, UserStorage, ViewStorage,
+    AccessTokenStorage, ImapStorage, LinkCheckStorage, MessageShareStorage, MessageStorage,
+    OutboundStorage, PersonaStorage, ScopeStorage, SearchSynchronizationStorage, SmtpServerStorage,
+    Storage, StorageError, StorageHealth, UserStorage, ViewStorage,
 };

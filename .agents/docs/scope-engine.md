@@ -22,6 +22,12 @@ The application authorization module is the single composition boundary. Search 
 
 User deletion is a separate visibility condition. Lists, search, direct/raw/attachment reads, and event delivery exclude that user's tombstones. Independent accounts retain their own references; physical mail and the global index remain until every primary user and Independent view releases the message. Single deletion requires current authorization; bulk deletion affects only currently visible mail and counts only new tombstones. Repeating a single deletion returns not found.
 
+## Public links
+
+A public link (`/s/<token>`) shows one message to anyone, without a session, on the authority of the user who shared it. Every opening composes that user's current mail access, scopes and personal filter and checks the message against them; user deletion and Trash are ignored, so a link outlives the deletion of its message. When the owner may no longer read the message, the link is deleted, not suspended: regaining access does not bring it back. Links are also checked right after saving or deleting a scope, removing an assignment and updating a user, so access lost and regained between two openings still drops them. Clients that replace a user's scopes must therefore assign the new ones before removing the old ones. Deleting the owner deletes their links; other users' access never matters.
+
+Owners and Members share mail they can read; Viewers cannot. Each user lists and revokes their own links; Owners list and revoke everyone's.
+
 ## Outbound routing
 
 Routing actions attach relay or forward delivery to a scope. They use the same canonical scope

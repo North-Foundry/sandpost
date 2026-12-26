@@ -304,6 +304,7 @@ function createWorkspaceDouble(role: SessionUser['role'] = 'member'): {
   const viewedMessageIds = ref(new Set<string>())
   const workspace = {
     user: ref<SessionUser>({ id: 'user', name: 'User', email: 'user@example.test', role }),
+    messageSharing: { value: { enabled: false, publicUrl: null } },
     folders: computed(() => folderList.value),
     foldersLoaded: ref(true),
     viewedMessageIds,

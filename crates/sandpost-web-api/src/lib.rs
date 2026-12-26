@@ -10,6 +10,7 @@ mod inboxes;
 mod link_checks;
 mod mailbox;
 mod management;
+mod message_shares;
 mod messages;
 mod outbound;
 mod personas;

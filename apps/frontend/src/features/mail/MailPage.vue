@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import type { MessageDetail, MessageFlagOperation, MessageFlags, MessageSummary } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { useMenuCommands } from '@/runtime/menuCommands'
+import { saveDownload } from '@/utils/download'
 import { describeError, isConflictError } from '@/utils/errors'
 import { Alert, AlertDescription } from '@north-foundry/web-ui/alert'
 import { Button } from '@north-foundry/web-ui/button'
@@ -21,6 +22,7 @@ import { interpretSearch } from '@/features/mail/searchSyntax'
 import { DEFAULT_INBOX, useWorkspace } from '@/features/shell/workspace'
 import PersonaActivitySheet from '@/features/personas/PersonaActivitySheet.vue'
 import PersonaDialog from '@/features/personas/PersonaDialog.vue'
+import ShareDialog from '@/features/shares/ShareDialog.vue'
 
 const PAGE_SIZE = 50
 
@@ -122,6 +124,8 @@ const copySource = computed<string | null | undefined>(() => {
  */
 const canDeleteMail = computed(() => workspace.user.value !== null && workspace.user.value.role !== 'viewer')
 const canMutateMail = canDeleteMail
+const canShare = computed(() => canMutateMail.value && workspace.messageSharing.value.enabled)
+const shareOpen = ref(false)
 
 /**
  * Run history and editing of the open Persona view, shown on demand.
@@ -564,20 +568,6 @@ async function deleteMessages(): Promise<void> {
 }
 
 /**
- * Downloads bytes with a sanitized filename and releases the temporary browser URL.
- */
-function saveDownload(bytes: Uint8Array, filename: string, contentType: string): void {
-  const url = URL.createObjectURL(new Blob([new Uint8Array(bytes).buffer], { type: contentType }))
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = filename.replace(/[\\/\x00-\x1f]/g, '_')
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
-/**
  * Downloads the original message without changing captured mail.
  */
 async function downloadRaw(): Promise<void> {
@@ -763,6 +753,7 @@ onBeforeUnmount(() => {
           :seen="selectedMessage?.seen ?? detailSeen"
           :flags="selectedMessage?.flags"
           :can-mutate="canMutateMail"
+          :can-share="canShare"
           :show-deliveries="workspace.user.value?.role === 'owner'"
           :seen-busy="pendingSeenRequests > 0"
           :loading="detailLoading"
@@ -776,6 +767,7 @@ onBeforeUnmount(() => {
           @back="closeMessage"
           @retry="retryInspection"
           @download="downloadRaw"
+          @share="shareOpen = true"
           @attachment="downloadAttachment"
           @delete="detail && requestDelete([detail.id])"
           @move="detail && moveMessages([detail.id], $event)"
@@ -785,6 +777,13 @@ onBeforeUnmount(() => {
         />
       </template>
     </MailPanes>
+
+    <ShareDialog
+      v-if="canShare"
+      v-model:open="shareOpen"
+      :sharing="workspace.messageSharing.value"
+      :message="detail"
+    />
 
     <BusyDialog
       v-model:open="deleteOpen"
