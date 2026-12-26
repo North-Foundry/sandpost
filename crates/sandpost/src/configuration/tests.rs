@@ -1876,20 +1876,22 @@ fn outbound_settings_follow_toml_and_environment() {
         configured.outbound.secret_key_path,
         configured.data_directory.join("keys/outbound.key")
     );
+    // Absolute on every system: Windows would add the drive to `/secrets/outbound.key`.
+    let absolute_key = std::env::temp_dir().join("outbound.key");
     let overridden = listener_sources(
         toml,
         &[
             ("SANDPOST_OUTBOUND_ALLOW_INTERNAL_ADDRESSES", "false"),
-            ("SANDPOST_OUTBOUND_SECRET_KEY_FILE", "/secrets/outbound.key"),
+            (
+                "SANDPOST_OUTBOUND_SECRET_KEY_FILE",
+                absolute_key.to_str().unwrap(),
+            ),
         ],
     )
     .unwrap()
     .outbound;
     assert!(!overridden.allow_internal_addresses);
-    assert_eq!(
-        overridden.secret_key_path,
-        std::path::PathBuf::from("/secrets/outbound.key")
-    );
+    assert_eq!(overridden.secret_key_path, absolute_key);
     let settings = configured.outbound.settings(None);
     assert_eq!(settings.retry_delay, std::time::Duration::from_secs(10));
     assert_eq!(settings.concurrent_deliveries, 2);
