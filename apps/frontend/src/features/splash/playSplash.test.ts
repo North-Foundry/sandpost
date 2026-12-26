@@ -9,7 +9,7 @@ function openWindow(saved: Record<string, string> = {}, reducedMotion = false, s
   vi.stubGlobal('localStorage', { getItem: (key: string) => saved[key] ?? null })
   vi.stubGlobal('sessionStorage', {
     getItem: (key: string) => session.get(key) ?? null,
-    setItem: (key: string, value: string) => session.set(key, value),
+    setItem: (key: string, value: string) => session.set(key, value)
   })
   vi.stubGlobal('document', { hidden: false })
   vi.stubGlobal('window', { matchMedia: () => ({ matches: reducedMotion }), sandpost })

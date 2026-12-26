@@ -6,14 +6,14 @@ import {
   outboundFormProblems,
   outboundFormWarnings,
   outboundInputFromForm,
-  portAfterSecurityChange,
+  portAfterSecurityChange
 } from './outboundForm'
 
 const stored: SmtpOutbound = {
   id: 'outbound-1', name: 'Pippo', host: 'smtp.example.com', port: 2525, security: 'tls', authenticationType: 'login',
   username: 'user', passwordConfigured: true, enabled: false, overrideFrom: null, envelopeFrom: null,
   connectTimeoutSeconds: null, smtpTimeoutSeconds: 45, tlsVerify: true, heloName: null, maxConnections: null,
-  allowedRecipients: ['*@example.com', 'qa@company.test'], routingActionCount: 0, createdAt: 0, updatedAt: 0,
+  allowedRecipients: ['*@example.com', 'qa@company.test'], routingActionCount: 0, createdAt: 0, updatedAt: 0
 }
 
 describe('SMTP Outbound form', () => {
@@ -43,14 +43,14 @@ describe('SMTP Outbound form', () => {
   it('validates ranges, hosts, addresses and patterns', () => {
     const form = {
       ...emptyOutboundForm(), name: 'Relay', host: 'https://smtp.example.com', port: '70000', authenticationType: 'none' as const,
-      connectTimeout: '0', smtpTimeout: '601', maxConnections: '2.5', overrideFrom: 'nobody', allowedRecipients: 'ok@example.com\n<bad>',
+      connectTimeout: '0', smtpTimeout: '601', maxConnections: '2.5', overrideFrom: 'nobody', allowedRecipients: 'ok@example.com\n<bad>'
     }
     const problems = outboundFormProblems(form)
     expect(Object.keys(problems).sort()).toEqual(['allowedRecipients', 'connectTimeout', 'host', 'maxConnections', 'overrideFrom', 'port', 'smtpTimeout'])
     expect(problems.port).toEqual({ key: 'outbound.form.error.range', params: { minimum: 1, maximum: 65535 } })
     expect(problems.allowedRecipients?.params).toEqual({ patterns: '<bad>' })
     expect(outboundFormProblems({ ...emptyOutboundForm(), name: '', host: '' })).toMatchObject({
-      name: { key: 'outbound.form.error.nameRequired' }, host: { key: 'outbound.form.error.hostRequired' },
+      name: { key: 'outbound.form.error.nameRequired' }, host: { key: 'outbound.form.error.hostRequired' }
     })
   })
 
@@ -59,10 +59,10 @@ describe('SMTP Outbound form', () => {
    */
   it('warns about risky settings', () => {
     expect(outboundFormWarnings({ ...emptyOutboundForm(), security: 'none' })).toEqual({
-      plaintextCredentials: true, certificateUnverified: false, nobodyAllowed: true, everyoneAllowed: false,
+      plaintextCredentials: true, certificateUnverified: false, nobodyAllowed: true, everyoneAllowed: false
     })
     expect(outboundFormWarnings({ ...emptyOutboundForm(), tlsVerify: false, allowedRecipients: '*' })).toEqual({
-      plaintextCredentials: false, certificateUnverified: true, nobodyAllowed: false, everyoneAllowed: true,
+      plaintextCredentials: false, certificateUnverified: true, nobodyAllowed: false, everyoneAllowed: true
     })
   })
 
@@ -74,7 +74,7 @@ describe('SMTP Outbound form', () => {
     expect(outboundInputFromForm(form)).toEqual({
       name: 'Pippo', host: 'smtp.example.com', port: 2525, security: 'tls', authenticationType: 'login', username: 'user',
       enabled: true, overrideFrom: null, envelopeFrom: null, connectTimeoutSeconds: null, smtpTimeoutSeconds: 45, tlsVerify: true,
-      heloName: null, maxConnections: null, allowedRecipients: [],
+      heloName: null, maxConnections: null, allowedRecipients: []
     })
     expect(outboundInputFromForm({ ...form, password: 'new' }).password).toBe('new')
     expect(outboundInputFromForm({ ...form, authenticationType: 'none', password: 'new' })).toMatchObject({ username: null })

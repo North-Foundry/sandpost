@@ -46,5 +46,5 @@ export default {
   'accessTokens.deleteDescription': 'Programmer, der bruger dette token, mister adgangen med det samme. Det kan ikke fortrydes.',
   'accessTokens.delete': 'Slet token',
   'accessTokens.deleting': 'Sletter…',
-  'accessTokens.deleteError': 'Tokenet kunne ikke slettes.',
+  'accessTokens.deleteError': 'Tokenet kunne ikke slettes.'
 }

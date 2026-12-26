@@ -5,7 +5,7 @@ import { describeRestoration, useImapAccountActions } from './accountActions'
 
 const account = {
   id: 'account-id', ownerId: 'owner', name: 'Apple Mail', username: 'apple-mail', enabled: true, mode: 'mirror',
-  createdAt: 0, updatedAt: 0, lastUsedAt: null, linkedViews: [], folders: [], mailboxes: [],
+  createdAt: 0, updatedAt: 0, lastUsedAt: null, linkedViews: [], folders: [], mailboxes: []
 } satisfies ImapAccount
 
 describe('IMAP account actions', () => {
@@ -21,7 +21,8 @@ describe('IMAP account actions', () => {
       i18n.global.locale.value = 'fr'
       expect(describeRestoration(1, 'Mail')).toBe('1 message masqué restauré dans Mail. Il réapparaîtra à la prochaine synchronisation du client de messagerie.')
       expect(describeRestoration(0)).toBe('Aucun message masqué à restaurer.')
-    } finally {
+    }
+    finally {
       i18n.global.locale.value = originalLocale
     }
   })
@@ -33,8 +34,8 @@ describe('IMAP account actions', () => {
       imap: {
         regeneratePassword: vi.fn(async () => ({ account, password: 'shown-once', server: { enabled: true, host: 'h', port: 1, security: 'none', listenAddress: null } })),
         restoreHidden: vi.fn(async () => 2),
-        delete: vi.fn(async () => { throw Object.assign(new Error('item not found'), { detail: 'item not found' }) }),
-      },
+        delete: vi.fn(async () => { throw Object.assign(new Error('item not found'), { detail: 'item not found' }) })
+      }
     } as unknown as SandpostClient
     const actions = useImapAccountActions(client, { changed, deleted })
 

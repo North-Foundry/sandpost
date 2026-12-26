@@ -65,5 +65,5 @@ export default {
   'query.completion.fields.received_at': 'Unix-sekunder (UTC)',
   'query.completion.fields.size': 'Meddelelsens størrelse i bytes',
   'query.completion.fields.attachment_count': 'Antal vedhæftninger',
-  'query.completion.fields.has_attachments': 'true eller false',
+  'query.completion.fields.has_attachments': 'true eller false'
 } as const

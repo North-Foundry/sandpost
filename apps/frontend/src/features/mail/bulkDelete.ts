@@ -11,12 +11,12 @@ export const DELETE_CONCURRENCY = 4
 const COLLECT_PAGE_SIZE = 100
 
 export interface BulkDeleteResult {
-  deleted: Set<string>
+  deleted: Set<string>,
 
   /**
    * Ids that could not be deleted, in request order.
    */
-  failed: string[]
+  failed: string[],
 
   /**
    * The first failure, for the message shown to the reader.
@@ -38,12 +38,13 @@ export async function deleteEach(client: SandpostClient, ids: readonly string[],
    */
   const deleteWorker = async () => {
     while (next < ids.length) {
-      const id = ids[next++]!
+      const id = ids[next++]
       try {
         await client.messages.delete(id)
         deleted.add(id)
         onDeleted?.()
-      } catch (reason) {
+      }
+      catch (reason) {
         failed.add(id)
         error ??= reason
       }
@@ -63,7 +64,7 @@ export async function collectReadableIds(client: SandpostClient, folderIds: read
   const pagers: ((before: number | undefined) => Promise<MessageSummary[]>)[] = [
     (before) => client.messages.list({ before, limit: COLLECT_PAGE_SIZE }),
     ...folderIds.map((id) => (before: number | undefined) => client.folders.listMessages(id, { before, limit: COLLECT_PAGE_SIZE })),
-    (before) => client.trash.listMessages({ before, limit: COLLECT_PAGE_SIZE }),
+    (before) => client.trash.listMessages({ before, limit: COLLECT_PAGE_SIZE })
   ]
   for (const listPage of pagers) {
     let before: number | undefined

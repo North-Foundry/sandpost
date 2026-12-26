@@ -68,10 +68,10 @@ describe('mail notifications', () => {
     receive('one', 'untitled')
     await vi.runAllTimersAsync()
     expect(RecordedNotification.shown.map(({ title, options }) => [title, options.body, options.tag])).toEqual([
-      ['Ada', 'Subject one', 'one'], ['Ada', '(no subject)', 'untitled'],
+      ['Ada', 'Subject one', 'one'], ['Ada', '(no subject)', 'untitled']
     ])
-    expect(RecordedNotification.shown[0]!.options.icon).toBeUndefined()
-    RecordedNotification.shown[0]!.onclick!()
+    expect(RecordedNotification.shown[0].options.icon).toBeUndefined()
+    RecordedNotification.shown[0].onclick!()
     expect(show).toHaveBeenCalledOnce()
     expect(open).toHaveBeenCalledWith('one')
   })
@@ -81,9 +81,9 @@ describe('mail notifications', () => {
     receive('a', 'b', 'b', 'c', 'd')
     await vi.runAllTimersAsync()
     expect(RecordedNotification.shown.map(({ options }) => options.body)).toEqual(['4 new emails'])
-    expect(RecordedNotification.shown[0]!.options.icon).toContain('sandpost-notification.png')
+    expect(RecordedNotification.shown[0].options.icon).toContain('sandpost-notification.png')
     expect(get).not.toHaveBeenCalled()
-    RecordedNotification.shown[0]!.onclick!()
+    RecordedNotification.shown[0].onclick!()
     expect(open).toHaveBeenCalledWith(null)
   })
 

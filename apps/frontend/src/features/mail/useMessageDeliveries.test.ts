@@ -10,7 +10,7 @@ function delivery(status: OutboundDelivery['status']): OutboundDelivery {
   return {
     id: `delivery-${status}`, sequence: 1, messageId: 'message-1', subject: 'Hi', scopeId: null, routingActionId: null,
     smtpOutboundId: null, smtpOutboundName: 'Pippo', actionType: 'relay', status, envelopeFrom: null, attemptCount: 1,
-    lastError: null, createdAt: 0, lastAttemptAt: null, nextAttemptAt: null, deliveredAt: null, recipients: [],
+    lastError: null, createdAt: 0, lastAttemptAt: null, nextAttemptAt: null, deliveredAt: null, recipients: []
   }
 }
 

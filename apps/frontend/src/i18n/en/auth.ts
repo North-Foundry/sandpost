@@ -46,5 +46,5 @@ export default {
   'auth.setup.error.enterKey': 'Enter the setup key.',
   'auth.setup.error.passwordMismatch': 'Passwords do not match.',
   'auth.setup.error.cannotReachTitle': 'Cannot reach Sandpost',
-  'auth.setup.error.checkServer': 'Check that the server is running, then try again.',
+  'auth.setup.error.checkServer': 'Check that the server is running, then try again.'
 } as const

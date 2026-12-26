@@ -35,24 +35,24 @@ const UNREAD_RECOUNT_DELAY = 500
 export type MailFolderKind = 'inbox' | 'trash' | 'address' | 'smart' | 'folder' | 'persona'
 
 export interface MailFolder {
-  id: string
-  kind: MailFolderKind
-  name: string
+  id: string,
+  kind: MailFolderKind,
+  name: string,
 
   /**
    * Receiving address of an address inbox.
    */
-  address: string | null
+  address: string | null,
 
   /**
    * Saved view behind an address inbox or smart folder, when the server listed it.
    */
-  view: SavedView | null
+  view: SavedView | null,
 
   /**
    * User-owned explicit-membership folder, when this is a manual folder.
    */
-  manual?: WebFolder | null
+  manual?: WebFolder | null,
 
   /**
    * The Persona behind a Persona view.
@@ -66,139 +66,139 @@ export type ConnectionState = 'connecting' | 'connected' | 'disconnected'
  * Application-wide state shared by the shell, the mail page, and administration pages.
  */
 export interface Workspace {
-  user: Ref<SessionUser | null>
+  user: Ref<SessionUser | null>,
 
   /**
    * Owners see the Administration navigation and manage shared smart folders.
    */
-  canAdminister: Ref<boolean>
+  canAdminister: Ref<boolean>,
 
   /**
    * True once the session and administration capability have been resolved.
    */
-  capabilitiesLoaded: Ref<boolean>
-  connection: Ref<ConnectionState>
-  folders: ComputedRef<MailFolder[]>
+  capabilitiesLoaded: Ref<boolean>,
+  connection: Ref<ConnectionState>,
+  folders: ComputedRef<MailFolder[]>,
 
   /**
    * The user's Personas as mail views, sorted by name; empty when the transport offers no Personas.
    */
-  personaFolders: ComputedRef<MailFolder[]>
+  personaFolders: ComputedRef<MailFolder[]>,
 
   /**
    * Whether the transport offers Personas.
    */
-  personasAvailable: boolean
-  imapAccounts: Ref<ImapAccount[]>
+  personasAvailable: boolean,
+  imapAccounts: Ref<ImapAccount[]>,
 
   /**
    * Services waiting for their address, which only the desktop app starts without.
    */
-  listenerProblems: Ref<ListenerProblem[]>
-  foldersLoading: Ref<boolean>
-  foldersLoaded: Ref<boolean>
-  foldersError: Ref<string>
+  listenerProblems: Ref<ListenerProblem[]>,
+  foldersLoading: Ref<boolean>,
+  foldersLoaded: Ref<boolean>,
+  foldersError: Ref<string>,
 
   /**
    * Message identifiers the server currently marks as seen in the loaded Inbox pages.
    */
-  viewedMessageIds: Ref<Set<string>>
+  viewedMessageIds: Ref<Set<string>>,
 
   /**
    * Unread Inbox messages, exact below the count limit; null until the first count completes.
    */
-  inboxUnreadCount: ComputedRef<number | null>
+  inboxUnreadCount: ComputedRef<number | null>,
 
   /**
    * Set shared seen status and refresh the unread count after the server accepts it.
    */
-  setSeen(identifiers: string[], seen: boolean): Promise<void>
+  setSeen(identifiers: string[], seen: boolean): Promise<void>,
 
   /**
    * Recount Inbox unread mail soon, for example after messages were deleted.
    */
-  refreshInboxUnread(): void
+  refreshInboxUnread(): void,
 
   /**
    * Permanently delete every message this user can read, reporting progress as `(deleted, total)`. Mail listeners
    * receive a resync afterwards so open lists reload.
    */
-  deleteAllMail(onProgress: (deleted: number, total: number) => void): Promise<BulkDeleteResult & { total: number }>
+  deleteAllMail(onProgress: (deleted: number, total: number) => void): Promise<BulkDeleteResult & { total: number }>,
 
   /**
    * Permanently delete everything in Trash, then recount unread mail and resync mail listeners so open lists reload.
    */
-  emptyTrash(): Promise<void>
+  emptyTrash(): Promise<void>,
 
   /**
    * Report whether Trash holds no message.
    */
-  isTrashEmpty(): Promise<boolean>
+  isTrashEmpty(): Promise<boolean>,
 
   /**
    * Return the folder with this identifier; unknown identifiers resolve to null.
    */
-  findFolder(id: string | null | undefined): MailFolder | null
+  findFolder(id: string | null | undefined): MailFolder | null,
 
   /**
    * Reload folder definitions and retain successful results when an individual source fails.
    */
-  reloadFolders(): Promise<void>
+  reloadFolders(): Promise<void>,
 
   /**
    * Create an address inbox and add the returned definition to shared state.
    */
-  createAddressInbox(input: InboxInput): Promise<Inbox>
+  createAddressInbox(input: InboxInput): Promise<Inbox>,
 
   /**
    * Save a smart folder and update its shared local representation.
    */
-  saveView(view: SavedView): Promise<SavedView>
+  saveView(view: SavedView): Promise<SavedView>,
 
   /**
    * Delete a saved view or address inbox without deleting its mail.
    */
-  deleteView(id: string): Promise<void>
+  deleteView(id: string): Promise<void>,
 
   /**
    * Create a user-owned manual folder.
    */
-  createManualFolder(input: WebFolderInput): Promise<WebFolder>
+  createManualFolder(input: WebFolderInput): Promise<WebFolder>,
 
   /**
    * Create or update a user-owned manual folder.
    */
-  saveManualFolder(id: string | null, input: WebFolderInput): Promise<WebFolder>
+  saveManualFolder(id: string | null, input: WebFolderInput): Promise<WebFolder>,
 
   /**
    * Delete a manual folder without deleting its messages.
    */
-  deleteManualFolder(id: string): Promise<void>
+  deleteManualFolder(id: string): Promise<void>,
 
   /**
    * Create or replace one of the user's Personas.
    */
-  savePersona(id: string | null, input: PersonaInput): Promise<Persona>
+  savePersona(id: string | null, input: PersonaInput): Promise<Persona>,
 
   /**
    * Enable or disable one of the user's Personas.
    */
-  setPersonaEnabled(id: string, enabled: boolean): Promise<Persona>
+  setPersonaEnabled(id: string, enabled: boolean): Promise<Persona>,
 
   /**
    * Delete a Persona and its history without deleting its mail.
    */
-  deletePersona(id: string): Promise<void>
+  deletePersona(id: string): Promise<void>,
 
   /**
    * Replace one Persona's local copy, for example after reading its newest execution.
    */
-  updatePersona(persona: Persona): void
+  updatePersona(persona: Persona): void,
 
   /**
    * Receive application mail events while mounted; returns the unsubscribe function.
    */
-  onMailEvent(listener: (event: SandpostEvent) => void): () => void
+  onMailEvent(listener: (event: SandpostEvent) => void): () => void,
 
   /**
    * End the session and invoke the owning shell's signed-out handler.
@@ -265,7 +265,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     return [
       { id: DEFAULT_INBOX.id, kind: 'inbox', name: i18n.global.t('common.inbox'), address: null, view: null, manual: null },
       { id: TRASH_FOLDER_ID, kind: 'trash', name: i18n.global.t('common.trash'), address: null, view: null, manual: null },
-      ...addresses, ...smart, ...manual,
+      ...addresses, ...smart, ...manual
     ]
   })
 
@@ -291,7 +291,10 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
      */
     unreadRequest += 1
     const updated = new Set(viewedMessageIds.value)
-    for (const id of identifiers) seen ? updated.add(id) : updated.delete(id)
+    for (const id of identifiers) {
+      if (seen) updated.add(id)
+      else updated.delete(id)
+    }
     viewedMessageIds.value = updated
     refreshInboxUnread()
   }
@@ -320,7 +323,8 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
       }
       inboxMessageIds.value = identifiers
       viewedMessageIds.value = seenIdentifiers
-    } catch { /*
+    }
+    catch { /*
      * The badge keeps its last count until the next event.
      */ }
   }
@@ -334,7 +338,8 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     onProgress(0, ids.length)
     try {
       return { ...await deleteEach(client, ids, () => onProgress(++deleted, ids.length)), total: ids.length }
-    } finally {
+    }
+    finally {
       if (deleted && !stopped) {
         refreshInboxUnread()
         notify({ type: 'resync' })
@@ -376,7 +381,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     foldersLoading.value = true
     const [loadedInboxes, loadedViews, loadedManualFolders, loadedImapAccounts, loadedPersonas] = await Promise.allSettled([
       client.inboxes.list(), client.views.list(), client.folders.list(), client.imap.list(),
-      client.personas ? client.personas.list() : Promise.resolve([]),
+      client.personas ? client.personas.list() : Promise.resolve([])
     ])
     if (stopped || request !== folderRequest) return
     if (loadedPersonas.status === 'fulfilled') personas.value = loadedPersonas.value
@@ -387,7 +392,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     if (loadedManualFolders.status === 'fulfilled') manualFolders.value = loadedManualFolders.value
     if (loadedImapAccounts.status === 'fulfilled') imapAccounts.value = loadedImapAccounts.value
     const failure = [loadedInboxes, loadedViews, loadedManualFolders, loadedImapAccounts, loadedPersonas].find((result) => result.status === 'rejected')
-    const reason = failure?.status === 'rejected' ? failure.reason : null
+    const reason: unknown = failure?.status === 'rejected' ? failure.reason : null
     foldersError.value = reason ? describeError(reason, i18n.global.t('common.foldersLoadFailed')) : ''
     foldersLoading.value = false
     foldersLoaded.value = true
@@ -402,7 +407,8 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     try {
       const loaded = await client.listenerProblems()
       if (!stopped && request === listenerRequest) listenerProblems.value = loaded
-    } catch (error) { console.error('Service status not loaded:', error) }
+    }
+    catch (error) { console.error('Service status not loaded:', error) }
   }
 
   /**
@@ -518,7 +524,8 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     try {
       const loaded = await client.views.list()
       if (!stopped && request === folderRequest) views.value = loaded
-    } catch { /*
+    }
+    catch { /*
      * The inbox stays usable; its view record only enables deletion.
      */ }
   }
@@ -533,9 +540,11 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
       if (!session) { await options.onSignedOut(); return }
       user.value = session
       canAdminister.value = session.role === 'owner'
-    } catch { /*
+    }
+    catch { /*
      * Administration stays hidden; mail does not depend on it.
-     */ } finally {
+     */ }
+    finally {
       capabilitiesLoaded.value = true
     }
   }
@@ -544,7 +553,8 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
    * Forward an application event to mounted listeners and refresh folders after (re)synchronization.
    */
   function dispatch(event: SandpostEvent): void {
-    if (event.type === 'disconnected') { connection.value = 'disconnected' } else {
+    if (event.type === 'disconnected') { connection.value = 'disconnected' }
+    else {
       connection.value = 'connected'
       if (event.type !== 'message') {
         void reloadFolders()
@@ -560,7 +570,8 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
    */
   function notify(event: SandpostEvent): void {
     for (const listener of [...listeners]) {
-      try { listener(event) } catch (error) { console.error('Mail event listener failed:', error) }
+      try { listener(event) }
+      catch (error) { console.error('Mail event listener failed:', error) }
     }
   }
 
@@ -572,7 +583,8 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
       const unsubscribe = await client.events.subscribe(dispatch)
       if (!stopped) unsubscribeEvents = unsubscribe
       else unsubscribe()
-    } catch {
+    }
+    catch {
       if (stopped) return
       connection.value = 'disconnected'
       retryTimer = setTimeout(() => { void connectEvents(attempt + 1) }, Math.min(30_000, 1_000 * 2 ** Math.min(attempt, 5)))
@@ -639,7 +651,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     async logout() {
       await client.logout()
       await options.onSignedOut()
-    },
+    }
   }
 
   return {
@@ -648,7 +660,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     /**
      * Start session, folder, and event loading.
      */
-    start(): void {
+    start: (): void => {
       void loadCapabilities()
       void reloadFolders()
       void reloadListenerProblems()
@@ -659,7 +671,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
     /**
      * Stop event delivery and ignore in-flight responses.
      */
-    stop(): void {
+    stop: (): void => {
       stopped = true
       folderRequest += 1
       unreadRequest += 1
@@ -667,7 +679,7 @@ export function createWorkspace(client: SandpostClient, options: WorkspaceOption
       if (retryTimer) clearTimeout(retryTimer)
       if (unreadTimer) clearTimeout(unreadTimer)
       unsubscribeEvents?.()
-    },
+    }
   }
 }
 

@@ -8,32 +8,32 @@ import {
   formatRecipientList,
   isValidRecipientAddress,
   isValidRecipientPattern,
-  parseRecipientList,
+  parseRecipientList
 } from '@/features/outbound/recipients'
 
 /**
  * Text-backed form values; numbers stay strings until validation so partial input is kept.
  */
 export interface OutboundForm {
-  name: string
-  host: string
-  port: string
-  security: OutboundSecurity
-  authenticationType: OutboundAuthenticationType
-  username: string
+  name: string,
+  host: string,
+  port: string,
+  security: OutboundSecurity,
+  authenticationType: OutboundAuthenticationType,
+  username: string,
 
   /**
    * Write-only; blank keeps the stored password when editing.
    */
-  password: string
-  enabled: boolean
-  overrideFrom: string
-  envelopeFrom: string
-  connectTimeout: string
-  smtpTimeout: string
-  tlsVerify: boolean
-  heloName: string
-  maxConnections: string
+  password: string,
+  enabled: boolean,
+  overrideFrom: string,
+  envelopeFrom: string,
+  connectTimeout: string,
+  smtpTimeout: string,
+  tlsVerify: boolean,
+  heloName: string,
+  maxConnections: string,
 
   /**
    * Allowlist patterns as typed, one per line.
@@ -49,7 +49,7 @@ export type OutboundFormField =
  * A validation problem as an i18n key with its named parameters.
  */
 export interface OutboundFormProblem {
-  key: string
+  key: string,
   params?: Record<string, string | number>
 }
 
@@ -60,17 +60,17 @@ export interface OutboundFormWarnings {
   /**
    * Credentials would cross the network unencrypted.
    */
-  plaintextCredentials: boolean
+  plaintextCredentials: boolean,
 
   /**
    * TLS is used but the server certificate is not verified.
    */
-  certificateUnverified: boolean
+  certificateUnverified: boolean,
 
   /**
    * The empty allowlist delivers to nobody.
    */
-  nobodyAllowed: boolean
+  nobodyAllowed: boolean,
 
   /**
    * The allowlist delivers to every recipient.
@@ -95,7 +95,7 @@ const NUMBER_BOUNDS: Record<'port' | 'connectTimeout' | 'smtpTimeout' | 'maxConn
   port: [1, 65535],
   connectTimeout: [1, 300],
   smtpTimeout: [1, 600],
-  maxConnections: [1, 16],
+  maxConnections: [1, 16]
 }
 
 /**
@@ -110,7 +110,7 @@ export function emptyOutboundForm(): OutboundForm {
   return {
     name: '', host: '', port: String(DEFAULT_PORTS.starttls), security: 'starttls', authenticationType: 'plain',
     username: '', password: '', enabled: true, overrideFrom: '', envelopeFrom: '', connectTimeout: '', smtpTimeout: '',
-    tlsVerify: true, heloName: '', maxConnections: '', allowedRecipients: '',
+    tlsVerify: true, heloName: '', maxConnections: '', allowedRecipients: ''
   }
 }
 
@@ -134,7 +134,7 @@ export function outboundFormFrom(outbound: SmtpOutbound): OutboundForm {
     tlsVerify: outbound.tlsVerify,
     heloName: outbound.heloName ?? '',
     maxConnections: outbound.maxConnections === null ? '' : String(outbound.maxConnections),
-    allowedRecipients: formatRecipientList(outbound.allowedRecipients),
+    allowedRecipients: formatRecipientList(outbound.allowedRecipients)
   }
 }
 
@@ -169,7 +169,7 @@ function withinBounds(value: number | null, [minimum, maximum]: readonly [number
  */
 export function outboundFormProblems(
   form: OutboundForm,
-  options: { passwordConfigured: boolean; credentialsAvailable?: boolean } = { passwordConfigured: false },
+  options: { passwordConfigured: boolean, credentialsAvailable?: boolean } = { passwordConfigured: false }
 ): Partial<Record<OutboundFormField, OutboundFormProblem>> {
   const problems: Partial<Record<OutboundFormField, OutboundFormProblem>> = {}
 
@@ -177,7 +177,8 @@ export function outboundFormProblems(
   const name = form.name.trim()
   if (!name) {
     problems.name = { key: 'outbound.form.error.nameRequired' }
-  } else if (name.length > 100) {
+  }
+  else if (name.length > 100) {
     problems.name = { key: 'outbound.form.error.nameLength' }
   }
 
@@ -185,7 +186,8 @@ export function outboundFormProblems(
   const host = form.host.trim()
   if (!host) {
     problems.host = { key: 'outbound.form.error.hostRequired' }
-  } else if (!HOST.test(host)) {
+  }
+  else if (!HOST.test(host)) {
     problems.host = { key: 'outbound.form.error.hostInvalid' }
   }
 
@@ -213,7 +215,8 @@ export function outboundFormProblems(
     // A blank password keeps the stored one; a typed one needs a server that can encrypt it.
     if (!form.password && !options.passwordConfigured) {
       problems.password = { key: 'outbound.form.error.passwordRequired' }
-    } else if (form.password && options.credentialsAvailable === false) {
+    }
+    else if (form.password && options.credentialsAvailable === false) {
       problems.password = { key: 'outbound.form.error.credentialsUnavailable' }
     }
   }
@@ -236,7 +239,8 @@ export function outboundFormProblems(
   const invalidPatterns = patterns.filter((pattern) => !isValidRecipientPattern(pattern))
   if (invalidPatterns.length) {
     problems.allowedRecipients = { key: 'outbound.form.error.patterns', params: { patterns: invalidPatterns.join(', ') } }
-  } else if (patterns.length > MAXIMUM_ALLOWED_RECIPIENTS) {
+  }
+  else if (patterns.length > MAXIMUM_ALLOWED_RECIPIENTS) {
     problems.allowedRecipients = { key: 'outbound.form.error.tooManyPatterns', params: { maximum: MAXIMUM_ALLOWED_RECIPIENTS } }
   }
 
@@ -252,7 +256,7 @@ export function outboundFormWarnings(form: OutboundForm): OutboundFormWarnings {
     plaintextCredentials: form.authenticationType !== 'none' && form.security === 'none',
     certificateUnverified: form.security !== 'none' && !form.tlsVerify,
     nobodyAllowed: coverage === 'nobody',
-    everyoneAllowed: coverage === 'everyone',
+    everyoneAllowed: coverage === 'everyone'
   }
 }
 
@@ -278,6 +282,6 @@ export function outboundInputFromForm(form: OutboundForm): SmtpOutboundInput {
     tlsVerify: form.tlsVerify,
     heloName: form.heloName.trim() || null,
     maxConnections: optionalInteger(form.maxConnections),
-    allowedRecipients: parseRecipientList(form.allowedRecipients),
+    allowedRecipients: parseRecipientList(form.allowedRecipients)
   }
 }

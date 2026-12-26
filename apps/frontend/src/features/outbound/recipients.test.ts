@@ -7,7 +7,7 @@ import {
   isValidRecipientPattern,
   parseRecipientList,
   recipientAllowed,
-  recipientPatternMatches,
+  recipientPatternMatches
 } from './recipients'
 
 describe('outbound recipient patterns', () => {
@@ -16,7 +16,7 @@ describe('outbound recipient patterns', () => {
    */
   it('parses free-text recipient lists', () => {
     expect(parseRecipientList(' *@Example.com\n\nqa@company.test, dev@company.test;*@example.COM  \n')).toEqual([
-      '*@Example.com', 'qa@company.test', 'dev@company.test',
+      '*@Example.com', 'qa@company.test', 'dev@company.test'
     ])
     expect(parseRecipientList('   \n ')).toEqual([])
   })

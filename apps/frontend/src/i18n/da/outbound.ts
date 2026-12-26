@@ -196,5 +196,5 @@ export default {
   'outbound.message.history': 'Historik',
   'outbound.message.attempts': '{count} forsøg | {count} forsøg',
   'outbound.message.nextAttempt': 'næste forsøg {time}',
-  'outbound.message.deliveredAt': 'leveret {time}',
+  'outbound.message.deliveredAt': 'leveret {time}'
 }

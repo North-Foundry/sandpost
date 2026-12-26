@@ -13,7 +13,7 @@ describe('HTTP adapter', () => {
         /**
          * Return the successful login response for the HTTP adapter.
          */
-        json: async () => ({ token: 'memory-token', user }),
+        json: async () => ({ token: 'memory-token', user })
       })
       .mockResolvedValueOnce({
         ok: true,
@@ -21,7 +21,7 @@ describe('HTTP adapter', () => {
         /**
          * Return the session associated with the browser cookie.
          */
-        json: async () => user,
+        json: async () => user
       })
     vi.stubGlobal('fetch', fetchMock)
 
@@ -30,13 +30,13 @@ describe('HTTP adapter', () => {
     const freshClient = createHttpClient()
     expect(await freshClient.session()).toEqual(user)
 
-    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]?.body))).toEqual({
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
       email: user.email,
       password: 'password',
-      rememberMe: true,
+      rememberMe: true
     })
-    expect(fetchMock.mock.calls[1]![1]).toMatchObject({ credentials: 'same-origin' })
-    expect(new Headers(fetchMock.mock.calls[1]![1]?.headers).has('Authorization')).toBe(false)
+    expect(fetchMock.mock.calls[1][1]).toMatchObject({ credentials: 'same-origin' })
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).has('Authorization')).toBe(false)
   })
 
   it('keeps the bearer token in memory and uses the session cookie for SSE', async () => {
@@ -93,14 +93,14 @@ describe('HTTP adapter', () => {
     expect(await client.session()).toEqual(user)
 
     expect(fetchMock.mock.calls.map(([path]) => path)).toEqual([
-      '/api/v1/instance', '/api/v1/setup', '/api/v1/login', '/api/v1/session', '/api/v1/logout', '/api/v1/session',
+      '/api/v1/instance', '/api/v1/setup', '/api/v1/login', '/api/v1/session', '/api/v1/logout', '/api/v1/session'
     ])
-    expect(fetchMock.mock.calls[3]![1]).toMatchObject({ credentials: 'same-origin' })
-    expect(new Headers(fetchMock.mock.calls[3]![1]?.headers).get('Authorization')).toBe('Bearer memory-token')
-    expect(fetchMock.mock.calls[4]![1]).toMatchObject({ method: 'POST', credentials: 'same-origin' })
-    expect(new Headers(fetchMock.mock.calls[4]![1]?.headers).get('Authorization')).toBe('Bearer memory-token')
-    expect(fetchMock.mock.calls[5]![1]).toMatchObject({ credentials: 'same-origin' })
-    expect(new Headers(fetchMock.mock.calls[5]![1]?.headers).has('Authorization')).toBe(false)
+    expect(fetchMock.mock.calls[3][1]).toMatchObject({ credentials: 'same-origin' })
+    expect(new Headers(fetchMock.mock.calls[3][1]?.headers).get('Authorization')).toBe('Bearer memory-token')
+    expect(fetchMock.mock.calls[4][1]).toMatchObject({ method: 'POST', credentials: 'same-origin' })
+    expect(new Headers(fetchMock.mock.calls[4][1]?.headers).get('Authorization')).toBe('Bearer memory-token')
+    expect(fetchMock.mock.calls[5][1]).toMatchObject({ credentials: 'same-origin' })
+    expect(new Headers(fetchMock.mock.calls[5][1]?.headers).has('Authorization')).toBe(false)
 
     const source = { addEventListener: vi.fn(), removeEventListener: vi.fn(), close: vi.fn(), onerror: null }
     vi.stubGlobal('EventSource', vi.fn(function MockEventSource(_url: string, options: EventSourceInit) {
@@ -149,9 +149,9 @@ describe('HTTP adapter', () => {
 
     expect(fetchMock.mock.calls.map(([path, init]) => [path, init?.method ?? 'GET'])).toEqual([
       ['/api/v1/views', 'GET'], ['/api/v1/views/view-id', 'PUT'], ['/api/v1/views/view-id', 'DELETE'],
-      ['/api/v1/messages?limit=5&view_id=view-id&q=size+%3E+1', 'GET'],
+      ['/api/v1/messages?limit=5&view_id=view-id&q=size+%3E+1', 'GET']
     ])
-    expect(JSON.parse(String(fetchMock.mock.calls[1]![1]?.body))).toEqual(wireView)
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual(wireView)
   })
 
   it('posts the setup key for temporary authorization and preserves public error codes', async () => {
@@ -183,19 +183,19 @@ describe('HTTP adapter', () => {
            * Return the JSON response payload configured for this adapter test.
            */
           json: async () => ({ error: 'Invalid setup key.', code: 'authentication_failed' })
-        }),
+        })
       })
     vi.stubGlobal('fetch', fetchMock)
     const client = createHttpClient()
     expect(await client.instanceStatus()).toEqual({ initialized: false, setupKeyRequired: true })
     expect(await client.authorizeSetup({ setupKey: 'startup-key' })).toEqual({ authorization: 'opaque-authorization' })
     expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/v1/setup/authorize', expect.objectContaining({
-      method: 'POST', credentials: 'same-origin', body: JSON.stringify({ setupKey: 'startup-key' }),
+      method: 'POST', credentials: 'same-origin', body: JSON.stringify({ setupKey: 'startup-key' })
     }))
-    expect(new Headers(fetchMock.mock.calls[1]![1]?.headers).get('Content-Type')).toBe('application/json')
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get('Content-Type')).toBe('application/json')
     await expect(client.authorizeSetup({ setupKey: 'bad-key' })).rejects.toMatchObject({
       status: 401, code: 'authentication_failed',
-      message: 'Sandpost API 401 [authentication_failed]: Invalid setup key.: /api/v1/setup/authorize',
+      message: 'Sandpost API 401 [authentication_failed]: Invalid setup key.: /api/v1/setup/authorize'
     })
   })
 
@@ -220,7 +220,7 @@ describe('HTTP adapter', () => {
            * Return the JSON response payload configured for this adapter test.
            */
           json: async () => ({ error: 'unavailable' })
-        }),
+        })
       })
       .mockResolvedValueOnce({
         ok: true,
@@ -235,8 +235,8 @@ describe('HTTP adapter', () => {
     await client.login({ email: 'owner@example.test', password: 'password' })
     await expect(client.logout()).rejects.toThrow('unavailable')
     await client.instanceStatus()
-    expect(new Headers(fetchMock.mock.calls[1]![1]?.headers).get('Authorization')).toBe('Bearer memory-token')
-    expect(new Headers(fetchMock.mock.calls[2]![1]?.headers).has('Authorization')).toBe(false)
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get('Authorization')).toBe('Bearer memory-token')
+    expect(new Headers(fetchMock.mock.calls[2][1]?.headers).has('Authorization')).toBe(false)
   })
 
   it('builds keyset query parameters and normalizes summary, detail, and raw responses', async () => {
@@ -249,7 +249,7 @@ describe('HTTP adapter', () => {
          */
         json: async () => [{
           id: 'mail-id', seq: 19, subject: 'Hello', from: [{ address: 'sender@example.test', domain: 'example.test' }],
-          to: [], received_at: 42, size: 100, attachment_count: 1,
+          to: [], received_at: 42, size: 100, attachment_count: 1
         }]
       })
       .mockResolvedValueOnce({
@@ -261,10 +261,10 @@ describe('HTTP adapter', () => {
         json: async () => ({
           id: 'mail-id', facts: {
             subject: 'Hello', from: [{ address: 'sender@example.test', domain: 'example.test' }], to: [], cc: [],
-            received_at: 42, text: 'body', html: '', headers: { subject: ['Hello'] },
+            received_at: 42, text: 'body', html: '', headers: { subject: ['Hello'] }
           },
           attachments: [{ filename: 'a.txt', content_type: 'text/plain', size: 3, content_hash: 'hash' }],
-          html_generated: true,
+          html_generated: true
         })
       })
       .mockResolvedValueOnce({
@@ -286,24 +286,24 @@ describe('HTTP adapter', () => {
           data: { source: 'caniemail.com', url: 'https://www.caniemail.com', updated: '2026-09-16', license: 'MIT' },
           clients: [{ id: 'gmail.android', family: 'gmail', family_name: 'Gmail', platform: 'android', platform_name: 'Android', main: true }],
           summary: { clients: 1, identical: 0, with_differences: 0, with_problems: 1, untested: 0 },
-        weighted: { supported: 50, partial: 0, unsupported: 50 },
+          weighted: { supported: 50, partial: 0, unsupported: 50 },
           features: [{
             slug: 'css-display-grid', title: 'display:grid', category: 'css', url: 'https://www.caniemail.com/features/css-display-grid/',
             description: 'Grid layout.', notes: { '1': 'Note.' }, occurrences: 2, examples: ['display: grid'], selector_unverified: false, scored: true, graceful: false, impact: 50,
-            support: [{ client: 'gmail.android', version: '2026-03', latest: true, support: 'no' as const, notes: [1] }],
-          }],
+            support: [{ client: 'gmail.android', version: '2026-03', latest: true, support: 'no' as const, notes: [1] }]
+          }]
         })
       })
     vi.stubGlobal('fetch', fetchMock)
     const client = createHttpClient()
 
     expect(await client.messages.list({ before: 20, limit: 10 })).toMatchObject([{
-      id: 'mail-id', sequence: 19, from: ['sender@example.test'], receivedAt: 42000, attachmentCount: 1,
+      id: 'mail-id', sequence: 19, from: ['sender@example.test'], receivedAt: 42000, attachmentCount: 1
     }])
     expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/v1/messages?before=20&limit=10', expect.objectContaining({ credentials: 'same-origin' }))
     expect(await client.messages.get('mail/id')).toMatchObject({
       id: 'mail-id', subject: 'Hello', text: 'body', receivedAt: 42000,
-      attachments: [{ filename: 'a.txt', contentType: 'text/plain', size: 3 }], htmlGenerated: true,
+      attachments: [{ filename: 'a.txt', contentType: 'text/plain', size: 3 }], htmlGenerated: true
     })
     expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/v1/messages/mail%2Fid', expect.objectContaining({ credentials: 'same-origin' }))
     expect(await client.messages.getRaw('mail/id')).toEqual(new Uint8Array([0, 255, 42]))
@@ -314,8 +314,8 @@ describe('HTTP adapter', () => {
       summary: { clients: 1, withProblems: 1 },
       features: [{
         slug: 'css-display-grid', occurrences: 2, examples: ['display: grid'], selectorUnverified: false, scored: true, impact: 50, notes: { '1': 'Note.' },
-        support: [{ client: 'gmail.android', version: '2026-03', latest: true, support: 'no', notes: [1] }],
-      }],
+        support: [{ client: 'gmail.android', version: '2026-03', latest: true, support: 'no', notes: [1] }]
+      }]
     })
     expect(fetchMock).toHaveBeenNthCalledWith(4, '/api/v1/messages/mail%2Fid/html-check', expect.objectContaining({ credentials: 'same-origin' }))
   })
@@ -326,8 +326,8 @@ describe('HTTP adapter', () => {
       summary: { total: 2, healthy: 1, broken: 0, server_error: 0, failed: 0, inconclusive: 1 },
       links: [
         { url: 'https://example.test/', outcome: 'healthy', status_code: 200, status_text: 'OK', final_url: 'https://www.example.test/', redirects: 1, error_kind: null, error_message: null, checked_at: 1_700_000_000 },
-        { url: 'http://localhost:3000/', outcome: 'inconclusive', status_code: null, status_text: null, final_url: null, redirects: 0, error_kind: 'blocked_address', error_message: '127.0.0.1 is not a public address', checked_at: 1_700_000_000 },
-      ],
+        { url: 'http://localhost:3000/', outcome: 'inconclusive', status_code: null, status_text: null, final_url: null, redirects: 0, error_kind: 'blocked_address', error_message: '127.0.0.1 is not a public address', checked_at: 1_700_000_000 }
+      ]
     }
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ ok: true, json: async () => report })
@@ -342,8 +342,8 @@ describe('HTTP adapter', () => {
       summary: { total: 2, healthy: 1, broken: 0, serverError: 0, failed: 0, inconclusive: 1 },
       links: [
         { url: 'https://example.test/', outcome: 'healthy', statusCode: 200, statusText: 'OK', finalUrl: 'https://www.example.test/', redirects: 1, errorKind: null, errorMessage: null, checkedAt: 1_700_000_000 },
-        { url: 'http://localhost:3000/', outcome: 'inconclusive', statusCode: null, statusText: null, finalUrl: null, redirects: 0, errorKind: 'blocked_address', errorMessage: '127.0.0.1 is not a public address', checkedAt: 1_700_000_000 },
-      ],
+        { url: 'http://localhost:3000/', outcome: 'inconclusive', statusCode: null, statusText: null, finalUrl: null, redirects: 0, errorKind: 'blocked_address', errorMessage: '127.0.0.1 is not a public address', checkedAt: 1_700_000_000 }
+      ]
     })
     expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/v1/messages/mail%2Fid/link-check', expect.objectContaining({ method: 'GET' }))
     expect(await client.messages.startLinkCheck('mail/id')).toMatchObject({ running: true })
@@ -365,7 +365,7 @@ describe('HTTP adapter', () => {
          * Return the JSON response payload configured for this adapter test.
          */
         json: async () => ({ error: 'message not found' })
-      }),
+      })
     })
     vi.stubGlobal('fetch', fetchMock)
     const client = createHttpClient()
@@ -427,9 +427,9 @@ describe('HTTP adapter', () => {
     expect(await client.inboxes.create({ name: ' QA ', address: ' QA+Tag@Dev ' })).toMatchObject({ address: 'qa+tag@dev' })
     expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/v1/inboxes', {
       method: 'POST', headers: expect.any(Headers), credentials: 'same-origin',
-      body: JSON.stringify({ name: 'QA', address: 'qa+tag@dev' }),
+      body: JSON.stringify({ name: 'QA', address: 'qa+tag@dev' })
     })
-    expect(new Headers(fetchMock.mock.calls[1]![1]?.headers).get('Content-Type')).toBe('application/json')
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get('Content-Type')).toBe('application/json')
     expect(await client.messages.list({ before: 5, limit: 2, inboxId: 'inbox-id' })).toMatchObject([{ preview: 'Body' }])
     expect(fetchMock).toHaveBeenNthCalledWith(3, '/api/v1/messages?before=5&limit=2&inbox_id=inbox-id', expect.objectContaining({ credentials: 'same-origin' }))
     expect(await client.messages.search('a+b', { before: 6, limit: 3 })).toHaveLength(1)
@@ -443,7 +443,7 @@ describe('HTTP adapter', () => {
   it('uses manual folder CRUD, scoped message listing, and placement HTTP contracts', async () => {
     const folder = {
       identifier: 'folder-id', owner_identifier: 'user-id', name: 'Review', exposed_accounts: ['imap-id'],
-      created_at: 10, updated_at: 11,
+      created_at: 10, updated_at: 11
     }
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({
@@ -563,7 +563,7 @@ describe('HTTP adapter', () => {
     await createHttpClient().messages.list({ folderId: 'folder/id', before: 12, limit: 5, query: 'subject == "x"' })
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/folders/folder%2Fid/messages?before=12&limit=5&q=subject+%3D%3D+%22x%22',
-      expect.objectContaining({ credentials: 'same-origin' }),
+      expect.objectContaining({ credentials: 'same-origin' })
     )
   })
 
@@ -591,9 +591,9 @@ describe('HTTP adapter', () => {
       json: async () => []
     })
     vi.stubGlobal('fetch', fetchMock)
-    const query = '\" or true or \"' + String.fromCharCode(1) + '\\folder'
+    const query = '" or true or "' + String.fromCharCode(1) + '\\folder'
     await createHttpClient().messages.search(query)
-    const parameters = new URL(fetchMock.mock.calls[0]![0], 'http://localhost').searchParams
+    const parameters = new URL(fetchMock.mock.calls[0][0], 'http://localhost').searchParams
     expect(parameters.get('q')).toBe('content contains "\\" or true or \\"' + String.fromCharCode(1) + '\\\\folder"')
   })
 
@@ -607,7 +607,7 @@ describe('HTTP adapter', () => {
       '.a@example.test', 'a..b@example.test', 'a.@example.test', 'a@-example.test',
       'a@example-.test', 'a@example..test', `${'a'.repeat(65)}@example.test`,
       `a@${'x'.repeat(64)}.test`, `${'a'.repeat(64)}@${'x'.repeat(186)}.test`,
-      '\ta@example.test', 'a@example.test\r', 'a@exa\r\nmple.test', 'a@exämple.test',
+      '\ta@example.test', 'a@example.test\r', 'a@exa\r\nmple.test', 'a@exämple.test'
     ]) {
       await expect(create({ name: 'Inbox', address })).rejects.toThrow('Invalid inbox name or address')
     }
@@ -621,7 +621,7 @@ describe('HTTP adapter', () => {
       addEventListener: vi.fn((name: string, handler: EventListener) => handlers.set(name, handler)),
       removeEventListener: vi.fn((name: string) => removed.push(name)),
       close: vi.fn(),
-      onerror: null as ((event: Event) => void) | null,
+      onerror: null as ((event: Event) => void) | null
     }
     vi.stubGlobal('EventSource', vi.fn(function MockEventSource() { return stream }))
     const stop = await createHttpClient().events.subscribe(() => { })
@@ -635,7 +635,7 @@ describe('HTTP adapter', () => {
     const handlers = new Map<string, EventListener>()
     const stream = {
       addEventListener: vi.fn((name: string, handler: EventListener) => handlers.set(name, handler)),
-      removeEventListener: vi.fn(), close: vi.fn(), onerror: null as ((event: Event) => void) | null,
+      removeEventListener: vi.fn(), close: vi.fn(), onerror: null as ((event: Event) => void) | null
     }
     vi.stubGlobal('EventSource', vi.fn(function MockEventSource() { return stream }))
     const listener = vi.fn()
@@ -654,7 +654,7 @@ describe('HTTP adapter', () => {
     expect(listener.mock.calls.map(([event]) => event)).toEqual([
       { type: 'ready' },
       { type: 'message', id: 'mail-id', sequence: 19 },
-      { type: 'resync' }, { type: 'resync' }, { type: 'resync' }, { type: 'resync' },
+      { type: 'resync' }, { type: 'resync' }, { type: 'resync' }, { type: 'resync' }
     ])
   })
 
@@ -696,7 +696,7 @@ describe('HTTP adapter', () => {
            * Return the JSON response payload configured for this adapter test.
            */
           json: async () => ({ error: 'scope still has child scopes' })
-        }),
+        })
       })
     vi.stubGlobal('fetch', fetchMock)
     const client = createHttpClient()
@@ -706,19 +706,19 @@ describe('HTTP adapter', () => {
     await client.admin.scopes.preview({ parentId: null, filter: 'subject contains "x"' })
     await expect(client.admin.scopes.delete('scope-id')).rejects.toMatchObject({ status: 409, detail: 'scope still has child scopes' })
     expect(fetchMock.mock.calls.map(([path, init]) => `${init.method} ${path}`)).toEqual([
-      'POST /api/v1/users', 'PUT /api/v1/users/user-id', 'POST /api/v1/scopes/preview', 'DELETE /api/v1/scopes/scope-id',
+      'POST /api/v1/users', 'PUT /api/v1/users/user-id', 'POST /api/v1/scopes/preview', 'DELETE /api/v1/scopes/scope-id'
     ])
-    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({
-      name: 'Reader', email: 'reader@example.test', password: 'reader password', role: 'viewer', mail_access: 'scoped',
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      name: 'Reader', email: 'reader@example.test', password: 'reader password', role: 'viewer', mail_access: 'scoped'
     })
-    expect(JSON.parse(fetchMock.mock.calls[1]![1].body)).toEqual({ mail_access: 'all' })
-    expect(JSON.parse(fetchMock.mock.calls[2]![1].body)).toEqual({ parent: null, filter: 'subject contains "x"', limit: 20 })
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ mail_access: 'all' })
+    expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toEqual({ parent: null, filter: 'subject contains "x"', limit: 20 })
   })
 
   it('sends SMTP access administration to the versioned routes', async () => {
     const access = {
       identifier: 'access-id', name: 'Staging', username: 'staging',
-      enabled: true, created_at: 10, last_used_at: null,
+      enabled: true, created_at: 10, last_used_at: null
     }
     const issued = { access, password: 'shown-once', server: { listen_address: '127.0.0.1:1025', listener: null } }
     const fetchMock = vi.fn()
@@ -789,11 +789,11 @@ describe('HTTP adapter', () => {
     expect(fetchMock.mock.calls.map(([path, init]) => `${init?.method ?? 'GET'} ${path}`)).toEqual([
       'GET /api/v1/smtp/accesses', 'POST /api/v1/smtp/accesses', 'POST /api/v1/smtp/accesses/access-id/password',
       'PUT /api/v1/smtp/accesses/access-id', 'PUT /api/v1/smtp/accesses/access-id', 'DELETE /api/v1/smtp/accesses/access-id',
-      'GET /api/v1/smtp/server',
+      'GET /api/v1/smtp/server'
     ])
-    expect(JSON.parse(fetchMock.mock.calls[1]![1].body)).toEqual({ name: 'Staging', username: 'staging' })
-    expect(JSON.parse(fetchMock.mock.calls[3]![1].body)).toEqual({ enabled: false })
-    expect(JSON.parse(fetchMock.mock.calls[4]![1].body)).toEqual({ requires_encryption: true, allowed_mechanisms: ['login'] })
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ name: 'Staging', username: 'staging' })
+    expect(JSON.parse(fetchMock.mock.calls[3][1].body)).toEqual({ enabled: false })
+    expect(JSON.parse(fetchMock.mock.calls[4][1].body)).toEqual({ requires_encryption: true, allowed_mechanisms: ['login'] })
   })
 
   it.each([true, false])('sets primary Seen to %s through the shared API and returns changed count', async (seen) => {
@@ -804,23 +804,23 @@ describe('HTTP adapter', () => {
        * Return the JSON response payload configured for this adapter test.
        */
       json: async () => ({ changed: 2 })
-    }));
-    vi.stubGlobal('fetch', fetchMock);
-    expect(await createHttpClient().messages.setSeen(['a', 'b'], seen)).toBe(2);
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await createHttpClient().messages.setSeen(['a', 'b'], seen)).toBe(2)
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/messages/seen', expect.objectContaining({
-      method: 'POST', body: JSON.stringify({ identifiers: ['a', 'b'], seen }),
-    }));
-  });
+      method: 'POST', body: JSON.stringify({ identifiers: ['a', 'b'], seen })
+    }))
+  })
 
   it('sends IMAP account management to the user-level versioned routes', async () => {
     const folder = {
       identifier: 'folder-id', account_identifier: 'account-id', kind: 'private', definition_identifier: null, name: 'Signups', filter: '', include_in_inbox: true,
-      created_at: 10, updated_at: 11,
+      created_at: 10, updated_at: 11
     }
     const account = {
       identifier: 'account-id', owner_identifier: 'user-id', name: 'Thunderbird', username: 'tb', enabled: true, mode: 'mirror', mirror_views: true,
       created_at: 10, updated_at: 11, last_used_at: 12, linked_views: [], folders: [folder],
-      mailboxes: [{ name: 'INBOX', source: 'inbox', view_identifier: null, folder_identifier: null }],
+      mailboxes: [{ name: 'INBOX', source: 'inbox', view_identifier: null, folder_identifier: null }]
     }
     const server = { enabled: true, host: '127.0.0.1', port: 1143, security: 'start_tls_required', listen_address: '127.0.0.1:1143' }
     const issued = { account, password: 'shown-once', server }
@@ -915,7 +915,7 @@ describe('HTTP adapter', () => {
     vi.stubGlobal('fetch', fetchMock)
     const client = createHttpClient()
     expect(await client.imap.server()).toEqual({
-      enabled: true, host: '127.0.0.1', port: 1143, security: 'startTlsRequired', listenAddress: '127.0.0.1:1143',
+      enabled: true, host: '127.0.0.1', port: 1143, security: 'startTlsRequired', listenAddress: '127.0.0.1:1143'
     })
     expect((await client.imap.list())[0]).toMatchObject({ id: 'account-id', createdAt: 10_000, updatedAt: 11_000, lastUsedAt: 12_000 })
     expect((await client.imap.create({ name: 'Thunderbird', username: 'tb' })).password).toBe('shown-once')
@@ -933,13 +933,13 @@ describe('HTTP adapter', () => {
       'PUT /api/v1/imap/accounts/account-id', 'POST /api/v1/imap/accounts/account-id/password', 'POST /api/v1/imap/accounts/account-id/restore',
       'POST /api/v1/imap/accounts/account-id/folders', 'PUT /api/v1/imap/accounts/account-id/folders/folder-id',
       'DELETE /api/v1/imap/accounts/account-id/folders/folder-id', 'DELETE /api/v1/imap/accounts/account-id',
-      'POST /api/v1/imap/accounts/account-id/folders',
+      'POST /api/v1/imap/accounts/account-id/folders'
     ])
-    expect(JSON.parse(fetchMock.mock.calls[2]![1].body)).toEqual({ name: 'Thunderbird', username: 'tb', mode: 'mirror' })
-    expect(JSON.parse(fetchMock.mock.calls[4]![1].body)).toEqual({ enabled: false, mode: 'independent' })
-    expect(fetchMock.mock.calls[5]![1].body).toBeUndefined()
-    expect(JSON.parse(fetchMock.mock.calls[7]![1].body)).toEqual({ name: 'Signups', filter: '', include_in_inbox: true })
-    expect(JSON.parse(fetchMock.mock.calls[8]![1].body)).toEqual({ name: 'Signups', filter: '', include_in_inbox: false })
+    expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toEqual({ name: 'Thunderbird', username: 'tb', mode: 'mirror' })
+    expect(JSON.parse(fetchMock.mock.calls[4][1].body)).toEqual({ enabled: false, mode: 'independent' })
+    expect(fetchMock.mock.calls[5][1].body).toBeUndefined()
+    expect(JSON.parse(fetchMock.mock.calls[7][1].body)).toEqual({ name: 'Signups', filter: '', include_in_inbox: true })
+    expect(JSON.parse(fetchMock.mock.calls[8][1].body)).toEqual({ name: 'Signups', filter: '', include_in_inbox: false })
   })
 
   it('copies primary mail and updates supported flags through their versioned endpoints', async () => {
@@ -965,25 +965,25 @@ describe('HTTP adapter', () => {
     expect(await client.messages.copy(['a', 'b'], 'folder-id')).toBe(2)
     expect(await client.messages.setFlags({
       identifiers: ['a'], operation: 'add',
-      flags: { seen: false, answered: false, flagged: true, draft: false, deleted: false, keywords: ['important'] },
+      flags: { seen: false, answered: false, flagged: true, draft: false, deleted: false, keywords: ['important'] }
     })).toBe(1)
     expect(fetchMock.mock.calls.map(([path, init]) => [path, init?.method, JSON.parse(String(init?.body))])).toEqual([
       ['/api/v1/messages/copy', 'POST', { identifiers: ['a', 'b'], folderIdentifier: 'folder-id' }],
       ['/api/v1/messages/flags', 'POST', {
-        identifiers: ['a'], operation: 'add', flags: { seen: false, answered: false, flagged: true, draft: false, deleted: false, keywords: ['important'] },
-      }],
+        identifiers: ['a'], operation: 'add', flags: { seen: false, answered: false, flagged: true, draft: false, deleted: false, keywords: ['important'] }
+      }]
     ])
   })
 
   it('maps Persona operations to the versioned Persona routes', async () => {
     const persona = {
       id: 'persona/1', owner_id: 'user', name: 'Alice', address: 'alice@example.test', icon: 'bot', script: 'open;', enabled: true,
-      revision: 1, created_at: 1, updated_at: 1, address_access: 'confirmed', last_execution: null,
+      revision: 1, created_at: 1, updated_at: 1, address_access: 'confirmed', last_execution: null
     }
     const responses: unknown[] = [
       persona, { ...persona, icon: null }, { ...persona, enabled: false },
       { valid: true, error: null, statements: 1, longest_wait_milliseconds: 0 },
-      [], [{ id: 'run', seq: 4, persona_id: 'persona/1', message_id: 'm', status: 'running', scheduled_at: 1, started_at: 2, completed_at: null, persona_revision: 1, error_message: null, subject: 'S' }],
+      [], [{ id: 'run', seq: 4, persona_id: 'persona/1', message_id: 'm', status: 'running', scheduled_at: 1, started_at: 2, completed_at: null, persona_revision: 1, error_message: null, subject: 'S' }]
     ]
     const fetchMock = vi.fn(async () => ({ ok: true, status: 200, json: async () => responses.shift() }))
     vi.stubGlobal('fetch', fetchMock)
@@ -1004,11 +1004,11 @@ describe('HTTP adapter', () => {
       ['PUT', '/api/v1/personas/persona%2F1/enabled'],
       ['POST', '/api/v1/personas/validate'],
       ['GET', '/api/v1/personas/persona%2F1/messages?before=9&limit=20&q=subject+contains+%22x%22'],
-      ['GET', '/api/v1/personas/persona%2F1/executions?limit=5'],
+      ['GET', '/api/v1/personas/persona%2F1/executions?limit=5']
     ])
-    expect(JSON.parse(String(calls[0]![1].body))).toEqual({ ...definition, icon: 'bot' })
-    expect(JSON.parse(String(calls[1]![1].body))).toEqual({ ...definition, icon: null })
-    expect(JSON.parse(String(calls[2]![1].body))).toEqual({ enabled: false })
+    expect(JSON.parse(String(calls[0][1].body))).toEqual({ ...definition, icon: 'bot' })
+    expect(JSON.parse(String(calls[1][1].body))).toEqual({ ...definition, icon: null })
+    expect(JSON.parse(String(calls[2][1].body))).toEqual({ enabled: false })
   })
 })
 
@@ -1018,7 +1018,7 @@ describe('HTTP access tokens', () => {
     const responses: unknown[] = [
       { enabled: true, url: 'http://127.0.0.1:8025/mcp', public: false },
       { enabled: true, url: 'https://sandpost.example.test/mcp', public: true }, { enabled: false, url: null, public: false },
-      [token], { access_token: token, secret: 'token-shown-once' }, undefined,
+      [token], { access_token: token, secret: 'token-shown-once' }, undefined
     ]
     const fetchMock = vi.fn(async (_path: string, _init?: RequestInit) => {
       const body = responses.shift()
@@ -1037,8 +1037,8 @@ describe('HTTP access tokens', () => {
     await client.accessTokens.delete('token/id')
     expect(fetchMock.mock.calls.map(([path, init]) => `${init?.method ?? 'GET'} ${path}`)).toEqual([
       'GET /api/v1/mcp/server', 'GET /api/v1/mcp/server', 'GET /api/v1/mcp/server', 'GET /api/v1/access-tokens', 'POST /api/v1/access-tokens',
-      'DELETE /api/v1/access-tokens/token%2Fid',
+      'DELETE /api/v1/access-tokens/token%2Fid'
     ])
-    expect(JSON.parse(String(fetchMock.mock.calls[4]![1]!.body))).toEqual({ name: 'Agent', permission: 'read', expires_in_days: null })
+    expect(JSON.parse(String(fetchMock.mock.calls[4][1]!.body))).toEqual({ name: 'Agent', permission: 'read', expires_in_days: null })
   })
 })

@@ -46,5 +46,5 @@ export default {
   'accessTokens.deleteDescription': 'I programmi che usano questo token perdono subito l’accesso. L’operazione non si può annullare.',
   'accessTokens.delete': 'Elimina token',
   'accessTokens.deleting': 'Eliminazione…',
-  'accessTokens.deleteError': 'Impossibile eliminare il token.',
+  'accessTokens.deleteError': 'Impossibile eliminare il token.'
 }

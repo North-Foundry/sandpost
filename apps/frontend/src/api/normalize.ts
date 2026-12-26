@@ -8,7 +8,7 @@ import type {
   MessageFlags,
   MessageSummary,
   SavedView,
-  WebFolder,
+  WebFolder
 } from './contracts'
 import type {
   WireBulkLinkCheckResult,
@@ -19,7 +19,7 @@ import type {
   WireMessageFlags,
   WireMessageSummary,
   WireView,
-  WireWebFolder,
+  WireWebFolder
 } from './wire'
 
 /**
@@ -42,7 +42,7 @@ export function normalizeSummary(
     flags: normalizeFlags(representation.flags, representation.seen),
     ...(representation.preview !== undefined
       ? { preview: String(representation.preview) }
-      : {}),
+      : {})
   }
 }
 
@@ -59,7 +59,7 @@ function normalizeFlags(
     flagged: Boolean(flags?.flagged),
     draft: Boolean(flags?.draft),
     deleted: Boolean(flags?.deleted),
-    keywords: (flags?.keywords ?? []).map(String),
+    keywords: (flags?.keywords ?? []).map(String)
   }
 }
 
@@ -81,16 +81,13 @@ export function normalizeDetail(
     html: String(facts.html ?? ''),
     htmlGenerated: Boolean(representation.html_generated),
     attachments: (representation.attachments ?? []).map(
-      (attachment: Record<string, unknown>) => ({
-        filename:
-          attachment.filename == null ? null : String(attachment.filename),
-        contentType: String(
-          attachment.content_type ?? 'application/octet-stream'
-        ),
-        size: Number(attachment.size),
+      (attachment) => ({
+        filename: attachment.filename ?? null,
+        contentType: attachment.content_type ?? 'application/octet-stream',
+        size: Number(attachment.size)
       })
     ),
-    headers: facts.headers ?? {},
+    headers: facts.headers ?? {}
   }
 }
 
@@ -106,7 +103,7 @@ export function normalizeView(representation: WireView): SavedView {
         : String(representation.owner_identifier),
     name: String(representation.name),
     filter: String(representation.filter ?? ''),
-    icon: representation.icon ?? null,
+    icon: representation.icon ?? null
   }
 }
 
@@ -119,7 +116,7 @@ export function viewWire(view: SavedView): WireView {
     owner_identifier: view.ownerId,
     name: view.name,
     filter: view.filter,
-    icon: view.icon ?? null,
+    icon: view.icon ?? null
   }
 }
 
@@ -134,7 +131,7 @@ export function normalizeWebFolder(representation: WireWebFolder): WebFolder {
     icon: representation.icon ?? null,
     exposedAccounts: (representation.exposed_accounts ?? []).map(String),
     createdAt: Number(representation.created_at) * 1000,
-    updatedAt: Number(representation.updated_at) * 1000,
+    updatedAt: Number(representation.updated_at) * 1000
   }
 }
 
@@ -159,7 +156,7 @@ export function normalizeCompatibilityReport(
       source: String(representation.data?.source ?? ''),
       url: String(representation.data?.url ?? ''),
       updated: String(representation.data?.updated ?? ''),
-      license: String(representation.data?.license ?? ''),
+      license: String(representation.data?.license ?? '')
     },
     clients: (representation.clients ?? []).map((client) => ({
       id: String(client.id),
@@ -167,19 +164,19 @@ export function normalizeCompatibilityReport(
       familyName: String(client.family_name),
       platform: String(client.platform),
       platformName: String(client.platform_name),
-      main: Boolean(client.main),
+      main: Boolean(client.main)
     })),
     summary: {
       clients: Number(representation.summary?.clients ?? 0),
       identical: Number(representation.summary?.identical ?? 0),
       withDifferences: Number(representation.summary?.with_differences ?? 0),
       withProblems: Number(representation.summary?.with_problems ?? 0),
-      untested: Number(representation.summary?.untested ?? 0),
+      untested: Number(representation.summary?.untested ?? 0)
     },
     weighted: {
       supported: Number(representation.weighted?.supported ?? 0),
       partial: Number(representation.weighted?.partial ?? 0),
-      unsupported: Number(representation.weighted?.unsupported ?? 0),
+      unsupported: Number(representation.weighted?.unsupported ?? 0)
     },
     features: (representation.features ?? []).map((feature) => ({
       slug: String(feature.slug),
@@ -199,15 +196,15 @@ export function normalizeCompatibilityReport(
         version: String(result.version),
         latest: Boolean(result.latest),
         support: result.support,
-        notes: (result.notes ?? []).map(Number),
-      })),
-    })),
+        notes: (result.notes ?? []).map(Number)
+      }))
+    }))
   }
 }
 
 const LINK_OUTCOMES: readonly LinkOutcome[] = ['healthy', 'broken', 'server_error', 'failed', 'inconclusive']
 const LINK_CHECK_ERROR_KINDS: readonly LinkCheckErrorKind[] = [
-  'name_resolution', 'connection', 'tls', 'timeout', 'protocol', 'too_many_redirects', 'redirect_loop', 'invalid_redirect', 'blocked_address',
+  'name_resolution', 'connection', 'tls', 'timeout', 'protocol', 'too_many_redirects', 'redirect_loop', 'invalid_redirect', 'blocked_address'
 ]
 
 /**
@@ -237,7 +234,7 @@ export function normalizeLinkCheckReport(representation: WireLinkCheckReport): L
       broken: Number(representation.summary?.broken ?? 0),
       serverError: Number(representation.summary?.server_error ?? 0),
       failed: Number(representation.summary?.failed ?? 0),
-      inconclusive: Number(representation.summary?.inconclusive ?? 0),
+      inconclusive: Number(representation.summary?.inconclusive ?? 0)
     },
     links: (representation.links ?? []).map((link) => ({
       url: String(link.url),
@@ -248,8 +245,8 @@ export function normalizeLinkCheckReport(representation: WireLinkCheckReport): L
       redirects: Number(link.redirects ?? 0),
       errorKind: LINK_CHECK_ERROR_KINDS.find((kind) => kind === link.error_kind) ?? null,
       errorMessage: link.error_message ? String(link.error_message) : null,
-      checkedAt: Number(link.checked_at),
-    })),
+      checkedAt: Number(link.checked_at)
+    }))
   }
 }
 
@@ -260,6 +257,6 @@ export function normalizeBulkLinkCheck(representation: WireBulkLinkCheckResult):
   return {
     started: Number(representation.started ?? 0),
     alreadyRunning: Number(representation.already_running ?? 0),
-    skipped: Number(representation.skipped ?? 0),
+    skipped: Number(representation.skipped ?? 0)
   }
 }

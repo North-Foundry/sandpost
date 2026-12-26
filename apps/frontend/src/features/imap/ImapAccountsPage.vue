@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   ArchiveRestoreIcon, CheckIcon, CopyIcon, EllipsisIcon, MailboxIcon, PencilIcon, PlusIcon, PowerIcon, PowerOffIcon, RefreshCwIcon,
-  Trash2Icon, XIcon,
+  Trash2Icon, XIcon
 } from '@lucide/vue'
 import type { ImapAccount, ImapServer, IssuedImapCredentials } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
@@ -14,7 +14,7 @@ import { Alert, AlertAction, AlertDescription, AlertTitle } from '@north-foundry
 import { Badge } from '@north-foundry/web-ui/badge'
 import { Button } from '@north-foundry/web-ui/button'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger
 } from '@north-foundry/web-ui/dropdown-menu'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/web-ui/empty'
 import { Skeleton } from '@north-foundry/web-ui/skeleton'
@@ -87,7 +87,7 @@ const actions = useImapAccountActions(client, {
   /**
    * Remove the deleted account from the list.
    */
-  deleted: (id) => { accounts.value = accounts.value.filter((account) => account.id !== id) },
+  deleted: (id) => { accounts.value = accounts.value.filter((account) => account.id !== id) }
 })
 
 /**
@@ -100,9 +100,11 @@ async function load(): Promise<void> {
     const [loadedServer, loadedAccounts] = await Promise.all([client.imap.server(), client.imap.list()])
     server.value = loadedServer
     accounts.value = loadedAccounts
-  } catch (failure) {
+  }
+  catch (failure) {
     error.value = describeError(failure, t('imap.errors.loadAccounts'))
-  } finally {
+  }
+  finally {
     loading.value = false
   }
 }
@@ -124,9 +126,11 @@ async function toggle(account: ImapAccount): Promise<void> {
   rowError.value = ''
   try {
     replace(await client.imap.update(account.id, { enabled: !account.enabled }))
-  } catch (failure) {
+  }
+  catch (failure) {
     rowError.value = describeError(failure, t('imap.errors.updateAccount'))
-  } finally {
+  }
+  finally {
     toggling.value = null
   }
 }
@@ -143,52 +147,119 @@ onMounted(load)
 </script>
 
 <template>
-  <section class="h-full overflow-y-auto" aria-labelledby="imap-accounts-title">
+  <section
+    class="h-full overflow-y-auto"
+    aria-labelledby="imap-accounts-title"
+  >
     <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <div class="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
         <div class="flex flex-col gap-1">
-          <h1 id="imap-accounts-title" class="font-redaction text-lg font-semibold tracking-tight">{{ t('imap.accounts.title') }}</h1>
+          <h1
+            id="imap-accounts-title"
+            class="font-redaction text-lg font-semibold tracking-tight"
+          >
+            {{ t('imap.accounts.title') }}
+          </h1>
           <p class="text-sm text-muted-foreground">
             {{ t('imap.accounts.description') }}
           </p>
         </div>
-        <Button v-if="canMutate" class="loading-disabled" :disabled="loading || Boolean(error)" @click="createOpen = true"><PlusIcon />{{ t('imap.create.submit') }}</Button>
+        <Button
+          v-if="canMutate"
+          class="loading-disabled"
+          :disabled="loading || Boolean(error)"
+          @click="createOpen = true"
+        >
+          <PlusIcon />{{ t('imap.create.submit') }}
+        </Button>
       </div>
 
-      <Alert v-if="error" variant="destructive" role="alert">
+      <Alert
+        v-if="error"
+        variant="destructive"
+        role="alert"
+      >
         <AlertDescription>{{ error }}</AlertDescription>
-        <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('imap.common.retry') }}</Button></AlertAction>
+        <AlertAction>
+          <Button
+            variant="outline"
+            size="sm"
+            @click="load"
+          >
+            {{ t('imap.common.retry') }}
+          </Button>
+        </AlertAction>
       </Alert>
 
-      <div v-if="loading" class="flex flex-col gap-3">
+      <div
+        v-if="loading"
+        class="flex flex-col gap-3"
+      >
         <Skeleton class="h-16 w-full" />
-        <Skeleton v-for="index in 3" :key="index" class="h-12 w-full" />
+        <Skeleton
+          v-for="index in 3"
+          :key="index"
+          class="h-12 w-full"
+        />
       </div>
       <template v-else-if="server">
         <ListenerProblems :services="['imap']" />
         <ImapServerNotice :server="server" />
-        <p v-if="server.enabled" class="text-sm text-muted-foreground">
+        <p
+          v-if="server.enabled"
+          class="text-sm text-muted-foreground"
+        >
           {{ t('imap.accounts.serverConnection', { address: `${server.host}:${server.port}`, security: imapSecurityLabel(server.security) }) }}
         </p>
 
-        <Alert v-if="actions.restoreResult.value" :variant="actions.restoreResult.value.restored ? 'success' : 'default'" role="status">
+        <Alert
+          v-if="actions.restoreResult.value"
+          :variant="actions.restoreResult.value.restored ? 'success' : 'default'"
+          role="status"
+        >
           <ArchiveRestoreIcon />
           <AlertDescription>{{ describeRestoration(actions.restoreResult.value.restored, actions.restoreResult.value.accountName) }}</AlertDescription>
           <AlertAction>
-            <Button variant="ghost" size="icon-xs" :aria-label="t('imap.common.dismiss')" @click="actions.restoreResult.value = null"><XIcon /></Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              :aria-label="t('imap.common.dismiss')"
+              @click="actions.restoreResult.value = null"
+            >
+              <XIcon />
+            </Button>
           </AlertAction>
         </Alert>
-        <Alert v-if="editingMissing" role="status">
+        <Alert
+          v-if="editingMissing"
+          role="status"
+        >
           <MailboxIcon />
           <AlertTitle>{{ t('imap.account.notFoundTitle') }}</AlertTitle>
           <AlertDescription>{{ t('imap.account.notFoundDescription') }}</AlertDescription>
           <AlertAction>
-            <Button variant="ghost" size="icon-xs" :aria-label="t('imap.common.dismiss')" @click="closeEditing"><XIcon /></Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              :aria-label="t('imap.common.dismiss')"
+              @click="closeEditing"
+            >
+              <XIcon />
+            </Button>
           </AlertAction>
         </Alert>
-        <Alert v-if="rowError" variant="destructive" role="alert"><AlertDescription>{{ rowError }}</AlertDescription></Alert>
+        <Alert
+          v-if="rowError"
+          variant="destructive"
+          role="alert"
+        >
+          <AlertDescription>{{ rowError }}</AlertDescription>
+        </Alert>
 
-        <Empty v-if="!accounts.length" variant="outline">
+        <Empty
+          v-if="!accounts.length"
+          variant="outline"
+        >
           <EmptyHeader>
             <EmptyMedia variant="icon"><MailboxIcon /></EmptyMedia>
             <EmptyTitle>{{ t('imap.accounts.emptyTitle') }}</EmptyTitle>
@@ -196,7 +267,11 @@ onMounted(load)
           </EmptyHeader>
           <EmptyContent v-if="canMutate"><Button @click="createOpen = true"><PlusIcon />{{ t('imap.create.submit') }}</Button></EmptyContent>
         </Empty>
-        <Table v-else striped :aria-label="t('imap.accounts.title')">
+        <Table
+          v-else
+          striped
+          :aria-label="t('imap.accounts.title')"
+        >
           <TableHeader>
             <TableRow>
               <TableHead>{{ t('imap.common.name') }}</TableHead>
@@ -204,11 +279,21 @@ onMounted(load)
               <TableHead class="w-24">{{ t('imap.accounts.status') }}</TableHead>
               <TableHead class="max-md:hidden">{{ t('imap.accounts.mailboxes') }}</TableHead>
               <TableHead class="max-md:hidden">{{ t('imap.accounts.lastUsed') }}</TableHead>
-              <TableHead v-if="canMutate" class="w-12"><span class="sr-only">{{ t('imap.common.actions') }}</span></TableHead>
+              <TableHead
+                v-if="canMutate"
+                class="w-12"
+              >
+                <span class="sr-only">{{ t('imap.common.actions') }}</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="account in accounts" :key="account.id" class="cursor-pointer" @click="edit(account)">
+            <TableRow
+              v-for="account in accounts"
+              :key="account.id"
+              class="cursor-pointer"
+              @click="edit(account)"
+            >
               <TableRowHeader class="max-w-48">
                 <RouterLink
                   :to="{ name: 'imap-account', params: { id: account.id } }"
@@ -221,26 +306,49 @@ onMounted(load)
               <TableCell>
                 <Badge :variant="account.enabled ? 'secondary' : 'outline'">{{ account.enabled ? t('imap.accounts.active') : t('imap.accounts.disabled') }}</Badge>
               </TableCell>
-              <TableCell class="text-muted-foreground max-md:hidden" :title="account.mailboxes.map((mailbox) => mailbox.name).join(', ')">
+              <TableCell
+                class="text-muted-foreground max-md:hidden"
+                :title="account.mailboxes.map((mailbox) => mailbox.name).join(', ')"
+              >
                 {{ mailboxCountLabel(account) }}
               </TableCell>
-              <TableCell class="text-muted-foreground max-md:hidden" :title="account.lastUsedAt ? formatFullDate(account.lastUsedAt) : undefined">
+              <TableCell
+                class="text-muted-foreground max-md:hidden"
+                :title="account.lastUsedAt ? formatFullDate(account.lastUsedAt) : undefined"
+              >
                 {{ account.lastUsedAt ? formatListDate(account.lastUsedAt) : t('imap.common.never') }}
               </TableCell>
-              <TableCell v-if="canMutate" @click.stop>
+              <TableCell
+                v-if="canMutate"
+                @click.stop
+              >
                 <div class="flex justify-end">
                   <DropdownMenu>
                     <DropdownMenuTrigger as-child>
-                      <Button variant="ghost" size="icon-sm" :aria-label="t('imap.accounts.actionsFor', { account: account.name })" :disabled="toggling === account.id">
-                        <Spinner v-if="toggling === account.id" aria-hidden="true" />
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        :aria-label="t('imap.accounts.actionsFor', { account: account.name })"
+                        :disabled="toggling === account.id"
+                      >
+                        <Spinner
+                          v-if="toggling === account.id"
+                          aria-hidden="true"
+                        />
                         <EllipsisIcon v-else />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" class="w-60">
+                    <DropdownMenuContent
+                      align="end"
+                      class="w-60"
+                    >
                       <DropdownMenuGroup>
                         <DropdownMenuItem @select="edit(account)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
                         <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copyUsername(account) }">
-                          <CheckIcon v-if="copiedUsername === account.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedUsername === account.id ? t('imap.common.copied') : t('imap.accounts.copyUsername') }}
+                          <CheckIcon
+                            v-if="copiedUsername === account.id"
+                            class="text-success! *:text-success!"
+                          /><CopyIcon v-else />{{ copiedUsername === account.id ? t('imap.common.copied') : t('imap.accounts.copyUsername') }}
                         </DropdownMenuItem>
                         <DropdownMenuItem @select="actions.confirmRegenerate(account)"><RefreshCwIcon />{{ t('imap.dialogs.regenerate') }}…</DropdownMenuItem>
                         <DropdownMenuItem @select="actions.confirmRestore(account)"><ArchiveRestoreIcon />{{ t('imap.dialogs.restore') }}…</DropdownMenuItem>
@@ -250,7 +358,12 @@ onMounted(load)
                       </DropdownMenuGroup>
                       <DropdownMenuSeparator />
                       <DropdownMenuGroup>
-                        <DropdownMenuItem variant="destructive" @select="actions.confirmDelete(account)"><Trash2Icon />{{ t('imap.common.delete') }}…</DropdownMenuItem>
+                        <DropdownMenuItem
+                          variant="destructive"
+                          @select="actions.confirmDelete(account)"
+                        >
+                          <Trash2Icon />{{ t('imap.common.delete') }}…
+                        </DropdownMenuItem>
                       </DropdownMenuGroup>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -262,7 +375,11 @@ onMounted(load)
       </template>
     </div>
 
-    <ImapAccountCreateDialog v-if="canMutate" v-model:open="createOpen" @created="created" />
+    <ImapAccountCreateDialog
+      v-if="canMutate"
+      v-model:open="createOpen"
+      @created="created"
+    />
     <!-- Mounted together, in this order, so the confirmations open above the edit dialog. -->
     <template v-if="server">
       <ImapAccountEditDialog
@@ -273,7 +390,10 @@ onMounted(load)
         @changed="replace"
         @regenerate="actions.confirmRegenerate"
       />
-      <ImapAccountDialogs v-if="canMutate" :actions="actions" />
+      <ImapAccountDialogs
+        v-if="canMutate"
+        :actions="actions"
+      />
     </template>
   </section>
 </template>

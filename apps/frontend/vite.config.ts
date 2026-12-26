@@ -18,11 +18,11 @@ export default defineConfig(({ mode }) => {
     plugins: [
       library ? liveLibrary({
         source: path.resolve(root, library, 'src'),
-        mirror: path.join(root, '.library'),
+        mirror: path.join(root, '.library')
       }) : undefined,
       vue(),
       tailwindcss(),
-      hotFile(),
+      hotFile()
     ],
     resolve: {
       alias: {
@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       // Fonts stay separate files, however small; other assets keep Vite's own limit.
-      assetsInlineLimit: (file) => /\.(woff2?|ttf|otf)$/.test(file) ? false : undefined,
+      assetsInlineLimit: (file) => /\.(woff2?|ttf|otf)$/.test(file) ? false : undefined
     },
     server: {
       host: '127.0.0.1',
@@ -40,7 +40,7 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': 'http://127.0.0.1:8025',
         '/mcp': 'http://127.0.0.1:8025'
-      },
-    },
+      }
+    }
   }
 })

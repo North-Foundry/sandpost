@@ -12,8 +12,8 @@ describe('IMAP DTO helpers', () => {
         { name: 'INBOX', source: 'inbox', view_identifier: null, folder_identifier: null },
         { name: 'Trash', source: 'trash', view_identifier: null, folder_identifier: null },
         { name: 'Bills', source: 'view', view_identifier: 'w', folder_identifier: null },
-        { name: 'Local', source: 'folder', view_identifier: null, folder_identifier: 'f' },
-      ],
+        { name: 'Local', source: 'folder', view_identifier: null, folder_identifier: 'f' }
+      ]
     })).toEqual({
       id: 'a', ownerId: 'u', name: 'Mail', username: 'mail', enabled: false, mode: 'independent',
       createdAt: 2000, updatedAt: 3000, lastUsedAt: 4000,
@@ -23,20 +23,20 @@ describe('IMAP DTO helpers', () => {
         { name: 'INBOX', source: 'inbox', viewId: null, folderId: null },
         { name: 'Trash', source: 'trash', viewId: null, folderId: null },
         { name: 'Bills', source: 'view', viewId: 'w', folderId: null },
-        { name: 'Local', source: 'folder', viewId: null, folderId: 'f' },
-      ],
+        { name: 'Local', source: 'folder', viewId: null, folderId: 'f' }
+      ]
     })
   })
 
   it('reads legacy mirror output only when explicit mode is absent', () => {
     const legacy = {
       identifier: 'a', owner_identifier: 'u', name: 'Mail', username: 'mail', enabled: true,
-      created_at: 1, updated_at: 1, last_used_at: null, linked_views: [], folders: [], mailboxes: [],
-    };
-    expect(normalizeImapAccount({ ...legacy, mirror_views: false }).mode).toBe('independent');
-    expect(normalizeImapAccount({ ...legacy, mirror_views: true }).mode).toBe('mirror');
-    expect(normalizeImapAccount({ ...legacy, mirror_views: false, mode: 'mirror' }).mode).toBe('mirror');
-  });
+      created_at: 1, updated_at: 1, last_used_at: null, linked_views: [], folders: [], mailboxes: []
+    }
+    expect(normalizeImapAccount({ ...legacy, mirror_views: false }).mode).toBe('independent')
+    expect(normalizeImapAccount({ ...legacy, mirror_views: true }).mode).toBe('mirror')
+    expect(normalizeImapAccount({ ...legacy, mirror_views: false, mode: 'mirror' }).mode).toBe('mirror')
+  })
 
   it('maps every security mode and a disabled service', () => {
     const server = { enabled: true, host: 'h', port: 1, listen_address: null }

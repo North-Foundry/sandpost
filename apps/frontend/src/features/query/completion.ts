@@ -13,8 +13,8 @@ import { i18n } from '@/i18n'
  */
 export type QueryExpectation =
   | { kind: 'operand' }
-  | { kind: 'operator'; type: QueryFieldType }
-  | { kind: 'value'; type: QueryFieldType }
+  | { kind: 'operator', type: QueryFieldType }
+  | { kind: 'value', type: QueryFieldType }
   | { kind: 'connector' }
   | { kind: 'none' }
 
@@ -22,28 +22,28 @@ export type QueryExpectation =
  * A suggestion the editor can render and insert.
  */
 export interface QuerySuggestion {
-  label: string
-  kind: 'field' | 'operator' | 'keyword' | 'value'
+  label: string,
+  kind: 'field' | 'operator' | 'keyword' | 'value',
 
   /**
    * Short type shown beside the label, for suggestions that mix kinds such as fields and `not`.
    */
-  detail?: string
+  detail?: string,
 
   /**
    * One-line explanation shown next to the list.
    */
-  info: string
+  info: string,
 
   /**
    * Text inserted in place of the typed prefix; defaults to the label.
    */
-  insert?: string
+  insert?: string,
 
   /**
    * Brackets or quotes opened after `insert`, auto-closed with the caret inside them.
    */
-  open?: string
+  open?: string,
 
   /**
    * Whether the next suggestions should open right after inserting this one.
@@ -55,8 +55,8 @@ export interface QuerySuggestion {
  * The completion context at a caret: the replaceable prefix and what may be typed there.
  */
 export interface QueryCompletionContext {
-  from: number
-  prefix: string
+  from: number,
+  prefix: string,
   expectation: QueryExpectation
 }
 
@@ -64,14 +64,14 @@ export interface QueryCompletionContext {
  * A source token with its offset, for context and hover lookups.
  */
 export interface PositionedQueryToken extends QueryToken {
-  from: number
+  from: number,
   to: number
 }
 
 const TYPE_KEYS: Record<QueryFieldType, string> = { mailbox: 'address', string: 'text', number: 'number', boolean: 'boolean' }
 const OPERATOR_KEYS: Record<string, string> = {
   '==': 'equals', '!=': 'differs', contains: 'contains', starts_with: 'startsWith', ends_with: 'endsWith', matches: 'matches',
-  '>': 'greaterThan', '>=': 'greaterThanOrEqual', '<': 'lessThan', '<=': 'lessThanOrEqual',
+  '>': 'greaterThan', '>=': 'greaterThanOrEqual', '<': 'lessThan', '<=': 'lessThanOrEqual'
 }
 const KEYWORD_KEYS: Record<string, string> = { and: 'and', or: 'or', not: 'not', true: 'true', false: 'false' }
 
@@ -104,7 +104,7 @@ const OPERATORS_BY_TYPE: Record<QueryFieldType, readonly string[]> = {
   mailbox: STRING_OPERATORS,
   string: [...STRING_OPERATORS, ...ORDERING_OPERATORS],
   number: ['==', '!=', ...ORDERING_OPERATORS],
-  boolean: ['==', '!='],
+  boolean: ['==', '!=']
 }
 
 /**
@@ -115,7 +115,7 @@ const ALIASES: Record<string, string> = {
   to: 'to.address',
   cc: 'cc.address',
   'envelope.from': 'envelope.from.address',
-  'envelope.to': 'envelope.to.address',
+  'envelope.to': 'envelope.to.address'
 }
 
 /**
@@ -205,7 +205,7 @@ export function suggestionsFor(expectation: QueryExpectation): QuerySuggestion[]
         ...QUERY_FIELDS.map((field): QuerySuggestion => field.name.startsWith('header[')
           ? { label: field.name, kind: 'field', detail: typeLabel(field.type), info: fieldDescription(field.name), insert: 'header', open: '["' }
           : { label: field.name, kind: 'field', detail: typeLabel(field.type), info: fieldDescription(field.name), insert: `${field.name} `, chain: true }),
-        { label: 'not', kind: 'keyword', detail: translate('query.completion.detail.keyword'), info: translate('query.completion.keywords.not'), insert: 'not ', chain: true },
+        { label: 'not', kind: 'keyword', detail: translate('query.completion.detail.keyword'), info: translate('query.completion.keywords.not'), insert: 'not ', chain: true }
       ]
     case 'operator':
       return OPERATORS_BY_TYPE[expectation.type].map((operator): QuerySuggestion => {
@@ -216,7 +216,7 @@ export function suggestionsFor(expectation: QueryExpectation): QuerySuggestion[]
           info: translate(`query.completion.operators.${OPERATOR_KEYS[operator]}`),
           insert: `${operator} `,
           open: quoted ? '"' : undefined,
-          chain: expectation.type === 'boolean',
+          chain: expectation.type === 'boolean'
         }
       })
     case 'value':
@@ -233,7 +233,7 @@ export function suggestionsFor(expectation: QueryExpectation): QuerySuggestion[]
 /**
  * Documentation for the field, operator, or keyword token covering an offset, for hover help.
  */
-export function describeTokenAt(source: string, offset: number): { from: number; to: number; title: string; detail: string; info: string } | null {
+export function describeTokenAt(source: string, offset: number): { from: number, to: number, title: string, detail: string, info: string } | null {
   const token = positionedTokens(source).find((candidate) => candidate.from <= offset && offset < candidate.to)
   if (!token) return null
   const lower = token.text.toLowerCase()
@@ -247,7 +247,7 @@ export function describeTokenAt(source: string, offset: number): { from: number;
       detail: typeLabel(field.type),
       info: alias
         ? translate('query.completion.alias', { description: fieldDescription(field.name), alias })
-        : fieldDescription(field.name),
+        : fieldDescription(field.name)
     }
   }
   if (token.kind === 'operator' && OPERATOR_KEYS[lower]) {

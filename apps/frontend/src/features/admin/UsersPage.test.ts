@@ -7,8 +7,8 @@ import { i18n } from '@/i18n'
 
 const harness = vi.hoisted(() => ({
   client: {} as SandpostClient,
-  context: {} as { isGlobalAdmin: { value: boolean }; user: { value: SessionUser | null } },
-  router: { replace: vi.fn(async () => undefined) },
+  context: {} as { isGlobalAdmin: { value: boolean }, user: { value: SessionUser | null } },
+  router: { replace: vi.fn(async () => undefined) }
 }))
 
 const { primitive, primitives } = vi.hoisted(() => {
@@ -24,8 +24,8 @@ const { primitive, primitives } = vi.hoisted(() => {
       ...(props.modelValue === undefined ? {} : tag === 'input' && String(attrs.id ?? '').startsWith('user-scope-') ? { checked: props.modelValue } : { value: props.modelValue }),
       ...(props.checked === undefined ? {} : { checked: props.checked }),
       onInput: (event: Event) => emit('update:modelValue', (event.target as HTMLInputElement).value),
-      onChange: (event: Event) => emit('update:modelValue', tag === 'select' ? (event.target as HTMLSelectElement).value : (event.target as HTMLInputElement).checked),
-    }, slots.default?.()),
+      onChange: (event: Event) => emit('update:modelValue', tag === 'select' ? (event.target as HTMLSelectElement).value : (event.target as HTMLInputElement).checked)
+    }, slots.default?.())
   })
 
   return {
@@ -34,7 +34,7 @@ const { primitive, primitives } = vi.hoisted(() => {
     /**
      * Build named visual component stand-ins for the page's UI imports.
      */
-    primitives: (names: string) => Object.fromEntries(names.split(' ').map((name) => [name, primitive(name === 'Checkbox' ? 'input' : 'div')])),
+    primitives: (names: string) => Object.fromEntries(names.split(' ').map((name) => [name, primitive(name === 'Checkbox' ? 'input' : 'div')]))
   }
 })
 
@@ -42,24 +42,24 @@ vi.mock('vue-router', () => ({
   /**
    * Expose the router double configured by each user-page test.
    */
-  useRouter: () => harness.router,
+  useRouter: () => harness.router
 }))
 vi.mock('@/runtime/client', () => ({
   /**
    * Expose the client double configured by each user-page test.
    */
-  useSandpostClient: () => harness.client,
+  useSandpostClient: () => harness.client
 }))
 vi.mock('@/features/admin/context', () => ({
   /**
    * Expose the owner identity and permission configured by each user-page test.
    */
-  useAdminContext: () => harness.context,
+  useAdminContext: () => harness.context
 }))
 
 vi.mock('@lucide/vue', () => ({
   EllipsisIcon: primitive('svg'), MailIcon: primitive('svg'), PencilIcon: primitive('svg'), PlusIcon: primitive('svg'),
-  SearchIcon: primitive('svg'), Trash2Icon: primitive('svg'), UserIcon: primitive('svg'), UsersIcon: primitive('svg'),
+  SearchIcon: primitive('svg'), Trash2Icon: primitive('svg'), UserIcon: primitive('svg'), UsersIcon: primitive('svg')
 }))
 vi.mock('@north-foundry/web-ui/alert', () => primitives('Alert AlertAction AlertDescription'))
 vi.mock('@north-foundry/web-ui/badge', () => primitives('Badge'))
@@ -95,13 +95,13 @@ vi.mock('@north-foundry/web-ui/tree-view', () => ({
         const select = () => emit('update:modelValue', isSelected ? props.modelValue.filter((other: any) => props.getKey(other) !== key) : [...props.modelValue, item])
         const row = h('li', { key, role: 'treeitem', onClick: select }, [
           children && h('span', { 'data-toggle': key, onClick: () => emit('update:expanded', flip(props.expanded, key)) }),
-          slots.item?.({ item, level, hasChildren: Boolean(children), isExpanded, isSelected }),
+          slots.item?.({ item, level, hasChildren: Boolean(children), isExpanded, isSelected })
         ])
         return children && isExpanded ? [row, ...rows(children, level + 1)] : [row]
       })
       return () => h('ul', { role: 'tree' }, rows(props.items))
-    },
-  }),
+    }
+  })
 }))
 vi.mock('@north-foundry/web-ui/skeleton', () => ({ Skeleton: primitive('div') }))
 vi.mock('@north-foundry/web-ui/spinner', () => ({ Spinner: primitive('span') }))
@@ -115,8 +115,8 @@ vi.mock('@/components/BusyDialog.vue', () => ({
     /**
      * Render dialog content while the page's controlled open prop is true.
      */
-    setup: (props, { slots }) => () => props.open ? h('dialog', {}, [h('h2', props.title), slots.default?.()]) : null,
-  }),
+    setup: (props, { slots }) => () => props.open ? h('dialog', {}, [h('h2', props.title), slots.default?.()]) : null
+  })
 }))
 
 import UsersPage from './UsersPage.vue'
@@ -131,7 +131,7 @@ function attachRender(component: Component, source: string): void {
     source: descriptor.template!.content,
     filename: 'UsersPage.vue',
     id: 'users-page-test',
-    compilerOptions: { bindingMetadata: compileScript(descriptor, { id: 'users-page-test' }).bindings },
+    compilerOptions: { bindingMetadata: compileScript(descriptor, { id: 'users-page-test' }).bindings }
   })
   const render = new Function('VueRuntime', compiled.code
     .replace(/^import \{([\s\S]*?)\} from "vue"\s*;?\s*/m, (_statement, bindings: string) =>
@@ -141,7 +141,7 @@ function attachRender(component: Component, source: string): void {
 }
 attachRender(UsersPage, pageSource)
 
-interface HostNode { type: string; props: Record<string, any>; children: HostNode[]; parent: HostNode | null; text?: string }
+interface HostNode { type: string, props: Record<string, any>, children: HostNode[], parent: HostNode | null, text?: string }
 
 /**
  * Create a host node for the renderer that runs without a browser DOM.
@@ -207,7 +207,7 @@ const renderer = createRenderer<HostNode, HostNode>({
   /**
    * Insert compiled static markup as an inspectable node.
    */
-  insertStaticContent: (content, parent) => { const item = node('#static', content); item.parent = parent; parent.children.push(item); return [item, item] },
+  insertStaticContent: (content, parent) => { const item = node('#static', content); item.parent = parent; parent.children.push(item); return [item, item] }
 })
 
 const owner: SessionUser = { id: 'owner-id', name: 'Owner', email: 'owner@example.test', role: 'owner' }
@@ -217,7 +217,7 @@ const secondUser: UserAccount = { id: 'second-id', name: 'Second member', email:
 const scopes: Scope[] = [
   { id: 'scope-three', parentId: null, name: 'Gamma Archive', description: null, filter: 'true', position: 2, policyVersion: 1 },
   { id: 'scope-one', parentId: null, name: 'Alpha Team', description: null, filter: 'true', position: 0, policyVersion: 1 },
-  { id: 'scope-two', parentId: 'scope-one', name: 'Beta Projects', description: null, filter: 'true', position: 1, policyVersion: 1 },
+  { id: 'scope-two', parentId: 'scope-one', name: 'Beta Projects', description: null, filter: 'true', position: 1, policyVersion: 1 }
 ]
 let root: HostNode
 let app: ReturnType<typeof renderer.createApp> | undefined
@@ -275,7 +275,7 @@ async function flush(): Promise<void> { for (let index = 0; index < 8; index += 
 /**
  * Create a promise whose resolution is controlled by a race-condition test.
  */
-function deferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
+function deferred<T>(): { promise: Promise<T>, resolve: (value: T) => void } {
   let resolve!: (value: T) => void
   const promise = new Promise<T>((complete) => { resolve = complete })
   return { promise, resolve }
@@ -303,15 +303,15 @@ beforeEach(() => {
         list: vi.fn(async () => [...accountList]),
         create: vi.fn(async (input) => { const created = { ...input, id: 'created-id' }; accountList.push(created); return created }),
         update: vi.fn(async (id, changes) => { const updated = accountList.find((account) => account.id === id)!; Object.assign(updated, changes); return updated }),
-        delete: vi.fn(async (id) => { accountList = accountList.filter((account) => account.id !== id) }),
+        delete: vi.fn(async (id) => { accountList = accountList.filter((account) => account.id !== id) })
       },
       scopes: {
         list: vi.fn(async () => [...scopes]),
         assignments: vi.fn(async (scopeId) => [...(assignments.get(scopeId) ?? [])]),
         assign: vi.fn(async (scopeId, userId) => { assignments.get(scopeId)?.add(userId) }),
-        unassign: vi.fn(async (scopeId, userId) => { assignments.get(scopeId)?.delete(userId) }),
-      },
-    },
+        unassign: vi.fn(async (scopeId, userId) => { assignments.get(scopeId)?.delete(userId) })
+      }
+    }
   } as unknown as SandpostClient
 })
 
@@ -490,16 +490,16 @@ describe('UsersPage scoped access editing', () => {
     find((item) => item.props.id === 'user-mail-access')!.props.onChange({ target: { value: 'all' } })
     submitForm(); await flush()
     expect(harness.client.admin.users.create).toHaveBeenCalledWith(expect.objectContaining({
-      role: 'member', mailAccess: 'all',
+      role: 'member', mailAccess: 'all'
     }))
   })
 
   it('ignores scope responses from an earlier account form opened during a load', async () => {
     const pendingAssignments = [deferred<string[]>(), deferred<string[]>(), deferred<string[]>()]
     vi.mocked(harness.client.admin.scopes.assignments)
-      .mockImplementationOnce(() => pendingAssignments[0]!.promise)
-      .mockImplementationOnce(() => pendingAssignments[1]!.promise)
-      .mockImplementationOnce(() => pendingAssignments[2]!.promise)
+      .mockImplementationOnce(() => pendingAssignments[0].promise)
+      .mockImplementationOnce(() => pendingAssignments[1].promise)
+      .mockImplementationOnce(() => pendingAssignments[2].promise)
     mount(); await flush()
     editButton('Member')!.props.onClick({ stopPropagation() {} })
     editButton('Second member')!.props.onClick({ stopPropagation() {} })
@@ -507,9 +507,9 @@ describe('UsersPage scoped access editing', () => {
     expect(textOf()).toContain('Beta Projects')
     expect(textOf()).toContain('Alpha Team')
     expect(scopeCheckbox('scope-two')!.props.checked).toBe(true)
-    pendingAssignments[0]!.resolve([existingUser.id])
-    pendingAssignments[1]!.resolve([])
-    pendingAssignments[2]!.resolve([])
+    pendingAssignments[0].resolve([existingUser.id])
+    pendingAssignments[1].resolve([])
+    pendingAssignments[2].resolve([])
     await flush()
     expect(scopeCheckbox('scope-two')!.props.checked).toBe(true)
     expect(scopeCheckbox('scope-one')!.props.checked).toBe(false)

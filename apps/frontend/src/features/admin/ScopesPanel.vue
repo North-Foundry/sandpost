@@ -35,7 +35,7 @@ interface ScopeDraft extends ScopeInput { isNew: boolean }
 /**
  * An editor change that waits for the user to discard unsaved edits.
  */
-type PendingChange = { kind: 'select'; id: string } | { kind: 'new'; parentId: string | null }
+type PendingChange = { kind: 'select', id: string } | { kind: 'new', parentId: string | null }
 
 /**
  * Editor tabs: the first two edit the scope's form, the others manage collections that apply
@@ -47,8 +47,8 @@ const ROOT = ''
 const FORM_TABS: readonly ScopeTab[] = ['general', 'filter']
 const SAVED_TABS: readonly ScopeTab[] = ['users', 'routing']
 const props = defineProps<{
-  scopes: Scope[]
-  users: UserAccount[]
+  scopes: Scope[],
+  users: UserAccount[],
   assignments: Record<string, string[]>
 }>()
 const emit = defineEmits<{
@@ -89,7 +89,7 @@ const parentOptions = computed(() => {
 })
 const parentSelectOptions = computed(() => [
   { value: ROOT, label: t('admin.scopes.rootParent') },
-  ...parentOptions.value.map(({ scope, depth }) => ({ value: scope.id, label: scope.name, depth })),
+  ...parentOptions.value.map(({ scope, depth }) => ({ value: scope.id, label: scope.name, depth }))
 ])
 const parentValue = computed({
   /**
@@ -100,7 +100,7 @@ const parentValue = computed({
   /**
    * Translate the select's empty value back to a null root identifier.
    */
-  set: (value: string) => { if (draft.value) draft.value.parentId = value || null },
+  set: (value: string) => { if (draft.value) draft.value.parentId = value || null }
 })
 const canSave = computed(() => Boolean(draft.value?.name.trim()) && filterValid.value === true && dirty.value && !saving.value)
 const assigned = computed(() => draft.value ? props.assignments[draft.value.id] ?? [] : [])
@@ -119,14 +119,14 @@ const activeTab = computed<ScopeTab>({
   /**
    * Reflect the tab in the URL so reloads and links reopen it.
    */
-  set: (tab: ScopeTab) => { void router.replace({ query: { ...route.query, tab: tab === 'general' ? undefined : tab } }) },
+  set: (tab: ScopeTab) => { void router.replace({ query: { ...route.query, tab: tab === 'general' ? undefined : tab } }) }
 })
 const onFormTab = computed(() => FORM_TABS.includes(activeTab.value))
 
 /**
  * Position of a scope among its siblings, used to enable moving it up or down.
  */
-function siblingSlot(scope: Scope): { index: number; count: number } {
+function siblingSlot(scope: Scope): { index: number, count: number } {
   const list = siblings(props.scopes, scope.parentId)
   return { index: list.findIndex((candidate) => candidate.id === scope.id), count: list.length }
 }
@@ -203,14 +203,16 @@ async function save(): Promise<void> {
       name: current.name.trim(),
       description: current.description?.trim() || null,
       filter: current.filter,
-      position: moved ? nextPosition(props.scopes, current.parentId, current.id) : current.position,
+      position: moved ? nextPosition(props.scopes, current.parentId, current.id) : current.position
     })
     draft.value = { ...saved, isNew: false }
     void router.replace({ query: { ...route.query, scope: saved.id } })
     emit('changed')
-  } catch (failure) {
+  }
+  catch (failure) {
     error.value = describeError(failure, t('admin.scopes.error.save'))
-  } finally {
+  }
+  finally {
     saving.value = false
   }
 }
@@ -224,7 +226,7 @@ async function move(scope: Scope, offset: -1 | 1): Promise<void> {
   const index = list.findIndex((candidate) => candidate.id === scope.id)
   const target = index + offset
   if (target < 0 || target >= list.length) return
-    ;[list[index], list[target]] = [list[target]!, list[index]!]
+  ;[list[index], list[target]] = [list[target], list[index]]
   moving.value = true
   error.value = ''
   try {
@@ -232,10 +234,12 @@ async function move(scope: Scope, offset: -1 | 1): Promise<void> {
       if (sibling.position !== position) await client.admin.scopes.save({ ...sibling, position })
     }
     emit('changed')
-  } catch (failure) {
+  }
+  catch (failure) {
     error.value = describeError(failure, t('admin.scopes.error.move'))
     emit('changed')
-  } finally {
+  }
+  finally {
     moving.value = false
   }
 }
@@ -265,9 +269,11 @@ async function remove(): Promise<void> {
       void router.replace({ query: { ...route.query, scope: parent?.id } })
     }
     emit('changed')
-  } catch (failure) {
+  }
+  catch (failure) {
     deleteError.value = describeError(failure, t('admin.scopes.error.delete'))
-  } finally {
+  }
+  finally {
     deleting.value = false
   }
 }
@@ -286,14 +292,30 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
 
 <template>
   <div class="grid items-start gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
-    <Card size="sm" class="lg:max-h-full lg:overflow-y-auto">
+    <Card
+      size="sm"
+      class="lg:max-h-full lg:overflow-y-auto"
+    >
       <CardHeader>
         <CardTitle as="h2">{{ t('admin.scopes.tree') }}</CardTitle>
         <CardDescription>{{ t('admin.scopes.children') }}</CardDescription>
-        <CardAction><Button variant="outline" size="sm" @click="request({ kind: 'new', parentId: null })"><PlusIcon />{{ t('admin.scopes.root') }}</Button></CardAction>
+        <CardAction>
+          <Button
+            variant="outline"
+            size="sm"
+            @click="request({ kind: 'new', parentId: null })"
+          >
+            <PlusIcon />{{ t('admin.scopes.root') }}
+          </Button>
+        </CardAction>
       </CardHeader>
       <CardContent>
-        <p v-if="!rows.length" class="px-2 py-4 text-center text-xs text-muted-foreground">{{ t('admin.scopes.none') }}</p>
+        <p
+          v-if="!rows.length"
+          class="px-2 py-4 text-center text-xs text-muted-foreground"
+        >
+          {{ t('admin.scopes.none') }}
+        </p>
         <ScopeTree
           v-else
           :scopes="props.scopes"
@@ -305,7 +327,10 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
       </CardContent>
     </Card>
 
-    <Empty v-if="!draft" variant="outline">
+    <Empty
+      v-if="!draft"
+      variant="outline"
+    >
       <EmptyHeader>
         <EmptyMedia variant="icon"><LayersIcon /></EmptyMedia>
         <EmptyTitle>{{ t('admin.scopes.none') }}</EmptyTitle>
@@ -316,7 +341,10 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
       <EmptyContent><Button @click="startNew(null)"><PlusIcon />{{ t('admin.scopes.createFirst') }}</Button></EmptyContent>
     </Empty>
 
-    <Card v-else class="lg:h-full lg:min-h-0">
+    <Card
+      v-else
+      class="lg:h-full lg:min-h-0"
+    >
       <CardHeader>
         <CardTitle as="h2">{{ draft.isNew ? t('admin.scopes.newTitle') : original?.name }}</CardTitle>
         <CardDescription>
@@ -336,98 +364,241 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
         </CardAction>
       </CardHeader>
       <CardContent class="flex min-h-0 flex-1 flex-col">
-        <Tabs variant="border" v-model="activeTab" class="min-h-0 flex-1">
-          <TabsList class="shrink-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" :aria-label="t('admin.scopes.sections')">
+        <Tabs
+          v-model="activeTab"
+          variant="border"
+          class="min-h-0 flex-1"
+        >
+          <TabsList
+            class="shrink-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
+            :aria-label="t('admin.scopes.sections')"
+          >
             <TabsTrigger value="general">
               <LayersIcon aria-hidden="true" />{{ t('admin.scopes.tab.general') }}
-              <span v-if="generalDirty" class="size-1.5 rounded-full bg-primary" :title="t('admin.scopes.unsavedTab')" />
+              <span
+                v-if="generalDirty"
+                class="size-1.5 rounded-full bg-primary"
+                :title="t('admin.scopes.unsavedTab')"
+              />
             </TabsTrigger>
             <TabsTrigger value="filter">
               <FilterIcon aria-hidden="true" />{{ t('admin.scopes.filterLabel') }}
-              <span v-if="filterValid === false" class="size-1.5 rounded-full bg-destructive" :title="t('admin.scopes.invalidTab')" />
-              <span v-else-if="filterDirty" class="size-1.5 rounded-full bg-primary" :title="t('admin.scopes.unsavedTab')" />
+              <span
+                v-if="filterValid === false"
+                class="size-1.5 rounded-full bg-destructive"
+                :title="t('admin.scopes.invalidTab')"
+              />
+              <span
+                v-else-if="filterDirty"
+                class="size-1.5 rounded-full bg-primary"
+                :title="t('admin.scopes.unsavedTab')"
+              />
             </TabsTrigger>
-            <TabsTrigger value="users" :disabled="draft.isNew" :title="draft.isNew ? t('admin.scopes.saveFirst') : undefined">
+            <TabsTrigger
+              value="users"
+              :disabled="draft.isNew"
+              :title="draft.isNew ? t('admin.scopes.saveFirst') : undefined"
+            >
               <UsersIcon aria-hidden="true" />{{ t('admin.scopes.tab.users') }}
-              <Badge v-if="!draft.isNew" variant="secondary" class="tabular-nums">{{ assigned.length }}</Badge>
+              <Badge
+                v-if="!draft.isNew"
+                variant="secondary"
+                class="tabular-nums"
+              >
+                {{ assigned.length }}
+              </Badge>
             </TabsTrigger>
-            <TabsTrigger value="routing" :disabled="draft.isNew" :title="draft.isNew ? t('admin.scopes.saveFirst') : undefined">
+            <TabsTrigger
+              value="routing"
+              :disabled="draft.isNew"
+              :title="draft.isNew ? t('admin.scopes.saveFirst') : undefined"
+            >
               <RouteIcon aria-hidden="true" />{{ t('outbound.routing.title') }}
-              <Badge v-if="!draft.isNew && routingCount !== null" variant="secondary" class="tabular-nums">{{ routingCount }}</Badge>
+              <Badge
+                v-if="!draft.isNew && routingCount !== null"
+                variant="secondary"
+                class="tabular-nums"
+              >
+                {{ routingCount }}
+              </Badge>
             </TabsTrigger>
           </TabsList>
 
           <div class="-mx-4 -mt-1 min-h-0 flex-1 overflow-y-auto px-4 py-1">
-            <form id="scope-form" class="contents" @submit.prevent="save">
+            <form
+              id="scope-form"
+              class="contents"
+              @submit.prevent="save"
+            >
               <TabsContent value="general">
                 <FieldGroup>
                   <div class="grid gap-4 md:grid-cols-2">
                     <Field :data-disabled="saving">
                       <FieldLabel for="scope-name">{{ t('admin.scopes.name') }}</FieldLabel>
-                      <Input id="scope-name" v-model="draft.name" :placeholder="t('admin.scopes.nameExample')" required maxlength="100" :disabled="saving" />
+                      <Input
+                        id="scope-name"
+                        v-model="draft.name"
+                        :placeholder="t('admin.scopes.nameExample')"
+                        required
+                        maxlength="100"
+                        :disabled="saving"
+                      />
                     </Field>
                     <Field :data-disabled="saving">
                       <FieldLabel for="scope-parent">{{ t('admin.scopes.parent') }}</FieldLabel>
-                      <SelectField id="scope-parent" v-model="parentValue" :options="parentSelectOptions" class="w-full" :disabled="saving" />
+                      <SelectField
+                        id="scope-parent"
+                        v-model="parentValue"
+                        :options="parentSelectOptions"
+                        class="w-full"
+                        :disabled="saving"
+                      />
                     </Field>
                   </div>
                   <Field :data-disabled="saving">
                     <FieldLabel for="scope-description">{{ t('admin.scopes.descriptionLabel') }} <span class="font-normal text-muted-foreground">{{ t('admin.scopes.optional') }}</span></FieldLabel>
-                    <Input id="scope-description" :model-value="draft.description ?? ''" :placeholder="t('admin.scopes.descriptionPlaceholder')" maxlength="500" :disabled="saving" @update:model-value="draft.description = String($event)" />
+                    <Input
+                      id="scope-description"
+                      :model-value="draft.description ?? ''"
+                      :placeholder="t('admin.scopes.descriptionPlaceholder')"
+                      maxlength="500"
+                      :disabled="saving"
+                      @update:model-value="draft.description = String($event)"
+                    />
                   </Field>
                 </FieldGroup>
               </TabsContent>
 
-              <TabsContent value="filter" force-mount class="flex flex-col gap-6 data-[state=inactive]:hidden">
+              <TabsContent
+                value="filter"
+                force-mount
+                class="flex flex-col gap-6 data-[state=inactive]:hidden"
+              >
                 <FieldGroup>
-                  <div v-if="inherited.length" class="flex flex-col gap-2">
+                  <div
+                    v-if="inherited.length"
+                    class="flex flex-col gap-2"
+                  >
                     <span class="text-sm font-medium">{{ t('admin.scopes.inheritedFilters') }}</span>
                     <ol class="flex flex-col overflow-hidden rounded border bg-muted/30 text-xs">
-                      <li v-for="(ancestor, index) in inherited" :key="ancestor.id" class="flex min-w-0 items-baseline gap-2 border-b px-3 py-1.5 last:border-b-0">
+                      <li
+                        v-for="(ancestor, index) in inherited"
+                        :key="ancestor.id"
+                        class="flex min-w-0 items-baseline gap-2 border-b px-3 py-1.5 last:border-b-0"
+                      >
                         <span class="shrink-0 font-medium">{{ ancestor.name }}</span>
                         <code class="min-w-0 flex-1 truncate font-mono text-muted-foreground">{{ ancestor.filter.trim() || t('admin.scopes.allMail') }}</code>
-                        <span v-if="index < inherited.length - 1" class="shrink-0 text-muted-foreground">{{ t('admin.scopes.and') }}</span>
+                        <span
+                          v-if="index < inherited.length - 1"
+                          class="shrink-0 text-muted-foreground"
+                        >{{ t('admin.scopes.and') }}</span>
                       </li>
                     </ol>
                     <FieldDescription>{{ t('admin.scopes.inheritedDescription') }}</FieldDescription>
                   </div>
-                  <Field :data-disabled="saving" :data-invalid="filterValid === false">
+                  <Field
+                    :data-disabled="saving"
+                    :data-invalid="filterValid === false"
+                  >
                     <FieldLabel for="scope-filter">{{ t('admin.scopes.filterLabel') }}</FieldLabel>
-                    <QueryEditor id="scope-filter" v-model="draft.filter" v-model:valid="filterValid" :disabled="saving" />
+                    <QueryEditor
+                      id="scope-filter"
+                      v-model="draft.filter"
+                      v-model:valid="filterValid"
+                      :disabled="saving"
+                    />
                   </Field>
                 </FieldGroup>
                 <Separator />
-                <ScopePreview :parent-id="draft.parentId" :filter="draft.filter" :valid="filterValid" />
+                <ScopePreview
+                  :parent-id="draft.parentId"
+                  :filter="draft.filter"
+                  :valid="filterValid"
+                />
               </TabsContent>
             </form>
 
             <template v-if="!draft.isNew">
               <TabsContent value="users">
-                <ScopeAssignments :scope-id="draft.id" :users="props.users" :assigned="assigned" @changed="emit('changed')" />
+                <ScopeAssignments
+                  :scope-id="draft.id"
+                  :users="props.users"
+                  :assigned="assigned"
+                  @changed="emit('changed')"
+                />
               </TabsContent>
-              <TabsContent value="routing" force-mount class="data-[state=inactive]:hidden">
-                <ScopeRoutingActions :key="draft.id" :scope-id="draft.id" @count="routingCount = $event" />
+              <TabsContent
+                value="routing"
+                force-mount
+                class="data-[state=inactive]:hidden"
+              >
+                <ScopeRoutingActions
+                  :key="draft.id"
+                  :scope-id="draft.id"
+                  @count="routingCount = $event"
+                />
               </TabsContent>
             </template>
-            <Alert v-if="error" variant="destructive" class="mt-4" role="alert"><AlertDescription>{{ error }}</AlertDescription></Alert>
+            <Alert
+              v-if="error"
+              variant="destructive"
+              class="mt-4"
+              role="alert"
+            >
+              <AlertDescription>{{ error }}</AlertDescription>
+            </Alert>
           </div>
         </Tabs>
       </CardContent>
       <CardFooter v-if="onFormTab || dirty">
-        <span v-if="!onFormTab" class="text-xs text-muted-foreground">{{ t('admin.scopes.unsavedElsewhere') }}</span>
+        <span
+          v-if="!onFormTab"
+          class="text-xs text-muted-foreground"
+        >{{ t('admin.scopes.unsavedElsewhere') }}</span>
         <div class="ml-auto flex gap-2">
-          <Button v-if="dirty" variant="ghost" type="button" :disabled="saving" @click="revert">{{ draft.isNew ? t('admin.scopes.cancel') : t('admin.scopes.discardChanges') }}</Button>
-          <Button type="submit" form="scope-form" :disabled="!canSave">
-            <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('admin.scopes.saving') : draft.isNew ? t('admin.scopes.create') : t('admin.scopes.save') }}
+          <Button
+            v-if="dirty"
+            variant="ghost"
+            type="button"
+            :disabled="saving"
+            @click="revert"
+          >
+            {{ draft.isNew ? t('admin.scopes.cancel') : t('admin.scopes.discardChanges') }}
+          </Button>
+          <Button
+            type="submit"
+            form="scope-form"
+            :disabled="!canSave"
+          >
+            <Spinner
+              v-if="saving"
+              aria-hidden="true"
+            />{{ saving ? t('admin.scopes.saving') : draft.isNew ? t('admin.scopes.create') : t('admin.scopes.save') }}
           </Button>
         </div>
       </CardFooter>
     </Card>
 
-    <BusyDialog :open="Boolean(pending)" size="sm" :title="t('admin.scopes.unsavedTitle')" :description="t('admin.scopes.unsavedDescription')" @update:open="!$event && (pending = null)">
+    <BusyDialog
+      :open="Boolean(pending)"
+      size="sm"
+      :title="t('admin.scopes.unsavedTitle')"
+      :description="t('admin.scopes.unsavedDescription')"
+      @update:open="!$event && (pending = null)"
+    >
       <DialogFooter>
-        <Button variant="outline" @click="pending = null">{{ t('admin.scopes.keepEditing') }}</Button>
-        <Button variant="destructive" @click="pending && apply(pending)">{{ t('admin.scopes.discard') }}</Button>
+        <Button
+          variant="outline"
+          @click="pending = null"
+        >
+          {{ t('admin.scopes.keepEditing') }}
+        </Button>
+        <Button
+          variant="destructive"
+          @click="pending && apply(pending)"
+        >
+          {{ t('admin.scopes.discard') }}
+        </Button>
       </DialogFooter>
     </BusyDialog>
 
@@ -439,11 +610,30 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
       :busy="deleting"
       @update:open="!$event && (deleteTarget = null)"
     >
-      <Alert v-if="deleteError" variant="destructive" role="alert"><AlertDescription>{{ deleteError }}</AlertDescription></Alert>
+      <Alert
+        v-if="deleteError"
+        variant="destructive"
+        role="alert"
+      >
+        <AlertDescription>{{ deleteError }}</AlertDescription>
+      </Alert>
       <DialogFooter>
-        <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('admin.scopes.cancel') }}</Button>
-        <Button variant="destructive" :disabled="deleting" @click="remove">
-          <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('admin.users.deleting') : t('admin.scopes.deleteScope') }}
+        <Button
+          variant="outline"
+          :disabled="deleting"
+          @click="deleteTarget = null"
+        >
+          {{ t('admin.scopes.cancel') }}
+        </Button>
+        <Button
+          variant="destructive"
+          :disabled="deleting"
+          @click="remove"
+        >
+          <Spinner
+            v-if="deleting"
+            aria-hidden="true"
+          />{{ deleting ? t('admin.users.deleting') : t('admin.scopes.deleteScope') }}
         </Button>
       </DialogFooter>
     </BusyDialog>

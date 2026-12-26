@@ -2,13 +2,13 @@
  * Rectangle geometry used to position native preview tools against the renderer.
  */
 export interface PreviewRectangle {
-  x: number
-  y: number
-  width: number
+  x: number,
+  y: number,
+  width: number,
   height: number
 }
 
-const PREVIEW_POLICY = "default-src 'none'; script-src 'none'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'"
+const PREVIEW_POLICY = 'default-src \'none\'; script-src \'none\'; connect-src \'none\'; img-src data:; style-src \'unsafe-inline\'; font-src \'none\'; media-src \'none\'; object-src \'none\'; frame-src \'none\'; form-action \'none\'; base-uri \'none\''
 
 /**
  * Clamp the inspector height while reserving space for both preview and tools.
@@ -29,7 +29,7 @@ export function constrainInspectorHeight(requested: number, available: number): 
  */
 export function visiblePreviewRectangle(
   rectangle: PreviewRectangle,
-  clippingRectangles: PreviewRectangle[],
+  clippingRectangles: PreviewRectangle[]
 ): PreviewRectangle | null {
   /**
    * Accept finite rectangle coordinates and strictly positive dimensions before clipping.

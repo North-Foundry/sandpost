@@ -14,13 +14,13 @@ import { describeLinkResult, normalizeLinkHref } from './linkCheck'
 import { constrainInspectorHeight, visiblePreviewRectangle, type PreviewRectangle } from './previewLayout'
 
 const props = withDefaults(defineProps<{
-  document: string
-  messageIdentifier: string
+  document: string,
+  messageIdentifier: string,
 
   /**
    * Stored link check results by normalized URL; hovering a link with a result describes it.
    */
-  linkResults?: ReadonlyMap<string, LinkCheckResult>
+  linkResults?: ReadonlyMap<string, LinkCheckResult>,
 
   /**
    * Current time in milliseconds, so relative check times stay fresh.
@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<{
    * Without results no link is described.
    */
   linkResults: () => new Map(),
-  now: () => Date.now(),
+  now: () => Date.now()
 })
 const { t, locale } = useI18n()
 const { isDark } = useTheme()
@@ -70,8 +70,8 @@ const frame = shallowRef<HTMLIFrameElement>()
  */
 const LINK_POLL_INTERVAL = 100
 const LINK_SHOW_DELAY = 250
-const hoveredLink = shallowRef<{ url: string; anchor: PreviewRectangle } | null>(null)
-let linkCandidate: { url: string; since: number } | null = null
+const hoveredLink = shallowRef<{ url: string, anchor: PreviewRectangle } | null>(null)
+let linkCandidate: { url: string, since: number } | null = null
 let linkTimer: ReturnType<typeof setInterval> | undefined
 
 /**
@@ -89,12 +89,13 @@ const hoveredDescription = computed(() => {
  * focus state and geometry from outside, without adding listeners, elements or styles to it.
  * Only links with a stored result are reported, with their box in viewport coordinates.
  */
-function targetedPreviewLink(): { url: string; anchor: PreviewRectangle } | null {
+function targetedPreviewLink(): { url: string, anchor: PreviewRectangle } | null {
   const element = frame.value
-  let preview: Document | null = null
+  let preview: Document | null
   try {
     preview = element?.contentDocument ?? null
-  } catch {
+  }
+  catch {
     return null
   }
   if (!element || !preview || nativeVisible.value) return null
@@ -112,7 +113,7 @@ function targetedPreviewLink(): { url: string; anchor: PreviewRectangle } | null
     x: frameBounds.x + element.clientLeft + bounds.x,
     y: frameBounds.y + element.clientTop + bounds.y,
     width: bounds.width,
-    height: bounds.height,
+    height: bounds.height
   }
   const visible = bounds.width > 0 && bounds.height > 0
     && anchor.y + anchor.height > frameBounds.y && anchor.y < frameBounds.bottom
@@ -152,7 +153,7 @@ watch(() => props.linkResults.size > 0, (active) => {
 /**
  * Show or hide the native popover for a link targeted in the native preview.
  */
-function describeNativeLink(event: { id: string; url: string | null }): void {
+function describeNativeLink(event: { id: string, url: string | null }): void {
   if (!bridge?.linkPopover || event.id !== previewIdentifier || stopped) return
   const url = normalizeLinkHref(event.url)
   const result = url ? props.linkResults.get(url) : undefined
@@ -165,8 +166,8 @@ function describeNativeLink(event: { id: string; url: string | null }): void {
       status: description.status,
       explanation: description.explanation,
       destination: description.destination,
-      checked: `${description.checked} · ${description.checkedAbsolute}`,
-    },
+      checked: `${description.checked} · ${description.checkedAbsolute}`
+    }
   }).catch(() => { })
 }
 
@@ -199,7 +200,8 @@ watch(() => [props.messageIdentifier, props.document], async () => {
     if (stopped || previewIdentifier !== identifier) return
     nativeReady.value = true
     lastLayout = ''
-  } catch (error) {
+  }
+  catch (error) {
     if (!stopped && previewIdentifier === identifier) failPreview(error)
   }
 }, { immediate: true, flush: 'sync' })
@@ -299,7 +301,7 @@ async function toggleInspector(): Promise<void> {
 function startResize(event: PointerEvent): void {
   if (event.button !== 0) return
   dragging.value = true
-    ; (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  ; (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
   lastLayout = ''
   if (bridge) void bridge.layout({ id: previewIdentifier, preview: null, devtools: null, theme: inspectorTheme.value }).catch(failPreview)
   event.preventDefault()
@@ -329,7 +331,7 @@ function resizeWithKeyboard(event: KeyboardEvent): void {
   const offsets: Record<string, number> = { ArrowUp: 20, ArrowDown: -20, Home: -availableHeight.value, End: availableHeight.value }
   if (!(event.key in offsets)) return
   event.preventDefault()
-  inspectorRatio.value = constrainInspectorHeight(inspectorHeight.value + offsets[event.key]!, availableHeight.value - 8) / availableHeight.value
+  inspectorRatio.value = constrainInspectorHeight(inspectorHeight.value + offsets[event.key], availableHeight.value - 8) / availableHeight.value
 }
 
 onMounted(() => {
@@ -382,13 +384,30 @@ onBeforeUnmount(() => {
 
 <template>
   <div>
-    <div v-if="bridge" class="flex items-center justify-end gap-2 border-b bg-muted/40 px-2 py-1">
-      <Button variant="ghost" size="sm" :disabled="!nativeReady || nativeFailed" :aria-pressed="inspectorOpen" :aria-label="t('mail.preview.inspectEmail')" @click="toggleInspector">
+    <div
+      v-if="bridge"
+      class="flex items-center justify-end gap-2 border-b bg-muted/40 px-2 py-1"
+    >
+      <Button
+        variant="ghost"
+        size="sm"
+        :disabled="!nativeReady || nativeFailed"
+        :aria-pressed="inspectorOpen"
+        :aria-label="t('mail.preview.inspectEmail')"
+        @click="toggleInspector"
+      >
         <CodeXmlIcon />{{ inspectorOpen ? t('mail.preview.closeInspector') : t('mail.preview.inspect') }}
       </Button>
     </div>
-    <div ref="region" class="flex h-[max(420px,calc(100dvh-366px))] flex-col overflow-hidden" :style="{ maxHeight: maximumNativeHeight === undefined ? undefined : `${maximumNativeHeight}px` }">
-      <div ref="previewRegion" class="relative min-h-0 flex-1 bg-white [color-scheme:light]">
+    <div
+      ref="region"
+      class="flex h-[max(420px,calc(100dvh-366px))] flex-col overflow-hidden"
+      :style="{ maxHeight: maximumNativeHeight === undefined ? undefined : `${maximumNativeHeight}px` }"
+    >
+      <div
+        ref="previewRegion"
+        class="relative min-h-0 flex-1 bg-white [color-scheme:light]"
+      >
         <!--
           Same-origin without allow-scripts: the email still runs no script, while the application
           can read hover and focus state from outside to describe checked links.
@@ -402,7 +421,10 @@ onBeforeUnmount(() => {
           :title="t('mail.preview.title')"
           referrerpolicy="no-referrer"
         />
-        <LinkCheckHoverCard :description="hoveredDescription" :anchor="hoveredLink?.anchor ?? null" />
+        <LinkCheckHoverCard
+          :description="hoveredDescription"
+          :anchor="hoveredLink?.anchor ?? null"
+        />
       </div>
       <template v-if="bridge && inspectorOpen">
         <div
@@ -417,24 +439,61 @@ onBeforeUnmount(() => {
           @pointerdown="startResize"
           @lostpointercapture="finishResize"
           @keydown="resizeWithKeyboard"
-        ><GripHorizontalIcon class="size-3 text-muted-foreground" aria-hidden="true" /></div>
-        <div ref="inspectorRegion" class="shrink-0 overflow-hidden bg-muted/30" :style="{ height: `${inspectorHeight}px` }" :aria-busy="!inspectorReady || !nativeReady" :aria-label="t('mail.preview.nativeTools')">
-          <div v-if="!inspectorReady || !nativeReady" class="relative flex h-full items-center justify-center overflow-hidden" role="status" aria-live="polite" :aria-label="t('mail.preview.opening')">
-            <div class="absolute inset-0 bg-radial from-primary/5 via-transparent to-transparent" aria-hidden="true" />
+        >
+          <GripHorizontalIcon
+            class="size-3 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </div>
+        <div
+          ref="inspectorRegion"
+          class="shrink-0 overflow-hidden bg-muted/30"
+          :style="{ height: `${inspectorHeight}px` }"
+          :aria-busy="!inspectorReady || !nativeReady"
+          :aria-label="t('mail.preview.nativeTools')"
+        >
+          <div
+            v-if="!inspectorReady || !nativeReady"
+            class="relative flex h-full items-center justify-center overflow-hidden"
+            role="status"
+            aria-live="polite"
+            :aria-label="t('mail.preview.opening')"
+          >
+            <div
+              class="absolute inset-0 bg-radial from-primary/5 via-transparent to-transparent"
+              aria-hidden="true"
+            />
             <div class="relative flex flex-col items-center gap-3 px-4 py-3">
-              <Spinner size="lg" aria-hidden="true" />
+              <Spinner
+                size="lg"
+                aria-hidden="true"
+              />
               <span class="text-xs font-medium text-foreground">{{ t('mail.preview.opening') }}</span>
-              <div class="flex items-center gap-1.5" aria-hidden="true">
+              <div
+                class="flex items-center gap-1.5"
+                aria-hidden="true"
+              >
                 <Skeleton class="h-1 w-8" />
                 <Skeleton class="h-1 w-5" />
                 <Skeleton class="h-1 w-3" />
               </div>
             </div>
           </div>
-          <p v-else-if="!inspectorVisible && !dragging" class="p-3 text-xs text-muted-foreground">{{ t('mail.preview.scrollHint') }}</p>
+          <p
+            v-else-if="!inspectorVisible && !dragging"
+            class="p-3 text-xs text-muted-foreground"
+          >
+            {{ t('mail.preview.scrollHint') }}
+          </p>
         </div>
       </template>
     </div>
-    <p v-if="previewError" role="status" class="px-3 py-2 text-xs text-muted-foreground">{{ t('mail.preview.unavailable', { error: previewError }) }}</p>
+    <p
+      v-if="previewError"
+      role="status"
+      class="px-3 py-2 text-xs text-muted-foreground"
+    >
+      {{ t('mail.preview.unavailable', { error: previewError }) }}
+    </p>
   </div>
 </template>

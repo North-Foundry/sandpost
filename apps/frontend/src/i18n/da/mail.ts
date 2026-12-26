@@ -10,7 +10,7 @@ export default {
   'mail.address.title': 'Ny adresseindbakke',
   'mail.address.description': 'Mail sendt til denne adresse samles her. Brug én pr. tjeneste, miljø eller testkørsel.',
   'mail.address.namePlaceholder': 'Betalinger',
-  'mail.address.addressPlaceholder': "betalinger{'@'}example.com",
+  'mail.address.addressPlaceholder': 'betalinger{\'@\'}example.com',
   'mail.address.hint': 'Indtast hele mailadressen. Matcher modtageren i SMTP-konvolutten.',
   'mail.address.creating': 'Opretter…',
   'mail.address.create': 'Opret indbakke',
@@ -340,5 +340,5 @@ export default {
   'mail.links.field.redirect': 'Omdirigering',
   'mail.links.field.error': 'Fejl',
   'mail.links.field.checked': 'Tjekket',
-  'mail.notification.several': '{count} nye e-mails',
+  'mail.notification.several': '{count} nye e-mails'
 } as const

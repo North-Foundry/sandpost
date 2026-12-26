@@ -46,5 +46,5 @@ export default {
   'auth.setup.error.enterKey': 'Gib den Einrichtungsschlüssel ein.',
   'auth.setup.error.passwordMismatch': 'Die Passwörter stimmen nicht überein.',
   'auth.setup.error.cannotReachTitle': 'Sandpost ist nicht erreichbar',
-  'auth.setup.error.checkServer': 'Prüfe, ob der Server läuft, und versuche es erneut.',
+  'auth.setup.error.checkServer': 'Prüfe, ob der Server läuft, und versuche es erneut.'
 } as const

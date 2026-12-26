@@ -15,7 +15,7 @@ test('the setting shows what the desktop app reports', async () => {
   let saved: BackgroundState = { keepRunning: true, loginStart: 'off', welcomed: false }
   vi.stubGlobal('window', Object.assign(new EventTarget(), { sandpost: { background: {
     get: async () => saved,
-    setKeepRunning: async (enabled: boolean) => (saved = { ...saved, keepRunning: enabled }),
+    setKeepRunning: async (enabled: boolean) => (saved = { ...saved, keepRunning: enabled })
   } } }))
   const { state, setKeepRunning } = useBackgroundSetting()
   await vi.waitFor(() => expect(state.value).toEqual({ keepRunning: true, loginStart: 'off', welcomed: false }))
@@ -26,7 +26,7 @@ test('the setting shows what the desktop app reports', async () => {
 test('coming back to the app shows a login item changed meanwhile', async () => {
   let loginStart = 'window'
   const target = Object.assign(new EventTarget(), { sandpost: { background: {
-    get: async () => ({ keepRunning: true, loginStart, welcomed: false }),
+    get: async () => ({ keepRunning: true, loginStart, welcomed: false })
   } } })
   vi.stubGlobal('window', target)
   const { state } = useBackgroundSetting()
@@ -40,7 +40,7 @@ test('only the known choices about login reach the desktop app', async () => {
   const chosen: string[] = []
   vi.stubGlobal('window', Object.assign(new EventTarget(), { sandpost: { background: {
     get: async () => null,
-    setLoginStart: async (choice: string) => { chosen.push(choice); return null },
+    setLoginStart: async (choice: string) => { chosen.push(choice); return null }
   } } }))
   const { chooseLoginStart } = useBackgroundSetting()
   for (const value of ['window', undefined, '', 'background', 'off']) await chooseLoginStart(value)
@@ -51,7 +51,7 @@ test('a choice that cannot be saved is reported and leaves the previous one on s
   const report = vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.stubGlobal('window', Object.assign(new EventTarget(), { sandpost: { background: {
     get: async () => ({ keepRunning: true, loginStart: 'off', welcomed: false }),
-    setKeepRunning: async () => { throw new Error('disk full') },
+    setKeepRunning: async () => { throw new Error('disk full') }
   } } }))
   const { state, failed, setKeepRunning } = useBackgroundSetting()
   await vi.waitFor(() => expect(state.value).not.toBeNull())

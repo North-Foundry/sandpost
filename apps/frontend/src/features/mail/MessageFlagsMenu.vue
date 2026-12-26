@@ -10,7 +10,7 @@ import { Textarea } from '@north-foundry/web-ui/textarea'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@north-foundry/web-ui/dropdown-menu'
 import BusyDialog from '@/components/BusyDialog.vue'
 
-const props = withDefaults(defineProps<{ flags: MessageFlags[]; disabled?: boolean; collapseLabel?: boolean }>(), { disabled: false })
+const props = withDefaults(defineProps<{ flags: MessageFlags[], disabled?: boolean, collapseLabel?: boolean }>(), { disabled: false })
 const { t } = useI18n()
 const emit = defineEmits<{ (event: 'change', operation: MessageFlagOperation, flags: MessageFlags): void }>()
 const editingKeywords = ref(false)
@@ -59,35 +59,86 @@ function saveKeywords(): void {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button variant="outline" size="sm" :disabled="props.disabled" :aria-label="t('mail.flags.label')">
-        <FlagIcon v-if="props.collapseLabel" class="sm:hidden" /><span :class="{ 'max-sm:sr-only': props.collapseLabel }">{{ t('mail.flags.title') }}</span>
+      <Button
+        variant="outline"
+        size="sm"
+        :disabled="props.disabled"
+        :aria-label="t('mail.flags.label')"
+      >
+        <FlagIcon
+          v-if="props.collapseLabel"
+          class="sm:hidden"
+        /><span :class="{ 'max-sm:sr-only': props.collapseLabel }">{{ t('mail.flags.title') }}</span>
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="w-56">
+    <DropdownMenuContent
+      align="end"
+      class="w-56"
+    >
       <DropdownMenuGroup>
-        <DropdownMenuCheckboxItem :model-value="checked('flagged')" @select.prevent="toggle('flagged')"><FlagIcon />{{ t('mail.flags.flagged') }}</DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem :model-value="checked('answered')" @select.prevent="toggle('answered')"><MessageCircleReplyIcon />{{ t('mail.flags.answered') }}</DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem :model-value="checked('draft')" @select.prevent="toggle('draft')">{{ t('mail.flags.draft') }}</DropdownMenuCheckboxItem>
-        <DropdownMenuItem :disabled="multiple || props.disabled" @select="editingKeywords = true">
+        <DropdownMenuCheckboxItem
+          :model-value="checked('flagged')"
+          @select.prevent="toggle('flagged')"
+        >
+          <FlagIcon />{{ t('mail.flags.flagged') }}
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem
+          :model-value="checked('answered')"
+          @select.prevent="toggle('answered')"
+        >
+          <MessageCircleReplyIcon />{{ t('mail.flags.answered') }}
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem
+          :model-value="checked('draft')"
+          @select.prevent="toggle('draft')"
+        >
+          {{ t('mail.flags.draft') }}
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuItem
+          :disabled="multiple || props.disabled"
+          @select="editingKeywords = true"
+        >
           <PencilIcon />{{ t('mail.flags.keywords') }}: {{ current.keywords.length ? current.keywords.join(' ') : '—' }}
         </DropdownMenuItem>
       </DropdownMenuGroup>
     </DropdownMenuContent>
   </DropdownMenu>
 
-  <BusyDialog v-model:open="editingKeywords" :title="t('mail.flags.editKeywords')" :description="t('mail.flags.description')" :busy="props.disabled">
+  <BusyDialog
+    v-model:open="editingKeywords"
+    :title="t('mail.flags.editKeywords')"
+    :description="t('mail.flags.description')"
+    :busy="props.disabled"
+  >
     <DialogBody class="flex flex-col gap-4">
       <FieldGroup>
         <Field :data-disabled="props.disabled">
           <FieldLabel for="message-keywords">{{ t('mail.flags.keywords') }}</FieldLabel>
-          <Textarea id="message-keywords" v-model="keywords" rows="3" :disabled="props.disabled" aria-describedby="message-keywords-hint" />
+          <Textarea
+            id="message-keywords"
+            v-model="keywords"
+            rows="3"
+            :disabled="props.disabled"
+            aria-describedby="message-keywords-hint"
+          />
           <FieldDescription id="message-keywords-hint">{{ keywordLabel }}</FieldDescription>
         </Field>
       </FieldGroup>
     </DialogBody>
     <DialogFooter>
-      <Button variant="outline" :disabled="props.disabled" @click="editingKeywords = false">{{ t('mail.common.cancel') }}</Button>
-      <Button :disabled="props.disabled" @click="saveKeywords">{{ t('mail.flags.saveKeywords') }}</Button>
+      <Button
+        variant="outline"
+        :disabled="props.disabled"
+        @click="editingKeywords = false"
+      >
+        {{ t('mail.common.cancel') }}
+      </Button>
+      <Button
+        :disabled="props.disabled"
+        @click="saveKeywords"
+      >
+        {{ t('mail.flags.saveKeywords') }}
+      </Button>
     </DialogFooter>
   </BusyDialog>
 </template>

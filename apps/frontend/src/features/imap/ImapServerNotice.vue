@@ -17,7 +17,10 @@ const tls = computed(() => props.server.enabled && usesTls(props.server.security
 </script>
 
 <template>
-  <Alert v-if="!server.enabled" variant="destructive">
+  <Alert
+    v-if="!server.enabled"
+    variant="destructive"
+  >
     <CircleOffIcon />
     <AlertTitle>{{ t('imap.serverNotice.disabledTitle') }}</AlertTitle>
     <AlertDescription>
@@ -29,7 +32,10 @@ const tls = computed(() => props.server.enabled && usesTls(props.server.security
       </span>
     </AlertDescription>
   </Alert>
-  <Alert v-else-if="!tls" variant="warning">
+  <Alert
+    v-else-if="!tls"
+    variant="warning"
+  >
     <TriangleAlertIcon />
     <AlertTitle>{{ t('imap.serverNotice.unencryptedTitle') }}</AlertTitle>
     <AlertDescription>

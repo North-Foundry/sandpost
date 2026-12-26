@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { CopyIcon, FolderInputIcon, InboxIcon, Trash2Icon } from '@lucide/vue'
 import { Button } from '@north-foundry/web-ui/button'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger
 } from '@north-foundry/web-ui/dropdown-menu'
 import type { MailFolder } from '@/features/shell/workspace'
 import { folderIcon } from './folderIcons'
@@ -14,11 +14,11 @@ import { folderIcon } from './folderIcons'
  * another copy; leave it undefined when that is unknown.
  */
 const props = defineProps<{
-  folders: MailFolder[]
-  disabled?: boolean
-  trash?: boolean
-  copy?: boolean
-  collapseLabel?: boolean
+  folders: MailFolder[],
+  disabled?: boolean,
+  trash?: boolean,
+  copy?: boolean,
+  collapseLabel?: boolean,
   copySource?: string | null
 }>()
 const { t } = useI18n()
@@ -26,12 +26,12 @@ const emit = defineEmits<{
   /**
    * Requests moving the applicable messages to the destination.
    */
-  (event: 'move', folderIdentifier: string | null): void
+  (event: 'move', folderIdentifier: string | null): void,
 
   /**
    * Requests copying the applicable messages to the destination.
    */
-  (event: 'copy', folderIdentifier: string | null): void
+  (event: 'copy', folderIdentifier: string | null): void,
 
   /**
    * Requests moving the applicable messages to Trash.
@@ -53,15 +53,32 @@ const alreadyThere = (folderIdentifier: string | null) => Boolean(props.copy) &&
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button variant="outline" size="sm" :disabled="props.disabled">
+      <Button
+        variant="outline"
+        size="sm"
+        :disabled="props.disabled"
+      >
         <CopyIcon v-if="props.copy" />
         <FolderInputIcon v-else /><span :class="{ 'max-sm:sr-only': props.collapseLabel }">{{ props.copy ? t('mail.move.copyTo') : t('mail.move.moveTo') }}</span>
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="w-56">
+    <DropdownMenuContent
+      align="end"
+      class="w-56"
+    >
       <DropdownMenuGroup>
-        <DropdownMenuItem :disabled="alreadyThere(null)" @select="props.copy ? emit('copy', null) : emit('move', null)"><InboxIcon />{{ t('common.inbox') }}</DropdownMenuItem>
-        <DropdownMenuItem v-for="folder in destinations()" :key="folder.id" :disabled="alreadyThere(folder.id)" @select="props.copy ? emit('copy', folder.id) : emit('move', folder.id)">
+        <DropdownMenuItem
+          :disabled="alreadyThere(null)"
+          @select="props.copy ? emit('copy', null) : emit('move', null)"
+        >
+          <InboxIcon />{{ t('common.inbox') }}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          v-for="folder in destinations()"
+          :key="folder.id"
+          :disabled="alreadyThere(folder.id)"
+          @select="props.copy ? emit('copy', folder.id) : emit('move', folder.id)"
+        >
           <component :is="folderIcon(folder.manual?.icon, folder.kind)" />{{ folder.name }}
         </DropdownMenuItem>
       </DropdownMenuGroup>

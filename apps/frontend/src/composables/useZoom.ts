@@ -27,7 +27,8 @@ async function applyZoom(level: number): Promise<void> {
   try {
     await window.sandpost?.window?.setZoom(factor)
     document.documentElement.style.setProperty('--interface-zoom', String(factor))
-  } catch (error) { console.error('The interface size could not be changed.', error) }
+  }
+  catch (error) { console.error('The interface size could not be changed.', error) }
 }
 
 /**
@@ -38,7 +39,7 @@ export const useZoom = createSharedComposable(() => {
   const stored = useStorage<number>('sandpost.zoom', NORMAL_ZOOM)
   const level = computed({
     get: () => closestSize(stored.value),
-    set: (value) => { stored.value = closestSize(value) },
+    set: (value) => { stored.value = closestSize(value) }
   })
 
   let applied = Promise.resolve()
@@ -50,6 +51,6 @@ export const useZoom = createSharedComposable(() => {
     /**
      * Wait for the size in progress, so the first paint already has it.
      */
-    ready: () => applied,
+    ready: () => applied
   }
 })

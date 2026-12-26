@@ -4,7 +4,7 @@
  */
 import {
   autocompletion, acceptCompletion, insertBracket, pickedCompletion, startCompletion,
-  type Completion, type CompletionContext, type CompletionResult,
+  type Completion, type CompletionContext, type CompletionResult
 } from '@codemirror/autocomplete'
 import { StreamLanguage, type StringStream } from '@codemirror/language'
 import type { Diagnostic } from '@codemirror/lint'
@@ -30,7 +30,7 @@ const TOKEN_TAGS = {
   keyword: tags.keyword,
   string: tags.string,
   number: tags.number,
-  punctuation: tags.bracket,
+  punctuation: tags.bracket
 } satisfies Record<StyledTokenKind, unknown>
 
 /**
@@ -61,7 +61,7 @@ export function queryDiagnostics(source: string, error: QueryDiagnostic | null):
     const from = match.index + match[0].lastIndexOf('!=')
     diagnostics.push({
       from, to: from + 2, severity: 'warning',
-      message: i18n.global.t('query.warning.diagnostic'),
+      message: i18n.global.t('query.warning.diagnostic')
     })
   }
   return diagnostics
@@ -109,7 +109,7 @@ const queryLanguage = StreamLanguage.define<{ inString: boolean }>({
     return '()[]'.includes(stream.next() ?? '') ? 'punctuation' : null
   },
   languageData: { closeBrackets: { brackets: ['(', '[', '"'] } },
-  tokenTable: TOKEN_TAGS,
+  tokenTable: TOKEN_TAGS
 })
 
 /**
@@ -135,7 +135,7 @@ function toCompletion(suggestion: QuerySuggestion, index: number): Completion {
         changes: { from, to, insert },
         selection: { anchor: from + insert.length },
         userEvent: 'input.complete',
-        annotations: pickedCompletion.of(completion),
+        annotations: pickedCompletion.of(completion)
       })
       /*
        * Brackets opened through closeBrackets are tracked, so typing the closing character steps over it.
@@ -146,7 +146,7 @@ function toCompletion(suggestion: QuerySuggestion, index: number): Completion {
         view.dispatch(spec ?? { changes: { from: head, insert: bracket + CLOSING[bracket] }, selection: { anchor: head + 1 } })
       }
       if (suggestion.chain) startCompletion(view)
-    },
+    }
   }
 }
 
@@ -183,7 +183,7 @@ const documentation = hoverTooltip((view, pos, side) => {
       heading.append(Object.assign(document.createElement('span'), { textContent: doc.detail }))
       dom.append(Object.assign(document.createElement('p'), { textContent: doc.info }))
       return { dom }
-    },
+    }
   }
 }, { hoverTime: 350 })
 
@@ -198,7 +198,7 @@ const queryStyles = EditorView.theme({
   '.cm-query-doc': { display: 'flex', flexDirection: 'column', gap: '2px', padding: '6px 8px', maxWidth: '20rem', lineHeight: '1.45' },
   '.cm-query-doc-heading': { display: 'flex', alignItems: 'baseline', gap: '8px' },
   '.cm-query-doc-heading > code': { fontFamily: 'var(--font-family-mono)', fontWeight: '500' },
-  '.cm-query-doc-heading > span, .cm-query-doc > p': { color: 'var(--muted-foreground)', margin: '0' },
+  '.cm-query-doc-heading > span, .cm-query-doc > p': { color: 'var(--muted-foreground)', margin: '0' }
 })
 
 /**
@@ -217,12 +217,12 @@ export const queryExtensions: Extension = [
     /**
      * Select the suggestion's styling class, using the value style when its type is absent.
      */
-    optionClass: (completion) => `cm-query-${completion.type ?? 'value'}`,
+    optionClass: (completion) => `cm-query-${completion.type ?? 'value'}`
   }),
   documentation,
   queryStyles,
   /*
    * Tab accepts an open suggestion; otherwise it keeps moving focus, as in any form field.
    */
-  Prec.high(keymap.of([{ key: 'Tab', run: acceptCompletion }])),
+  Prec.high(keymap.of([{ key: 'Tab', run: acceptCompletion }]))
 ]

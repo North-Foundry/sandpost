@@ -20,7 +20,10 @@ const presentation = computed(() => {
 
 <template>
   <Badge :variant="presentation.variant">
-    <span :class="cn('size-1.5 rounded-full', presentation.dot)" aria-hidden="true" />
+    <span
+      :class="cn('size-1.5 rounded-full', presentation.dot)"
+      aria-hidden="true"
+    />
     {{ presentation.label }}
   </Badge>
 </template>

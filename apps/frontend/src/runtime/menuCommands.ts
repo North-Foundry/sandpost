@@ -1,5 +1,5 @@
 import { computed, onScopeDispose, shallowReactive, watch } from 'vue'
-import type { DesktopMenuCommand, SandpostDesktopBridge } from '@/api/desktop'
+import type { DesktopMenuCommand, DesktopMenuState, SandpostDesktopBridge } from '@/api/desktop'
 import { i18n } from '@/i18n'
 
 /**
@@ -52,7 +52,7 @@ export function connectMenu(bridge: SandpostDesktopBridge['menu']): () => void {
   const unsubscribe = bridge.subscribe((command) => handlers.value.get(command)?.())
   const state = computed(() => JSON.stringify({ locale: i18n.global.locale.value, commands: [...handlers.value.keys()].sort() }))
   const stop = watch(state, (current) => {
-    bridge.update(JSON.parse(current)).catch((error: unknown) => console.error('Native menu not updated:', error))
+    bridge.update(JSON.parse(current) as DesktopMenuState).catch((error: unknown) => console.error('Native menu not updated:', error))
   }, { immediate: true })
 
   return () => { stop(); unsubscribe() }

@@ -1,8 +1,8 @@
 import type {
-  OutboundConnectionTest, OutboundPolicy, RoutingAction, RoutingActionInput, SandpostAdminClient, SmtpOutbound, SmtpOutboundInput,
+  OutboundConnectionTest, OutboundPolicy, RoutingAction, RoutingActionInput, SandpostAdminClient, SmtpOutbound, SmtpOutboundInput
 } from '@/api/contracts'
 import {
-  MAXIMUM_ALLOWED_RECIPIENTS, MAXIMUM_FORWARD_RECIPIENTS, isValidRecipientAddress, recipientAllowed,
+  MAXIMUM_ALLOWED_RECIPIENTS, MAXIMUM_FORWARD_RECIPIENTS, isValidRecipientAddress, recipientAllowed
 } from '@/features/outbound/recipients'
 
 /**
@@ -39,7 +39,7 @@ export function mockConnectionTest(input: SmtpOutboundInput, passwordAvailable: 
     authenticated: error === null && input.authenticationType !== 'none',
     extensions: connected ? ['PIPELINING', 'SIZE 10485760', 'AUTH PLAIN LOGIN', ...(input.security === 'starttls' ? ['STARTTLS'] : [])] : [],
     durationMilliseconds: connected ? 184 : 12,
-    error,
+    error
   })
   if (host.endsWith('.invalid')) return result({ kind: 'connection', message: `failed to resolve ${host}`, code: null }, false)
   if (host.includes('fail')) return result({ kind: 'connection', message: `connection to ${address} refused`, code: null }, false)
@@ -54,7 +54,7 @@ export function mockConnectionTest(input: SmtpOutboundInput, passwordAvailable: 
  */
 export function createMockOutbound(
   requireOwner: () => void,
-  scopeExists: (scopeId: string) => boolean,
+  scopeExists: (scopeId: string) => boolean
 ): Pick<SandpostAdminClient, 'outbound' | 'routing' | 'deliveries'> {
   /**
    * Stored outbounds; like the server, only whether a password exists is kept.
@@ -67,7 +67,7 @@ export function createMockOutbound(
    */
   const pruneActions = (): void => {
     for (let index = actions.length - 1; index >= 0; index -= 1) {
-      if (!scopeExists(actions[index]!.scopeId)) actions.splice(index, 1)
+      if (!scopeExists(actions[index].scopeId)) actions.splice(index, 1)
     }
   }
 
@@ -89,7 +89,7 @@ export function createMockOutbound(
    */
   const publicOutbound = (outbound: SmtpOutbound): SmtpOutbound => structuredClone({
     ...outbound,
-    routingActionCount: actions.filter((action) => action.smtpOutboundId === outbound.id).length,
+    routingActionCount: actions.filter((action) => action.smtpOutboundId === outbound.id).length
   })
 
   /**
@@ -132,7 +132,7 @@ export function createMockOutbound(
       allowedRecipients: [...input.allowedRecipients],
       routingActionCount: 0,
       createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
+      updatedAt: now
     }
   }
 
@@ -190,8 +190,8 @@ export function createMockOutbound(
       async update(id, input) {
         authorize()
         const index = outbounds.indexOf(find(id))
-        outbounds[index] = build(input, outbounds[index]!)
-        return publicOutbound(outbounds[index]!)
+        outbounds[index] = build(input, outbounds[index])
+        return publicOutbound(outbounds[index])
       },
 
       /**
@@ -232,7 +232,7 @@ export function createMockOutbound(
         authorize()
         const stored = id ? find(id) : null
         return mockConnectionTest(input, Boolean(input.password) || Boolean(stored?.passwordConfigured))
-      },
+      }
     },
     routing: {
       /**
@@ -274,7 +274,7 @@ export function createMockOutbound(
         const index = actions.findIndex((action) => action.id === id)
         if (index < 0) fail('item not found', 404)
         actions.splice(index, 1)
-      },
+      }
     },
     deliveries: {
       /**
@@ -295,7 +295,7 @@ export function createMockOutbound(
       /**
        * Mock messages are never delivered onwards.
        */
-      async forMessage() { authorize(); return [] },
-    },
+      async forMessage() { authorize(); return [] }
+    }
   }
 }

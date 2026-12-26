@@ -10,57 +10,57 @@ export interface ImapAccountActions {
   /**
    * Credentials shown once by the credentials dialog; cleared as soon as it closes.
    */
-  issued: Ref<IssuedImapCredentials | null>
-  regenerated: Ref<boolean>
-  regenerateTarget: Ref<ImapAccount | null>
-  regenerating: Ref<boolean>
-  regenerateError: Ref<string>
-  restoreTarget: Ref<ImapAccount | null>
-  restoring: Ref<boolean>
-  restoreError: Ref<string>
+  issued: Ref<IssuedImapCredentials | null>,
+  regenerated: Ref<boolean>,
+  regenerateTarget: Ref<ImapAccount | null>,
+  regenerating: Ref<boolean>,
+  regenerateError: Ref<string>,
+  restoreTarget: Ref<ImapAccount | null>,
+  restoring: Ref<boolean>,
+  restoreError: Ref<string>,
 
   /**
    * The latest completed restoration, reported inline by the page.
    */
-  restoreResult: Ref<{ accountName: string; restored: number } | null>
-  deleteTarget: Ref<ImapAccount | null>
-  deleting: Ref<boolean>
-  deleteError: Ref<string>
+  restoreResult: Ref<{ accountName: string, restored: number } | null>,
+  deleteTarget: Ref<ImapAccount | null>,
+  deleting: Ref<boolean>,
+  deleteError: Ref<string>,
 
   /**
    * Show credentials issued elsewhere, such as by the creation dialog.
    */
-  showIssued(credentials: IssuedImapCredentials, regenerated: boolean): void
+  showIssued(credentials: IssuedImapCredentials, regenerated: boolean): void,
 
   /**
    * Open the confirmation for replacing an account password.
    */
-  confirmRegenerate(account: ImapAccount): void
+  confirmRegenerate(account: ImapAccount): void,
 
   /**
    * Open the confirmation for restoring the account's hidden messages.
    */
-  confirmRestore(account: ImapAccount): void
+  confirmRestore(account: ImapAccount): void,
 
   /**
    * Open the confirmation for deleting the account.
    */
-  confirmDelete(account: ImapAccount): void
+  confirmDelete(account: ImapAccount): void,
 
   /**
    * Replace the password and expose the returned credentials once.
    */
-  regenerate(): Promise<void>
+  regenerate(): Promise<void>,
 
   /**
    * Restore hidden messages and retain the outcome for inline display.
    */
-  restore(): Promise<void>
+  restore(): Promise<void>,
 
   /**
    * Delete the account and notify the owning page after the server succeeds.
    */
-  remove(): Promise<void>
+  remove(): Promise<void>,
 
   /**
    * Forget the issued password as soon as its dialog closes.
@@ -74,7 +74,7 @@ export interface ImapAccountActions {
 export function describeRestoration(restored: number, accountName?: string): string {
   return i18n.global.t(
     restored === 0 ? 'imap.restoration.none' : restored === 1 ? 'imap.restoration.one' : 'imap.restoration.many',
-    { count: restored, account: accountName ? i18n.global.t('imap.restoration.inAccount', { account: accountName }) : '' },
+    { count: restored, account: accountName ? i18n.global.t('imap.restoration.inAccount', { account: accountName }) : '' }
   )
 }
 
@@ -82,7 +82,7 @@ interface ImapAccountActionCallbacks {
   /**
    * An account changed on the server and should be shown as returned.
    */
-  changed(account: ImapAccount): void | Promise<void>
+  changed(account: ImapAccount): void | Promise<void>,
 
   /**
    * Remove the deleted account from the owning page after the server succeeds.
@@ -102,7 +102,7 @@ export function useImapAccountActions(client: SandpostClient, callbacks: ImapAcc
   const restoreTarget = ref<ImapAccount | null>(null)
   const restoring = ref(false)
   const restoreError = ref('')
-  const restoreResult = ref<{ accountName: string; restored: number } | null>(null)
+  const restoreResult = ref<{ accountName: string, restored: number } | null>(null)
   const deleteTarget = ref<ImapAccount | null>(null)
   const deleting = ref(false)
   const deleteError = ref('')
@@ -167,9 +167,11 @@ export function useImapAccountActions(client: SandpostClient, callbacks: ImapAcc
         regenerated.value = true
         issued.value = credentials
         await callbacks.changed(credentials.account)
-      } catch (failure) {
+      }
+      catch (failure) {
         regenerateError.value = describeError(failure, i18n.global.t('imap.errors.regeneratePassword'))
-      } finally {
+      }
+      finally {
         regenerating.value = false
       }
     },
@@ -186,9 +188,11 @@ export function useImapAccountActions(client: SandpostClient, callbacks: ImapAcc
         const restored = await client.imap.restoreHidden(target.id)
         restoreTarget.value = null
         restoreResult.value = { accountName: target.name, restored }
-      } catch (failure) {
+      }
+      catch (failure) {
         restoreError.value = describeError(failure, i18n.global.t('imap.errors.restoreHidden'))
-      } finally {
+      }
+      finally {
         restoring.value = false
       }
     },
@@ -205,9 +209,11 @@ export function useImapAccountActions(client: SandpostClient, callbacks: ImapAcc
         await client.imap.delete(target.id)
         deleteTarget.value = null
         await callbacks.deleted(target.id)
-      } catch (failure) {
+      }
+      catch (failure) {
         deleteError.value = describeError(failure, i18n.global.t('imap.errors.deleteAccount'))
-      } finally {
+      }
+      finally {
         deleting.value = false
       }
     },
@@ -218,6 +224,6 @@ export function useImapAccountActions(client: SandpostClient, callbacks: ImapAcc
     credentialsClosed() {
       issued.value = null
       regenerated.value = false
-    },
+    }
   }
 }

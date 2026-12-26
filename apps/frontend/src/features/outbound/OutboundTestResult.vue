@@ -19,24 +19,36 @@ const rows = computed(() => {
     { label: t('outbound.test.address'), value: result.address ?? t('outbound.test.notConnected') },
     { label: t('outbound.test.encryption'), value: result.encrypted ? t('outbound.test.encrypted') : t('outbound.test.notEncrypted') },
     { label: t('outbound.test.authentication'), value: result.authenticated ? t('outbound.test.authenticated') : t('outbound.test.notAuthenticated') },
-    { label: t('outbound.test.duration'), value: formatDuration(result.durationMilliseconds, locale.value) },
+    { label: t('outbound.test.duration'), value: formatDuration(result.durationMilliseconds, locale.value) }
   ]
 })
 </script>
 
 <template>
-  <Alert :variant="props.result.success ? 'success' : 'destructive'" role="status">
+  <Alert
+    :variant="props.result.success ? 'success' : 'destructive'"
+    role="status"
+  >
     <CircleCheckIcon v-if="props.result.success" />
     <CircleXIcon v-else />
     <AlertTitle>{{ props.result.success ? t('outbound.test.success') : t('outbound.test.failed') }}</AlertTitle>
     <AlertDescription class="flex flex-col gap-2">
-      <p v-if="props.result.error" class="break-words">
+      <p
+        v-if="props.result.error"
+        class="break-words"
+      >
         <span class="font-medium">{{ t(`outbound.errorKind.${props.result.error.kind}`) }}</span>
         <template v-if="props.result.error.code !== null"> · {{ t('outbound.test.code', { code: props.result.error.code }) }}</template>
-        <span v-if="props.result.error.message" class="block font-mono text-xs">{{ props.result.error.message }}</span>
+        <span
+          v-if="props.result.error.message"
+          class="block font-mono text-xs"
+        >{{ props.result.error.message }}</span>
       </p>
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs">
-        <template v-for="row in rows" :key="row.label">
+        <template
+          v-for="row in rows"
+          :key="row.label"
+        >
           <dt class="text-muted-foreground">{{ row.label }}</dt>
           <dd class="truncate font-mono">{{ row.value }}</dd>
         </template>

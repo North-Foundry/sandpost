@@ -5,7 +5,7 @@ import type {
   SandpostDesktopOutboundBridge,
   SandpostDesktopPersonaBridge,
   SandpostDesktopRoutingBridge,
-  WireDesktopEvent,
+  WireDesktopEvent
 } from '@/api/desktop'
 import type { SandpostAdminClient, SandpostClient, SandpostEvent, SandpostPersonaClient } from '@/api/contracts'
 import {
@@ -16,7 +16,7 @@ import {
   normalizeSummary,
   normalizeView,
   normalizeWebFolder,
-  viewWire,
+  viewWire
 } from '@/api/normalize'
 import {
   accountUpdateWire,
@@ -30,7 +30,7 @@ import {
   scopePreviewWire,
   scopeWire,
   smtpAccessRulesWire,
-  smtpAccessWire,
+  smtpAccessWire
 } from '@/api/admin'
 import {
   imapAccountUpdateWire,
@@ -39,7 +39,7 @@ import {
   normalizeImapAccount,
   normalizeImapFolder,
   normalizeImapServer,
-  normalizeIssuedImapCredentials,
+  normalizeIssuedImapCredentials
 } from '@/api/imap'
 import {
   normalizeConnectionTest,
@@ -51,14 +51,14 @@ import {
   outboundDeliveryListWire,
   routingActionWire,
   smtpOutboundTestWire,
-  smtpOutboundWire,
+  smtpOutboundWire
 } from '@/api/outbound'
 import {
   normalizePersona,
   normalizePersonaExecution,
   normalizePersonaExecutionDetails,
   normalizePersonaScriptValidation,
-  personaWire,
+  personaWire
 } from '@/api/personas'
 
 /**
@@ -114,7 +114,7 @@ function personaClient(bridge: SandpostDesktopPersonaBridge): SandpostPersonaCli
     /**
      * Read one execution with its recorded steps.
      */
-    execution: async (id, executionId) => normalizePersonaExecutionDetails(await nativeCall(() => bridge.execution(id, executionId))),
+    execution: async (id, executionId) => normalizePersonaExecutionDetails(await nativeCall(() => bridge.execution(id, executionId)))
   }
 }
 
@@ -182,7 +182,7 @@ function outboundClient(bridge: SandpostDesktopOutboundBridge | undefined): Sand
     testDraft: async (input, id) => {
       const { id: _omitted, ...wire } = smtpOutboundTestWire(input)
       return normalizeConnectionTest(await nativeCall(() => requireSection(bridge).testDraft(wire, id ?? null)))
-    },
+    }
   }
 }
 
@@ -209,7 +209,7 @@ function routingClient(bridge: SandpostDesktopRoutingBridge | undefined): Sandpo
     /**
      * Delete a routing action.
      */
-    delete: async (id) => { await nativeCall(() => requireSection(bridge).delete(id)) },
+    delete: async (id) => { await nativeCall(() => requireSection(bridge).delete(id)) }
   }
 }
 
@@ -238,7 +238,7 @@ function deliveriesClient(bridge: SandpostDesktopDeliveryBridge | undefined): Sa
      */
     forMessage: async (messageId) => bridge
       ? (await nativeCall(() => bridge.message(messageId))).map(normalizeOutboundDelivery)
-      : [],
+      : []
   }
 }
 
@@ -262,11 +262,9 @@ export function createElectronClient(
     /**
      * Exchange the setup key for a temporary setup authorization.
      */
-    authorizeSetup: async () => {
-      throw new Error(
-        'Setup key authorization is not required in the desktop app.'
-      )
-    },
+    authorizeSetup: () => Promise.reject(
+      new Error('Setup key authorization is not required in the desktop app.')
+    ),
 
     /**
      * Authenticate the supplied credentials and return the signed-in user.
@@ -299,7 +297,7 @@ export function createElectronClient(
       /**
        * Create a record from the supplied input.
        */
-      create: ({ name, address }) => bridge.inboxes.create(name, address),
+      create: ({ name, address }) => bridge.inboxes.create(name, address)
     },
     views: {
       /**
@@ -319,7 +317,7 @@ export function createElectronClient(
       /**
        * Delete the record identified by the supplied ID.
        */
-      delete: (id) => nativeCall(() => bridge.views.delete(id)),
+      delete: (id) => nativeCall(() => bridge.views.delete(id))
     },
     folders: {
       /**
@@ -361,7 +359,7 @@ export function createElectronClient(
         return (
           await nativeCall(() => bridge.folders.listMessages(id, options))
         ).map(normalizeSummary)
-      },
+      }
     },
     messages: {
       /**
@@ -374,7 +372,7 @@ export function createElectronClient(
               bridge.folders.listMessages(options.folderId!, {
                 before: options.before,
                 limit: options.limit,
-                query: options.query,
+                query: options.query
               })
             )
           ).map(normalizeSummary)
@@ -506,7 +504,7 @@ export function createElectronClient(
        */
       getAttachment(id, index) {
         return bridge.messages.getAttachment(id, index)
-      },
+      }
     },
     trash: {
       /**
@@ -518,7 +516,7 @@ export function createElectronClient(
             bridge.trash.listMessages({
               before: options.before,
               limit: options.limit,
-              query: options.query,
+              query: options.query
             })
           )
         ).map(normalizeSummary)
@@ -529,7 +527,7 @@ export function createElectronClient(
        */
       async empty() {
         return Number((await nativeCall(() => bridge.trash.empty())).deleted)
-      },
+      }
     },
     personas: bridge.personas ? personaClient(bridge.personas) : undefined,
     accessTokens: {
@@ -554,7 +552,7 @@ export function createElectronClient(
       /**
        * Delete a token, which stops working immediately.
        */
-      delete: (id) => nativeCall(() => bridge.accessTokens.delete(id)),
+      delete: (id) => nativeCall(() => bridge.accessTokens.delete(id))
     },
     imap: {
       /**
@@ -640,8 +638,8 @@ export function createElectronClient(
          * Delete the record identified by the supplied ID.
          */
         delete: (accountId, folderId) =>
-          nativeCall(() => bridge.imap.folders.delete(accountId, folderId)),
-      },
+          nativeCall(() => bridge.imap.folders.delete(accountId, folderId))
+      }
     },
     admin: {
       smtp: {
@@ -700,7 +698,7 @@ export function createElectronClient(
         /**
          * Delete the record identified by the supplied ID.
          */
-        delete: (id) => nativeCall(() => bridge.admin.smtp.delete(id)),
+        delete: (id) => nativeCall(() => bridge.admin.smtp.delete(id))
       },
       outbound: outboundClient(bridge.admin.outbound),
       routing: routingClient(bridge.admin.routing),
@@ -753,7 +751,7 @@ export function createElectronClient(
          * Remove the user from the selected scope.
          */
         unassign: (scopeId, userId) =>
-          nativeCall(() => bridge.admin.scopes.unassign(scopeId, userId)),
+          nativeCall(() => bridge.admin.scopes.unassign(scopeId, userId))
       },
       users: {
         /**
@@ -787,7 +785,7 @@ export function createElectronClient(
         /**
          * Delete the record identified by the supplied ID.
          */
-        delete: (id) => nativeCall(() => bridge.admin.users.delete(id)),
+        delete: (id) => nativeCall(() => bridge.admin.users.delete(id))
       },
 
       /**
@@ -796,7 +794,7 @@ export function createElectronClient(
       validateQuery: async (query) =>
         normalizeValidation(
           await nativeCall(() => bridge.admin.validateQuery(query))
-        ),
+        )
     },
     events: {
       /**
@@ -806,8 +804,8 @@ export function createElectronClient(
         return bridge.events.subscribe((event) =>
           listener(normalizeEvent(event))
         )
-      },
-    },
+      }
+    }
   }
 }
 
@@ -817,8 +815,10 @@ export function createElectronClient(
 async function nativeCall<T>(operation: () => Promise<T>): Promise<T> {
   try {
     return await operation()
-  } catch (error) {
+  }
+  catch (error) {
     if (error instanceof Error) throw error
+    /* eslint-disable preserve-caught-error -- a cause would hand the native value to the renderer. */
     if (typeof error === 'string') throw new Error(error)
     if (
       error &&
@@ -831,6 +831,7 @@ async function nativeCall<T>(operation: () => Promise<T>): Promise<T> {
     throw new Error(
       'The desktop authentication service could not complete the request.'
     )
+    /* eslint-enable preserve-caught-error */
   }
 }
 

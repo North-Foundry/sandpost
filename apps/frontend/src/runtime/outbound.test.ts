@@ -9,22 +9,22 @@ const wireOutbound: WireSmtpOutbound = {
   id: 'outbound/1', name: 'Pippo', host: 'smtp.example.com', port: 587, security: 'starttls', auth_type: 'plain',
   username: 'user', password_configured: true, enabled: true, override_from: null, envelope_from: null,
   connect_timeout: null, smtp_timeout: null, tls_verify: true, helo_name: null, max_connections: null,
-  allowed_recipients: ['*@example.com'], routing_action_count: 0, created_at: 1, updated_at: 2,
+  allowed_recipients: ['*@example.com'], routing_action_count: 0, created_at: 1, updated_at: 2
 }
 const wireAction: WireRoutingAction = {
   id: 'action-1', scope_id: 'scope-1', smtp_outbound_id: 'outbound/1', action_type: 'relay', forward_recipients: [],
-  enabled: true, created_at: 1, updated_at: 1,
+  enabled: true, created_at: 1, updated_at: 1
 }
 const wireDelivery: WireOutboundDelivery = {
   id: 'delivery-1', seq: 7, message_id: 'message-1', subject: 'Hi', scope_id: 'scope-1', routing_action_id: 'action-1',
   smtp_outbound_id: 'outbound/1', smtp_outbound_name: 'Pippo', action_type: 'relay', status: 'failed', envelope_from: null,
-  attempt_count: 8, last_error: null, created_at: 1, last_attempt_at: 2, next_attempt_at: null, delivered_at: null, recipients: [],
+  attempt_count: 8, last_error: null, created_at: 1, last_attempt_at: 2, next_attempt_at: null, delivered_at: null, recipients: []
 }
 const testResult = { success: true, address: '203.0.113.5:587', encrypted: true, authenticated: true, extensions: [], duration_milliseconds: 10, error: null }
 const input: SmtpOutboundInput = {
   name: 'Pippo', host: 'smtp.example.com', port: 587, security: 'starttls', authenticationType: 'plain', username: 'user',
   password: '', overrideFrom: null, envelopeFrom: null, connectTimeoutSeconds: null, smtpTimeoutSeconds: null, tlsVerify: true,
-  heloName: null, maxConnections: null, allowedRecipients: [],
+  heloName: null, maxConnections: null, allowedRecipients: []
 }
 
 describe('SMTP Outbound transports', () => {
@@ -38,7 +38,7 @@ describe('SMTP Outbound transports', () => {
       { allow_internal_addresses: false, maximum_attempts: 8, retry_delay_seconds: 60, credentials_available: true },
       [wireOutbound], wireOutbound, wireOutbound, wireOutbound, testResult, testResult,
       [wireAction], wireAction, wireAction,
-      [wireDelivery], { ...wireDelivery, attempts: [] }, wireDelivery, [wireDelivery],
+      [wireDelivery], { ...wireDelivery, attempts: [] }, wireDelivery, [wireDelivery]
     ]
     const fetchMock = vi.fn(async () => ({ ok: true, status: 200, json: async () => responses.shift() }))
     vi.stubGlobal('fetch', fetchMock)
@@ -56,7 +56,7 @@ describe('SMTP Outbound transports', () => {
     await client.admin.routing.create('scope-1', { smtpOutboundId: 'outbound/1', actionType: 'relay', forwardRecipients: [] })
     await client.admin.routing.update('action-1', { smtpOutboundId: 'outbound/1', actionType: 'forward', forwardRecipients: ['qa@example.com'], enabled: false })
     await client.admin.routing.delete('action-1')
-    expect((await client.admin.deliveries.list({ status: 'failed', before: 7, limit: 25 }))[0]!.sequence).toBe(7)
+    expect((await client.admin.deliveries.list({ status: 'failed', before: 7, limit: 25 }))[0].sequence).toBe(7)
     expect((await client.admin.deliveries.get('delivery-1')).attempts).toEqual([])
     await client.admin.deliveries.retry('delivery-1')
     await client.admin.deliveries.forMessage('message-1')
@@ -78,15 +78,15 @@ describe('SMTP Outbound transports', () => {
       ['GET', '/api/v1/outbound/deliveries?status=failed&before=7&limit=25'],
       ['GET', '/api/v1/outbound/deliveries/delivery-1'],
       ['POST', '/api/v1/outbound/deliveries/delivery-1/retry'],
-      ['GET', '/api/v1/messages/message-1/deliveries'],
+      ['GET', '/api/v1/messages/message-1/deliveries']
     ])
-    const created = JSON.parse(String(calls[2]![1].body))
+    const created = JSON.parse(String(calls[2][1].body))
     expect(created).not.toHaveProperty('password')
     expect(created).toMatchObject({ auth_type: 'plain', allowed_recipients: [] })
-    expect(JSON.parse(String(calls[4]![1].body))).toEqual({ enabled: false })
-    expect(JSON.parse(String(calls[6]![1].body))).toMatchObject({ id: 'outbound/1', name: 'Pippo' })
-    expect(JSON.parse(String(calls[10]![1].body))).toEqual({
-      smtp_outbound_id: 'outbound/1', action_type: 'forward', forward_recipients: ['qa@example.com'], enabled: false,
+    expect(JSON.parse(String(calls[4][1].body))).toEqual({ enabled: false })
+    expect(JSON.parse(String(calls[6][1].body))).toMatchObject({ id: 'outbound/1', name: 'Pippo' })
+    expect(JSON.parse(String(calls[10][1].body))).toEqual({
+      smtp_outbound_id: 'outbound/1', action_type: 'forward', forward_recipients: ['qa@example.com'], enabled: false
     })
   })
 
@@ -103,19 +103,19 @@ describe('SMTP Outbound transports', () => {
       setEnabled: vi.fn(async () => ({ ...wireOutbound, enabled: false })),
       delete: vi.fn(async () => null),
       test: vi.fn(async () => testResult),
-      testDraft: vi.fn(async () => testResult),
+      testDraft: vi.fn(async () => testResult)
     }
     const routing = {
       list: vi.fn(async () => [wireAction]),
       create: vi.fn(async () => wireAction),
       update: vi.fn(async () => wireAction),
-      delete: vi.fn(async () => null),
+      delete: vi.fn(async () => null)
     }
     const deliveries = {
       list: vi.fn(async () => [wireDelivery]),
       get: vi.fn(async () => ({ ...wireDelivery, attempts: [] })),
       retry: vi.fn(async () => wireDelivery),
-      message: vi.fn(async () => [wireDelivery]),
+      message: vi.fn(async () => [wireDelivery])
     }
     const client = createElectronClient({ admin: { outbound, routing, deliveries } } as unknown as SandpostDesktopBridge)
 
@@ -132,7 +132,7 @@ describe('SMTP Outbound transports', () => {
     expect(routing.create).toHaveBeenCalledWith('scope-1', { smtp_outbound_id: 'outbound/1', action_type: 'relay', forward_recipients: [] })
     await client.admin.deliveries.list({ status: 'failed' })
     expect(deliveries.list).toHaveBeenCalledWith({ status: 'failed' })
-    expect((await client.admin.deliveries.forMessage('message-1'))[0]!.sequence).toBe(7)
+    expect((await client.admin.deliveries.forMessage('message-1'))[0].sequence).toBe(7)
     expect(deliveries.message).toHaveBeenCalledWith('message-1')
   })
 

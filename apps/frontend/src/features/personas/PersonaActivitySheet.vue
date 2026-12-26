@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-  ArrowLeftIcon, ChevronRightIcon, GitBranchIcon, MailOpenIcon, MousePointerClickIcon, RefreshCwIcon, TimerIcon,
+  ArrowLeftIcon, ChevronRightIcon, GitBranchIcon, MailOpenIcon, MousePointerClickIcon, RefreshCwIcon, TimerIcon
 } from '@lucide/vue'
 import type { Persona, PersonaExecutionAction, PersonaExecutionDetails, PersonaExecutionSummary, PersonaHttpRequest } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
@@ -64,7 +64,8 @@ async function refresh(): Promise<void> {
     if (details.value) {
       const updated = await client.personas.execution(persona.id, details.value.id)
       if (request === generation) details.value = updated
-    } else {
+    }
+    else {
       const page = await client.personas.executions(persona.id, { limit: PAGE_SIZE })
       if (request !== generation) return
       executions.value = page
@@ -72,9 +73,11 @@ async function refresh(): Promise<void> {
       if (page[0]) workspace.updatePersona({ ...persona, lastExecution: page[0] })
     }
     error.value = ''
-  } catch (failure) {
+  }
+  catch (failure) {
     if (request === generation) error.value = describeError(failure, t('personas.activity.loadFailed'))
-  } finally {
+  }
+  finally {
     if (request === generation) loading.value = false
     scheduleRefresh()
   }
@@ -100,9 +103,11 @@ async function loadOlder(): Promise<void> {
     const page = await client.personas.executions(persona.id, { before: oldest.sequence, limit: PAGE_SIZE })
     executions.value = [...executions.value, ...page.filter((execution) => !executions.value.some((known) => known.id === execution.id))]
     hasOlder.value = page.length === PAGE_SIZE
-  } catch (failure) {
+  }
+  catch (failure) {
     error.value = describeError(failure, t('personas.activity.loadFailed'))
-  } finally { loadingOlder.value = false }
+  }
+  finally { loadingOlder.value = false }
 }
 
 /**
@@ -136,9 +141,11 @@ async function showDetails(execution: PersonaExecutionSummary): Promise<void> {
     openedId = execution.id
     listScroll = listPanel.value?.closest('[data-slot=dialog-body]')?.scrollTop ?? 0
     await slide(listPanel.value, 0, () => { details.value = loaded }, () => detailsPanel.value?.querySelector('button'))
-  } catch (failure) {
+  }
+  catch (failure) {
     if (request === generation) error.value = describeError(failure, t('personas.activity.loadFailed'))
-  } finally {
+  }
+  finally {
     detailsLoading.value = false
     scheduleRefresh()
   }
@@ -225,17 +232,39 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
       </SheetHeader>
 
       <SheetBody class="flex flex-col gap-3 overflow-x-hidden">
-        <Alert v-if="error" variant="destructive" role="alert"><AlertDescription>{{ error }}</AlertDescription></Alert>
+        <Alert
+          v-if="error"
+          variant="destructive"
+          role="alert"
+        >
+          <AlertDescription>{{ error }}</AlertDescription>
+        </Alert>
 
         <div class="grid grid-cols-[minmax(0,1fr)] items-start *:col-start-1 *:row-start-1">
           <Transition
-            enter-active-class="transition-transform duration-300 ease-out" enter-from-class="-translate-x-full"
-            leave-active-class="transition-transform duration-300 ease-out pointer-events-none" leave-to-class="-translate-x-full"
+            enter-active-class="transition-transform duration-300 ease-out"
+            enter-from-class="-translate-x-full"
+            leave-active-class="transition-transform duration-300 ease-out pointer-events-none"
+            leave-to-class="-translate-x-full"
           >
-            <div v-if="!details" ref="listPanel" class="flex flex-col gap-3">
+            <div
+              v-if="!details"
+              ref="listPanel"
+              class="flex flex-col gap-3"
+            >
               <SheetDescription>{{ t('personas.activity.description') }}</SheetDescription>
-              <div v-if="loading" class="flex flex-col" role="status">
-                <div v-for="index in 5" :key="index" class="flex flex-col gap-2 border-b py-3"><Skeleton class="h-3.5 w-2/3" /><Skeleton class="h-3 w-1/3" /></div>
+              <div
+                v-if="loading"
+                class="flex flex-col"
+                role="status"
+              >
+                <div
+                  v-for="index in 5"
+                  :key="index"
+                  class="flex flex-col gap-2 border-b py-3"
+                >
+                  <Skeleton class="h-3.5 w-2/3" /><Skeleton class="h-3 w-1/3" />
+                </div>
               </div>
               <Empty v-else-if="!executions.length && !error">
                 <EmptyHeader>
@@ -243,98 +272,233 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
                   <EmptyDescription>{{ t('personas.activity.empty', { address: props.persona?.address ?? '' }) }}</EmptyDescription>
                 </EmptyHeader>
               </Empty>
-              <ItemGroup v-else joined>
-                <div v-for="execution in executions" :key="execution.id" role="listitem">
-                  <Item as="button" type="button" size="sm" :data-execution="execution.id" :disabled="detailsLoading" @click="showDetails(execution)">
+              <ItemGroup
+                v-else
+                joined
+              >
+                <div
+                  v-for="execution in executions"
+                  :key="execution.id"
+                  role="listitem"
+                >
+                  <Item
+                    as="button"
+                    type="button"
+                    size="sm"
+                    :data-execution="execution.id"
+                    :disabled="detailsLoading"
+                    @click="showDetails(execution)"
+                  >
                     <ItemMedia>
-                      <span :class="cn('size-2 rounded-full', TONE_DOT[executionTone(execution.status)])" aria-hidden="true" />
+                      <span
+                        :class="cn('size-2 rounded-full', TONE_DOT[executionTone(execution.status)])"
+                        aria-hidden="true"
+                      />
                     </ItemMedia>
                     <ItemContent>
                       <ItemTitle class="truncate">{{ execution.subject || t('personas.activity.noSubject') }}</ItemTitle>
                       <ItemDescription>
                         {{ t(`personas.status.${execution.status}`) }} · <time :title="formatFullDate(execution.scheduledAt * 1000)">{{ t('personas.activity.scheduled', { time: stamp(execution.scheduledAt) }) }}</time>
                       </ItemDescription>
-                      <p v-if="execution.error" class="truncate text-xs text-destructive group-hover/item:text-accent-foreground" :title="execution.error">{{ execution.error }}</p>
+                      <p
+                        v-if="execution.error"
+                        class="truncate text-xs text-destructive group-hover/item:text-accent-foreground"
+                        :title="execution.error"
+                      >
+                        {{ execution.error }}
+                      </p>
                     </ItemContent>
-                    <ItemActions><ChevronRightIcon class="size-4 text-muted-foreground group-hover/item:text-accent-foreground" aria-hidden="true" /></ItemActions>
+                    <ItemActions>
+                      <ChevronRightIcon
+                        class="size-4 text-muted-foreground group-hover/item:text-accent-foreground"
+                        aria-hidden="true"
+                      />
+                    </ItemActions>
                   </Item>
                 </div>
               </ItemGroup>
-              <div v-if="hasOlder" class="flex justify-center">
-                <Button variant="outline" size="sm" :disabled="loadingOlder" @click="loadOlder">
-                  <Spinner v-if="loadingOlder" aria-hidden="true" />{{ t('personas.activity.loadOlder') }}
+              <div
+                v-if="hasOlder"
+                class="flex justify-center"
+              >
+                <Button
+                  variant="outline"
+                  size="sm"
+                  :disabled="loadingOlder"
+                  @click="loadOlder"
+                >
+                  <Spinner
+                    v-if="loadingOlder"
+                    aria-hidden="true"
+                  />{{ t('personas.activity.loadOlder') }}
                 </Button>
               </div>
             </div>
           </Transition>
           <Transition
-            enter-active-class="transition-transform duration-300 ease-out" enter-from-class="translate-x-full"
-            leave-active-class="transition-transform duration-300 ease-out pointer-events-none" leave-to-class="translate-x-full"
+            enter-active-class="transition-transform duration-300 ease-out"
+            enter-from-class="translate-x-full"
+            leave-active-class="transition-transform duration-300 ease-out pointer-events-none"
+            leave-to-class="translate-x-full"
           >
-            <div v-if="details" ref="detailsPanel" class="flex flex-col gap-3">
+            <div
+              v-if="details"
+              ref="detailsPanel"
+              class="flex flex-col gap-3"
+            >
               <div class="flex flex-col gap-3 border-b pb-3">
                 <div class="flex items-center justify-between gap-2">
-                  <Button variant="outline" size="sm" @click="showList"><ArrowLeftIcon />{{ t('personas.activity.back') }}</Button>
-                  <Badge variant="outline" role="status" class="shrink-0">
-                    <span :class="cn('size-1.5 rounded-full', TONE_DOT[executionTone(details.status)])" aria-hidden="true" />{{ t(`personas.status.${details.status}`) }}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    @click="showList"
+                  >
+                    <ArrowLeftIcon />{{ t('personas.activity.back') }}
+                  </Button>
+                  <Badge
+                    variant="outline"
+                    role="status"
+                    class="shrink-0"
+                  >
+                    <span
+                      :class="cn('size-1.5 rounded-full', TONE_DOT[executionTone(details.status)])"
+                      aria-hidden="true"
+                    />{{ t(`personas.status.${details.status}`) }}
                   </Badge>
                 </div>
                 <div class="flex min-w-0 flex-col gap-1">
-                  <span class="truncate text-sm font-medium" :title="details.subject">{{ details.subject || t('personas.activity.noSubject') }}</span>
+                  <span
+                    class="truncate text-sm font-medium"
+                    :title="details.subject"
+                  >{{ details.subject || t('personas.activity.noSubject') }}</span>
                   <span class="text-xs text-muted-foreground">
                     <time :title="formatFullDate(details.scheduledAt * 1000)">{{ t('personas.activity.scheduled', { time: stamp(details.scheduledAt) }) }}</time>
                     <template v-if="details.completedAt"> · {{ t('personas.activity.finished', { time: stamp(details.completedAt) }) }}</template>
                   </span>
                 </div>
-                <p v-if="details.error" class="text-xs break-words text-destructive">{{ details.error }}</p>
+                <p
+                  v-if="details.error"
+                  class="text-xs break-words text-destructive"
+                >
+                  {{ details.error }}
+                </p>
               </div>
-              <section class="flex flex-col" :aria-label="t('personas.activity.steps')">
-                <p v-if="!details.actions.length" class="text-xs text-muted-foreground">{{ t('personas.activity.noSteps') }}</p>
+              <section
+                class="flex flex-col"
+                :aria-label="t('personas.activity.steps')"
+              >
+                <p
+                  v-if="!details.actions.length"
+                  class="text-xs text-muted-foreground"
+                >
+                  {{ t('personas.activity.noSteps') }}
+                </p>
                 <ol class="flex flex-col">
-                  <li v-for="action in details.actions" :key="action.step" class="flex gap-3 border-b border-border/60 py-2.5 last:border-b-0">
-                    <component :is="ACTION_ICONS[action.detail.kind]" class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <li
+                    v-for="action in details.actions"
+                    :key="action.step"
+                    class="flex gap-3 border-b border-border/60 py-2.5 last:border-b-0"
+                  >
+                    <component
+                      :is="ACTION_ICONS[action.detail.kind]"
+                      class="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                     <div class="flex min-w-0 flex-1 flex-col gap-1 text-xs">
                       <div class="flex min-w-0 items-center gap-2">
                         <span class="min-w-0 truncate font-medium text-foreground">{{ stepTitle(action) }}</span>
-                        <Badge variant="outline" class="ml-auto shrink-0">
-                          <span :class="cn('size-1.5 rounded-full', TONE_DOT[actionTone(action.status)])" aria-hidden="true" />{{ t(`personas.step.${action.status}`) }}
+                        <Badge
+                          variant="outline"
+                          class="ml-auto shrink-0"
+                        >
+                          <span
+                            :class="cn('size-1.5 rounded-full', TONE_DOT[actionTone(action.status)])"
+                            aria-hidden="true"
+                          />{{ t(`personas.step.${action.status}`) }}
                         </Badge>
                       </div>
                       <span class="text-muted-foreground">
                         {{ t('personas.step.line', { line: action.line }) }}<template v-if="action.durationMilliseconds !== null"> · {{ formatDuration(action.durationMilliseconds, locale) }}</template>
                       </span>
-                      <code v-if="action.detail.kind === 'branch'" class="font-mono break-words text-muted-foreground">if ({{ action.detail.condition }})</code>
+                      <code
+                        v-if="action.detail.kind === 'branch'"
+                        class="font-mono break-words text-muted-foreground"
+                      >if ({{ action.detail.condition }})</code>
                       <template v-else-if="action.detail.kind === 'open'">
                         <span class="text-muted-foreground">
                           {{ action.detail.images.length
                             ? t('personas.step.images', { loaded: action.detail.images.filter(responded).length, total: action.detail.images.length })
                             : t('personas.step.noImages') }}
                         </span>
-                        <span v-if="action.detail.embeddedImages" class="text-muted-foreground">{{ t('personas.step.embeddedImages', { count: action.detail.embeddedImages }) }}</span>
-                        <span v-if="action.detail.omittedImages" class="text-muted-foreground">{{ t('personas.step.omittedImages', { count: action.detail.omittedImages }) }}</span>
-                        <span v-if="action.detail.rejectedImages" class="text-muted-foreground">{{ t('personas.step.rejectedImages', { count: action.detail.rejectedImages }) }}</span>
-                        <ul v-if="action.detail.images.length" class="flex flex-col gap-1">
-                          <li v-for="(request, index) in action.detail.images" :key="index" class="flex min-w-0 items-start gap-2">
-                            <span :class="cn('mt-1 size-1.5 shrink-0 rounded-full', TONE_DOT[requestTone(request)])" aria-hidden="true" />
+                        <span
+                          v-if="action.detail.embeddedImages"
+                          class="text-muted-foreground"
+                        >{{ t('personas.step.embeddedImages', { count: action.detail.embeddedImages }) }}</span>
+                        <span
+                          v-if="action.detail.omittedImages"
+                          class="text-muted-foreground"
+                        >{{ t('personas.step.omittedImages', { count: action.detail.omittedImages }) }}</span>
+                        <span
+                          v-if="action.detail.rejectedImages"
+                          class="text-muted-foreground"
+                        >{{ t('personas.step.rejectedImages', { count: action.detail.rejectedImages }) }}</span>
+                        <ul
+                          v-if="action.detail.images.length"
+                          class="flex flex-col gap-1"
+                        >
+                          <li
+                            v-for="(request, index) in action.detail.images"
+                            :key="index"
+                            class="flex min-w-0 items-start gap-2"
+                          >
+                            <span
+                              :class="cn('mt-1 size-1.5 shrink-0 rounded-full', TONE_DOT[requestTone(request)])"
+                              aria-hidden="true"
+                            />
                             <span class="flex min-w-0 flex-col">
-                              <span class="truncate font-mono" :title="request.url">{{ displayUrl(request.url) }}</span>
+                              <span
+                                class="truncate font-mono"
+                                :title="request.url"
+                              >{{ displayUrl(request.url) }}</span>
                               <span class="text-muted-foreground">{{ requestLine(request) }}</span>
                             </span>
                           </li>
                         </ul>
                       </template>
                       <template v-else-if="action.detail.kind === 'click'">
-                        <span v-if="action.detail.text" class="truncate text-muted-foreground">{{ t('personas.step.selectedLink', { text: action.detail.text }) }}</span>
-                        <span v-if="action.detail.url" class="truncate font-mono" :title="action.detail.url">{{ displayUrl(action.detail.url) }}</span>
-                        <span v-if="action.detail.request" class="flex min-w-0 items-start gap-2">
-                          <span :class="cn('mt-1 size-1.5 shrink-0 rounded-full', TONE_DOT[requestTone(action.detail.request)])" aria-hidden="true" />
+                        <span
+                          v-if="action.detail.text"
+                          class="truncate text-muted-foreground"
+                        >{{ t('personas.step.selectedLink', { text: action.detail.text }) }}</span>
+                        <span
+                          v-if="action.detail.url"
+                          class="truncate font-mono"
+                          :title="action.detail.url"
+                        >{{ displayUrl(action.detail.url) }}</span>
+                        <span
+                          v-if="action.detail.request"
+                          class="flex min-w-0 items-start gap-2"
+                        >
+                          <span
+                            :class="cn('mt-1 size-1.5 shrink-0 rounded-full', TONE_DOT[requestTone(action.detail.request)])"
+                            aria-hidden="true"
+                          />
                           <span class="flex min-w-0 flex-col">
                             <span class="text-muted-foreground">{{ requestLine(action.detail.request) }}</span>
-                            <span v-if="action.detail.request.finalUrl" class="truncate font-mono text-muted-foreground" :title="action.detail.request.finalUrl">→ {{ displayUrl(action.detail.request.finalUrl) }}</span>
+                            <span
+                              v-if="action.detail.request.finalUrl"
+                              class="truncate font-mono text-muted-foreground"
+                              :title="action.detail.request.finalUrl"
+                            >→ {{ displayUrl(action.detail.request.finalUrl) }}</span>
                           </span>
                         </span>
                       </template>
-                      <p v-if="action.error" class="break-words text-destructive">{{ action.error }}</p>
+                      <p
+                        v-if="action.error"
+                        class="break-words text-destructive"
+                      >
+                        {{ action.error }}
+                      </p>
                     </div>
                   </li>
                 </ol>
@@ -344,8 +508,20 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
         </div>
       </SheetBody>
       <SheetFooter v-if="unfinished || details">
-        <Button v-if="details" @click="openMessage(details.messageId)"><MailOpenIcon />{{ t('personas.activity.openMessage') }}</Button>
-        <span v-else role="status" class="mr-auto flex items-center gap-2 text-xs text-muted-foreground"><RefreshCwIcon class="size-3.5 animate-spin" aria-hidden="true" />{{ t('personas.status.running') }}</span>
+        <Button
+          v-if="details"
+          @click="openMessage(details.messageId)"
+        >
+          <MailOpenIcon />{{ t('personas.activity.openMessage') }}
+        </Button>
+        <span
+          v-else
+          role="status"
+          class="mr-auto flex items-center gap-2 text-xs text-muted-foreground"
+        ><RefreshCwIcon
+          class="size-3.5 animate-spin"
+          aria-hidden="true"
+        />{{ t('personas.status.running') }}</span>
       </SheetFooter>
     </SheetContent>
   </Sheet>

@@ -85,15 +85,18 @@ export function recipientPatternMatches(pattern: string, address: string): boole
     if (character === '?' || (character !== undefined && character !== '*' && character === target[targetIndex])) {
       patternIndex += 1
       targetIndex += 1
-    } else if (character === '*') {
+    }
+    else if (character === '*') {
       starIndex = patternIndex
       resumeIndex = targetIndex
       patternIndex += 1
-    } else if (starIndex >= 0) {
+    }
+    else if (starIndex >= 0) {
       patternIndex = starIndex + 1
       resumeIndex += 1
       targetIndex = resumeIndex
-    } else {
+    }
+    else {
       return false
     }
   }
@@ -131,17 +134,17 @@ export interface ForwardRecipientIssues {
   /**
    * No recipient was entered.
    */
-  empty: boolean
+  empty: boolean,
 
   /**
    * More recipients than a forward action accepts.
    */
-  tooMany: boolean
+  tooMany: boolean,
 
   /**
    * Entries that are not plain addresses.
    */
-  invalid: string[]
+  invalid: string[],
 
   /**
    * Valid addresses the outbound's allowlist would refuse.
@@ -158,7 +161,7 @@ export function forwardRecipientIssues(addresses: readonly string[], allowlist: 
     empty: addresses.length === 0,
     tooMany: addresses.length > MAXIMUM_FORWARD_RECIPIENTS,
     invalid,
-    refused: addresses.filter((address) => !invalid.includes(address) && !recipientAllowed(address, allowlist)),
+    refused: addresses.filter((address) => !invalid.includes(address) && !recipientAllowed(address, allowlist))
   }
 }
 

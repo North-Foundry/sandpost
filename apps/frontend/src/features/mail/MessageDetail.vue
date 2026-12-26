@@ -30,27 +30,27 @@ import { useSandpostClient } from '@/runtime/client'
 import { useMenuCommands } from '@/runtime/menuCommands'
 
 const props = withDefaults(defineProps<{
-  message: MessageDetail | null
-  loading: boolean
-  error: string | null
-  mobile: boolean
-  downloadingAttachment?: number | null
-  deleting?: boolean
-  seen?: boolean
-  seenBusy?: boolean
-  canMutate?: boolean
-  flags?: MessageFlags
-  folders?: MailFolder[]
+  message: MessageDetail | null,
+  loading: boolean,
+  error: string | null,
+  mobile: boolean,
+  downloadingAttachment?: number | null,
+  deleting?: boolean,
+  seen?: boolean,
+  seenBusy?: boolean,
+  canMutate?: boolean,
+  flags?: MessageFlags,
+  folders?: MailFolder[],
 
   /**
    * The copy destination that already holds the message, null for Inbox; undefined when unknown.
    */
-  copySource?: string | null
+  copySource?: string | null,
 
   /**
    * The message is in Trash, so Delete removes it permanently instead of moving it to Trash.
    */
-  trash?: boolean
+  trash?: boolean,
 
   /**
    * Show outbound delivery status; only Owners may read it, so nothing is requested otherwise.
@@ -69,42 +69,42 @@ const emit = defineEmits<{
   /**
    * Requests navigation back to the message list.
    */
-  (event: 'back'): void
+  (event: 'back'): void,
 
   /**
    * Requests another attempt to load the message.
    */
-  (event: 'retry'): void
+  (event: 'retry'): void,
 
   /**
    * Requests downloading the original message.
    */
-  (event: 'download'): void
+  (event: 'download'): void,
 
   /**
    * Requests downloading the attachment at this index.
    */
-  (event: 'attachment', index: number): void
+  (event: 'attachment', index: number): void,
 
   /**
    * Requests deleting the applicable message or messages.
    */
-  (event: 'delete'): void
+  (event: 'delete'): void,
 
   /**
    * Requests moving the applicable messages to the destination.
    */
-  (event: 'move', folderIdentifier: string | null): void
+  (event: 'move', folderIdentifier: string | null): void,
 
   /**
    * Requests copying the applicable messages to the destination.
    */
-  (event: 'copy', folderIdentifier: string | null): void
+  (event: 'copy', folderIdentifier: string | null): void,
 
   /**
    * Requests changing the messages’ seen state.
    */
-  (event: 'set-seen', seen: boolean): void
+  (event: 'set-seen', seen: boolean): void,
 
   /**
    * Requests applying the specified flag operation.
@@ -130,7 +130,7 @@ watch(() => [props.message, props.loading], () => {
 const linkCheck = useLinkCheck(useSandpostClient(), computed(() => props.message?.id ?? null))
 
 useMenuCommands(() => ({
-  'message-check-links': Boolean(linkCheck.report.value?.urls.length) && !linkCheck.running.value && (() => { void linkCheck.start() }),
+  'message-check-links': Boolean(linkCheck.report.value?.urls.length) && !linkCheck.running.value && (() => { void linkCheck.start() })
 }))
 
 /**
@@ -167,7 +167,7 @@ const metadata = computed(() => [
   [t('mail.detail.cc'), carbonCopy.value],
   [t('mail.detail.bcc'), header('bcc')],
   [t('mail.detail.replyTo'), header('reply-to')],
-  [t('mail.detail.date'), header('date') || formattedDate.value],
+  [t('mail.detail.date'), header('date') || formattedDate.value]
 ].filter(([, value]) => value))
 
 /**
@@ -207,27 +207,83 @@ async function copyAllHeaders(): Promise<void> {
 </script>
 
 <template>
-  <section class="flex min-h-0 min-w-0 flex-col bg-background" :aria-label="t('mail.detail.label')">
+  <section
+    class="flex min-h-0 min-w-0 flex-col bg-background"
+    :aria-label="t('mail.detail.label')"
+  >
     <template v-if="renderedMessage">
-      <Empty v-if="!props.message && props.loading" role="status">
+      <Empty
+        v-if="!props.message && props.loading"
+        role="status"
+      >
         <EmptyHeader>
           <EmptyMedia variant="icon"><Spinner aria-hidden="true" /></EmptyMedia>
           <EmptyTitle>{{ t('mail.detail.opening') }}</EmptyTitle>
         </EmptyHeader>
       </Empty>
-      <header v-show="props.message" class="flex h-11 shrink-0 items-center gap-1 border-b px-2 sm:px-3">
-        <Button v-if="props.mobile" class="lg:hidden" variant="ghost" size="icon-sm" :aria-label="t('mail.detail.back')" @click="emit('back')"><ArrowLeftIcon /></Button>
+      <header
+        v-show="props.message"
+        class="flex h-11 shrink-0 items-center gap-1 border-b px-2 sm:px-3"
+      >
+        <Button
+          v-if="props.mobile"
+          class="lg:hidden"
+          variant="ghost"
+          size="icon-sm"
+          :aria-label="t('mail.detail.back')"
+          @click="emit('back')"
+        >
+          <ArrowLeftIcon />
+        </Button>
         <span class="min-w-0 flex-1 truncate px-1 text-xs text-muted-foreground select-text">{{ formattedDate }}</span>
-        <Button v-if="props.canMutate" variant="ghost" size="icon-sm" :disabled="props.seenBusy" :aria-label="props.seen ? t('mail.detail.markUnread') : t('mail.detail.markRead')" :title="props.seen ? t('mail.detail.markUnread') : t('mail.detail.markRead')" @click="emit('set-seen', !props.seen)">
+        <Button
+          v-if="props.canMutate"
+          variant="ghost"
+          size="icon-sm"
+          :disabled="props.seenBusy"
+          :aria-label="props.seen ? t('mail.detail.markUnread') : t('mail.detail.markRead')"
+          :title="props.seen ? t('mail.detail.markUnread') : t('mail.detail.markRead')"
+          @click="emit('set-seen', !props.seen)"
+        >
           <MailOpenIcon v-if="props.seen" /><MailIcon v-else />
         </Button>
-        <Button variant="ghost" size="sm" class="text-muted-foreground" :aria-label="t('mail.detail.downloadOriginal')" :title="t('mail.common.downloadEml')" @click="emit('download')">
+        <Button
+          variant="ghost"
+          size="sm"
+          class="text-muted-foreground"
+          :aria-label="t('mail.detail.downloadOriginal')"
+          :title="t('mail.common.downloadEml')"
+          @click="emit('download')"
+        >
           <DownloadIcon /><span class="max-sm:sr-only">.eml</span>
         </Button>
-        <MessageFlagsMenu v-if="props.canMutate && props.flags" collapse-label :flags="[props.flags]" :disabled="props.deleting" @change="(operation, flags) => emit('set-flags', operation, flags)" />
-        <MoveToMenu v-if="props.canMutate && renderedMessage" collapse-label :folders="props.folders" :disabled="props.deleting" :trash="!props.trash" @move="emit('move', $event)" @trash="emit('delete')" />
-        <MoveToMenu v-if="props.canMutate && renderedMessage" collapse-label :folders="props.folders" :disabled="props.deleting" copy :copy-source="props.copySource" @copy="emit('copy', $event)" />
-        <Button v-if="props.canMutate"
+        <MessageFlagsMenu
+          v-if="props.canMutate && props.flags"
+          collapse-label
+          :flags="[props.flags]"
+          :disabled="props.deleting"
+          @change="(operation, flags) => emit('set-flags', operation, flags)"
+        />
+        <MoveToMenu
+          v-if="props.canMutate && renderedMessage"
+          collapse-label
+          :folders="props.folders"
+          :disabled="props.deleting"
+          :trash="!props.trash"
+          @move="emit('move', $event)"
+          @trash="emit('delete')"
+        />
+        <MoveToMenu
+          v-if="props.canMutate && renderedMessage"
+          collapse-label
+          :folders="props.folders"
+          :disabled="props.deleting"
+          copy
+          :copy-source="props.copySource"
+          @copy="emit('copy', $event)"
+        />
+        <Button
+          v-if="props.canMutate"
           variant="ghost"
           size="icon-sm"
           class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
@@ -236,17 +292,36 @@ async function copyAllHeaders(): Promise<void> {
           :disabled="props.deleting"
           @click="emit('delete')"
         >
-          <Spinner v-if="props.deleting" aria-hidden="true" />
+          <Spinner
+            v-if="props.deleting"
+            aria-hidden="true"
+          />
           <Trash2Icon v-else />
         </Button>
       </header>
 
-      <Alert v-if="props.error" variant="destructive" class="mx-4 mt-3 w-auto" role="alert">
+      <Alert
+        v-if="props.error"
+        variant="destructive"
+        class="mx-4 mt-3 w-auto"
+        role="alert"
+      >
         <AlertDescription>{{ props.error }}</AlertDescription>
-        <AlertAction><Button variant="outline" size="xs" @click="emit('retry')"><RotateCwIcon />{{ t('mail.detail.retry') }}</Button></AlertAction>
+        <AlertAction>
+          <Button
+            variant="outline"
+            size="xs"
+            @click="emit('retry')"
+          >
+            <RotateCwIcon />{{ t('mail.detail.retry') }}
+          </Button>
+        </AlertAction>
       </Alert>
 
-      <article v-show="props.message" class="min-h-0 flex-1 overflow-y-auto">
+      <article
+        v-show="props.message"
+        class="min-h-0 flex-1 overflow-y-auto"
+      >
         <!--
           Fills the scroll area, so the closing note sits at the bottom of short messages and after long ones.
         -->
@@ -255,11 +330,17 @@ async function copyAllHeaders(): Promise<void> {
             <h2 :class="cn('text-lg/snug font-semibold tracking-tight break-words', renderedMessage.subject && 'select-text')">{{ renderedMessage.subject || t('mail.detail.noSubject') }}</h2>
 
             <div class="flex items-start gap-3">
-              <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground" aria-hidden="true">{{ senderInitial(renderedMessage.from) }}</span>
+              <span
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground"
+                aria-hidden="true"
+              >{{ senderInitial(renderedMessage.from) }}</span>
               <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
                   <span class="truncate font-medium select-text">{{ senderName }}</span>
-                  <span v-if="senderAddress && senderAddress !== senderName" class="truncate text-xs text-muted-foreground select-text">{{ senderAddress }}</span>
+                  <span
+                    v-if="senderAddress && senderAddress !== senderName"
+                    class="truncate text-xs text-muted-foreground select-text"
+                  >{{ senderAddress }}</span>
                 </div>
                 <div class="flex min-w-0 items-start gap-1 text-xs text-muted-foreground">
                   <span class="min-w-0 break-all"><span class="text-muted-foreground/70">{{ t('mail.detail.to') }}</span> <span class="select-text">{{ recipient }}</span><template v-if="carbonCopy"> · <span class="text-muted-foreground/70">{{ t('mail.detail.cc') }}</span> <span class="select-text">{{ carbonCopy }}</span></template></span>
@@ -270,11 +351,21 @@ async function copyAllHeaders(): Promise<void> {
                     aria-controls="message-metadata"
                     @click="metadataExpanded = !metadataExpanded"
                   >
-                    {{ t('mail.detail.details') }}<ChevronDownIcon :class="cn('size-3.5 transition-transform', metadataExpanded && 'rotate-180')" aria-hidden="true" />
+                    {{ t('mail.detail.details') }}<ChevronDownIcon
+                      :class="cn('size-3.5 transition-transform', metadataExpanded && 'rotate-180')"
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
-                <dl v-if="metadataExpanded" id="message-metadata" class="mt-2 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 rounded border bg-muted/30 px-3 py-2 text-xs">
-                  <template v-for="[label, value] in metadata" :key="label">
+                <dl
+                  v-if="metadataExpanded"
+                  id="message-metadata"
+                  class="mt-2 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 rounded border bg-muted/30 px-3 py-2 text-xs"
+                >
+                  <template
+                    v-for="[label, value] in metadata"
+                    :key="label"
+                  >
                     <dt class="text-muted-foreground">{{ label }}</dt>
                     <dd class="break-all select-text">{{ value }}</dd>
                   </template>
@@ -283,32 +374,85 @@ async function copyAllHeaders(): Promise<void> {
             </div>
           </div>
 
-          <Tabs v-model="activeTab" variant="border">
-            <TabsList class="overflow-x-auto overflow-y-hidden [scrollbar-width:none]" :aria-label="t('mail.detail.inspection')">
-              <TabsTrigger v-if="hasHtml" value="html">HTML</TabsTrigger>
+          <Tabs
+            v-model="activeTab"
+            variant="border"
+          >
+            <TabsList
+              class="overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
+              :aria-label="t('mail.detail.inspection')"
+            >
+              <TabsTrigger
+                v-if="hasHtml"
+                value="html"
+              >
+                HTML
+              </TabsTrigger>
               <TabsTrigger value="text">{{ t('mail.detail.plainText') }}</TabsTrigger>
               <TabsTrigger value="headers"><Rows3Icon aria-hidden="true" />{{ t('mail.detail.headers') }}</TabsTrigger>
-              <TabsTrigger v-if="linkCheck.report.value?.urls.length" value="links">
+              <TabsTrigger
+                v-if="linkCheck.report.value?.urls.length"
+                value="links"
+              >
                 <LinkIcon aria-hidden="true" />{{ t('mail.links.tab') }}
-                <Badge variant="secondary" class="tabular-nums">{{ linkCheck.report.value.urls.length }}</Badge>
+                <Badge
+                  variant="secondary"
+                  class="tabular-nums"
+                >
+                  {{ linkCheck.report.value.urls.length }}
+                </Badge>
               </TabsTrigger>
-              <TabsTrigger v-if="renderedMessage.attachments.length" value="attachments">
+              <TabsTrigger
+                v-if="renderedMessage.attachments.length"
+                value="attachments"
+              >
                 <PaperclipIcon aria-hidden="true" />{{ t('mail.detail.attachments') }}
-                <Badge variant="secondary" class="tabular-nums">{{ renderedMessage.attachments.length }}</Badge>
+                <Badge
+                  variant="secondary"
+                  class="tabular-nums"
+                >
+                  {{ renderedMessage.attachments.length }}
+                </Badge>
               </TabsTrigger>
-              <TabsTrigger v-if="hasOriginalHtml" value="compatibility"><MonitorSmartphoneIcon aria-hidden="true" />{{ t('mail.compatibility.tab') }}</TabsTrigger>
-              <TabsTrigger v-if="deliveryStatus" value="deliveries">
+              <TabsTrigger
+                v-if="hasOriginalHtml"
+                value="compatibility"
+              >
+                <MonitorSmartphoneIcon aria-hidden="true" />{{ t('mail.compatibility.tab') }}
+              </TabsTrigger>
+              <TabsTrigger
+                v-if="deliveryStatus"
+                value="deliveries"
+              >
                 <SendIcon aria-hidden="true" />{{ t('outbound.message.tab') }}
-                <span :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(deliveryStatus)])" :title="t(`outbound.status.${deliveryStatus}`)" aria-hidden="true" />
+                <span
+                  :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(deliveryStatus)])"
+                  :title="t(`outbound.status.${deliveryStatus}`)"
+                  aria-hidden="true"
+                />
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent v-if="hasHtml" value="html">
+            <TabsContent
+              v-if="hasHtml"
+              value="html"
+            >
               <div class="overflow-hidden rounded border">
-                <HtmlMessagePreview :document="htmlDocument" :message-identifier="renderedMessage.id" :link-results="linkCheck.results.value" :now="linkCheck.now.value" />
+                <HtmlMessagePreview
+                  :document="htmlDocument"
+                  :message-identifier="renderedMessage.id"
+                  :link-results="linkCheck.results.value"
+                  :now="linkCheck.now.value"
+                />
                 <div class="flex min-h-9 items-center gap-3 border-t bg-muted/40 px-3 py-1 text-xs text-muted-foreground">
                   <p class="flex min-w-0 flex-1 items-center gap-1.5">
-                    <ShieldCheckIcon class="size-3.5 shrink-0 text-success" aria-hidden="true" /><span :class="cn('truncate', linkCheck.report.value?.checkedAt && 'max-sm:sr-only')" :title="t('mail.detail.isolatedPreview')">{{ t('mail.detail.isolatedPreview') }}</span>
+                    <ShieldCheckIcon
+                      class="size-3.5 shrink-0 text-success"
+                      aria-hidden="true"
+                    /><span
+                      :class="cn('truncate', linkCheck.report.value?.checkedAt && 'max-sm:sr-only')"
+                      :title="t('mail.detail.isolatedPreview')"
+                    >{{ t('mail.detail.isolatedPreview') }}</span>
                   </p>
                   <LinkCheckStatus
                     class="max-w-[65%] max-sm:max-w-[calc(100%-1.75rem)]"
@@ -327,34 +471,83 @@ async function copyAllHeaders(): Promise<void> {
               <pre :class="cn('min-h-90 rounded border bg-muted/30 p-4 font-mono text-[0.8125rem]/relaxed whitespace-pre-wrap break-words', renderedMessage.text && 'select-text')">{{ renderedMessage.text || t('mail.detail.noBody') }}</pre>
             </TabsContent>
 
-            <TabsContent value="headers" class="flex flex-col gap-3">
+            <TabsContent
+              value="headers"
+              class="flex flex-col gap-3"
+            >
               <div class="flex items-center justify-between gap-3">
                 <span class="text-xs text-muted-foreground">{{ t('mail.detail.headerCount', { count: headerEntries.length }) }}</span>
                 <div class="flex items-center gap-1">
-                  <Button variant="ghost" size="sm" :disabled="!copiedHeaders" @click="copyAllHeaders">
-                    <CheckIcon v-if="copied === 'headers'" class="text-success" /><CopyIcon v-else />{{ copied === 'headers' ? t('mail.common.copied') : t('mail.common.copyAll') }}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    :disabled="!copiedHeaders"
+                    @click="copyAllHeaders"
+                  >
+                    <CheckIcon
+                      v-if="copied === 'headers'"
+                      class="text-success"
+                    /><CopyIcon v-else />{{ copied === 'headers' ? t('mail.common.copied') : t('mail.common.copyAll') }}
                   </Button>
-                  <Button variant="ghost" size="sm" @click="emit('download')"><DownloadIcon />{{ t('mail.common.downloadEml') }}</Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    @click="emit('download')"
+                  >
+                    <DownloadIcon />{{ t('mail.common.downloadEml') }}
+                  </Button>
                 </div>
               </div>
-              <Alert v-if="copyError" variant="destructive" role="alert"><AlertDescription>{{ copyError }}</AlertDescription></Alert>
-              <dl v-if="headerEntries.length" class="divide-y overflow-hidden rounded border">
-                <div v-for="[name, values] in headerEntries" :key="name" class="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(8rem,25%)_minmax(0,1fr)] sm:gap-4">
+              <Alert
+                v-if="copyError"
+                variant="destructive"
+                role="alert"
+              >
+                <AlertDescription>{{ copyError }}</AlertDescription>
+              </Alert>
+              <dl
+                v-if="headerEntries.length"
+                class="divide-y overflow-hidden rounded border"
+              >
+                <div
+                  v-for="[name, values] in headerEntries"
+                  :key="name"
+                  class="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(8rem,25%)_minmax(0,1fr)] sm:gap-4"
+                >
                   <dt class="text-xs font-medium text-muted-foreground break-all">{{ name }}</dt>
                   <dd class="font-mono text-xs/relaxed whitespace-pre-wrap break-all select-text">{{ values.join(', ') }}</dd>
                 </div>
               </dl>
-              <p v-else class="py-6 text-center text-muted-foreground">{{ t('mail.detail.noHeaders') }}</p>
-              <Item variant="muted" size="sm">
+              <p
+                v-else
+                class="py-6 text-center text-muted-foreground"
+              >
+                {{ t('mail.detail.noHeaders') }}
+              </p>
+              <Item
+                variant="muted"
+                size="sm"
+              >
                 <ItemContent>
                   <ItemTitle>{{ t('mail.detail.originalSource') }}</ItemTitle>
                   <ItemDescription>{{ t('mail.detail.rawDescription') }}</ItemDescription>
                 </ItemContent>
-                <ItemActions><Button variant="outline" size="sm" @click="emit('download')"><DownloadIcon />{{ t('mail.common.downloadEml') }}</Button></ItemActions>
+                <ItemActions>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    @click="emit('download')"
+                  >
+                    <DownloadIcon />{{ t('mail.common.downloadEml') }}
+                  </Button>
+                </ItemActions>
               </Item>
             </TabsContent>
 
-            <TabsContent v-if="linkCheck.report.value?.urls.length" value="links">
+            <TabsContent
+              v-if="linkCheck.report.value?.urls.length"
+              value="links"
+            >
               <LinkCheckTab
                 :report="linkCheck.report.value"
                 :running="linkCheck.running.value"
@@ -364,17 +557,33 @@ async function copyAllHeaders(): Promise<void> {
               />
             </TabsContent>
 
-            <TabsContent v-if="renderedMessage.attachments.length" value="attachments">
+            <TabsContent
+              v-if="renderedMessage.attachments.length"
+              value="attachments"
+            >
               <ItemGroup>
-                <Item v-for="(attachment, index) in renderedMessage.attachments" :key="`${attachment.filename}-${index}`" variant="outline" size="sm">
+                <Item
+                  v-for="(attachment, index) in renderedMessage.attachments"
+                  :key="`${attachment.filename}-${index}`"
+                  variant="outline"
+                  size="sm"
+                >
                   <ItemMedia variant="icon"><FileTextIcon /></ItemMedia>
                   <ItemContent>
                     <ItemTitle class="truncate">{{ attachment.filename || t('mail.detail.unnamedAttachment') }}</ItemTitle>
                     <ItemDescription class="break-all">{{ attachment.contentType }} · {{ formatBytes(attachment.size) }}</ItemDescription>
                   </ItemContent>
                   <ItemActions>
-                    <Button variant="outline" size="sm" :disabled="props.downloadingAttachment !== null" @click="emit('attachment', index)">
-                      <Spinner v-if="props.downloadingAttachment === index" aria-hidden="true" />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      :disabled="props.downloadingAttachment !== null"
+                      @click="emit('attachment', index)"
+                    >
+                      <Spinner
+                        v-if="props.downloadingAttachment === index"
+                        aria-hidden="true"
+                      />
                       <DownloadIcon v-else />
                       {{ props.downloadingAttachment === index ? t('mail.detail.downloading') : t('mail.common.download') }}
                     </Button>
@@ -383,33 +592,61 @@ async function copyAllHeaders(): Promise<void> {
               </ItemGroup>
             </TabsContent>
 
-            <TabsContent v-if="hasOriginalHtml" value="compatibility">
+            <TabsContent
+              v-if="hasOriginalHtml"
+              value="compatibility"
+            >
               <HtmlCompatibility :message-id="renderedMessage.id" />
             </TabsContent>
 
-            <TabsContent v-if="deliveryStatus" value="deliveries">
-              <MessageDeliveries :deliveries="messageDeliveries.deliveries.value" @changed="messageDeliveries.refresh" />
+            <TabsContent
+              v-if="deliveryStatus"
+              value="deliveries"
+            >
+              <MessageDeliveries
+                :deliveries="messageDeliveries.deliveries.value"
+                @changed="messageDeliveries.refresh"
+              />
             </TabsContent>
           </Tabs>
 
-          <p class="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground/70"><MailOpenIcon class="size-3.5" aria-hidden="true" />{{ t('mail.detail.capturedBy') }}</p>
+          <p class="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground/70">
+            <MailOpenIcon
+              class="size-3.5"
+              aria-hidden="true"
+            />{{ t('mail.detail.capturedBy') }}
+          </p>
         </div>
       </article>
     </template>
 
-    <Empty v-else-if="props.loading" role="status">
+    <Empty
+      v-else-if="props.loading"
+      role="status"
+    >
       <EmptyHeader>
         <EmptyMedia variant="icon"><Spinner aria-hidden="true" /></EmptyMedia>
         <EmptyTitle>{{ t('mail.detail.opening') }}</EmptyTitle>
       </EmptyHeader>
     </Empty>
-    <Empty v-else-if="props.error" role="alert">
+    <Empty
+      v-else-if="props.error"
+      role="alert"
+    >
       <EmptyHeader>
         <EmptyMedia variant="destructive"><RotateCwIcon /></EmptyMedia>
         <EmptyTitle>{{ t('mail.detail.openFailed') }}</EmptyTitle>
         <EmptyDescription>{{ props.error }}</EmptyDescription>
       </EmptyHeader>
-      <EmptyContent><Button variant="outline" size="sm" @click="emit('retry')">{{ t('mail.common.tryAgain') }}</Button></EmptyContent>
+      <EmptyContent>
+        <Button
+          variant="outline"
+          size="sm"
+          @click="emit('retry')"
+        >
+          {{ t('mail.common.tryAgain') }}
+        </Button>
+      </EmptyContent>
     </Empty>
     <Empty v-else>
       <EmptyHeader>

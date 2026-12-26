@@ -46,5 +46,5 @@ export default {
   'auth.setup.error.enterKey': 'Introduce la clave de configuración.',
   'auth.setup.error.passwordMismatch': 'Las contraseñas no coinciden.',
   'auth.setup.error.cannotReachTitle': 'No se puede conectar con Sandpost',
-  'auth.setup.error.checkServer': 'Comprueba que el servidor esté en ejecución e inténtalo de nuevo.',
+  'auth.setup.error.checkServer': 'Comprueba que el servidor esté en ejecución e inténtalo de nuevo.'
 } as const

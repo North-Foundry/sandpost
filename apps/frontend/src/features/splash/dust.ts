@@ -8,7 +8,7 @@ export const TIMELINE = {
   shines: [[1080, 1560], [1680, 2160]],
   scatter: [2300, 3800],
   reveal: [3050, 3780],
-  end: 3820,
+  end: 3820
 } as const
 
 /**
@@ -68,14 +68,14 @@ export function createGrains(): Float32Array {
   }
   ENVELOPE_ROWS.forEach((row, rowIndex) => [...row].forEach((tone, columnIndex) => {
     if (tone === '.') return
-    const color = ENVELOPE_COLORS[Number(tone)]!
+    const color = ENVELOPE_COLORS[Number(tone)]
     for (let y = 0; y < GRAINS_PER_PIXEL; y++) {
       for (let x = 0; x < GRAINS_PER_PIXEL; x++) {
         values.push(
           (columnIndex - CENTER.x) * GRAINS_PER_PIXEL + x + 0.5,
           (rowIndex - CENTER.y) * GRAINS_PER_PIXEL + y + 0.5,
           (color >> 16) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255,
-          random(), random(), random(), random(), 1,
+          random(), random(), random(), random(), 1
         )
       }
     }

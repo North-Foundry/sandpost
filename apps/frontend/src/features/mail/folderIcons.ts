@@ -152,14 +152,14 @@ import {
   WorkflowIcon,
   WrenchIcon,
   ZapIcon,
-  VenetianMaskIcon,
+  VenetianMaskIcon
 } from '@lucide/vue'
 
 /**
  * A stable icon identifier paired with its Lucide Vue component.
  */
 export interface FolderIconOption {
-  id: string
+  id: string,
   component: Component
 }
 
@@ -318,7 +318,7 @@ export const FOLDER_ICON_OPTIONS: readonly FolderIconOption[] = [
   { id: 'layers', component: LayersIcon },
   { id: 'lightbulb', component: LightbulbIcon },
   { id: 'map-pin', component: MapPinIcon },
-  { id: 'puzzle', component: PuzzleIcon },
+  { id: 'puzzle', component: PuzzleIcon }
 ]
 
 const iconById = new Map(FOLDER_ICON_OPTIONS.map(({ id, component }) => [id, component]))

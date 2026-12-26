@@ -10,8 +10,8 @@ describe('authentication route guards', () => {
     const client = {
       instanceStatus: vi.fn(async () => ({ initialized })),
       session: vi.fn(async () => authenticated ? {
-        id: 'owner', name: 'Owner', email: 'owner@example.test', role: 'owner' as const,
-      } : null),
+        id: 'owner', name: 'Owner', email: 'owner@example.test', role: 'owner' as const
+      } : null)
     } as unknown as SandpostClient
     const router = createAppRouter(client, createMemoryHistory())
 
@@ -30,7 +30,7 @@ describe('authentication route guards', () => {
   it('does not repeat status checks when selecting messages inside the mail interface', async () => {
     const client = {
       instanceStatus: vi.fn(async () => ({ initialized: true })),
-      session: vi.fn(async () => ({ id: 'owner', name: 'Owner', email: 'owner@example.test', role: 'owner' as const })),
+      session: vi.fn(async () => ({ id: 'owner', name: 'Owner', email: 'owner@example.test', role: 'owner' as const }))
     } as unknown as SandpostClient
     const router = createAppRouter(client, createMemoryHistory())
 
@@ -55,8 +55,8 @@ describe('authentication route guards', () => {
     const client = {
       instanceStatus: vi.fn(async () => ({ initialized: true })),
       session: vi.fn(async () => authenticated ? {
-        id: 'viewer', name: 'Viewer', email: 'viewer@example.test', role: 'viewer' as const,
-      } : null),
+        id: 'viewer', name: 'Viewer', email: 'viewer@example.test', role: 'viewer' as const
+      } : null)
     } as unknown as SandpostClient
     const router = createAppRouter(client, createMemoryHistory())
 
@@ -82,8 +82,8 @@ describe('authentication route guards', () => {
     const client = {
       instanceStatus: vi.fn(async () => ({ initialized: true })),
       session: vi.fn(async () => authenticated ? {
-        id: 'owner', name: 'Owner', email: 'owner@example.test', role: 'owner' as const,
-      } : null),
+        id: 'owner', name: 'Owner', email: 'owner@example.test', role: 'owner' as const
+      } : null)
     } as unknown as SandpostClient
     const router = createAppRouter(client, createMemoryHistory())
 

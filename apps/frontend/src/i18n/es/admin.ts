@@ -247,5 +247,5 @@ export default {
   'admin.smtp.regenerateMenu': 'Regenerar contraseña…',
   'admin.smtp.createError': 'No se pudo crear el acceso SMTP.',
   'admin.smtp.laravelPlaceholder': 'Desarrollo con Laravel',
-  'admin.smtp.nameActions': 'Acciones para {name}',
+  'admin.smtp.nameActions': 'Acciones para {name}'
 } as const

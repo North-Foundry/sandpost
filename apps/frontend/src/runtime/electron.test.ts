@@ -4,7 +4,7 @@ import { createElectronClient } from './electron'
 
 const wireImapFolder = {
   identifier: 'folder-id', account_identifier: 'account-id', name: 'Signups', filter: 'subject contains "welcome"',
-  kind: 'private' as const, definition_identifier: null, include_in_inbox: true, created_at: 1_700_000_000, updated_at: 1_700_000_100,
+  kind: 'private' as const, definition_identifier: null, include_in_inbox: true, created_at: 1_700_000_000, updated_at: 1_700_000_100
 }
 const wireImapAccount = {
   identifier: 'account-id', owner_identifier: 'owner', name: 'Apple Mail', username: 'apple-mail', enabled: true, mode: 'independent' as const, mirror_views: false,
@@ -13,13 +13,13 @@ const wireImapAccount = {
   folders: [wireImapFolder],
   mailboxes: [
     { name: 'INBOX', source: 'inbox' as const, view_identifier: null, folder_identifier: null },
-    { name: 'Billing', source: 'view' as const, view_identifier: 'view-id', folder_identifier: null },
-  ],
+    { name: 'Billing', source: 'view' as const, view_identifier: 'view-id', folder_identifier: null }
+  ]
 }
 
 const wireAccessToken = {
   id: 'token-id', owner_id: 'owner', name: 'Agent', permission: 'organize' as const,
-  created_at: 10, expires_at: 20, last_used_at: null,
+  created_at: 10, expires_at: 20, last_used_at: null
 }
 
 /**
@@ -36,31 +36,31 @@ function makeBridge(): SandpostDesktopBridge {
     listenerProblems: vi.fn(async () => []),
     inboxes: {
       list: vi.fn(async () => [{ id: 'inbox-id', name: 'Inbox', address: null, system: true }]),
-      create: vi.fn(async () => ({ id: 'created-id', name: 'QA', address: 'qa+tag@example.test', system: false })),
+      create: vi.fn(async () => ({ id: 'created-id', name: 'QA', address: 'qa+tag@example.test', system: false }))
     },
     views: {
       list: vi.fn(async () => [{ identifier: 'view-id', owner_identifier: null, name: 'Shared', filter: 'size > 1' }]),
       save: vi.fn(async (input) => input),
-      delete: vi.fn(async () => { }),
+      delete: vi.fn(async () => { })
     },
     folders: {
       list: vi.fn(async () => [{ identifier: 'web-folder', owner_identifier: 'owner', name: 'Review', exposed_accounts: ['account-id'], created_at: 1_700_000_000, updated_at: 1_700_000_100 }]),
       create: vi.fn(async (input) => ({ identifier: 'web-folder', owner_identifier: 'owner', ...input, created_at: 1_700_000_000, updated_at: 1_700_000_100 })),
       update: vi.fn(async (id, input) => ({ identifier: id, owner_identifier: 'owner', ...input, created_at: 1_700_000_000, updated_at: 1_700_000_100 })),
       delete: vi.fn(async () => { }),
-      listMessages: vi.fn(async () => []),
+      listMessages: vi.fn(async () => [])
     },
     messages: {
       list: vi.fn(async () => [{
         id: 'mail-id', seq: 19, subject: 'Hello', from: [{ address: 'sender@example.test', domain: 'example.test' }],
-        to: [], received_at: 42, size: 100, attachment_count: 0, seen: true,
+        to: [], received_at: 42, size: 100, attachment_count: 0, seen: true
       }]),
       get: vi.fn(async () => ({
         id: 'mail-id', facts: {
           subject: 'Hello', from: [{ address: 'sender@example.test', domain: 'example.test' }], to: [], cc: [],
-          received_at: 42, text: 'body', html: '', headers: {},
+          received_at: 42, text: 'body', html: '', headers: {}
         },
-        attachments: [{ filename: null, content_type: 'application/octet-stream', size: 3, content_hash: 'hash' }],
+        attachments: [{ filename: null, content_type: 'application/octet-stream', size: 3, content_hash: 'hash' }]
       })),
       search: vi.fn(async () => []),
       setSeen: vi.fn(async () => ({ changed: 1 })),
@@ -76,8 +76,8 @@ function makeBridge(): SandpostDesktopBridge {
         features: [{
           slug: 'css-display-grid', title: 'display:grid', category: 'css', url: 'https://www.caniemail.com/features/css-display-grid/',
           description: 'Grid layout.', notes: { '1': 'Note.' }, occurrences: 2, examples: ['display: grid'], selector_unverified: false, scored: true, graceful: false, impact: 50,
-          support: [{ client: 'gmail.android', version: '2026-03', latest: true, support: 'no' as const, notes: [1] }],
-        }],
+          support: [{ client: 'gmail.android', version: '2026-03', latest: true, support: 'no' as const, notes: [1] }]
+        }]
       })),
       getAttachment: vi.fn(async () => new Uint8Array([10, 0, 255])),
       linkCheck: vi.fn(async () => ({
@@ -85,23 +85,23 @@ function makeBridge(): SandpostDesktopBridge {
         summary: { total: 1, healthy: 0, broken: 1, server_error: 0, failed: 0, inconclusive: 0 },
         links: [{
           url: 'https://example.test/missing', outcome: 'broken' as const, status_code: 404, status_text: 'Not Found',
-          final_url: null, redirects: 0, error_kind: null, error_message: null, checked_at: 1_700_000_000,
-        }],
+          final_url: null, redirects: 0, error_kind: null, error_message: null, checked_at: 1_700_000_000
+        }]
       })),
       linkCheckStart: vi.fn(async () => ({
         message_id: 'mail-id', running: true, started_at: 1_700_000_100, checked_at: null, urls: [], omitted_links: 0,
-        summary: { total: 0, healthy: 0, broken: 0, server_error: 0, failed: 0, inconclusive: 0 }, links: [],
+        summary: { total: 0, healthy: 0, broken: 0, server_error: 0, failed: 0, inconclusive: 0 }, links: []
       })),
       checkLinks: vi.fn(async () => ({ started: 2, already_running: 1, skipped: 0 })),
       delete: vi.fn(async () => { }),
       move: vi.fn(async () => ({ moved: 2 })),
-      trash: vi.fn(async () => ({ trashed: 2 })),
+      trash: vi.fn(async () => ({ trashed: 2 }))
     },
     trash: {
       listMessages: vi.fn(async () => [{
-        id: 'trashed-id', seq: 7, subject: 'Old', from: [], to: [], received_at: 41, size: 10, attachment_count: 0, seen: true,
+        id: 'trashed-id', seq: 7, subject: 'Old', from: [], to: [], received_at: 41, size: 10, attachment_count: 0, seen: true
       }]),
-      empty: vi.fn(async () => ({ deleted: 3 })),
+      empty: vi.fn(async () => ({ deleted: 3 }))
     },
     clipboard: { writeText: vi.fn(async () => { }) },
     events: { subscribe: vi.fn(async () => () => { }) },
@@ -109,17 +109,17 @@ function makeBridge(): SandpostDesktopBridge {
       server: vi.fn(async () => ({ enabled: true, url: 'http://127.0.0.1:8025/mcp', public: false })),
       list: vi.fn(async () => [wireAccessToken]),
       create: vi.fn(async () => ({ access_token: wireAccessToken, secret: 'token-shown-once' })),
-      delete: vi.fn(async () => { }),
+      delete: vi.fn(async () => { })
     },
     imap: {
       server: vi.fn(async () => ({
-        enabled: true, host: 'mail.example.test', port: 993, security: 'implicit' as const, listen_address: '0.0.0.0:993',
+        enabled: true, host: 'mail.example.test', port: 993, security: 'implicit' as const, listen_address: '0.0.0.0:993'
       })),
       list: vi.fn(async () => [wireImapAccount]),
       get: vi.fn(async () => wireImapAccount),
       create: vi.fn(async () => ({
         account: wireImapAccount, password: 'imap-password-shown-once',
-        server: { enabled: false, host: null, port: null, security: 'none' as const, listen_address: null },
+        server: { enabled: false, host: null, port: null, security: 'none' as const, listen_address: null }
       })),
       update: vi.fn(async (_id: string, input) => ({ ...wireImapAccount, enabled: input.enabled ?? true, mode: input.mode ?? wireImapAccount.mode })),
       delete: vi.fn(async () => { }),
@@ -128,8 +128,8 @@ function makeBridge(): SandpostDesktopBridge {
       folders: {
         create: vi.fn(async (_account: string, input) => ({ ...wireImapFolder, ...input })),
         update: vi.fn(async (_account: string, _folder: string, input) => ({ ...wireImapFolder, ...input })),
-        delete: vi.fn(async () => { }),
-      },
+        delete: vi.fn(async () => { })
+      }
     },
     admin: {
       smtp: {
@@ -138,27 +138,27 @@ function makeBridge(): SandpostDesktopBridge {
           listener: {
             configured_address: '127.0.0.1:2526', bound_address: null, source: 'configuration' as const, state: 'failed' as const,
             error: '127.0.0.1:2526 is already in use by another process', authentication_required: false,
-            encryption: 'start_tls_required' as const,
-          },
+            encryption: 'start_tls_required' as const
+          }
         })),
         list: vi.fn(async () => [{
           identifier: 'access-id', name: 'Staging', username: 'staging-1a2b3c',
-          enabled: true, created_at: 1_700_000_000, last_used_at: null,
+          enabled: true, created_at: 1_700_000_000, last_used_at: null
         }]),
         create: vi.fn(async (input) => ({
           access: {
             identifier: 'access-id', name: input.name, username: input.username ?? 'generated',
-            enabled: true, created_at: 1_700_000_000, last_used_at: 1_700_000_060,
+            enabled: true, created_at: 1_700_000_000, last_used_at: 1_700_000_060
           },
           password: 'generated-password-shown-once',
-          server: { listen_address: '0.0.0.0:2525', listener: null },
+          server: { listen_address: '0.0.0.0:2525', listener: null }
         })),
         regenerate: vi.fn(async () => { throw 'access not found' }),
         update: vi.fn(async (_id: string, input: { enabled: boolean }) => ({
           identifier: 'access-id', name: 'Staging', username: 'staging-1a2b3c',
-          enabled: input.enabled, created_at: 1_700_000_000, last_used_at: null,
+          enabled: input.enabled, created_at: 1_700_000_000, last_used_at: null
         })),
-        delete: vi.fn(async () => { }),
+        delete: vi.fn(async () => { })
       },
       scopes: {
         list: vi.fn(async () => []),
@@ -167,16 +167,16 @@ function makeBridge(): SandpostDesktopBridge {
         preview: vi.fn(async () => []),
         assignments: vi.fn(async () => ['user-id']),
         assign: vi.fn(async () => { }),
-        unassign: vi.fn(async () => { }),
+        unassign: vi.fn(async () => { })
       },
       users: {
         list: vi.fn(async () => [{ identifier: 'user-id', name: 'Reader', email: 'reader@example.test', role: 'member' as const, mail_access: 'scoped' as const, personal_filter: null }]),
         create: vi.fn(async (input) => ({ identifier: 'new-id', personal_filter: null, ...input, role: 'member' as const, mail_access: 'all' as const })),
         update: vi.fn(async () => ({ identifier: 'user-id', name: 'Renamed', email: 'reader@example.test', role: 'member' as const, mail_access: 'all' as const, personal_filter: null })),
-        delete: vi.fn(async () => { }),
+        delete: vi.fn(async () => { })
       },
-      validateQuery: vi.fn(async () => ({ valid: false, error: { message: 'expected value', position: 11 } })),
-    },
+      validateQuery: vi.fn(async () => ({ valid: false, error: { message: 'expected value', position: 11 } }))
+    }
   }
 }
 
@@ -207,12 +207,12 @@ describe('Electron bridge adapter', () => {
     const bridge = makeBridge()
     const client = createElectronClient(bridge)
     expect(await client.messages.list({ before: 20, limit: 10 })).toMatchObject([{
-      id: 'mail-id', sequence: 19, from: ['sender@example.test'], receivedAt: 42000,
+      id: 'mail-id', sequence: 19, from: ['sender@example.test'], receivedAt: 42000
     }])
     expect(bridge.messages.list).toHaveBeenCalledWith({ before: 20, limit: 10 })
     expect(await client.messages.get('mail-id')).toMatchObject({
       id: 'mail-id', subject: 'Hello', text: 'body', receivedAt: 42000,
-      attachments: [{ filename: null, contentType: 'application/octet-stream', size: 3 }], htmlGenerated: false,
+      attachments: [{ filename: null, contentType: 'application/octet-stream', size: 3 }], htmlGenerated: false
     })
     expect(bridge.messages.get).toHaveBeenCalledWith('mail-id')
     expect(await client.messages.getRaw('mail-id')).toEqual(new Uint8Array([0, 255, 42]))
@@ -223,8 +223,8 @@ describe('Electron bridge adapter', () => {
       summary: { clients: 1, withProblems: 1 },
       features: [{
         slug: 'css-display-grid', occurrences: 2, examples: ['display: grid'], selectorUnverified: false, scored: true, impact: 50, notes: { '1': 'Note.' },
-        support: [{ client: 'gmail.android', version: '2026-03', latest: true, support: 'no', notes: [1] }],
-      }],
+        support: [{ client: 'gmail.android', version: '2026-03', latest: true, support: 'no', notes: [1] }]
+      }]
     })
     expect(bridge.messages.htmlCheck).toHaveBeenCalledWith('mail-id')
     expect(await client.messages.linkCheck('mail-id')).toEqual({
@@ -232,8 +232,8 @@ describe('Electron bridge adapter', () => {
       summary: { total: 1, healthy: 0, broken: 1, serverError: 0, failed: 0, inconclusive: 0 },
       links: [{
         url: 'https://example.test/missing', outcome: 'broken', statusCode: 404, statusText: 'Not Found',
-        finalUrl: null, redirects: 0, errorKind: null, errorMessage: null, checkedAt: 1_700_000_000,
-      }],
+        finalUrl: null, redirects: 0, errorKind: null, errorMessage: null, checkedAt: 1_700_000_000
+      }]
     })
     expect(bridge.messages.linkCheck).toHaveBeenCalledWith('mail-id')
     expect(await client.messages.startLinkCheck('mail-id')).toMatchObject({ running: true, startedAt: 1_700_000_100, checkedAt: null })
@@ -261,7 +261,7 @@ describe('Electron bridge adapter', () => {
     const view = { id: 'view-id', ownerId: 'user-id', name: 'Mine', filter: 'subject contains "x"', icon: 'bug' }
     expect(await client.views.save(view)).toEqual(view)
     expect(bridge.views.save).toHaveBeenCalledWith({
-      identifier: 'view-id', owner_identifier: 'user-id', name: 'Mine', filter: 'subject contains "x"', icon: 'bug',
+      identifier: 'view-id', owner_identifier: 'user-id', name: 'Mine', filter: 'subject contains "x"', icon: 'bug'
     })
     await client.views.delete('view-id')
     expect(bridge.views.delete).toHaveBeenCalledWith('view-id')
@@ -282,13 +282,13 @@ describe('Electron bridge adapter', () => {
   })
 
   it.each([true, false])('forwards Seen %s through the dedicated bridge and returns changed count', async (seen) => {
-    const bridge = makeBridge();
-    const client = createElectronClient(bridge);
-    expect(await client.messages.setSeen(['mail-id'], seen)).toBe(1);
-    expect(bridge.messages.setSeen).toHaveBeenCalledWith({ identifiers: ['mail-id'], seen });
-    vi.mocked(bridge.messages.setSeen).mockRejectedValueOnce({ message: 'Forbidden' });
-    await expect(client.messages.setSeen(['mail-id'], seen)).rejects.toThrow('Forbidden');
-  });
+    const bridge = makeBridge()
+    const client = createElectronClient(bridge)
+    expect(await client.messages.setSeen(['mail-id'], seen)).toBe(1)
+    expect(bridge.messages.setSeen).toHaveBeenCalledWith({ identifiers: ['mail-id'], seen })
+    vi.mocked(bridge.messages.setSeen).mockRejectedValueOnce({ message: 'Forbidden' })
+    await expect(client.messages.setSeen(['mail-id'], seen)).rejects.toThrow('Forbidden')
+  })
 
   it('forwards primary COPY and flag operations through dedicated bridge calls', async () => {
     const bridge = makeBridge()
@@ -319,14 +319,14 @@ describe('Electron bridge adapter', () => {
     vi.mocked(bridge.events.subscribe).mockImplementation(async (receive) => {
       for (const event of [
         { type: 'ready' }, { type: 'message', id: 'mail-id', seq: 19 },
-        { type: 'resync' }, { type: 'disconnected' },
+        { type: 'resync' }, { type: 'disconnected' }
       ] satisfies WireDesktopEvent[]) receive(event)
       return teardown
     })
     const stop = await createElectronClient(bridge).events.subscribe(listener)
     expect(listener.mock.calls.map(([event]) => event)).toEqual([
       { type: 'ready' }, { type: 'message', id: 'mail-id', sequence: 19 },
-      { type: 'resync' }, { type: 'disconnected' },
+      { type: 'resync' }, { type: 'disconnected' }
     ])
     stop()
     expect(teardown).toHaveBeenCalledOnce()
@@ -373,7 +373,7 @@ describe('Electron bridge adapter', () => {
     expect(await client.admin.scopes.save(scope)).toEqual({ ...scope, policyVersion: 3 })
     expect(bridge.admin.scopes.save).toHaveBeenCalledWith({
       id: 'scope-id', parent: null, name: 'EU', description: null,
-      filter: 'to.domain == "eu.test"', position: 2, policy_version: 0,
+      filter: 'to.domain == "eu.test"', position: 2, policy_version: 0
     })
     await client.admin.scopes.preview({ parentId: 'parent-id', filter: '' })
     expect(bridge.admin.scopes.preview).toHaveBeenCalledWith({ parent: 'parent-id', filter: '', limit: 20 })
@@ -392,12 +392,12 @@ describe('Electron bridge adapter', () => {
       listener: {
         configuredAddress: '127.0.0.1:2526', boundAddress: null, source: 'configuration', state: 'failed',
         error: '127.0.0.1:2526 is already in use by another process', authenticationRequired: false,
-        encryption: 'startTlsRequired',
-      },
+        encryption: 'startTlsRequired'
+      }
     })
     expect(await client.admin.smtp.list()).toEqual([{
       id: 'access-id', name: 'Staging', username: 'staging-1a2b3c',
-      enabled: true, createdAt: 1_700_000_000_000, lastUsedAt: null, requiresEncryption: false, allowedMechanisms: ['plain', 'login'],
+      enabled: true, createdAt: 1_700_000_000_000, lastUsedAt: null, requiresEncryption: false, allowedMechanisms: ['plain', 'login']
     }])
     const issued = await client.admin.smtp.create({ name: 'CI', username: '  ' })
     expect(bridge.admin.smtp.create).toHaveBeenCalledWith({ name: 'CI', username: null })
@@ -430,7 +430,7 @@ describe('Electron bridge adapter', () => {
     const bridge = makeBridge()
     const client = createElectronClient(bridge)
     expect(await client.imap.server()).toEqual({
-      enabled: true, host: 'mail.example.test', port: 993, security: 'implicit', listenAddress: '0.0.0.0:993',
+      enabled: true, host: 'mail.example.test', port: 993, security: 'implicit', listenAddress: '0.0.0.0:993'
     })
     const [account] = await client.imap.list()
     expect(account).toMatchObject({
@@ -438,16 +438,16 @@ describe('Electron bridge adapter', () => {
       linkedViews: [{ viewId: 'view-id', alias: 'Billing' }],
       mailboxes: [
         { name: 'INBOX', source: 'inbox', viewId: null, folderId: null },
-        { name: 'Billing', source: 'view', viewId: 'view-id', folderId: null },
-      ],
+        { name: 'Billing', source: 'view', viewId: 'view-id', folderId: null }
+      ]
     })
-    expect(account!.folders[0]).toEqual({
+    expect(account.folders[0]).toEqual({
       id: 'folder-id', accountId: 'account-id', kind: 'private', definitionId: null, name: 'Signups', filter: 'subject contains "welcome"', includeInInbox: true,
-      createdAt: 1_700_000_000_000, updatedAt: 1_700_000_100_000,
+      createdAt: 1_700_000_000_000, updatedAt: 1_700_000_100_000
     })
     const issued = await client.imap.create({ name: 'Apple Mail', username: ' ', mode: 'independent' })
     expect(bridge.imap.create).toHaveBeenCalledWith({
-      name: 'Apple Mail', username: null, mode: 'independent',
+      name: 'Apple Mail', username: null, mode: 'independent'
     })
     expect(issued.password).toBe('imap-password-shown-once')
     expect(issued.server).toEqual({ enabled: false, host: null, port: null, security: 'none', listenAddress: null })

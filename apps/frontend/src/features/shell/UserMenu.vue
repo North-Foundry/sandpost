@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import { Avatar } from '@north-foundry/web-ui/avatar'
 import {
   DropdownMenu, DropdownMenuAccount, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger,
-  DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger,
+  DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger
 } from '@north-foundry/web-ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@north-foundry/web-ui/sidebar'
 import { Spinner } from '@north-foundry/web-ui/spinner'
@@ -33,7 +33,7 @@ const logoutError = ref('')
 const status = computed(() => ({
   connected: null,
   connecting: { label: t('common.connecting'), detail: t('common.waitingServer'), dot: 'bg-warning animate-pulse' },
-  disconnected: { label: t('common.offline'), detail: t('common.reconnecting'), dot: 'bg-destructive' },
+  disconnected: { label: t('common.offline'), detail: t('common.reconnecting'), dot: 'bg-destructive' }
 })[workspace.connection.value])
 
 /**
@@ -52,30 +52,55 @@ async function logout(): Promise<void> {
   logoutError.value = ''
   try {
     await workspace.logout()
-  } catch (error) {
+  }
+  catch (error) {
     logoutError.value = describeError(error, t('common.logoutFailed'))
-  } finally {
+  }
+  finally {
     loggingOut.value = false
   }
 }
 </script>
 
 <template>
-  <div v-if="status" class="flex items-center gap-2 px-2 pb-1 text-xs text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden" role="status" :title="status.detail">
-    <span :class="cn('size-1.5 shrink-0 rounded-full', status.dot)" aria-hidden="true" />
+  <div
+    v-if="status"
+    class="flex items-center gap-2 px-2 pb-1 text-xs text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden"
+    role="status"
+    :title="status.detail"
+  >
+    <span
+      :class="cn('size-1.5 shrink-0 rounded-full', status.dot)"
+      aria-hidden="true"
+    />
     <span class="shrink-0">{{ status.label }}</span>
     <span class="min-w-0 truncate text-sidebar-foreground/50">· {{ status.detail }}</span>
   </div>
-  <p v-if="logoutError" class="px-2 text-xs text-destructive" role="alert">{{ logoutError }}</p>
+  <p
+    v-if="logoutError"
+    class="px-2 text-xs text-destructive"
+    role="alert"
+  >
+    {{ logoutError }}
+  </p>
   <SidebarMenu>
     <SidebarMenuItem>
       <DropdownMenu>
-        <DropdownMenuTrigger as-child data-slot="sidebar-menu-button">
-          <SidebarMenuButton size="lg" :aria-label="menuLabel">
+        <DropdownMenuTrigger
+          as-child
+          data-slot="sidebar-menu-button"
+        >
+          <SidebarMenuButton
+            size="lg"
+            :aria-label="menuLabel"
+          >
             <!--
               On the icon rail the avatar fills the button, as the library asks of a large row's picture.
             -->
-            <Avatar :name="workspace.user.value?.name ?? ''" class="group-data-[collapsible=icon]:size-full" />
+            <Avatar
+              :name="workspace.user.value?.name ?? ''"
+              class="group-data-[collapsible=icon]:size-full"
+            />
             <span class="grid min-w-0 flex-1">
               <span class="truncate">{{ workspace.user.value?.name ?? '…' }}</span>
               <span class="truncate text-xs">{{ workspace.user.value?.email }}</span>
@@ -83,8 +108,15 @@ async function logout(): Promise<void> {
             <ChevronsUpDownIcon aria-hidden="true" />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="start" class="w-(--reka-dropdown-menu-trigger-width) min-w-56">
-          <DropdownMenuAccount :name="workspace.user.value?.name ?? ''" :description="workspace.user.value?.email">
+        <DropdownMenuContent
+          side="top"
+          align="start"
+          class="w-(--reka-dropdown-menu-trigger-width) min-w-56"
+        >
+          <DropdownMenuAccount
+            :name="workspace.user.value?.name ?? ''"
+            :description="workspace.user.value?.email"
+          >
             <span class="truncate capitalize">{{ workspace.user.value ? t(`common.roles.${workspace.user.value.role}`) : '' }}</span>
           </DropdownMenuAccount>
           <!--
@@ -103,8 +135,16 @@ async function logout(): Promise<void> {
             <DropdownMenuSub>
               <DropdownMenuSubTrigger><LanguagesIcon />{{ t('common.language') }}</DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
-                <DropdownMenuRadioGroup :model-value="locale" @update:model-value="setLocale">
-                  <DropdownMenuRadioItem v-for="language in SUPPORTED_LOCALES" :key="language" :value="language" :lang="language">
+                <DropdownMenuRadioGroup
+                  :model-value="locale"
+                  @update:model-value="setLocale"
+                >
+                  <DropdownMenuRadioItem
+                    v-for="language in SUPPORTED_LOCALES"
+                    :key="language"
+                    :value="language"
+                    :lang="language"
+                  >
                     {{ LOCALE_NAMES[language] }}
                   </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
@@ -113,8 +153,15 @@ async function logout(): Promise<void> {
             <DropdownMenuSub v-if="theme.schemes !== false">
               <DropdownMenuSubTrigger><PaletteIcon />{{ t('settings.appearance') }}</DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
-                <DropdownMenuRadioGroup :model-value="mode" @update:model-value="chooseMode">
-                  <DropdownMenuRadioItem v-for="option in COLOR_MODES" :key="option" :value="option">
+                <DropdownMenuRadioGroup
+                  :model-value="mode"
+                  @update:model-value="chooseMode"
+                >
+                  <DropdownMenuRadioItem
+                    v-for="option in COLOR_MODES"
+                    :key="option"
+                    :value="option"
+                  >
                     {{ t(`settings.modes.${option}`) }}
                   </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
@@ -127,8 +174,15 @@ async function logout(): Promise<void> {
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
-            <DropdownMenuItem :disabled="loggingOut" :aria-label="t('common.signOut')" @select="logout">
-              <Spinner v-if="loggingOut" aria-hidden="true" /><LogOutIcon v-else />{{ loggingOut ? t('common.signingOut') : t('common.signOut') }}
+            <DropdownMenuItem
+              :disabled="loggingOut"
+              :aria-label="t('common.signOut')"
+              @select="logout"
+            >
+              <Spinner
+                v-if="loggingOut"
+                aria-hidden="true"
+              /><LogOutIcon v-else />{{ loggingOut ? t('common.signingOut') : t('common.signOut') }}
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
@@ -136,11 +190,19 @@ async function logout(): Promise<void> {
       <!--
         The icon rail hides the status line, so a dot at the avatar's corner stands in for it.
       -->
-      <span v-if="status" :class="cn('pointer-events-none absolute top-0 right-0 hidden size-2 rounded-full group-data-[collapsible=icon]:block', status.dot)" aria-hidden="true" />
+      <span
+        v-if="status"
+        :class="cn('pointer-events-none absolute top-0 right-0 hidden size-2 rounded-full group-data-[collapsible=icon]:block', status.dot)"
+        aria-hidden="true"
+      />
       <!--
         Tells that the menu holds a question about notifications.
       -->
-      <span v-else-if="notificationsUndecided" class="pointer-events-none absolute top-1 right-1 size-2 rounded-full bg-primary" aria-hidden="true" />
+      <span
+        v-else-if="notificationsUndecided"
+        class="pointer-events-none absolute top-1 right-1 size-2 rounded-full bg-primary"
+        aria-hidden="true"
+      />
     </SidebarMenuItem>
   </SidebarMenu>
 </template>

@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, type DialogContentVariants } from '@north-foundry/web-ui/dialog'
 import { useMenuModal } from '@/runtime/menuCommands'
 
-defineProps<{ title: string; description: string; busy?: boolean; size?: DialogContentVariants['size'] }>()
+defineProps<{ title: string, description: string, busy?: boolean, size?: DialogContentVariants['size'] }>()
 const { t } = useI18n()
 const open = defineModel<boolean>('open', { required: true })
 useMenuModal(() => open.value)
@@ -20,7 +20,10 @@ function focusFirstControl(event: Event): void {
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="!busy && (open = $event)">
+  <Dialog
+    :open="open"
+    @update:open="!busy && (open = $event)"
+  >
     <DialogContent
       :size="size"
       :close-label="t('common.close')"

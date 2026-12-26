@@ -13,7 +13,7 @@ import {
   selectedClients,
   sortFeatures,
   summarizeReport,
-  weightedScore,
+  weightedScore
 } from './htmlCompatibility'
 
 /**
@@ -33,7 +33,7 @@ function feature(slug: string, support: [string, string, boolean, 'yes' | 'no' |
     scored: true,
     graceful: false,
     impact: 0,
-    support: support.map(([client, version, latest, level, notes]) => ({ client, version, latest, support: level, notes: notes ?? [] })),
+    support: support.map(([client, version, latest, level, notes]) => ({ client, version, latest, support: level, notes: notes ?? [] }))
   }
 }
 
@@ -51,11 +51,11 @@ function report(features: CompatibilityFeature[]): HtmlCompatibilityReport {
       { id: 'gmail.desktop-webmail', family: 'gmail', familyName: 'Gmail', platform: 'desktop-webmail', platformName: 'Desktop Webmail', main: true },
       { id: 'apple-mail.ios', family: 'apple-mail', familyName: 'Apple Mail', platform: 'ios', platformName: 'iOS', main: true },
       { id: 'samsung-email.android', family: 'samsung-email', familyName: 'Samsung Email', platform: 'android', platformName: 'Android', main: true },
-      { id: 'sfr.ios', family: 'sfr', familyName: 'SFR', platform: 'ios', platformName: 'iOS', main: false },
+      { id: 'sfr.ios', family: 'sfr', familyName: 'SFR', platform: 'ios', platformName: 'iOS', main: false }
     ],
     summary: { clients: 4, identical: 0, withDifferences: 0, withProblems: 0, untested: 0 },
     weighted: { supported: 0, partial: 0, unsupported: 0 },
-    features,
+    features
   }
 }
 
@@ -63,11 +63,11 @@ const grid = feature('css-display-grid', [
   ['outlook.windows', '2016', false, 'no'],
   ['outlook.windows', '2019', true, 'partial', [1]],
   ['gmail.desktop-webmail', '2019-02', true, 'yes'],
-  ['apple-mail.ios', '12.1', true, 'yes', [2]],
+  ['apple-mail.ios', '12.1', true, 'yes', [2]]
 ])
 const hover = feature('css-pseudo-class-hover', [
   ['gmail.desktop-webmail', '2019-02', true, 'no'],
-  ['apple-mail.ios', '12.1', true, 'yes'],
+  ['apple-mail.ios', '12.1', true, 'yes']
 ])
 
 describe('platformGroup', () => {
@@ -113,7 +113,7 @@ describe('unscored features', () => {
 describe('weighting', () => {
   it('weights shares by element use and lets the worst feature decide', () => {
     const compatibility = report([{ ...hover, occurrences: 2 }, grid])
-    expect(featureWeight(compatibility.features[0]!, compatibility)).toBe(0.5)
+    expect(featureWeight(compatibility.features[0], compatibility)).toBe(0.5)
     expect(featureWeight({ ...grid, occurrences: 9 }, compatibility)).toBe(1)
     expect(featureImpact({ yes: 1, no: 1, partial: 0, unknown: 2 }, 0.5)).toBe(25)
     // hover: 50% unsupported of known clients × 0.5; grid: 33% partial × 0.25.
@@ -130,7 +130,7 @@ describe('sortFeatures', () => {
     const sorted = sortFeatures([
       { feature: body, counts: { yes: 0, no: 4, partial: 0, unknown: 0 }, impact: 90 },
       { feature: grid, counts: { yes: 2, no: 0, partial: 1, unknown: 1 }, impact: 8 },
-      { feature: hover, counts: { yes: 1, no: 1, partial: 0, unknown: 2 }, impact: 12 },
+      { feature: hover, counts: { yes: 1, no: 1, partial: 0, unknown: 2 }, impact: 12 }
     ])
     expect(sorted.map(({ feature }) => feature.slug)).toEqual(['css-pseudo-class-hover', 'css-display-grid', 'html-body'])
   })
@@ -145,7 +145,7 @@ describe('markdownSegments', () => {
       { kind: 'link', text: 'docs', href: 'https://example.test/a' },
       { kind: 'text', text: ' or ' },
       { kind: 'text', text: 'x' },
-      { kind: 'text', text: '.' },
+      { kind: 'text', text: '.' }
     ])
     expect(markdownSegments('<b>plain</b>')).toEqual([{ kind: 'text', text: '<b>plain</b>' }])
   })

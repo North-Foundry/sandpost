@@ -6,7 +6,7 @@ const owner: SessionUser = {
   id: 'owner-id',
   name: 'Instance Owner',
   email: 'owner@example.test',
-  role: 'owner',
+  role: 'owner'
 }
 
 describe('mock account visibility settings', () => {
@@ -17,7 +17,7 @@ describe('mock account visibility settings', () => {
     const admin = createMockAdmin(() => owner, [])
     const member = (await admin.users.list()).find((user) => user.id.endsWith('0002'))!
     const scope = await admin.scopes.save({
-      id: 'scope-id', parentId: null, name: 'Receipts', description: null, filter: '', position: 0,
+      id: 'scope-id', parentId: null, name: 'Receipts', description: null, filter: '', position: 0
     })
 
     await admin.scopes.assign(scope.id, member.id)
@@ -34,7 +34,7 @@ describe('mock account visibility settings', () => {
     const admin = createMockAdmin(() => owner, [])
     const activeOwner = (await admin.users.list()).find((user) => user.id === owner.id)!
     const scope = await admin.scopes.save({
-      id: 'owner-scope', parentId: null, name: 'Private', description: null, filter: '', position: 0,
+      id: 'owner-scope', parentId: null, name: 'Private', description: null, filter: '', position: 0
     })
 
     expect(activeOwner.mailAccess).toBe('all')

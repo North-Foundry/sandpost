@@ -10,5 +10,5 @@ export const QUERY_TOKEN_CLASSES: Record<QueryTokenKind, string> = {
   string: 'text-syntax-string',
   number: 'text-syntax-number',
   punctuation: 'text-muted-foreground',
-  plain: '',
+  plain: ''
 }

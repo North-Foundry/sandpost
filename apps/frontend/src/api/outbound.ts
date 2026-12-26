@@ -16,7 +16,7 @@ import type {
   RoutingAction,
   RoutingActionInput,
   SmtpOutbound,
-  SmtpOutboundInput,
+  SmtpOutboundInput
 } from './contracts'
 import type {
   WireConnectionTestResult,
@@ -31,11 +31,11 @@ import type {
   WireRoutingActionInput,
   WireSmtpOutbound,
   WireSmtpOutboundInput,
-  WireSmtpOutboundTestInput,
+  WireSmtpOutboundTestInput
 } from './wire'
 
 const ERROR_KINDS: readonly OutboundErrorKind[] = [
-  'configuration', 'policy', 'connection', 'tls', 'authentication', 'temporary', 'permanent', 'interrupted',
+  'configuration', 'policy', 'connection', 'tls', 'authentication', 'temporary', 'permanent', 'interrupted'
 ]
 const DELIVERY_STATUSES: readonly OutboundDeliveryStatus[] = ['pending', 'processing', 'retrying', 'delivered', 'failed']
 const RECIPIENT_STATUSES: readonly OutboundRecipientStatus[] = ['pending', 'delivered', 'failed']
@@ -63,7 +63,7 @@ export function normalizeOutboundError(representation: WireOutboundError | null 
   return {
     kind: ERROR_KINDS.find((kind) => kind === representation.kind) ?? 'permanent',
     message: String(representation.message ?? ''),
-    code: representation.code == null ? null : Number(representation.code),
+    code: representation.code == null ? null : Number(representation.code)
   }
 }
 
@@ -91,7 +91,7 @@ export function normalizeSmtpOutbound(representation: WireSmtpOutbound): SmtpOut
     allowedRecipients: [...(representation.allowed_recipients ?? [])].map(String),
     routingActionCount: Number(representation.routing_action_count ?? 0),
     createdAt: Number(representation.created_at) * 1000,
-    updatedAt: Number(representation.updated_at) * 1000,
+    updatedAt: Number(representation.updated_at) * 1000
   }
 }
 
@@ -134,7 +134,7 @@ export function smtpOutboundWire(input: SmtpOutboundInput): WireSmtpOutboundInpu
     tls_verify: input.tlsVerify,
     helo_name: optionalText(input.heloName),
     max_connections: input.maxConnections,
-    allowed_recipients: [...input.allowedRecipients],
+    allowed_recipients: [...input.allowedRecipients]
   }
 }
 
@@ -153,7 +153,7 @@ export function normalizeOutboundPolicy(representation: WireOutboundPolicy): Out
     allowInternalAddresses: Boolean(representation.allow_internal_addresses),
     maximumAttempts: Number(representation.maximum_attempts),
     retryDelaySeconds: Number(representation.retry_delay_seconds),
-    credentialsAvailable: representation.credentials_available !== false,
+    credentialsAvailable: representation.credentials_available !== false
   }
 }
 
@@ -168,7 +168,7 @@ export function normalizeConnectionTest(representation: WireConnectionTestResult
     authenticated: Boolean(representation.authenticated),
     extensions: [...(representation.extensions ?? [])].map(String),
     durationMilliseconds: Number(representation.duration_milliseconds ?? 0),
-    error: normalizeOutboundError(representation.error),
+    error: normalizeOutboundError(representation.error)
   }
 }
 
@@ -184,7 +184,7 @@ export function normalizeRoutingAction(representation: WireRoutingAction): Routi
     forwardRecipients: [...(representation.forward_recipients ?? [])].map(String),
     enabled: representation.enabled !== false,
     createdAt: Number(representation.created_at) * 1000,
-    updatedAt: Number(representation.updated_at) * 1000,
+    updatedAt: Number(representation.updated_at) * 1000
   }
 }
 
@@ -196,7 +196,7 @@ export function routingActionWire(input: RoutingActionInput): WireRoutingActionI
     smtp_outbound_id: input.smtpOutboundId,
     action_type: input.actionType,
     forward_recipients: input.actionType === 'forward' ? input.forwardRecipients.map((address) => address.trim()).filter(Boolean) : [],
-    ...(input.enabled === undefined ? {} : { enabled: input.enabled }),
+    ...(input.enabled === undefined ? {} : { enabled: input.enabled })
   }
 }
 
@@ -209,7 +209,7 @@ function normalizeRecipient(representation: WireOutboundDeliveryRecipient): Outb
     status: RECIPIENT_STATUSES.find((status) => status === representation.status) ?? 'failed',
     error: normalizeOutboundError(representation.error),
     response: representation.response ?? null,
-    deliveredAt: milliseconds(representation.delivered_at),
+    deliveredAt: milliseconds(representation.delivered_at)
   }
 }
 
@@ -235,7 +235,7 @@ export function normalizeOutboundDelivery(representation: WireOutboundDelivery):
     lastAttemptAt: milliseconds(representation.last_attempt_at),
     nextAttemptAt: milliseconds(representation.next_attempt_at),
     deliveredAt: milliseconds(representation.delivered_at),
-    recipients: (representation.recipients ?? []).map(normalizeRecipient),
+    recipients: (representation.recipients ?? []).map(normalizeRecipient)
   }
 }
 
@@ -251,7 +251,7 @@ function normalizeAttempt(representation: WireOutboundDeliveryAttempt): Outbound
     error: normalizeOutboundError(representation.error),
     deliveredRecipients: Number(representation.delivered_recipients ?? 0),
     deferredRecipients: Number(representation.deferred_recipients ?? 0),
-    failedRecipients: Number(representation.failed_recipients ?? 0),
+    failedRecipients: Number(representation.failed_recipients ?? 0)
   }
 }
 
@@ -261,7 +261,7 @@ function normalizeAttempt(representation: WireOutboundDeliveryAttempt): Outbound
 export function normalizeOutboundDeliveryDetail(representation: WireOutboundDeliveryDetail): OutboundDeliveryDetail {
   return {
     ...normalizeOutboundDelivery(representation),
-    attempts: (representation.attempts ?? []).map(normalizeAttempt),
+    attempts: (representation.attempts ?? []).map(normalizeAttempt)
   }
 }
 
@@ -272,7 +272,7 @@ export function outboundDeliveryListWire(options: OutboundDeliveryListOptions = 
   return {
     ...(options.status === undefined ? {} : { status: options.status }),
     ...(options.before === undefined ? {} : { before: options.before }),
-    ...(options.limit === undefined ? {} : { limit: options.limit }),
+    ...(options.limit === undefined ? {} : { limit: options.limit })
   }
 }
 

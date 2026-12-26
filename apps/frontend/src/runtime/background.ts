@@ -18,7 +18,8 @@ export function useBackgroundSetting() {
     try {
       state.value = await answer ?? null
       return true
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Background setting not available:', error)
       return false
     }
@@ -33,7 +34,7 @@ export function useBackgroundSetting() {
 
   const load = follow(bridge?.get()).then(() => state.value)
   // The login item is a file that can change while the user is elsewhere.
-  useEventListener(window, 'focus', () => follow(bridge?.get()))
+  useEventListener(window, 'focus', () => { void follow(bridge?.get()) })
 
   return {
     state,
@@ -57,7 +58,7 @@ export function useBackgroundSetting() {
      * Choose how Sandpost starts at login. Anything else changes nothing, such as the empty value of a
      * toggle group whose active button is pressed again.
      */
-    async chooseLoginStart(value: unknown): Promise<void> {
+    chooseLoginStart: async (value: unknown): Promise<void> => {
       const choice = LOGIN_STARTS.find((known) => known === value)
       if (choice) await save(bridge?.setLoginStart(choice))
     },
@@ -65,6 +66,6 @@ export function useBackgroundSetting() {
     /**
      * Save the answers of the first start, reporting whether that worked.
      */
-    welcome: (choices: BackgroundChoices) => follow(bridge?.welcome(choices)),
+    welcome: (choices: BackgroundChoices) => follow(bridge?.welcome(choices))
   }
 }

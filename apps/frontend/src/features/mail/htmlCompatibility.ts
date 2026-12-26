@@ -4,7 +4,7 @@ import type {
   EmailClient,
   HtmlCompatibilityReport,
   SupportLevel,
-  WeightedScore,
+  WeightedScore
 } from '@/api/contracts'
 
 /**
@@ -28,8 +28,8 @@ export type FeatureSeverity = 'problem' | 'difference' | 'unscored' | 'supported
  * Which clients the report counts.
  */
 export interface CompatibilityFilter {
-  scope: ClientScope
-  platforms: PlatformGroup[]
+  scope: ClientScope,
+  platforms: PlatformGroup[],
 
   /**
    * Also require support from every older tested version, not only the latest one.
@@ -41,13 +41,13 @@ export interface CompatibilityFilter {
  * How one client handles one feature under the current filter.
  */
 export interface FeatureClientResult {
-  client: EmailClient
-  support: SupportLevel
+  client: EmailClient,
+  support: SupportLevel,
 
   /**
    * The versions whose result is `support`, oldest first.
    */
-  versions: string[]
+  versions: string[],
   notes: number[]
 }
 
@@ -60,9 +60,9 @@ export type FeatureCounts = Record<SupportLevel, number>
  * One piece of a caniemail markdown text, rendered without HTML injection.
  */
 export type MarkdownSegment =
-  | { kind: 'text'; text: string }
-  | { kind: 'code'; text: string }
-  | { kind: 'link'; text: string; href: string }
+  | { kind: 'text', text: string }
+  | { kind: 'code', text: string }
+  | { kind: 'link', text: string, href: string }
 
 export const DEFAULT_COMPATIBILITY_FILTER: CompatibilityFilter = { scope: 'main', platforms: [...PLATFORM_GROUPS], olderVersions: false }
 
@@ -110,7 +110,7 @@ export function featureResults(feature: CompatibilityFeature, clients: EmailClie
       client,
       support,
       versions: matching.map((result) => result.version),
-      notes: [...new Set(matching.flatMap((result) => result.notes))].sort((first, second) => first - second),
+      notes: [...new Set(matching.flatMap((result) => result.notes))].sort((first, second) => first - second)
     }
   })
 }
@@ -181,7 +181,7 @@ export function featureWeight(feature: CompatibilityFeature, report: HtmlCompati
 /**
  * Return the unsupported and partial shares of a feature, in percent of the clients with a known result.
  */
-function featureShares(counts: FeatureCounts): { unsupported: number; partial: number } {
+function featureShares(counts: FeatureCounts): { unsupported: number, partial: number } {
   const known = counts.yes + counts.no + counts.partial
   return known ? { unsupported: (100 * counts.no) / known, partial: (100 * counts.partial) / known } : { unsupported: 0, partial: 0 }
 }
@@ -215,7 +215,7 @@ export function weightedScore(report: HtmlCompatibilityReport, filter: Compatibi
  * Order features for display: scored before unscored, breaking before graceful, then by decreasing
  * impact, then by most unsupported clients, then by title.
  */
-export function sortFeatures<Entry extends { feature: CompatibilityFeature; counts: FeatureCounts; impact: number }>(features: Entry[]): Entry[] {
+export function sortFeatures<Entry extends { feature: CompatibilityFeature, counts: FeatureCounts, impact: number }>(features: Entry[]): Entry[] {
   return [...features].sort((first, second) =>
     Number(second.feature.scored) - Number(first.feature.scored)
     || Number(first.feature.graceful) - Number(second.feature.graceful)
@@ -234,8 +234,8 @@ export function markdownSegments(source: string): MarkdownSegment[] {
   for (const match of source.matchAll(pattern)) {
     if (match.index > position) segments.push({ kind: 'text', text: source.slice(position, match.index) })
     if (match[1] !== undefined) segments.push({ kind: 'code', text: match[1] })
-    else if (/^https?:\/\//i.test(match[3]!)) segments.push({ kind: 'link', text: match[2]!, href: match[3]! })
-    else segments.push({ kind: 'text', text: match[2]! })
+    else if (/^https?:\/\//i.test(match[3])) segments.push({ kind: 'link', text: match[2], href: match[3] })
+    else segments.push({ kind: 'text', text: match[2] })
     position = match.index + match[0].length
   }
   if (position < source.length) segments.push({ kind: 'text', text: source.slice(position) })
@@ -252,7 +252,8 @@ export function parseCompatibilityFilter(stored: string | null): CompatibilityFi
     const remembered = Array.isArray(value?.platforms) ? PLATFORM_GROUPS.filter((group) => value.platforms!.includes(group)) : []
     const platforms = remembered.length ? remembered : [...PLATFORM_GROUPS]
     return { scope: value?.scope === 'all' ? 'all' : 'main', platforms, olderVersions: value?.olderVersions === true }
-  } catch {
+  }
+  catch {
     return { ...DEFAULT_COMPATIBILITY_FILTER, platforms: [...PLATFORM_GROUPS] }
   }
 }

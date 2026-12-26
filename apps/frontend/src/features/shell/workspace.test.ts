@@ -9,7 +9,7 @@ const addressView: SavedView = { id: 'address', ownerId: 'owner', name: 'QA', fi
 const smartView: SavedView = { id: 'smart', ownerId: 'owner', name: 'Receipts', filter: 'subject contains "Receipt"' }
 const alice: Persona = {
   id: 'persona-alice', ownerId: 'owner', name: 'Alice', address: 'alice@example.test', script: 'open;', enabled: true,
-  revision: 1, createdAt: 1, updatedAt: 1, addressAccess: 'confirmed', lastExecution: null,
+  revision: 1, createdAt: 1, updatedAt: 1, addressAccess: 'confirmed', lastExecution: null
 }
 const zed: Persona = { ...alice, id: 'persona-zed', name: 'Zed', address: 'zed@example.test' }
 
@@ -45,10 +45,10 @@ function createClient(user: SessionUser | null): SandpostClient {
       create: vi.fn(async (input) => ({ ...alice, ...input, id: 'created' })),
       update: vi.fn(),
       setEnabled: vi.fn(async (id: string, enabled: boolean) => ({ ...(id === alice.id ? alice : zed), enabled })),
-      delete: vi.fn(async () => { }),
+      delete: vi.fn(async () => { })
     },
     events: { subscribe: vi.fn(async () => () => { }) },
-    messages: { list: vi.fn(async () => []), setSeen: vi.fn(async () => 1) },
+    messages: { list: vi.fn(async () => []), setSeen: vi.fn(async () => 1) }
   } as unknown as SandpostClient
 }
 
@@ -62,7 +62,7 @@ describe('workspace', () => {
     created.start()
     await flush()
     expect(created.workspace.folders.value.map((folder) => [folder.kind, folder.id])).toEqual([
-      ['inbox', DEFAULT_INBOX.id], ['trash', TRASH_FOLDER_ID], ['address', 'address'], ['smart', 'smart'],
+      ['inbox', DEFAULT_INBOX.id], ['trash', TRASH_FOLDER_ID], ['address', 'address'], ['smart', 'smart']
     ])
     expect(created.workspace.findFolder(undefined)?.kind).toBe('inbox')
     expect(created.workspace.findFolder('trash')).toMatchObject({ kind: 'trash', name: 'Trash', view: null, manual: null })
@@ -87,9 +87,9 @@ describe('workspace', () => {
 
   it('shows administration to owners only', async () => {
     for (const [user, expected] of [
-      [owner, true], [member, false], [{ ...member, role: 'viewer' }, false],
+      [owner, true], [member, false], [{ ...member, role: 'viewer' }, false]
     ] as const) {
-      const created = createWorkspace(createClient(user as SessionUser), { onSignedOut: vi.fn() })
+      const created = createWorkspace(createClient(user), { onSignedOut: vi.fn() })
       created.start()
       await flush()
       expect(created.workspace.canAdminister.value).toBe(expected)
@@ -109,7 +109,7 @@ describe('workspace', () => {
     expect(client.views.save).toHaveBeenCalledWith(saved)
     expect(created.workspace.findFolder('address')).toMatchObject({
       kind: 'address', name: 'Testing', address: addressInbox.address,
-      view: { icon: 'flask-conical', filter: addressView.filter },
+      view: { icon: 'flask-conical', filter: addressView.filter }
     })
     await created.workspace.saveView({ ...saved, icon: null })
     expect(created.workspace.findFolder('address')?.view?.icon).toBeNull()
@@ -218,7 +218,8 @@ describe('workspace', () => {
       await vi.runAllTimersAsync()
       expect(client.messages.list).toHaveBeenCalledTimes(3)
       expect(created.workspace.inboxUnreadCount.value).toBe(2)
-    } finally { vi.useRealTimers() }
+    }
+    finally { vi.useRealTimers() }
   })
 
   it('rejects a stale unread scan after an accepted shared Seen write', async () => {
@@ -239,7 +240,8 @@ describe('workspace', () => {
       await vi.runAllTimersAsync()
       expect(created.workspace.inboxUnreadCount.value).toBe(0)
       expect(created.workspace.viewedMessageIds.value.has('m0')).toBe(true)
-    } finally { vi.useRealTimers() }
+    }
+    finally { vi.useRealTimers() }
   })
 
   it('keeps counting past server Seen mail until the unread limit is reached, and rescans when a Seen change frees room', async () => {
@@ -248,7 +250,10 @@ describe('workspace', () => {
     try {
       const client = createClient(owner)
       vi.mocked(client.messages.setSeen).mockImplementation(async (identifiers, seen) => {
-        for (const id of identifiers) seen ? seenIdentifiers.add(id) : seenIdentifiers.delete(id)
+        for (const id of identifiers) {
+          if (seen) seenIdentifiers.add(id)
+          else seenIdentifiers.delete(id)
+        }
         return identifiers.length
       })
       /*
@@ -273,7 +278,8 @@ describe('workspace', () => {
       await vi.runAllTimersAsync()
       expect(client.messages.list).toHaveBeenCalledTimes(22)
       expect(created.workspace.inboxUnreadCount.value).toBe(1089)
-    } finally {
+    }
+    finally {
       vi.useRealTimers()
       vi.unstubAllGlobals()
     }
@@ -288,7 +294,7 @@ describe('workspace', () => {
     const { workspace } = created
     expect(workspace.personasAvailable).toBe(true)
     expect(workspace.personaFolders.value.map((folder) => [folder.kind, folder.name, folder.address])).toEqual([
-      ['persona', 'Alice', 'alice@example.test'], ['persona', 'Zed', 'zed@example.test'],
+      ['persona', 'Alice', 'alice@example.test'], ['persona', 'Zed', 'zed@example.test']
     ])
     expect(workspace.folders.value.some((folder) => folder.kind === 'persona')).toBe(false)
     expect(workspace.findFolder(alice.id)).toMatchObject({ kind: 'persona', persona: alice })
@@ -323,7 +329,7 @@ describe('workspace', () => {
     await flush()
     expect(workspace.listenerProblems.value).toEqual([waiting])
 
-    const dispatch = vi.mocked(client.events.subscribe).mock.calls[0]![0]
+    const dispatch = vi.mocked(client.events.subscribe).mock.calls[0][0]
     listenerProblems.mockResolvedValue([])
     dispatch({ type: 'message', id: 'new', sequence: 1 })
     await flush()

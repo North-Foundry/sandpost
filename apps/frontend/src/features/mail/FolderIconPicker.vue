@@ -10,8 +10,8 @@ import { FOLDER_ICON_OPTIONS } from './folderIcons'
 
 const icon = defineModel<string | null>({ required: true })
 const props = withDefaults(defineProps<{
-  defaultIcon: Component
-  disabled?: boolean
+  defaultIcon: Component,
+  disabled?: boolean,
   id?: string
 }>(), { disabled: false })
 const { t } = useI18n()
@@ -62,13 +62,19 @@ function resetIcon(): void {
           :aria-label="t('mail.icon.label')"
         >
           <span class="flex items-center gap-2">
-            <component :is="currentIcon" aria-hidden="true" />
+            <component
+              :is="currentIcon"
+              aria-hidden="true"
+            />
             {{ icon ? optionLabel(icon) : t('mail.icon.default') }}
           </span>
           <ChevronDownIcon aria-hidden="true" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" class="flex w-72 flex-col gap-3">
+      <PopoverContent
+        align="start"
+        class="flex w-72 flex-col gap-3"
+      >
         <Input
           v-model="search"
           type="search"
@@ -76,7 +82,11 @@ function resetIcon(): void {
           :aria-label="t('mail.icon.search')"
           :placeholder="t('mail.icon.search')"
         />
-        <div class="grid max-h-64 grid-cols-5 gap-1 overflow-y-auto" role="group" :aria-label="t('mail.icon.choose')">
+        <div
+          class="grid max-h-64 grid-cols-5 gap-1 overflow-y-auto"
+          role="group"
+          :aria-label="t('mail.icon.choose')"
+        >
           <Button
             v-for="option in filteredOptions"
             :key="option.id"
@@ -89,19 +99,42 @@ function resetIcon(): void {
             :title="optionLabel(option.id)"
             @click="selectIcon(option.id)"
           >
-            <component :is="option.component" aria-hidden="true" />
+            <component
+              :is="option.component"
+              aria-hidden="true"
+            />
           </Button>
-          <p v-if="filteredOptions.length === 0" class="col-span-5 p-2" role="status">
+          <p
+            v-if="filteredOptions.length === 0"
+            class="col-span-5 p-2"
+            role="status"
+          >
             {{ t('mail.icon.empty') }}
           </p>
         </div>
-        <Button type="button" variant="outline" class="w-full" :disabled="disabled" @click="resetIcon">
-          <component :is="defaultIcon" aria-hidden="true" />
+        <Button
+          type="button"
+          variant="outline"
+          class="w-full"
+          :disabled="disabled"
+          @click="resetIcon"
+        >
+          <component
+            :is="defaultIcon"
+            aria-hidden="true"
+          />
           {{ t('mail.icon.default') }}
-          <CheckIcon v-if="icon === null" aria-hidden="true" />
+          <CheckIcon
+            v-if="icon === null"
+            aria-hidden="true"
+          />
         </Button>
       </PopoverContent>
     </Popover>
-    <span v-if="icon" class="sr-only" aria-live="polite">{{ t('mail.icon.selected', { name: optionLabel(icon) }) }}</span>
+    <span
+      v-if="icon"
+      class="sr-only"
+      aria-live="polite"
+    >{{ t('mail.icon.selected', { name: optionLabel(icon) }) }}</span>
   </div>
 </template>

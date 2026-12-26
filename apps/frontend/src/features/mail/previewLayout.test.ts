@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   constrainInspectorHeight,
   createEmailPreviewDocument,
-  visiblePreviewRectangle,
+  visiblePreviewRectangle
 } from './previewLayout'
 
 describe('constrainInspectorHeight', () => {
@@ -26,7 +26,7 @@ describe('visiblePreviewRectangle', () => {
   it('returns fully contained geometry across every clip', () => {
     expect(visiblePreviewRectangle(rectangle, [
       { x: 0, y: 0, width: 200, height: 100 },
-      { x: 10.4, y: 20.4, width: 99.7, height: 49.7 },
+      { x: 10.4, y: 20.4, width: 99.7, height: 49.7 }
     ])).toBe(rectangle)
   })
 

@@ -8,7 +8,7 @@ const member: SessionUser = { ...owner, id: 'member-id', role: 'member' }
 const input: SmtpOutboundInput = {
   name: 'Pippo', host: 'smtp.example.com', port: 587, security: 'starttls', authenticationType: 'plain', username: 'user',
   password: 'secret', overrideFrom: null, envelopeFrom: null, connectTimeoutSeconds: null, smtpTimeoutSeconds: null,
-  tlsVerify: true, heloName: null, maxConnections: null, allowedRecipients: ['*@example.com'],
+  tlsVerify: true, heloName: null, maxConnections: null, allowedRecipients: ['*@example.com']
 }
 
 /**

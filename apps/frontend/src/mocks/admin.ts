@@ -1,6 +1,6 @@
 import type {
   IssuedSmtpCredentials, ListenerStatus, MailAccess, MessageSummary, QueryValidation, SandpostAdminClient, Scope, SessionUser, SmtpAccess, SmtpMechanism,
-  SmtpServer, UserAccount,
+  SmtpServer, UserAccount
 } from '@/api/contracts'
 import { SCOPE_PREVIEW_LIMIT } from '@/api/admin'
 import { createMockOutbound } from './outbound'
@@ -74,7 +74,7 @@ export function validateMockQuery(query: string): QueryValidation {
 export function matches(message: MessageSummary, filters: string[]): boolean {
   const haystack = [message.subject, message.preview ?? '', ...message.from, ...message.to].join(' ').toLowerCase()
   return filters.every((filter) => [...filter.matchAll(/"((?:[^"\\]|\\.)*)"/g)]
-    .every(([, literal]) => haystack.includes(literal!.toLowerCase())))
+    .every(([, literal]) => haystack.includes(literal.toLowerCase())))
 }
 
 /**
@@ -93,7 +93,7 @@ export function createMockAdmin(activeUser: () => SessionUser | null, summaries:
   const users: UserAccount[] = [
     { id: '20000000-0000-4000-8000-000000000001', name: 'Elena Rossi', email: 'elena@northfoundry.dev', role: 'member', mailAccess: 'all' },
     { id: '20000000-0000-4000-8000-000000000002', name: 'Luca Bianchi', email: 'luca@northfoundry.dev', role: 'member', mailAccess: 'scoped' },
-    { id: '20000000-0000-4000-8000-000000000003', name: 'Marta Greco', email: 'marta@northfoundry.dev', role: 'viewer', mailAccess: 'all' },
+    { id: '20000000-0000-4000-8000-000000000003', name: 'Marta Greco', email: 'marta@northfoundry.dev', role: 'viewer', mailAccess: 'all' }
   ]
 
   /**
@@ -188,7 +188,7 @@ export function createMockAdmin(activeUser: () => SessionUser | null, summaries:
           id: crypto.randomUUID(), name, username: requested || `${slug}-${crypto.randomUUID().slice(0, 6)}`,
           enabled: true, createdAt: Date.now(), lastUsedAt: null, passwordHash: '',
           requiresEncryption: input.requiresEncryption ?? false,
-          allowedMechanisms: validMechanisms(input.allowedMechanisms ?? ['plain', 'login']),
+          allowedMechanisms: validMechanisms(input.allowedMechanisms ?? ['plain', 'login'])
         }
         accesses.push(access)
         return issue(access)
@@ -231,7 +231,7 @@ export function createMockAdmin(activeUser: () => SessionUser | null, summaries:
         const index = accesses.findIndex((access) => access.id === id)
         if (index < 0) fail('item not found')
         accesses.splice(index, 1)
-      },
+      }
     },
     scopes: {
 
@@ -254,7 +254,7 @@ export function createMockAdmin(activeUser: () => SessionUser | null, summaries:
           current = scopes.find((scope) => scope.id === current)?.parentId ?? null
         }
         const index = scopes.findIndex((scope) => scope.id === input.id)
-        const saved: Scope = { ...input, name, policyVersion: index >= 0 ? scopes[index]!.policyVersion + 1 : 1 }
+        const saved: Scope = { ...input, name, policyVersion: index >= 0 ? scopes[index].policyVersion + 1 : 1 }
         if (index >= 0) scopes[index] = saved
         else scopes.push(saved)
         return structuredClone(saved)
@@ -293,15 +293,15 @@ export function createMockAdmin(activeUser: () => SessionUser | null, summaries:
        */
       async assign(scopeId, userId) {
         requireGlobalAdmin()
-        scopes.find((candidate) => candidate.id === scopeId) ?? fail('item not found')
-        userList().find((candidate) => candidate.id === userId) ?? fail('item not found')
+        if (!scopes.some((candidate) => candidate.id === scopeId)) fail('item not found')
+        if (!userList().some((candidate) => candidate.id === userId)) fail('item not found')
         assignments.set(scopeId, new Set([...(assignments.get(scopeId) ?? []), userId]))
       },
 
       /**
        * Remove an assignment if present; missing scopes and users are ignored by this mock.
        */
-      async unassign(scopeId, userId) { requireUser(); assignments.get(scopeId)?.delete(userId) },
+      async unassign(scopeId, userId) { requireUser(); assignments.get(scopeId)?.delete(userId) }
     },
     users: {
 
@@ -319,7 +319,7 @@ export function createMockAdmin(activeUser: () => SessionUser | null, summaries:
         if (userList().some((user) => user.email === email)) fail('conflict')
         if (new TextEncoder().encode(input.password).length < 12) fail('password must contain 12 to 1024 bytes')
         const user: UserAccount = {
-          id: crypto.randomUUID(), name: input.name.trim(), email, role: input.role, mailAccess: input.mailAccess,
+          id: crypto.randomUUID(), name: input.name.trim(), email, role: input.role, mailAccess: input.mailAccess
         }
         users.push(user)
         return { ...user }
@@ -352,12 +352,12 @@ export function createMockAdmin(activeUser: () => SessionUser | null, summaries:
         if (index < 0) fail('the mock owner cannot be deleted')
         users.splice(index, 1)
         for (const assigned of assignments.values()) assigned.delete(id)
-      },
+      }
     },
 
     /**
      * Validate a query with the mock's limited syntax checks after authentication.
      */
-    async validateQuery(query) { requireUser(); return validateMockQuery(query) },
+    async validateQuery(query) { requireUser(); return validateMockQuery(query) }
   }
 }

@@ -10,7 +10,7 @@ export default {
   'mail.address.title': 'Neuer Adressposteingang',
   'mail.address.description': 'An diese Adresse gesendete E-Mails werden hier gesammelt. Verwende eine Adresse pro Dienst, Umgebung oder Testlauf.',
   'mail.address.namePlaceholder': 'Zahlungen',
-  'mail.address.addressPlaceholder': "zahlungen{'@'}example.com",
+  'mail.address.addressPlaceholder': 'zahlungen{\'@\'}example.com',
   'mail.address.hint': 'Gib die vollständige E-Mail-Adresse ein. Entspricht dem Empfänger im SMTP-Umschlag.',
   'mail.address.creating': 'Wird erstellt…',
   'mail.address.create': 'Posteingang erstellen',
@@ -340,5 +340,5 @@ export default {
   'mail.links.field.redirect': 'Weiterleitung',
   'mail.links.field.error': 'Fehler',
   'mail.links.field.checked': 'Geprüft',
-  'mail.notification.several': '{count} neue E-Mails',
+  'mail.notification.several': '{count} neue E-Mails'
 } as const

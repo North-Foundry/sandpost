@@ -22,7 +22,7 @@ describe('query translations', () => {
      * Extract and sort interpolation names from each translated entry for catalog comparison.
      */
     const placeholders = (catalog: Record<string, string>) => Object.fromEntries(
-      Object.entries(catalog).map(([key, value]) => [key, [...value.matchAll(/\{([^{}]+)\}/g)].map((match) => match[1]).sort()]),
+      Object.entries(catalog).map(([key, value]) => [key, [...value.matchAll(/\{([^{}]+)\}/g)].map((match) => match[1]).sort()])
     )
     for (const locale of [fr, italian, es, de, da]) {
       expect(placeholders(locale)).toEqual(placeholders(en))
@@ -38,7 +38,8 @@ describe('query translations', () => {
       const french = suggestionsFor({ kind: 'operator', type: 'string' }).find(({ label }) => label === 'contains')?.info
       expect(english).toBe('Contains the text')
       expect(french).toBe('Contient le texte')
-    } finally {
+    }
+    finally {
       i18n.global.locale.value = previousLocale
     }
   })

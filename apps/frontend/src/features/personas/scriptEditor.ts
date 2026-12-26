@@ -22,13 +22,13 @@ interface ScriptState {
   /**
    * The quote character of an unterminated string, or null.
    */
-  quote: string | null
-  comment: boolean
+  quote: string | null,
+  comment: boolean,
 
   /**
    * Parenthesis depth inside an `if` condition; zero outside conditions.
    */
-  condition: number
+  condition: number,
 
   /**
    * The previous word was `if`, so the next `(` opens a condition.
@@ -44,7 +44,7 @@ const TOKEN_TAGS = {
   string: tags.string,
   number: tags.number,
   punctuation: tags.bracket,
-  comment: tags.comment,
+  comment: tags.comment
 } satisfies Record<ScriptTokenKind, unknown>
 
 /**
@@ -64,7 +64,8 @@ function readString(stream: StringStream, state: ScriptState): ScriptTokenKind {
  */
 export function scriptToken(stream: StringStream, state: ScriptState): ScriptTokenKind | null {
   if (state.comment) {
-    if (stream.skipTo('*/')) { stream.match('*/'); state.comment = false } else stream.skipToEnd()
+    if (stream.skipTo('*/')) { stream.match('*/'); state.comment = false }
+    else stream.skipToEnd()
     return 'comment'
   }
   if (state.quote) return readString(stream, state)
@@ -72,7 +73,7 @@ export function scriptToken(stream: StringStream, state: ScriptState): ScriptTok
   if (stream.match('//')) { stream.skipToEnd(); return 'comment' }
   if (stream.match('/*')) { state.comment = true; return scriptToken(stream, state) ?? 'comment' }
   const quote = stream.peek()
-  if (quote === '"' || quote === "'") { stream.next(); state.quote = quote; return readString(stream, state) }
+  if (quote === '"' || quote === '\'') { stream.next(); state.quote = quote; return readString(stream, state) }
   if (state.condition > 0) {
     if (stream.eat('(')) { state.condition += 1; return 'punctuation' }
     if (stream.eat(')')) { state.condition -= 1; return 'punctuation' }
@@ -111,7 +112,7 @@ const scriptLanguage = StreamLanguage.define<ScriptState>({
   copyState: (state) => ({ ...state }),
   token: scriptToken,
   languageData: { closeBrackets: { brackets: ['(', '{', '"'] }, commentTokens: { line: '//', block: { open: '/*', close: '*/' } } },
-  tokenTable: TOKEN_TAGS,
+  tokenTable: TOKEN_TAGS
 })
 
 /**
@@ -123,7 +124,7 @@ const STATEMENTS = [
   { label: 'click link("a");', detail: 'CSS selector' },
   { label: 'click link(text: "");', detail: 'link text' },
   { label: 'click link(href: "**");', detail: 'URL pattern' },
-  { label: 'if () {\n}', detail: 'query condition' },
+  { label: 'if () {\n}', detail: 'query condition' }
 ] as const
 
 /**
@@ -146,8 +147,8 @@ export function insideCondition(source: string, position: number): boolean {
       index = end < 0 ? position : end + 2
       continue
     }
-    const character = source[index]!
-    if (character === '"' || character === "'") {
+    const character = source[index]
+    if (character === '"' || character === '\'') {
       index += 1
       while (index < position && source[index] !== character) index += source[index] === '\\' ? 2 : 1
       index += 1
@@ -163,9 +164,11 @@ export function insideCondition(source: string, position: number): boolean {
       if (depth > 0) depth += 1
       else if (afterIf) depth = 1
       afterIf = false
-    } else if (character === ')') {
+    }
+    else if (character === ')') {
       if (depth > 0) depth -= 1
-    } else if (!/\s/.test(character)) {
+    }
+    else if (!/\s/.test(character)) {
       afterIf = false
     }
     index += 1
@@ -183,7 +186,7 @@ function completeStatement(context: CompletionContext): CompletionResult | null 
   return {
     from: word.from,
     options: STATEMENTS.map((statement, index) => ({ label: statement.label, detail: statement.detail, type: 'keyword', boost: 99 - index })),
-    validFor: /^[A-Za-z]*$/,
+    validFor: /^[A-Za-z]*$/
   }
 }
 
@@ -204,5 +207,5 @@ export function scriptDiagnostics(source: string, error: PersonaScriptDiagnostic
 export const scriptExtensions: Extension = [
   scriptLanguage,
   indentUnit.of('    '),
-  autocompletion({ override: [completeStatement], icons: false }),
+  autocompletion({ override: [completeStatement], icons: false })
 ]

@@ -25,7 +25,7 @@ export function validateMockScript(script: string): PersonaScriptValidation {
   let column = 1
   let expectStatement = true
   for (let index = 0; index < script.length; index += 1) {
-    const character = script[index]!
+    const character = script[index]
     if (character === '\n') { line += 1; column = 1; continue }
     if (expectStatement && /[A-Za-z_]/.test(character)) {
       const word = /^[A-Za-z_][A-Za-z0-9_]*/.exec(script.slice(index))![0]
@@ -34,7 +34,7 @@ export function validateMockScript(script: string): PersonaScriptValidation {
           valid: false,
           error: { message: `unknown instruction \`${word}\`; expected \`open\`, \`wait\`, \`click\` or \`if\``, position: new TextEncoder().encode(script.slice(0, index)).length, line, column },
           statements: null,
-          longestWaitMilliseconds: null,
+          longestWaitMilliseconds: null
         }
       }
       expectStatement = false
@@ -59,7 +59,7 @@ export function validateMockScript(script: string): PersonaScriptValidation {
  */
 export function createMockPersonas(
   currentUser: () => SessionUser | null,
-  summaries: () => MessageSummary[],
+  summaries: () => MessageSummary[]
 ): SandpostPersonaClient {
   const personas = new Map<string, Persona>()
 
@@ -87,7 +87,8 @@ export function createMockPersonas(
     let address: string
     try {
       address = normalizeInboxAddress(input.address)
-    } catch {
+    }
+    catch {
       fail('address must be a valid ASCII email address with a 1 to 64 character dot-atom local part')
     }
     const validation = validateMockScript(input.script)
@@ -131,7 +132,7 @@ export function createMockPersonas(
       const now = Math.floor(Date.now() / 1000)
       const persona: Persona = {
         ...definition, id: crypto.randomUUID(), ownerId: user.id, revision: 1, createdAt: now, updatedAt: now,
-        addressAccess: 'confirmed', lastExecution: null,
+        addressAccess: 'confirmed', lastExecution: null
       }
       personas.set(persona.id, persona)
       return copy(persona)
@@ -197,6 +198,6 @@ export function createMockPersonas(
     /**
      * The mock never executes scripts.
      */
-    async execution(id) { visible(id); return fail('item not found') },
+    async execution(id) { visible(id); return fail('item not found') }
   }
 }

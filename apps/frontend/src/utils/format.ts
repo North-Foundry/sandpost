@@ -13,7 +13,7 @@ const formats = computed(() => {
     stamp: new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
     full: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }),
     integer: new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
-    decimal: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    decimal: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   }
 })
 
@@ -59,7 +59,7 @@ export function mailboxName(mailbox: string): string {
   const bracket = mailbox.indexOf('<')
 
   if (bracket >= 0) return mailbox.slice(0, bracket).trim().replace(/^"|"$/g, '') || mailbox
-  return mailbox.split('@')[0]!.replace(/[._-]/g, ' ')
+  return mailbox.split('@')[0].replace(/[._-]/g, ' ')
 }
 
 /**

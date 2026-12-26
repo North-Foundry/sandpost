@@ -4,7 +4,7 @@ import { computed, nextTick, onBeforeUnmount, reactive, ref, useTemplateRef, wat
 import { useEventListener } from '@vueuse/core'
 import {
   CheckIcon, CopyIcon, LinkIcon, PaperclipIcon, RefreshCwIcon, SearchIcon, SearchXIcon,
-  MailIcon, MailOpenIcon, Trash2Icon, XIcon, ActivityIcon, InfoIcon, PencilIcon,
+  MailIcon, MailOpenIcon, Trash2Icon, XIcon, ActivityIcon, InfoIcon, PencilIcon
 } from '@lucide/vue'
 import type { MessageSummary } from '@/api/contracts'
 import { formatFullDate, formatListDate, sendersLabel } from '@/utils/format'
@@ -51,56 +51,56 @@ const WHEEL_GESTURE_IDLE = 140
 const SWIPE_SETTLE_DURATION = 200
 
 const props = defineProps<{
-  messages: MessageSummary[]
-  selectedId: string | null
+  messages: MessageSummary[],
+  selectedId: string | null,
 
   /**
    * Messages chosen for a bulk action; empty while only the open message is active.
    */
-  selection: MessageSelection
+  selection: MessageSelection,
 
   /**
    * The open folder; null while it is still being resolved.
    */
-  folder: MailFolder | null
-  folders: MailFolder[]
+  folder: MailFolder | null,
+  folders: MailFolder[],
 
   /**
    * The applied search as typed, or empty for the folder's own list.
    */
-  search: string
-  unreadOnly: boolean
-  readMessageIds: Set<string>
-  seenBusy?: boolean
-  loading: boolean
-  refreshing: boolean
-  loadingOlder: boolean
-  hasOlder: boolean
-  error: string | null
+  search: string,
+  unreadOnly: boolean,
+  readMessageIds: Set<string>,
+  seenBusy?: boolean,
+  loading: boolean,
+  refreshing: boolean,
+  loadingOlder: boolean,
+  hasOlder: boolean,
+  error: string | null,
 
   /**
    * Offer Empty Trash while Trash is open; viewers cannot delete mail and are not offered it.
    */
-  showEmptyTrash?: boolean
-  emptyTrashDisabled?: boolean
-  canMutate?: boolean
+  showEmptyTrash?: boolean,
+  emptyTrashDisabled?: boolean,
+  canMutate?: boolean,
 
   /**
    * Messages are already being moved, so no other can be dragged for now.
    */
-  placing?: boolean
+  placing?: boolean,
 
   /**
    * The destination known to hold every listed message, null for Inbox; undefined when unknown.
    */
-  copySource?: string | null
+  copySource?: string | null,
 
-  checkingLinks?: boolean
+  checkingLinks?: boolean,
 
   /**
    * Confirmation of the last bulk link check request, announced to assistive technology.
    */
-  linkCheckNotice?: string
+  linkCheckNotice?: string,
 
   /**
    * The signed-in user, who may edit Personas they own.
@@ -112,63 +112,63 @@ const emit = defineEmits<{
   /**
    * Requests changing the messages’ seen state.
    */
-  (event: 'set-seen', identifiers: string[], seen: boolean): void
+  (event: 'set-seen', identifiers: string[], seen: boolean): void,
 
   /**
    * Emits the selected message identifier.
    */
-  (event: 'select', id: string): void
+  (event: 'select', id: string): void,
 
   /**
    * Requests clearing the applied search.
    */
-  (event: 'clearSearch'): void
+  (event: 'clearSearch'): void,
 
   /**
    * Requests refreshing the message list.
    */
-  (event: 'refresh'): void
+  (event: 'refresh'): void,
 
   /**
    * Requests loading the next older page.
    */
-  (event: 'older'): void
+  (event: 'older'): void,
 
   /**
    * Requests changing whether only unread messages are shown.
    */
-  (event: 'filter', value: boolean): void
+  (event: 'filter', value: boolean): void,
 
   /**
    * Emits the updated bulk selection.
    */
-  (event: 'update:selection', value: Set<string>): void
+  (event: 'update:selection', value: Set<string>): void,
 
   /**
    * Requests deletion of these messages, in list order: the page moves them to Trash at once, or inside Trash
    * confirms before deleting them permanently.
    */
-  (event: 'delete', ids: string[]): void
+  (event: 'delete', ids: string[]): void,
 
   /**
    * Requests moving the applicable messages to the destination.
    */
-  (event: 'move', ids: string[], folderIdentifier: string | null): void
+  (event: 'move', ids: string[], folderIdentifier: string | null): void,
 
   /**
    * Requests permanently emptying Trash.
    */
-  (event: 'emptyTrash'): void
+  (event: 'emptyTrash'): void,
 
   /**
    * Requests checking the links of the selected messages.
    */
-  (event: 'check-links', ids: string[]): void
+  (event: 'check-links', ids: string[]): void,
 
   /**
    * Requests the open Persona's run history.
    */
-  (event: 'persona-activity'): void
+  (event: 'persona-activity'): void,
 
   /**
    * Requests editing the open Persona.
@@ -225,7 +225,7 @@ const rows = computed(() => {
     subject: message.subject || '(no subject)',
     preview: message.preview || `To: ${message.to.join(', ') || 'No recipients'}`,
     attachments: message.attachmentCount,
-    unread: !props.readMessageIds.has(message.id),
+    unread: !props.readMessageIds.has(message.id)
   }))
 })
 
@@ -246,7 +246,7 @@ const swipe = reactive({ id: null as string | null, offset: 0, rowWidth: 0, drag
 /**
  * An in-progress touch or pen drag; `axis` stays undecided until the pointer passes the drag slop.
  */
-let pointerDrag: { pointerId: number; startX: number; startY: number; startOffset: number; axis: 'undecided' | 'horizontal' | 'vertical' } | null = null
+let pointerDrag: { pointerId: number, startX: number, startY: number, startOffset: number, axis: 'undecided' | 'horizontal' | 'vertical' } | null = null
 
 /**
  * The axis a trackpad gesture locked onto, so a vertical scroll never drifts into a swipe.
@@ -264,7 +264,7 @@ let suppressNextClick = false
  * After a Delete keypress, the row that takes keyboard focus once the deleted rows leave the list, so repeated
  * presses keep working through the mailbox as in macOS Mail.
  */
-let focusAfterDelete: { removed: Set<string>; next: string | null } | null = null
+let focusAfterDelete: { removed: Set<string>, next: string | null } | null = null
 
 /**
  * Highlights rows in the bulk selection, or the open message when nothing is bulk-selected.
@@ -414,7 +414,8 @@ function onKeydown(event: KeyboardEvent): void {
      */
     selectionAnchor.value ??= props.selectedId ?? rows.value[current]?.id ?? next.id
     emit('update:selection', extendSelection(rowOrder.value, props.selection, selectionAnchor.value, next.id, false))
-  } else {
+  }
+  else {
     selectionAnchor.value = next.id
     if (props.selection.size) emit('update:selection', new Set())
     emit('select', next.id)
@@ -502,7 +503,7 @@ function onRowPointerDown(event: PointerEvent, id: string): void {
     startX: event.clientX,
     startY: event.clientY,
     startOffset: swipe.id === id ? swipe.offset : 0,
-    axis: 'undecided',
+    axis: 'undecided'
   }
 }
 
@@ -573,17 +574,53 @@ watch(() => props.folder?.id, resetCopy)
 </script>
 
 <template>
-  <section class="flex min-h-0 min-w-0 flex-col bg-background" :aria-label="t('mail.list.messages')">
+  <section
+    class="flex min-h-0 min-w-0 flex-col bg-background"
+    :aria-label="t('mail.list.messages')"
+  >
     <header class="flex shrink-0 flex-col border-b px-3 py-2">
       <div class="flex min-w-0 items-center gap-2">
-        <component :is="icon" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <h1 class="min-w-0 truncate font-redaction text-sm/6 font-semibold" :title="title">{{ title }}</h1>
+        <component
+          :is="icon"
+          class="size-4 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <h1
+          class="min-w-0 truncate font-redaction text-sm/6 font-semibold"
+          :title="title"
+        >
+          {{ title }}
+        </h1>
         <div class="ml-auto flex shrink-0 items-center gap-0.5">
           <template v-if="!props.search && props.folder?.persona">
-            <Button variant="ghost" size="icon-sm" :aria-label="t('personas.list.activity')" :title="t('personas.list.activity')" @click="emit('persona-activity')"><ActivityIcon /></Button>
-            <Button v-if="personaEditable" variant="ghost" size="icon-sm" :aria-label="t('personas.list.edit')" :title="t('personas.list.edit')" @click="emit('persona-edit')"><PencilIcon /></Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              :aria-label="t('personas.list.activity')"
+              :title="t('personas.list.activity')"
+              @click="emit('persona-activity')"
+            >
+              <ActivityIcon />
+            </Button>
+            <Button
+              v-if="personaEditable"
+              variant="ghost"
+              size="icon-sm"
+              :aria-label="t('personas.list.edit')"
+              :title="t('personas.list.edit')"
+              @click="emit('persona-edit')"
+            >
+              <PencilIcon />
+            </Button>
           </template>
-          <Button variant="ghost" size="icon-sm" :aria-label="t('mail.list.refresh')" :title="t('mail.list.refresh')" :disabled="props.refreshing" @click="emit('refresh')">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            :aria-label="t('mail.list.refresh')"
+            :title="t('mail.list.refresh')"
+            :disabled="props.refreshing"
+            @click="emit('refresh')"
+          >
             <RefreshCwIcon :class="cn(props.refreshing && 'animate-spin')" />
           </Button>
         </div>
@@ -593,34 +630,74 @@ watch(() => props.folder?.id, resetCopy)
       -->
       <div class="-mt-1 flex min-h-5 min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
         <template v-if="props.search">
-          <code class="min-w-0 truncate rounded bg-muted px-1.5 py-px font-mono text-foreground" :title="props.search"><QueryHighlight v-if="canonicalSearch" :source="props.search" /><template v-else>{{ props.search }}</template></code>
+          <code
+            class="min-w-0 truncate rounded bg-muted px-1.5 py-px font-mono text-foreground"
+            :title="props.search"
+          ><QueryHighlight
+            v-if="canonicalSearch"
+            :source="props.search"
+          /><template v-else>{{ props.search }}</template></code>
           <span class="shrink-0">{{ t('mail.list.allMail') }}</span>
-          <Button variant="ghost" size="icon-xs" class="ml-auto" :aria-label="t('mail.list.clearSearch')" :title="t('mail.list.clearSearch')" @click="emit('clearSearch')"><XIcon /></Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            class="ml-auto"
+            :aria-label="t('mail.list.clearSearch')"
+            :title="t('mail.list.clearSearch')"
+            @click="emit('clearSearch')"
+          >
+            <XIcon />
+          </Button>
         </template>
         <!--
           An address is there to be read and copied: it wraps, before its domain if that is enough, instead of being cut.
         -->
-        <div v-else-if="props.folder?.address" class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+        <div
+          v-else-if="props.folder?.address"
+          class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
+        >
           <span class="flex max-w-full min-w-0 items-center gap-1">
             <code class="min-w-0 font-mono wrap-anywhere text-foreground select-all">{{ addressParts.local }}<wbr>{{ addressParts.domain }}</code>
-            <Button variant="ghost" size="icon-xs" :aria-label="copied ? t('mail.list.addressCopied') : t('mail.list.copyAddress')" :title="copied ? t('mail.list.copied') : t('mail.list.copyAddress')" @click="copyAddress">
-              <CheckIcon v-if="copied" class="text-success" /><CopyIcon v-else />
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              :aria-label="copied ? t('mail.list.addressCopied') : t('mail.list.copyAddress')"
+              :title="copied ? t('mail.list.copied') : t('mail.list.copyAddress')"
+              @click="copyAddress"
+            >
+              <CheckIcon
+                v-if="copied"
+                class="text-success"
+              /><CopyIcon v-else />
             </Button>
           </span>
           <template v-if="props.folder.persona">
-            <span v-if="!props.folder.persona.enabled" class="shrink-0 rounded-sm border px-1.5 py-px text-[11px] leading-4">{{ t('personas.list.disabled') }}</span>
+            <span
+              v-if="!props.folder.persona.enabled"
+              class="shrink-0 rounded-sm border px-1.5 py-px text-[11px] leading-4"
+            >{{ t('personas.list.disabled') }}</span>
             <span
               v-if="props.folder.persona.addressAccess !== 'confirmed'"
               class="flex shrink-0 items-center"
               :title="props.folder.persona.addressAccess === 'denied' ? t('personas.access.denied') : t('personas.access.perMessage')"
             >
-              <InfoIcon class="size-3.5" aria-hidden="true" />
+              <InfoIcon
+                class="size-3.5"
+                aria-hidden="true"
+              />
               <span class="sr-only">{{ props.folder.persona.addressAccess === 'denied' ? t('personas.access.denied') : t('personas.access.perMessage') }}</span>
             </span>
           </template>
         </div>
-        <code v-else-if="props.folder?.kind === 'smart'" class="min-w-0 truncate font-mono" :title="props.folder.view?.filter">
-          <QueryHighlight v-if="props.folder.view?.filter.trim()" :source="props.folder.view.filter" /><span v-else>{{ t('mail.list.allReadable') }}</span>
+        <code
+          v-else-if="props.folder?.kind === 'smart'"
+          class="min-w-0 truncate font-mono"
+          :title="props.folder.view?.filter"
+        >
+          <QueryHighlight
+            v-if="props.folder.view?.filter.trim()"
+            :source="props.folder.view.filter"
+          /><span v-else>{{ t('mail.list.allReadable') }}</span>
         </code>
         <template v-else-if="inTrash">
           <span class="min-w-0 truncate">{{ t('mail.list.deletedMessages') }}</span>
@@ -635,19 +712,51 @@ watch(() => props.folder?.id, resetCopy)
             {{ t('mail.list.emptyTrash') }}
           </Button>
         </template>
-        <span v-else class="truncate">{{ t('mail.list.allMailReadable') }}</span>
+        <span
+          v-else
+          class="truncate"
+        >{{ t('mail.list.allMailReadable') }}</span>
       </div>
       <!--
         The messages below: how many are listed and the filter, or the commands for the selected ones.
       -->
-      <div v-if="props.selection.size" class="mt-1 flex min-h-control-sm min-w-0 flex-wrap items-center gap-0.5 text-xs" role="toolbar" :aria-label="t('mail.list.selected')">
-        <span class="font-medium whitespace-nowrap text-foreground tabular-nums" role="status">{{ t('mail.list.selectedCount', { count: props.selection.size }) }}</span>
-        <Button v-if="props.selection.size < rows.length" variant="ghost" size="xs" class="text-muted-foreground" @click="selectAll">{{ t('mail.list.selectAll') }}</Button>
-        <MoveToMenu v-if="props.canMutate" :folders="props.folders" @move="emit('move', orderedSelection(rowOrder, props.selection), $event)" />
-        <Button v-if="props.canMutate" variant="ghost" size="icon-xs" :disabled="props.seenBusy" :aria-label="selectionSeen ? t('mail.list.markUnread') : t('mail.list.markRead')" :title="selectionSeen ? t('mail.list.markUnread') : t('mail.list.markRead')" @click="emit('set-seen', orderedSelection(rowOrder, props.selection), !selectionSeen)">
+      <div
+        v-if="props.selection.size"
+        class="mt-1 flex min-h-control-sm min-w-0 flex-wrap items-center gap-0.5 text-xs"
+        role="toolbar"
+        :aria-label="t('mail.list.selected')"
+      >
+        <span
+          class="font-medium whitespace-nowrap text-foreground tabular-nums"
+          role="status"
+        >{{ t('mail.list.selectedCount', { count: props.selection.size }) }}</span>
+        <Button
+          v-if="props.selection.size < rows.length"
+          variant="ghost"
+          size="xs"
+          class="text-muted-foreground"
+          @click="selectAll"
+        >
+          {{ t('mail.list.selectAll') }}
+        </Button>
+        <MoveToMenu
+          v-if="props.canMutate"
+          :folders="props.folders"
+          @move="emit('move', orderedSelection(rowOrder, props.selection), $event)"
+        />
+        <Button
+          v-if="props.canMutate"
+          variant="ghost"
+          size="icon-xs"
+          :disabled="props.seenBusy"
+          :aria-label="selectionSeen ? t('mail.list.markUnread') : t('mail.list.markRead')"
+          :title="selectionSeen ? t('mail.list.markUnread') : t('mail.list.markRead')"
+          @click="emit('set-seen', orderedSelection(rowOrder, props.selection), !selectionSeen)"
+        >
           <MailOpenIcon v-if="selectionSeen" /><MailIcon v-else />
         </Button>
-        <Button v-if="props.canMutate"
+        <Button
+          v-if="props.canMutate"
           variant="ghost"
           size="xs"
           class="text-destructive hover:bg-destructive/10 hover:text-destructive"
@@ -657,36 +766,109 @@ watch(() => props.folder?.id, resetCopy)
         >
           <Trash2Icon />{{ inTrash ? t('mail.list.delete') : t('mail.list.trash') }}
         </Button>
-        <Button variant="ghost" size="icon-xs" :disabled="props.checkingLinks" :aria-label="t('mail.links.bulk')" :title="props.linkCheckNotice || t('mail.links.bulk')" @click="emit('check-links', orderedSelection(rowOrder, props.selection))">
-          <Spinner v-if="props.checkingLinks" aria-hidden="true" /><CheckIcon v-else-if="props.linkCheckNotice" class="text-success" /><LinkIcon v-else />
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          :disabled="props.checkingLinks"
+          :aria-label="t('mail.links.bulk')"
+          :title="props.linkCheckNotice || t('mail.links.bulk')"
+          @click="emit('check-links', orderedSelection(rowOrder, props.selection))"
+        >
+          <Spinner
+            v-if="props.checkingLinks"
+            aria-hidden="true"
+          /><CheckIcon
+            v-else-if="props.linkCheckNotice"
+            class="text-success"
+          /><LinkIcon v-else />
         </Button>
-        <span class="sr-only" role="status">{{ props.linkCheckNotice }}</span>
-        <Button variant="ghost" size="icon-xs" :aria-label="t('mail.list.clearSelection')" :title="t('mail.list.clearSelectionEsc')" @click="emit('update:selection', new Set())"><XIcon /></Button>
+        <span
+          class="sr-only"
+          role="status"
+        >{{ props.linkCheckNotice }}</span>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          :aria-label="t('mail.list.clearSelection')"
+          :title="t('mail.list.clearSelectionEsc')"
+          @click="emit('update:selection', new Set())"
+        >
+          <XIcon />
+        </Button>
       </div>
-      <div v-else class="mt-1 flex min-h-control-sm min-w-0 items-center gap-2">
-        <span v-if="!props.loading" class="min-w-0 truncate text-xs font-medium text-muted-foreground tabular-nums">{{ countLabel }}</span>
-        <ToggleGroup class="ml-auto shrink-0" type="single" size="sm" :model-value="filter" :aria-label="t('mail.list.filter')" @update:model-value="setFilter">
+      <div
+        v-else
+        class="mt-1 flex min-h-control-sm min-w-0 items-center gap-2"
+      >
+        <span
+          v-if="!props.loading"
+          class="min-w-0 truncate text-xs font-medium text-muted-foreground tabular-nums"
+        >{{ countLabel }}</span>
+        <ToggleGroup
+          class="ml-auto shrink-0"
+          type="single"
+          size="sm"
+          :model-value="filter"
+          :aria-label="t('mail.list.filter')"
+          @update:model-value="setFilter"
+        >
           <ToggleGroupItem value="all">{{ t('mail.list.all') }}</ToggleGroupItem>
-          <ToggleGroupItem value="unread" :title="t('mail.list.unreadTitle')">{{ t('mail.list.unread') }}</ToggleGroupItem>
+          <ToggleGroupItem
+            value="unread"
+            :title="t('mail.list.unreadTitle')"
+          >
+            {{ t('mail.list.unread') }}
+          </ToggleGroupItem>
         </ToggleGroup>
       </div>
-      <p v-if="copyError" class="text-xs text-destructive" role="status">{{ copyError }}</p>
+      <p
+        v-if="copyError"
+        class="text-xs text-destructive"
+        role="status"
+      >
+        {{ copyError }}
+      </p>
     </header>
 
-    <Empty v-if="props.error && !props.messages.length" role="alert">
+    <Empty
+      v-if="props.error && !props.messages.length"
+      role="alert"
+    >
       <EmptyHeader>
         <EmptyMedia variant="destructive"><RefreshCwIcon /></EmptyMedia>
         <EmptyTitle>{{ props.search ? t('mail.list.searchFailed') : t('mail.list.loadFailed') }}</EmptyTitle>
         <EmptyDescription class="break-words">{{ props.error }}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button variant="outline" size="sm" @click="emit('refresh')">{{ t('mail.list.tryAgain') }}</Button>
-        <Button v-if="props.search" variant="ghost" size="sm" @click="emit('clearSearch')">{{ t('mail.list.clearSearch') }}</Button>
+        <Button
+          variant="outline"
+          size="sm"
+          @click="emit('refresh')"
+        >
+          {{ t('mail.list.tryAgain') }}
+        </Button>
+        <Button
+          v-if="props.search"
+          variant="ghost"
+          size="sm"
+          @click="emit('clearSearch')"
+        >
+          {{ t('mail.list.clearSearch') }}
+        </Button>
       </EmptyContent>
     </Empty>
 
-    <div v-else-if="props.loading && !props.messages.length" class="flex flex-col" role="status" :aria-label="t('mail.list.loading')">
-      <div v-for="index in 8" :key="index" class="flex flex-col gap-2 border-b border-border/60 px-4 py-3">
+    <div
+      v-else-if="props.loading && !props.messages.length"
+      class="flex flex-col"
+      role="status"
+      :aria-label="t('mail.list.loading')"
+    >
+      <div
+        v-for="index in 8"
+        :key="index"
+        class="flex flex-col gap-2 border-b border-border/60 px-4 py-3"
+      >
         <div class="flex justify-between gap-6"><Skeleton class="h-3.5 w-1/3" /><Skeleton class="h-3 w-10" /></div>
         <Skeleton class="h-3 w-4/5" />
       </div>
@@ -694,7 +876,12 @@ watch(() => props.folder?.id, resetCopy)
 
     <Empty v-else-if="!props.messages.length">
       <EmptyHeader>
-        <EmptyMedia variant="icon"><SearchXIcon v-if="props.search" /><component :is="icon" v-else /></EmptyMedia>
+        <EmptyMedia variant="icon">
+          <SearchXIcon v-if="props.search" /><component
+            :is="icon"
+            v-else
+          />
+        </EmptyMedia>
         <EmptyTitle>{{ props.search ? t('mail.list.noMatches') : props.unreadOnly ? t('mail.list.noUnread') : inTrash ? t('mail.list.trashEmpty') : t('mail.list.noMessages') }}</EmptyTitle>
         <EmptyDescription>
           {{ props.search
@@ -709,12 +896,42 @@ watch(() => props.folder?.id, resetCopy)
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button v-if="props.folder?.address && !props.search && !props.unreadOnly" variant="outline" size="sm" @click="copyAddress">
-          <CheckIcon v-if="copied" class="text-success" /><CopyIcon v-else />{{ copied ? t('mail.list.addressCopied') : t('mail.list.copyAddress') }}
+        <Button
+          v-if="props.folder?.address && !props.search && !props.unreadOnly"
+          variant="outline"
+          size="sm"
+          @click="copyAddress"
+        >
+          <CheckIcon
+            v-if="copied"
+            class="text-success"
+          /><CopyIcon v-else />{{ copied ? t('mail.list.addressCopied') : t('mail.list.copyAddress') }}
         </Button>
-        <Button v-if="props.search" variant="outline" size="sm" @click="emit('clearSearch')">{{ t('mail.list.clearSearch') }}</Button>
-        <Button v-if="props.unreadOnly" variant="outline" size="sm" @click="emit('filter', false)">{{ t('mail.list.showAll') }}</Button>
-        <Button v-if="props.hasOlder" variant="ghost" size="sm" :disabled="props.loadingOlder" @click="emit('older')">{{ props.loadingOlder ? t('mail.list.loadingShort') : t('mail.list.loadOlder') }}</Button>
+        <Button
+          v-if="props.search"
+          variant="outline"
+          size="sm"
+          @click="emit('clearSearch')"
+        >
+          {{ t('mail.list.clearSearch') }}
+        </Button>
+        <Button
+          v-if="props.unreadOnly"
+          variant="outline"
+          size="sm"
+          @click="emit('filter', false)"
+        >
+          {{ t('mail.list.showAll') }}
+        </Button>
+        <Button
+          v-if="props.hasOlder"
+          variant="ghost"
+          size="sm"
+          :disabled="props.loadingOlder"
+          @click="emit('older')"
+        >
+          {{ props.loadingOlder ? t('mail.list.loadingShort') : t('mail.list.loadOlder') }}
+        </Button>
       </EmptyContent>
     </Empty>
 
@@ -759,7 +976,10 @@ watch(() => props.folder?.id, resetCopy)
             :aria-label="inTrash ? `${t('mail.list.deletePermanently')}: ${row.subject}` : `${t('mail.list.moveToTrash')}: ${row.subject}`"
             @click.stop="deleteSwipedRow(row.id)"
           >
-            <Trash2Icon class="size-4" aria-hidden="true" />{{ inTrash ? t('mail.list.delete') : t('mail.list.trash') }}
+            <Trash2Icon
+              class="size-4"
+              aria-hidden="true"
+            />{{ inTrash ? t('mail.list.delete') : t('mail.list.trash') }}
           </button>
         </div>
         <button
@@ -776,24 +996,64 @@ watch(() => props.folder?.id, resetCopy)
           :aria-pressed="multipleSelected ? props.selection.has(row.id) : undefined"
           @click="onRowClick($event, row.id)"
         >
-          <span :class="cn('size-1.5 -translate-y-px self-center rounded-full', row.unread && 'bg-primary')" :aria-label="row.unread ? t('mail.list.unreadLabel') : undefined" />
-          <span :class="cn('truncate', row.unread ? 'font-semibold' : 'font-medium text-foreground/85')" :title="row.senderTitle">{{ row.sender }}</span>
-          <time class="text-xs text-muted-foreground tabular-nums" :title="row.dateTitle">{{ row.date }}</time>
+          <span
+            :class="cn('size-1.5 -translate-y-px self-center rounded-full', row.unread && 'bg-primary')"
+            :aria-label="row.unread ? t('mail.list.unreadLabel') : undefined"
+          />
+          <span
+            :class="cn('truncate', row.unread ? 'font-semibold' : 'font-medium text-foreground/85')"
+            :title="row.senderTitle"
+          >{{ row.sender }}</span>
+          <time
+            class="text-xs text-muted-foreground tabular-nums"
+            :title="row.dateTitle"
+          >{{ row.date }}</time>
           <span class="col-start-2 truncate text-[0.8125rem]">
             <span :class="cn(row.unread ? 'font-medium text-foreground' : 'text-foreground/85')">{{ row.subject }}</span>
             <span class="text-muted-foreground"> — {{ row.preview }}</span>
           </span>
-          <PaperclipIcon v-if="row.attachments > 0" class="size-3 self-center justify-self-end text-muted-foreground" :aria-label="t(row.attachments === 1 ? 'mail.list.attachment_one' : 'mail.list.attachment_other', { count: row.attachments })" />
+          <PaperclipIcon
+            v-if="row.attachments > 0"
+            class="size-3 self-center justify-self-end text-muted-foreground"
+            :aria-label="t(row.attachments === 1 ? 'mail.list.attachment_one' : 'mail.list.attachment_other', { count: row.attachments })"
+          />
         </button>
       </Draggable>
 
-      <Alert v-if="props.error" variant="destructive" class="m-3 w-auto" role="status">
+      <Alert
+        v-if="props.error"
+        variant="destructive"
+        class="m-3 w-auto"
+        role="status"
+      >
         <AlertDescription class="break-words">{{ t('mail.list.updateFailed') }}</AlertDescription>
-        <AlertAction><Button variant="outline" size="xs" @click="emit('refresh')">{{ t('mail.list.retry') }}</Button></AlertAction>
+        <AlertAction>
+          <Button
+            variant="outline"
+            size="xs"
+            @click="emit('refresh')"
+          >
+            {{ t('mail.list.retry') }}
+          </Button>
+        </AlertAction>
       </Alert>
       <div class="flex h-10 items-center justify-center text-xs text-muted-foreground">
-        <span v-if="props.loadingOlder" class="flex items-center gap-2" role="status"><Spinner size="xs" aria-hidden="true" />{{ t('mail.list.loadingOlder') }}</span>
-        <Button v-else-if="props.hasOlder" variant="ghost" size="xs" @click="emit('older')">{{ t('mail.list.loadOlder') }}</Button>
+        <span
+          v-if="props.loadingOlder"
+          class="flex items-center gap-2"
+          role="status"
+        ><Spinner
+          size="xs"
+          aria-hidden="true"
+        />{{ t('mail.list.loadingOlder') }}</span>
+        <Button
+          v-else-if="props.hasOlder"
+          variant="ghost"
+          size="xs"
+          @click="emit('older')"
+        >
+          {{ t('mail.list.loadOlder') }}
+        </Button>
         <span v-else-if="!props.hasOlder">{{ props.search ? t('mail.list.endResults') : t('mail.list.noOlder') }}</span>
       </div>
     </div>

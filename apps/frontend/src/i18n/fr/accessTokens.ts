@@ -46,5 +46,5 @@ export default {
   'accessTokens.deleteDescription': 'Les programmes qui utilisent ce jeton perdent immédiatement l’accès. Cette action est irréversible.',
   'accessTokens.delete': 'Supprimer le jeton',
   'accessTokens.deleting': 'Suppression…',
-  'accessTokens.deleteError': 'Impossible de supprimer le jeton.',
+  'accessTokens.deleteError': 'Impossible de supprimer le jeton.'
 }

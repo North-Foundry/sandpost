@@ -81,7 +81,7 @@ describe('query diagnostics', () => {
      */
     const source = 'subject == "é" or bogus'
     expect(queryDiagnostics(source, { position: 19, message: 'unknown field' })).toEqual([
-      { from: 18, to: 23, severity: 'error', message: 'Unknown field.' },
+      { from: 18, to: 23, severity: 'error', message: 'Unknown field.' }
     ])
     expect(queryDiagnostics('subject ==', { position: 10, message: 'expected a value' })[0]).toMatchObject({ from: 9, to: 10 })
   })

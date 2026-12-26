@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  ActivityIcon, CheckIcon, CirclePauseIcon, CirclePlayIcon, CopyIcon, EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon,
+  ActivityIcon, CheckIcon, CirclePauseIcon, CirclePlayIcon, CopyIcon, EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon
 } from '@lucide/vue'
 import type { Persona } from '@/api/contracts'
 import { describeError } from '@/utils/errors'
@@ -11,10 +11,10 @@ import { Alert, AlertDescription } from '@north-foundry/web-ui/alert'
 import { Button } from '@north-foundry/web-ui/button'
 import { DialogFooter } from '@north-foundry/web-ui/dialog'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger
 } from '@north-foundry/web-ui/dropdown-menu'
 import {
-  SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuAction, SidebarMenuButton, SidebarMenuItem,
+  SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuAction, SidebarMenuButton, SidebarMenuItem
 } from '@north-foundry/web-ui/sidebar'
 import { Spinner } from '@north-foundry/web-ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
@@ -72,7 +72,8 @@ async function toggle(persona: Persona): Promise<void> {
   toggleError.value = ''
   try {
     await workspace.setPersonaEnabled(persona.id, !persona.enabled)
-  } catch (failure) {
+  }
+  catch (failure) {
     toggleError.value = describeError(failure, t('personas.toggleFailed'))
   }
 }
@@ -89,9 +90,11 @@ async function deletePersona(): Promise<void> {
     await workspace.deletePersona(target.id)
     deleteTarget.value = null
     if (activeFolderId.value === target.id) await router.push({ name: 'mail' })
-  } catch (failure) {
+  }
+  catch (failure) {
     deleteError.value = describeError(failure, t('personas.deleteFailed'))
-  } finally { deleting.value = false }
+  }
+  finally { deleting.value = false }
 }
 
 /**
@@ -105,7 +108,14 @@ function openMessage(persona: Persona | null, id: string): void {
 <template>
   <SidebarGroup v-if="workspace.personasAvailable">
     <SidebarGroupLabel>{{ t('personas.section') }}</SidebarGroupLabel>
-    <SidebarGroupAction v-if="canManage" :title="t('personas.new')" :aria-label="t('personas.new')" @click="edit(null)"><PlusIcon /></SidebarGroupAction>
+    <SidebarGroupAction
+      v-if="canManage"
+      :title="t('personas.new')"
+      :aria-label="t('personas.new')"
+      @click="edit(null)"
+    >
+      <PlusIcon />
+    </SidebarGroupAction>
     <SidebarGroupContent>
       <SidebarMenu>
         <SidebarNavItem
@@ -117,16 +127,34 @@ function openMessage(persona: Persona | null, id: string): void {
           :hint="folder.persona?.enabled === false ? `${folder.address} · ${t('personas.disabled')}` : folder.address ?? undefined"
           :active="activeFolderId === folder.id"
         >
-          <template v-if="folder.persona" #action>
+          <template
+            v-if="folder.persona"
+            #action
+          >
             <DropdownMenu>
-              <DropdownMenuTrigger as-child data-slot="sidebar-menu-action">
-                <SidebarMenuAction show-on-hover :aria-label="t('personas.actions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
+              <DropdownMenuTrigger
+                as-child
+                data-slot="sidebar-menu-action"
+              >
+                <SidebarMenuAction
+                  show-on-hover
+                  :aria-label="t('personas.actions', { name: folder.name })"
+                >
+                  <EllipsisIcon />
+                </SidebarMenuAction>
               </DropdownMenuTrigger>
-              <DropdownMenuContent side="right" align="start" class="w-56">
+              <DropdownMenuContent
+                side="right"
+                align="start"
+                class="w-56"
+              >
                 <DropdownMenuLabel class="truncate font-mono">{{ folder.address }}</DropdownMenuLabel>
                 <DropdownMenuGroup>
                   <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copy(folder.address ?? '', folder.id) }">
-                    <CheckIcon v-if="copied === folder.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copied === folder.id ? t('personas.copied') : t('personas.copyAddress') }}
+                    <CheckIcon
+                      v-if="copied === folder.id"
+                      class="text-success! *:text-success!"
+                    /><CopyIcon v-else />{{ copied === folder.id ? t('personas.copied') : t('personas.copyAddress') }}
                   </DropdownMenuItem>
                   <DropdownMenuItem @select="showActivity(folder.persona)"><ActivityIcon />{{ t('personas.activity.button') }}</DropdownMenuItem>
                   <template v-if="canManage && folder.persona.ownerId === workspace.user.value?.id">
@@ -139,25 +167,50 @@ function openMessage(persona: Persona | null, id: string): void {
                 </DropdownMenuGroup>
                 <template v-if="canManage">
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" @select="deleteError = ''; deleteTarget = folder.persona"><Trash2Icon />{{ t('common.deleteMenu') }}</DropdownMenuItem>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    @select="deleteError = ''; deleteTarget = folder.persona"
+                  >
+                    <Trash2Icon />{{ t('common.deleteMenu') }}
+                  </DropdownMenuItem>
                 </template>
               </DropdownMenuContent>
             </DropdownMenu>
           </template>
         </SidebarNavItem>
         <SidebarMenuItem v-if="canManage && workspace.foldersLoaded.value && !workspace.personaFolders.value.length">
-          <SidebarMenuButton :tooltip="t('personas.new')" :title="t('personas.newHint')" @click="edit(null)">
+          <SidebarMenuButton
+            :tooltip="t('personas.new')"
+            :title="t('personas.newHint')"
+            @click="edit(null)"
+          >
             <PlusIcon aria-hidden="true" />
             <span>{{ t('personas.new') }}</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
-      <p v-if="copyError || toggleError" class="px-2 pt-1 text-xs text-destructive" role="status">{{ copyError || toggleError }}</p>
+      <p
+        v-if="copyError || toggleError"
+        class="px-2 pt-1 text-xs text-destructive"
+        role="status"
+      >
+        {{ copyError || toggleError }}
+      </p>
     </SidebarGroupContent>
   </SidebarGroup>
 
-  <PersonaDialog v-if="workspace.personasAvailable" v-model:open="dialogOpen" :persona="editing" @saved="(persona) => router.push({ name: 'mail', query: { folder: persona.id } })" />
-  <PersonaActivitySheet v-if="workspace.personasAvailable" v-model:open="activityOpen" :persona="activityPersona" @open-message="(id) => openMessage(activityPersona, id)" />
+  <PersonaDialog
+    v-if="workspace.personasAvailable"
+    v-model:open="dialogOpen"
+    :persona="editing"
+    @saved="(persona) => router.push({ name: 'mail', query: { folder: persona.id } })"
+  />
+  <PersonaActivitySheet
+    v-if="workspace.personasAvailable"
+    v-model:open="activityOpen"
+    :persona="activityPersona"
+    @open-message="(id) => openMessage(activityPersona, id)"
+  />
   <BusyDialog
     :open="Boolean(deleteTarget)"
     size="sm"
@@ -166,11 +219,30 @@ function openMessage(persona: Persona | null, id: string): void {
     :busy="deleting"
     @update:open="!$event && (deleteTarget = null)"
   >
-    <Alert v-if="deleteError" variant="destructive" role="alert"><AlertDescription>{{ deleteError }}</AlertDescription></Alert>
+    <Alert
+      v-if="deleteError"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertDescription>{{ deleteError }}</AlertDescription>
+    </Alert>
     <DialogFooter>
-      <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('common.cancel') }}</Button>
-      <Button variant="destructive" :disabled="deleting" @click="deletePersona">
-        <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('common.deleting') : t('personas.deleteConfirm') }}
+      <Button
+        variant="outline"
+        :disabled="deleting"
+        @click="deleteTarget = null"
+      >
+        {{ t('common.cancel') }}
+      </Button>
+      <Button
+        variant="destructive"
+        :disabled="deleting"
+        @click="deletePersona"
+      >
+        <Spinner
+          v-if="deleting"
+          aria-hidden="true"
+        />{{ deleting ? t('common.deleting') : t('personas.deleteConfirm') }}
       </Button>
     </DialogFooter>
   </BusyDialog>

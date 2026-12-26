@@ -19,7 +19,7 @@ import { claudeCodeCommand, jsonConfiguration } from './connection'
  * The parent owns the secret and must drop it on `closed`; this dialog can only be dismissed after
  * the user confirms that it was saved.
  */
-const props = defineProps<{ issued: IssuedAccessToken | null; url: string | null }>()
+const props = defineProps<{ issued: IssuedAccessToken | null, url: string | null }>()
 const emit = defineEmits<{
   /**
    * Tell the parent to discard the one-time secret.
@@ -43,8 +43,8 @@ const fields = computed(() => {
       target: 'command' as const,
       label: t('accessTokens.command'),
       value: claudeCodeCommand(url, issued.secret),
-      description: t('accessTokens.commandDescription'),
-    }] : []),
+      description: t('accessTokens.commandDescription')
+    }] : [])
   ]
 })
 
@@ -69,7 +69,10 @@ watch(() => props.issued, () => {
 </script>
 
 <template>
-  <Dialog :open="Boolean(issued)" @update:open="!$event && close()">
+  <Dialog
+    :open="Boolean(issued)"
+    @update:open="!$event && close()"
+  >
     <DialogContent
       :close-label="t('common.close')"
       :show-close-button="acknowledged"
@@ -88,7 +91,10 @@ watch(() => props.issued, () => {
           <AlertDescription>{{ t('accessTokens.shownOnce') }}</AlertDescription>
         </Alert>
         <FieldGroup>
-          <Field v-for="field in fields" :key="field.target">
+          <Field
+            v-for="field in fields"
+            :key="field.target"
+          >
             <FieldLabel :for="`access-token-${field.target}`">{{ field.label }}</FieldLabel>
             <InputGroup>
               <InputGroupInput
@@ -101,31 +107,64 @@ watch(() => props.issued, () => {
                 @focus="($event.target as HTMLInputElement).select()"
               />
               <InputGroupAddon align="inline-end">
-                <InputGroupButton size="icon-xs" :aria-label="t('accessTokens.copyField', { field: field.label })" @click="copy(field.value, field.target)">
-                  <CheckIcon v-if="copied === field.target" class="text-success" />
+                <InputGroupButton
+                  size="icon-xs"
+                  :aria-label="t('accessTokens.copyField', { field: field.label })"
+                  @click="copy(field.value, field.target)"
+                >
+                  <CheckIcon
+                    v-if="copied === field.target"
+                    class="text-success"
+                  />
                   <CopyIcon v-else />
                 </InputGroupButton>
               </InputGroupAddon>
             </InputGroup>
             <FieldDescription v-if="field.description">{{ field.description }}</FieldDescription>
           </Field>
-          <FieldError v-if="copyError" role="alert">{{ copyError }}</FieldError>
-          <span class="sr-only" role="status">{{ copied ? t('accessTokens.copied') : '' }}</span>
+          <FieldError
+            v-if="copyError"
+            role="alert"
+          >
+            {{ copyError }}
+          </FieldError>
+          <span
+            class="sr-only"
+            role="status"
+          >{{ copied ? t('accessTokens.copied') : '' }}</span>
         </FieldGroup>
       </DialogBody>
       <DialogFooter>
         <div class="flex w-full flex-col gap-4">
           <Field orientation="horizontal">
-            <Checkbox id="access-token-saved" v-model="acknowledged" />
+            <Checkbox
+              id="access-token-saved"
+              v-model="acknowledged"
+            />
             <FieldLabel for="access-token-saved">{{ t('accessTokens.saved') }}</FieldLabel>
           </Field>
           <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-            <Button v-if="url" variant="outline" type="button" @click="copyConfiguration">
-              <CheckIcon v-if="copied === 'configuration'" class="text-success" />
+            <Button
+              v-if="url"
+              variant="outline"
+              type="button"
+              @click="copyConfiguration"
+            >
+              <CheckIcon
+                v-if="copied === 'configuration'"
+                class="text-success"
+              />
               <CopyIcon v-else />
               {{ t('accessTokens.copyConfiguration') }}
             </Button>
-            <Button type="button" class="sm:ml-auto" :disabled="!acknowledged" @click="close">{{ t('accessTokens.done') }}</Button>
+            <Button
+              type="button"
+              class="sm:ml-auto"
+              :disabled="!acknowledged"
+              @click="close"
+            >
+              {{ t('accessTokens.done') }}
+            </Button>
           </div>
         </div>
       </DialogFooter>

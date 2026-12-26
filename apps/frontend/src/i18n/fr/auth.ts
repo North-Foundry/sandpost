@@ -46,5 +46,5 @@ export default {
   'auth.setup.error.enterKey': 'Saisissez la clé de configuration.',
   'auth.setup.error.passwordMismatch': 'Les mots de passe ne correspondent pas.',
   'auth.setup.error.cannotReachTitle': 'Sandpost est inaccessible',
-  'auth.setup.error.checkServer': 'Vérifiez que le serveur fonctionne, puis réessayez.',
+  'auth.setup.error.checkServer': 'Vérifiez que le serveur fonctionne, puis réessayez.'
 } as const

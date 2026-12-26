@@ -9,12 +9,12 @@ describe('mock client', () => {
     await expect(client.login({ email: 'owner@example.test', password: 'password12345' })).rejects.toThrow('incorrect')
     await expect(client.authorizeSetup({ setupKey: 'wrong' })).rejects.toThrow('setup key')
     await expect(client.setup({
-      bootstrapSecret: 'wrong', name: 'Owner', email: 'owner@example.test', password: 'password12345',
+      bootstrapSecret: 'wrong', name: 'Owner', email: 'owner@example.test', password: 'password12345'
     })).rejects.toThrow('bootstrap secret')
     const { authorization } = await client.authorizeSetup({ setupKey: 'sandpost-test-secret' })
     expect(authorization).not.toBe('sandpost-test-secret')
     await client.setup({
-      bootstrapSecret: authorization, name: 'Owner', email: 'owner@example.test', password: 'password12345',
+      bootstrapSecret: authorization, name: 'Owner', email: 'owner@example.test', password: 'password12345'
     })
     expect(await client.instanceStatus()).toEqual({ initialized: true, setupKeyRequired: false })
     expect(await client.session()).toBeNull()
@@ -27,10 +27,10 @@ describe('mock client', () => {
   it('retains startup-key setup compatibility and enforces the backend password byte minimum', async () => {
     const client = createMockClient()
     await expect(client.setup({
-      bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'short',
+      bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'short'
     })).rejects.toThrow('password must contain 12 to 1024 bytes')
     await client.setup({
-      bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345',
+      bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345'
     })
     expect(await client.instanceStatus()).toEqual({ initialized: true, setupKeyRequired: false })
   })
@@ -45,7 +45,7 @@ describe('mock client', () => {
     const detail = await client.messages.get(firstPage[0].id)
     const raw = new TextDecoder().decode(await client.messages.getRaw(detail.id))
     expect(raw).toContain(`Subject: ${detail.subject}`)
-    const encodedText = raw.match(/Content-Type: text\/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([A-Za-z0-9+/=\r\n]+)/)![1]!
+    const encodedText = raw.match(/Content-Type: text\/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([A-Za-z0-9+/=\r\n]+)/)![1]
     const decodedText = new TextDecoder().decode(Uint8Array.from(atob(encodedText.replace(/\s/g, '')), (character) => character.charCodeAt(0)))
     expect(decodedText).toBe(detail.text)
   })
@@ -55,7 +55,7 @@ describe('mock client', () => {
     const otherClient = createMockClient()
     const inboxes = await client.inboxes.list()
     expect(inboxes).toEqual([{
-      id: '00000000-0000-0000-0000-000000000000', name: 'Default Inbox', address: null, system: true,
+      id: '00000000-0000-0000-0000-000000000000', name: 'Default Inbox', address: null, system: true
     }])
     const events: string[] = []
     const stop = await client.events.subscribe((event) => events.push(event.type))
@@ -70,13 +70,13 @@ describe('mock client', () => {
       '.a@example.test', 'a..b@example.test', 'a.@example.test', 'a@-example.test',
       'a@example-.test', 'a@example..test', `${'a'.repeat(65)}@example.test`,
       `a@${'x'.repeat(64)}.test`, `${'a'.repeat(64)}@${'x'.repeat(186)}.test`,
-      '\ta@example.test', 'a@example.test\r', 'a@exa\r\nmple.test', 'a@exämple.test',
+      '\ta@example.test', 'a@example.test\r', 'a@exa\r\nmple.test', 'a@exämple.test'
     ]) {
       await expect(client.inboxes.create({ name: 'bad', address })).rejects.toThrow('Invalid inbox name or address')
     }
 
     const attachmentMail = (await client.messages.list()).find(({ attachmentCount }) => attachmentCount > 0)!
-    const attachment = mockAttachments(attachmentMail.id)[0]!
+    const attachment = mockAttachments(attachmentMail.id)[0]
     expect(await client.messages.getAttachment(attachmentMail.id, 0)).toEqual(new TextEncoder().encode(attachment.content))
     await expect(client.messages.getAttachment(attachmentMail.id, -1)).rejects.toThrow('Invalid attachment index')
     await client.messages.delete(attachmentMail.id)
@@ -100,7 +100,7 @@ describe('mock client', () => {
 
   it('delivers resync when a mutation races the subscription promise', async () => {
     const client = createMockClient()
-    const message = (await client.messages.list())[0]!
+    const message = (await client.messages.list())[0]
     const events: string[] = []
     const subscribing = client.events.subscribe((event) => events.push(event.type))
     await client.messages.delete(message.id)
@@ -118,7 +118,7 @@ describe('mock client', () => {
     expect(details.some((message) => message.cc.length > 0)).toBe(true)
     const attachmentMail = details.find((message) => message.attachments.length > 0)!
     const raw = new TextDecoder().decode(await client.messages.getRaw(attachmentMail.id))
-    expect(raw).toContain(`filename="${attachmentMail.attachments[0]!.filename}"`)
+    expect(raw).toContain(`filename="${attachmentMail.attachments[0].filename}"`)
     expect(raw).toContain('Content-Type: multipart/alternative')
     const htmlMail = details.find((message) => message.html)!
     const htmlReport = await client.messages.htmlCheck(htmlMail.id)
@@ -142,13 +142,14 @@ describe('mock client', () => {
       expect(await client.login({ email: 'owner@example.test', password: 'password12345' })).toMatchObject({ role: 'owner' })
       expect(await client.messages.linkCheck(linked.id)).toMatchObject({ checkedAt: null, running: false, links: [] })
       expect(await client.messages.startLinkCheck(linked.id)).toMatchObject({ running: true, checkedAt: null })
-      expect(await client.messages.checkLinks([linked.id, linked.id, 'missing', messages[0]!.id])).toEqual({ started: 1, alreadyRunning: 1, skipped: 2 })
+      expect(await client.messages.checkLinks([linked.id, linked.id, 'missing', messages[0].id])).toEqual({ started: 1, alreadyRunning: 1, skipped: 2 })
       await vi.advanceTimersByTimeAsync(1500)
       const report = await client.messages.linkCheck(linked.id)
       expect(report).toMatchObject({ running: false, summary: { total: 5, healthy: 2, broken: 1, serverError: 1, failed: 0, inconclusive: 1 } })
       expect(report.links.find((link) => link.url === 'http://localhost:3000/preferences')).toMatchObject({ outcome: 'inconclusive', errorKind: 'blocked_address' })
       expect(report.links.find((link) => link.outcome === 'healthy' && link.redirects === 1)?.finalUrl).toBe('https://postmark.example/guides/timeline')
-    } finally {
+    }
+    finally {
       vi.useRealTimers()
     }
   })
@@ -170,7 +171,7 @@ describe('mock client', () => {
     expect(JSON.stringify(await client.imap.list())).not.toContain('mock-hash')
 
     const selected = await client.imap.create({
-      name: 'Thunderbird', username: 'tb.local', mode: 'independent',
+      name: 'Thunderbird', username: 'tb.local', mode: 'independent'
     })
     expect(selected.account.mailboxes.map(({ name, source }) => `${source}:${name}`)).toEqual(['inbox:INBOX', 'trash:Trash'])
     await expect(client.imap.create({ name: 'Copy', username: 'tb.local' })).rejects.toThrow('conflict')
@@ -206,53 +207,53 @@ describe('mock client', () => {
   })
 
   it('snapshots Independent folders while Mirror follows all Web folders and renames', async () => {
-    const client = createMockClient();
-    await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' });
-    await client.login({ email: 'owner@example.test', password: 'password12345' });
-    const original = await client.folders.create({ name: 'Original' });
-    const mirror = (await client.imap.create({ name: 'Mirror' })).account;
-    const independent = (await client.imap.create({ name: 'Independent', mode: 'independent' })).account;
-    const second = (await client.imap.create({ name: 'Second', mode: 'independent' })).account;
-    const local = await client.imap.folders.create(independent.id, { name: 'Local', filter: 'true' });
-    expect((await client.imap.get(second.id)).folders.some((folder) => folder.id === local.id)).toBe(false);
-    await client.folders.update(original.id, { name: 'Renamed' });
-    await client.folders.create({ name: 'New' });
-    expect((await client.imap.get(mirror.id)).mailboxes.map((mailbox) => mailbox.name)).toEqual(['INBOX', 'Trash', 'New', 'Renamed']);
-    expect((await client.imap.get(independent.id)).mailboxes.map((mailbox) => mailbox.name)).toEqual(['INBOX', 'Trash', 'Local', 'Original']);
-    await client.imap.update(independent.id, { mode: 'mirror' });
-    await client.imap.update(independent.id, { mode: 'independent' });
-    expect((await client.imap.get(independent.id)).folders).toContainEqual(local);
-    await client.imap.delete(independent.id);
-    expect((await client.imap.get(second.id)).folders).toHaveLength(1);
-    expect(await client.folders.list()).toHaveLength(2);
-  });
+    const client = createMockClient()
+    await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
+    await client.login({ email: 'owner@example.test', password: 'password12345' })
+    const original = await client.folders.create({ name: 'Original' })
+    const mirror = (await client.imap.create({ name: 'Mirror' })).account
+    const independent = (await client.imap.create({ name: 'Independent', mode: 'independent' })).account
+    const second = (await client.imap.create({ name: 'Second', mode: 'independent' })).account
+    const local = await client.imap.folders.create(independent.id, { name: 'Local', filter: 'true' })
+    expect((await client.imap.get(second.id)).folders.some((folder) => folder.id === local.id)).toBe(false)
+    await client.folders.update(original.id, { name: 'Renamed' })
+    await client.folders.create({ name: 'New' })
+    expect((await client.imap.get(mirror.id)).mailboxes.map((mailbox) => mailbox.name)).toEqual(['INBOX', 'Trash', 'New', 'Renamed'])
+    expect((await client.imap.get(independent.id)).mailboxes.map((mailbox) => mailbox.name)).toEqual(['INBOX', 'Trash', 'Local', 'Original'])
+    await client.imap.update(independent.id, { mode: 'mirror' })
+    await client.imap.update(independent.id, { mode: 'independent' })
+    expect((await client.imap.get(independent.id)).folders).toContainEqual(local)
+    await client.imap.delete(independent.id)
+    expect((await client.imap.get(second.id)).folders).toHaveLength(1)
+    expect(await client.folders.list()).toHaveLength(2)
+  })
 
   it('shares Seen across primary lists, search, folders and Trash and emits only committed changes', async () => {
-    const client = createMockClient();
-    const other = createMockClient();
-    await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' });
-    await client.login({ email: 'owner@example.test', password: 'password12345' });
-    const folder = await client.folders.create({ name: 'Seen Folder' });
-    const message = (await client.messages.list())[0]!;
-    const events: string[] = [];
-    await client.events.subscribe((event) => events.push(event.type));
-    expect(message.seen).toBe(false);
-    expect(await client.messages.setSeen([message.id], true)).toBe(1);
-    expect(await client.messages.setSeen([message.id], true)).toBe(0);
-    expect((await client.messages.list())[0]?.seen).toBe(true);
-    expect((await client.messages.search(message.subject))[0]?.seen).toBe(true);
-    expect((await other.messages.list())[0]?.seen).toBe(false);
-    await client.messages.move([message.id], folder.id);
-    expect((await client.folders.listMessages(folder.id))[0]?.seen).toBe(true);
-    await client.messages.trash([message.id]);
-    expect((await client.trash.listMessages())[0]?.seen).toBe(true);
-    expect(await client.messages.setSeen([message.id], false)).toBe(1);
-    expect((await client.trash.listMessages())[0]?.seen).toBe(false);
-    expect(events).toEqual(['ready', 'resync', 'resync', 'resync', 'resync']);
-    await expect(client.messages.setSeen([message.id, message.id], true)).rejects.toThrow('Duplicate');
-    await expect(client.messages.setSeen([message.id, crypto.randomUUID()], true)).rejects.toThrow('not found');
-    expect((await client.trash.listMessages())[0]?.seen).toBe(false);
-  });
+    const client = createMockClient()
+    const other = createMockClient()
+    await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
+    await client.login({ email: 'owner@example.test', password: 'password12345' })
+    const folder = await client.folders.create({ name: 'Seen Folder' })
+    const message = (await client.messages.list())[0]
+    const events: string[] = []
+    await client.events.subscribe((event) => events.push(event.type))
+    expect(message.seen).toBe(false)
+    expect(await client.messages.setSeen([message.id], true)).toBe(1)
+    expect(await client.messages.setSeen([message.id], true)).toBe(0)
+    expect((await client.messages.list())[0]?.seen).toBe(true)
+    expect((await client.messages.search(message.subject))[0]?.seen).toBe(true)
+    expect((await other.messages.list())[0]?.seen).toBe(false)
+    await client.messages.move([message.id], folder.id)
+    expect((await client.folders.listMessages(folder.id))[0]?.seen).toBe(true)
+    await client.messages.trash([message.id])
+    expect((await client.trash.listMessages())[0]?.seen).toBe(true)
+    expect(await client.messages.setSeen([message.id], false)).toBe(1)
+    expect((await client.trash.listMessages())[0]?.seen).toBe(false)
+    expect(events).toEqual(['ready', 'resync', 'resync', 'resync', 'resync'])
+    await expect(client.messages.setSeen([message.id, message.id], true)).rejects.toThrow('Duplicate')
+    await expect(client.messages.setSeen([message.id, crypto.randomUUID()], true)).rejects.toThrow('not found')
+    expect((await client.trash.listMessages())[0]?.seen).toBe(false)
+  })
 
   it('keeps manual folder placement, search visibility, and two-stage folder deletion consistent', async () => {
     const client = createMockClient()
@@ -260,7 +261,7 @@ describe('mock client', () => {
     await client.login({ email: 'owner@example.test', password: 'password12345' })
     const account = await client.imap.create({ name: 'Thunderbird' })
     const folder = await client.folders.create({ name: 'To Review' })
-    const message = (await client.messages.list({ limit: 1 }))[0]!
+    const message = (await client.messages.list({ limit: 1 }))[0]
 
     expect((await client.imap.get(account.account.id)).mailboxes).toContainEqual(expect.objectContaining({ name: 'To Review' }))
     expect(await client.messages.move([message.id], folder.id)).toBe(1)
@@ -285,7 +286,7 @@ describe('mock client', () => {
     await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
     await client.login({ email: 'owner@example.test', password: 'password12345' })
     const folder = await client.folders.create({ name: 'Receipts' })
-    const message = (await client.messages.list({ limit: 1 }))[0]!
+    const message = (await client.messages.list({ limit: 1 }))[0]
     expect(await client.messages.copy([message.id], folder.id)).toBe(1)
     expect((await client.messages.list())[0]?.id).toBe(message.id)
     expect((await client.folders.listMessages(folder.id))[0]?.id).toBe(message.id)
@@ -295,12 +296,12 @@ describe('mock client', () => {
     expect((await client.messages.list({ limit: 1 }))[0]?.flags).toMatchObject({ flagged: true, keywords: ['important', 'followup'], deleted: false })
     expect(await client.messages.setFlags({
       identifiers: [message.id], operation: 'remove',
-      flags: { seen: false, answered: false, flagged: true, draft: false, deleted: false, keywords: ['followup'] },
+      flags: { seen: false, answered: false, flagged: true, draft: false, deleted: false, keywords: ['followup'] }
     })).toBe(1)
     expect((await client.messages.list({ limit: 1 }))[0]?.flags).toMatchObject({ flagged: false, keywords: ['important'], deleted: false })
     await expect(client.messages.setFlags({
       identifiers: [message.id], operation: 'add',
-      flags: { ...patch, deleted: true },
+      flags: { ...patch, deleted: true }
     })).rejects.toThrow('Deleted flag cannot be changed')
   })
 
@@ -310,39 +311,39 @@ describe('mock client', () => {
     await client.login({ email: 'owner@example.test', password: 'password12345' })
     const folder = await client.folders.create({ name: 'Review' })
     const [first, second, third] = await client.messages.list({ limit: 3 })
-    await client.messages.move([third!.id], folder.id)
+    await client.messages.move([third.id], folder.id)
     const events: string[] = []
     await client.events.subscribe((event) => events.push(event.type))
 
-    expect(await client.messages.trash([first!.id, second!.id, third!.id])).toBe(3)
+    expect(await client.messages.trash([first.id, second.id, third.id])).toBe(3)
     expect(events.at(-1)).toBe('resync')
 
     /**
      * Check whether a message identifier appears in the supplied visible page.
      */
     const visible = (messages: { id: string }[], id: string) => messages.some((message) => message.id === id)
-    expect(visible(await client.messages.list(), first!.id)).toBe(false)
-    expect(visible(await client.folders.listMessages(folder.id), third!.id)).toBe(false)
-    expect(visible(await client.messages.list({ query: 'true' }), first!.id)).toBe(false)
-    expect(visible(await client.messages.search(first!.subject), first!.id)).toBe(false)
-    expect((await client.trash.listMessages()).map(({ id }) => id)).toEqual([first!.id, second!.id, third!.id])
-    expect((await client.trash.listMessages({ before: first!.sequence, limit: 1 })).map(({ id }) => id)).toEqual([second!.id])
-    expect(await client.messages.get(first!.id)).toMatchObject({ id: first!.id })
+    expect(visible(await client.messages.list(), first.id)).toBe(false)
+    expect(visible(await client.folders.listMessages(folder.id), third.id)).toBe(false)
+    expect(visible(await client.messages.list({ query: 'true' }), first.id)).toBe(false)
+    expect(visible(await client.messages.search(first.subject), first.id)).toBe(false)
+    expect((await client.trash.listMessages()).map(({ id }) => id)).toEqual([first.id, second.id, third.id])
+    expect((await client.trash.listMessages({ before: first.sequence, limit: 1 })).map(({ id }) => id)).toEqual([second.id])
+    expect(await client.messages.get(first.id)).toMatchObject({ id: first.id })
     await expect(client.messages.trash([])).rejects.toThrow('1 to 256')
-    await expect(client.messages.trash([first!.id, first!.id])).rejects.toThrow('Duplicate')
+    await expect(client.messages.trash([first.id, first.id])).rejects.toThrow('Duplicate')
 
-    expect(await client.messages.move([first!.id], null)).toBe(1)
-    expect(visible(await client.messages.list(), first!.id)).toBe(true)
-    await client.messages.move([third!.id], folder.id)
-    expect(visible(await client.folders.listMessages(folder.id), third!.id)).toBe(true)
-    await client.messages.trash([third!.id])
-    await client.messages.delete(third!.id)
-    expect((await client.trash.listMessages()).map(({ id }) => id)).toEqual([second!.id])
+    expect(await client.messages.move([first.id], null)).toBe(1)
+    expect(visible(await client.messages.list(), first.id)).toBe(true)
+    await client.messages.move([third.id], folder.id)
+    expect(visible(await client.folders.listMessages(folder.id), third.id)).toBe(true)
+    await client.messages.trash([third.id])
+    await client.messages.delete(third.id)
+    expect((await client.trash.listMessages()).map(({ id }) => id)).toEqual([second.id])
 
     expect(await client.trash.empty()).toBe(1)
     expect(await client.trash.listMessages()).toEqual([])
-    await expect(client.messages.get(second!.id)).rejects.toThrow('not found')
-    expect(visible(await client.messages.list(), second!.id)).toBe(false)
+    await expect(client.messages.get(second.id)).rejects.toThrow('not found')
+    expect(visible(await client.messages.list(), second.id)).toBe(false)
     expect(await client.trash.empty()).toBe(0)
   })
 })

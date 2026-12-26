@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  EllipsisIcon, HistoryIcon, PencilIcon, PlugZapIcon, PlusIcon, SendIcon, ShieldAlertIcon, Trash2Icon, TriangleAlertIcon,
+  EllipsisIcon, HistoryIcon, PencilIcon, PlugZapIcon, PlusIcon, SendIcon, ShieldAlertIcon, Trash2Icon, TriangleAlertIcon
 } from '@lucide/vue'
 import type { OutboundConnectionTest, OutboundPolicy, SmtpOutbound } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
@@ -13,7 +13,7 @@ import { Badge } from '@north-foundry/web-ui/badge'
 import { Button } from '@north-foundry/web-ui/button'
 import { DialogFooter } from '@north-foundry/web-ui/dialog'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger
 } from '@north-foundry/web-ui/dropdown-menu'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/web-ui/empty'
 import { FieldError } from '@north-foundry/web-ui/field'
@@ -47,7 +47,7 @@ const activeTab = computed<'outbounds' | 'deliveries'>({
   /**
    * Reflect the tab in the URL so reloads and links reopen it.
    */
-  set: (tab) => { void router.replace({ query: { ...route.query, tab: tab === 'deliveries' ? 'deliveries' : undefined } }) },
+  set: (tab) => { void router.replace({ query: { ...route.query, tab: tab === 'deliveries' ? 'deliveries' : undefined } }) }
 })
 
 const outbounds = ref<SmtpOutbound[]>([])
@@ -82,9 +82,11 @@ async function load(): Promise<void> {
     const [loadedPolicy, loadedOutbounds] = await Promise.all([client.admin.outbound.policy(), client.admin.outbound.list()])
     policy.value = loadedPolicy
     outbounds.value = loadedOutbounds
-  } catch (failure) {
+  }
+  catch (failure) {
     error.value = describeError(failure, t('outbound.page.loadError'))
-  } finally {
+  }
+  finally {
     loading.value = false
   }
 }
@@ -114,9 +116,11 @@ async function toggle(outbound: SmtpOutbound, enabled: boolean): Promise<void> {
   rowError.value = ''
   try {
     saved(await client.admin.outbound.setEnabled(outbound.id, enabled))
-  } catch (failure) {
+  }
+  catch (failure) {
     rowError.value = describeError(failure, t('outbound.page.updateError'))
-  } finally {
+  }
+  finally {
     toggling.value = null
   }
 }
@@ -132,9 +136,11 @@ async function test(outbound: SmtpOutbound): Promise<void> {
   try {
     const result = await client.admin.outbound.test(outbound.id)
     if (testTarget.value?.id === outbound.id) testResult.value = result
-  } catch (failure) {
+  }
+  catch (failure) {
     if (testTarget.value?.id === outbound.id) testError.value = describeError(failure, t('outbound.test.error'))
-  } finally {
+  }
+  finally {
     testing.value = false
   }
 }
@@ -151,9 +157,11 @@ async function remove(): Promise<void> {
     await client.admin.outbound.delete(target.id)
     outbounds.value = outbounds.value.filter((outbound) => outbound.id !== target.id)
     deleteTarget.value = null
-  } catch (failure) {
+  }
+  catch (failure) {
     deleteError.value = describeError(failure, t('outbound.page.deleteError'))
-  } finally {
+  }
+  finally {
     deleting.value = false
   }
 }
@@ -179,10 +187,20 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
         <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('outbound.page.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('outbound.page.description') }}</p>
       </div>
-      <Button v-if="isGlobalAdmin" class="loading-disabled" :disabled="loading || Boolean(error)" @click="openDialog(null)"><PlusIcon />{{ t('outbound.page.create') }}</Button>
+      <Button
+        v-if="isGlobalAdmin"
+        class="loading-disabled"
+        :disabled="loading || Boolean(error)"
+        @click="openDialog(null)"
+      >
+        <PlusIcon />{{ t('outbound.page.create') }}
+      </Button>
     </div>
 
-    <Empty v-if="!isGlobalAdmin" variant="outline">
+    <Empty
+      v-if="!isGlobalAdmin"
+      variant="outline"
+    >
       <EmptyHeader>
         <EmptyMedia variant="icon"><SendIcon /></EmptyMedia>
         <EmptyTitle>{{ t('outbound.page.onlyOwners') }}</EmptyTitle>
@@ -190,39 +208,87 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       </EmptyHeader>
     </Empty>
     <template v-else>
-      <Alert v-if="error" variant="destructive" role="alert">
+      <Alert
+        v-if="error"
+        variant="destructive"
+        role="alert"
+      >
         <AlertDescription>{{ error }}</AlertDescription>
-        <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('outbound.common.retry') }}</Button></AlertAction>
+        <AlertAction>
+          <Button
+            variant="outline"
+            size="sm"
+            @click="load"
+          >
+            {{ t('outbound.common.retry') }}
+          </Button>
+        </AlertAction>
       </Alert>
 
-      <div v-if="loading" class="flex flex-col gap-3">
-        <Skeleton v-for="index in 3" :key="index" class="h-12 w-full" />
+      <div
+        v-if="loading"
+        class="flex flex-col gap-3"
+      >
+        <Skeleton
+          v-for="index in 3"
+          :key="index"
+          class="h-12 w-full"
+        />
       </div>
       <template v-else-if="!error">
-        <Alert v-if="policy && !policy.credentialsAvailable" variant="warning">
+        <Alert
+          v-if="policy && !policy.credentialsAvailable"
+          variant="warning"
+        >
           <TriangleAlertIcon />
           <AlertTitle>{{ t('outbound.policy.credentialsTitle') }}</AlertTitle>
           <AlertDescription>{{ t('outbound.policy.credentialsUnavailable') }}</AlertDescription>
         </Alert>
-        <p v-if="policy" class="text-sm text-muted-foreground">
+        <p
+          v-if="policy"
+          class="text-sm text-muted-foreground"
+        >
           {{ t('outbound.policy.retries', { attempts: policy.maximumAttempts, seconds: policy.retryDelaySeconds }) }}
           <template v-if="!policy.allowInternalAddresses"> {{ t('outbound.policy.internalRefused') }}</template>
         </p>
 
-        <Tabs v-model="activeTab" variant="border">
-          <TabsList class="shrink-0" :aria-label="t('outbound.page.sections')">
+        <Tabs
+          v-model="activeTab"
+          variant="border"
+        >
+          <TabsList
+            class="shrink-0"
+            :aria-label="t('outbound.page.sections')"
+          >
             <TabsTrigger value="outbounds">
               <SendIcon aria-hidden="true" />{{ t('outbound.page.tab.outbounds') }}
-              <Badge variant="secondary" class="tabular-nums">{{ outbounds.length }}</Badge>
+              <Badge
+                variant="secondary"
+                class="tabular-nums"
+              >
+                {{ outbounds.length }}
+              </Badge>
             </TabsTrigger>
             <TabsTrigger value="deliveries">
               <HistoryIcon aria-hidden="true" />{{ t('outbound.page.tab.deliveries') }}
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="outbounds" class="flex flex-col gap-4">
-            <Alert v-if="rowError" variant="destructive" role="alert"><AlertDescription>{{ rowError }}</AlertDescription></Alert>
-            <Empty v-if="!outbounds.length" variant="outline">
+          <TabsContent
+            value="outbounds"
+            class="flex flex-col gap-4"
+          >
+            <Alert
+              v-if="rowError"
+              variant="destructive"
+              role="alert"
+            >
+              <AlertDescription>{{ rowError }}</AlertDescription>
+            </Alert>
+            <Empty
+              v-if="!outbounds.length"
+              variant="outline"
+            >
               <EmptyHeader>
                 <EmptyMedia variant="icon"><SendIcon /></EmptyMedia>
                 <EmptyTitle>{{ t('outbound.page.empty') }}</EmptyTitle>
@@ -230,7 +296,11 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
               </EmptyHeader>
               <EmptyContent><Button @click="openDialog(null)"><PlusIcon />{{ t('outbound.page.create') }}</Button></EmptyContent>
             </Empty>
-            <Table v-else striped :aria-label="t('outbound.page.title')">
+            <Table
+              v-else
+              striped
+              :aria-label="t('outbound.page.title')"
+            >
               <TableHeader>
                 <TableRow>
                   <TableHead>{{ t('outbound.form.name') }}</TableHead>
@@ -243,26 +313,49 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <TableRow v-for="outbound in outbounds" :key="outbound.id" class="cursor-pointer" @click="openDialog(outbound)">
+                <TableRow
+                  v-for="outbound in outbounds"
+                  :key="outbound.id"
+                  class="cursor-pointer"
+                  @click="openDialog(outbound)"
+                >
                   <TableRowHeader class="max-w-48">
                     <button
                       type="button"
                       class="block w-full truncate rounded-sm text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                       :aria-label="t('outbound.form.editTitle', { name: outbound.name })"
                       @click.stop="openDialog(outbound)"
-                    >{{ outbound.name }}</button>
+                    >
+                      {{ outbound.name }}
+                    </button>
                     <span class="block truncate font-mono text-xs font-normal text-muted-foreground md:hidden">{{ outbound.host }}:{{ outbound.port }}</span>
                   </TableRowHeader>
                   <TableCell class="max-w-56 max-md:hidden"><span class="block truncate font-mono text-xs">{{ outbound.host }}:{{ outbound.port }}</span></TableCell>
                   <TableCell class="max-lg:hidden">
                     <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <ShieldAlertIcon v-if="outbound.security === 'none' && outbound.authenticationType !== 'none'" class="size-3.5 text-warning" :aria-label="t('outbound.form.plaintextTitle')" />
+                      <ShieldAlertIcon
+                        v-if="outbound.security === 'none' && outbound.authenticationType !== 'none'"
+                        class="size-3.5 text-warning"
+                        :aria-label="t('outbound.form.plaintextTitle')"
+                      />
                       {{ t(`outbound.security.${outbound.security}`) }} · {{ outbound.authenticationType === 'none' ? t('outbound.authentication.none') : outbound.authenticationType.toUpperCase() }}
                     </span>
                   </TableCell>
-                  <TableCell class="max-sm:hidden" :title="outbound.allowedRecipients.join('\n') || undefined">
-                    <Badge v-if="!outbound.allowedRecipients.length" variant="outline" class="border-warning/50"><TriangleAlertIcon class="text-warning" />{{ recipientsSummary(outbound) }}</Badge>
-                    <span v-else class="text-xs text-muted-foreground">{{ recipientsSummary(outbound) }}</span>
+                  <TableCell
+                    class="max-sm:hidden"
+                    :title="outbound.allowedRecipients.join('\n') || undefined"
+                  >
+                    <Badge
+                      v-if="!outbound.allowedRecipients.length"
+                      variant="outline"
+                      class="border-warning/50"
+                    >
+                      <TriangleAlertIcon class="text-warning" />{{ recipientsSummary(outbound) }}
+                    </Badge>
+                    <span
+                      v-else
+                      class="text-xs text-muted-foreground"
+                    >{{ recipientsSummary(outbound) }}</span>
                   </TableCell>
                   <TableCell class="text-xs text-muted-foreground tabular-nums max-lg:hidden">{{ outbound.routingActionCount }}</TableCell>
                   <TableCell @click.stop>
@@ -277,16 +370,30 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
                     <div class="flex justify-end">
                       <DropdownMenu>
                         <DropdownMenuTrigger as-child>
-                          <Button variant="ghost" size="icon-sm" :aria-label="t('outbound.page.nameActions', { name: outbound.name })"><EllipsisIcon /></Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            :aria-label="t('outbound.page.nameActions', { name: outbound.name })"
+                          >
+                            <EllipsisIcon />
+                          </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" class="w-48">
+                        <DropdownMenuContent
+                          align="end"
+                          class="w-48"
+                        >
                           <DropdownMenuGroup>
                             <DropdownMenuItem @select="openDialog(outbound)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
                             <DropdownMenuItem @select="test(outbound)"><PlugZapIcon />{{ t('outbound.test.action') }}</DropdownMenuItem>
                           </DropdownMenuGroup>
                           <DropdownMenuSeparator />
                           <DropdownMenuGroup>
-                            <DropdownMenuItem variant="destructive" @select="deleteError = ''; deleteTarget = outbound"><Trash2Icon />{{ t('common.deleteMenu') }}</DropdownMenuItem>
+                            <DropdownMenuItem
+                              variant="destructive"
+                              @select="deleteError = ''; deleteTarget = outbound"
+                            >
+                              <Trash2Icon />{{ t('common.deleteMenu') }}
+                            </DropdownMenuItem>
                           </DropdownMenuGroup>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -304,7 +411,12 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       </template>
     </template>
 
-    <SmtpOutboundDialog v-model:open="dialogOpen" :outbound="editTarget" :policy="policy" @saved="saved" />
+    <SmtpOutboundDialog
+      v-model:open="dialogOpen"
+      :outbound="editTarget"
+      :policy="policy"
+      @saved="saved"
+    />
 
     <BusyDialog
       :open="Boolean(testTarget)"
@@ -313,12 +425,35 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       :busy="testing"
       @update:open="!$event && (testTarget = null)"
     >
-      <div v-if="testing" class="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Spinner aria-hidden="true" />{{ t('outbound.test.testing') }}</div>
-      <OutboundTestResult v-else-if="testResult" :result="testResult" />
-      <FieldError v-if="testError" role="alert">{{ testError }}</FieldError>
+      <div
+        v-if="testing"
+        class="flex items-center gap-2 text-sm text-muted-foreground"
+        role="status"
+      >
+        <Spinner aria-hidden="true" />{{ t('outbound.test.testing') }}
+      </div>
+      <OutboundTestResult
+        v-else-if="testResult"
+        :result="testResult"
+      />
+      <FieldError
+        v-if="testError"
+        role="alert"
+      >
+        {{ testError }}
+      </FieldError>
       <DialogFooter>
-        <Button variant="outline" :disabled="testing" @click="testTarget = null">{{ t('outbound.common.close') }}</Button>
-        <Button :disabled="testing || !testTarget" @click="testTarget && test(testTarget)">
+        <Button
+          variant="outline"
+          :disabled="testing"
+          @click="testTarget = null"
+        >
+          {{ t('outbound.common.close') }}
+        </Button>
+        <Button
+          :disabled="testing || !testTarget"
+          @click="testTarget && test(testTarget)"
+        >
           <PlugZapIcon />{{ t('outbound.test.again') }}
         </Button>
       </DialogFooter>
@@ -332,11 +467,30 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
       :busy="deleting"
       @update:open="!$event && (deleteTarget = null)"
     >
-      <Alert v-if="deleteError" variant="destructive" role="alert"><AlertDescription>{{ deleteError }}</AlertDescription></Alert>
+      <Alert
+        v-if="deleteError"
+        variant="destructive"
+        role="alert"
+      >
+        <AlertDescription>{{ deleteError }}</AlertDescription>
+      </Alert>
       <DialogFooter>
-        <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('outbound.common.cancel') }}</Button>
-        <Button variant="destructive" :disabled="deleting" @click="remove">
-          <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('outbound.common.deleting') : t('outbound.page.delete') }}
+        <Button
+          variant="outline"
+          :disabled="deleting"
+          @click="deleteTarget = null"
+        >
+          {{ t('outbound.common.cancel') }}
+        </Button>
+        <Button
+          variant="destructive"
+          :disabled="deleting"
+          @click="remove"
+        >
+          <Spinner
+            v-if="deleting"
+            aria-hidden="true"
+          />{{ deleting ? t('outbound.common.deleting') : t('outbound.page.delete') }}
         </Button>
       </DialogFooter>
     </BusyDialog>

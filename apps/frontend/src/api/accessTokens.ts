@@ -18,7 +18,7 @@ export function normalizeAccessToken(representation: WireAccessToken): AccessTok
     permission: representation.permission,
     createdAt: representation.created_at * 1000,
     expiresAt: milliseconds(representation.expires_at),
-    lastUsedAt: milliseconds(representation.last_used_at),
+    lastUsedAt: milliseconds(representation.last_used_at)
   }
 }
 

@@ -247,5 +247,5 @@ export default {
   'admin.smtp.regenerateMenu': 'Gendan adgangskode…',
   'admin.smtp.createError': 'SMTP-adgangen kunne ikke oprettes.',
   'admin.smtp.laravelPlaceholder': 'Laravel-udvikling',
-  'admin.smtp.nameActions': 'Handlinger for {name}',
+  'admin.smtp.nameActions': 'Handlinger for {name}'
 } as const

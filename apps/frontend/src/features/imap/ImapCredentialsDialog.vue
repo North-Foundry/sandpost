@@ -22,7 +22,7 @@ import { useCopy } from '@/composables/useCopy'
  * The parent owns the credentials and must drop them on `closed`; this dialog keeps no copy of the
  * password and can only be dismissed after the user confirms the credentials were saved.
  */
-const props = defineProps<{ credentials: IssuedImapCredentials | null; regenerated: boolean }>()
+const props = defineProps<{ credentials: IssuedImapCredentials | null, regenerated: boolean }>()
 useMenuModal(() => Boolean(props.credentials))
 const emit = defineEmits<{
   /**
@@ -38,7 +38,7 @@ const { t, locale } = useI18n()
 const { copied, error: copyError, copy: copyValue, reset: resetCopy } = useCopy<CopyTarget>()
 
 const fields = computed(() => {
-  locale.value
+  void locale.value
   return props.credentials
     ? imapConnectionFields(props.credentials.server, props.credentials.account, props.credentials.password)
     : []
@@ -69,7 +69,10 @@ watch(() => props.credentials, () => {
 </script>
 
 <template>
-  <Dialog :open="Boolean(credentials)" @update:open="!$event && close()">
+  <Dialog
+    :open="Boolean(credentials)"
+    @update:open="!$event && close()"
+  >
     <DialogContent
       full-height
       :close-label="t('common.close')"
@@ -89,14 +92,24 @@ watch(() => props.credentials, () => {
           <AlertTitle>{{ t('imap.credentials.savePassword') }}</AlertTitle>
           <AlertDescription>{{ t('imap.credentials.passwordShownOnce') }}</AlertDescription>
         </Alert>
-        <Alert v-if="regenerated" variant="destructive">
+        <Alert
+          v-if="regenerated"
+          variant="destructive"
+        >
           <AlertTitle>{{ t('imap.credentials.previousPasswordInvalid') }}</AlertTitle>
           <AlertDescription>{{ t('imap.credentials.previousPasswordDescription') }}</AlertDescription>
         </Alert>
-        <ImapServerNotice v-if="credentials" :server="credentials.server" />
+        <ImapServerNotice
+          v-if="credentials"
+          :server="credentials.server"
+        />
 
         <FieldGroup class="grid sm:grid-cols-2">
-          <Field v-for="field in fields" :key="field.key" :class="field.key === 'password' && 'sm:col-span-2'">
+          <Field
+            v-for="field in fields"
+            :key="field.key"
+            :class="field.key === 'password' && 'sm:col-span-2'"
+          >
             <FieldLabel :for="`imap-credential-${field.key}`">{{ field.label }}</FieldLabel>
             <InputGroup>
               <InputGroupInput
@@ -109,36 +122,69 @@ watch(() => props.credentials, () => {
                 @focus="($event.target as HTMLInputElement).select()"
               />
               <InputGroupAddon align="inline-end">
-                <InputGroupButton size="icon-xs" :aria-label="t('imap.credentials.copyField', { field: field.label.toLowerCase() })" @click="copy(field.key)">
-                  <CheckIcon v-if="copied === field.key" class="text-success" />
+                <InputGroupButton
+                  size="icon-xs"
+                  :aria-label="t('imap.credentials.copyField', { field: field.label.toLowerCase() })"
+                  @click="copy(field.key)"
+                >
+                  <CheckIcon
+                    v-if="copied === field.key"
+                    class="text-success"
+                  />
                   <CopyIcon v-else />
                 </InputGroupButton>
               </InputGroupAddon>
             </InputGroup>
           </Field>
-          <FieldError v-if="copyError" class="sm:col-span-2" role="alert">{{ copyError }}</FieldError>
+          <FieldError
+            v-if="copyError"
+            class="sm:col-span-2"
+            role="alert"
+          >
+            {{ copyError }}
+          </FieldError>
         </FieldGroup>
 
         <Separator />
         <div class="flex flex-col gap-3">
           <h3 class="text-sm font-medium">{{ t('imap.credentials.setupClient') }}</h3>
-          <ImapSetupInstructions v-if="credentials" :server="credentials.server" :username="credentials.account.username" />
+          <ImapSetupInstructions
+            v-if="credentials"
+            :server="credentials.server"
+            :username="credentials.account.username"
+          />
         </div>
       </DialogBody>
 
       <DialogFooter>
         <div class="flex w-full flex-col gap-4">
           <Field orientation="horizontal">
-            <Checkbox id="imap-credentials-saved" v-model="acknowledged" />
+            <Checkbox
+              id="imap-credentials-saved"
+              v-model="acknowledged"
+            />
             <FieldLabel for="imap-credentials-saved">{{ t('imap.credentials.savedConfirmation') }}</FieldLabel>
           </Field>
           <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-            <Button variant="outline" type="button" @click="copy('all')">
-              <CheckIcon v-if="copied === 'all'" class="text-success" />
+            <Button
+              variant="outline"
+              type="button"
+              @click="copy('all')"
+            >
+              <CheckIcon
+                v-if="copied === 'all'"
+                class="text-success"
+              />
               <CopyIcon v-else />
               {{ t('imap.credentials.copyDetails') }}
             </Button>
-            <Button type="button" :disabled="!acknowledged" @click="close">{{ t('imap.common.done') }}</Button>
+            <Button
+              type="button"
+              :disabled="!acknowledged"
+              @click="close"
+            >
+              {{ t('imap.common.done') }}
+            </Button>
           </div>
         </div>
       </DialogFooter>

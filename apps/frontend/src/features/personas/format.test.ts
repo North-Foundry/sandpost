@@ -8,7 +8,7 @@ import { actionTone, executionTone, formatDuration, isUnfinished, requestTone, r
 function request(overrides: Partial<PersonaHttpRequest>): PersonaHttpRequest {
   return {
     url: 'https://example.test/', finalUrl: null, statusCode: 200, redirectCount: 0, contentType: null,
-    receivedBytes: 0, truncated: false, errorKind: null, error: null, durationMilliseconds: 10, ...overrides,
+    receivedBytes: 0, truncated: false, errorKind: null, error: null, durationMilliseconds: 10, ...overrides
   }
 }
 

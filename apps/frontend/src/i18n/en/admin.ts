@@ -30,7 +30,7 @@ export default {
   'admin.preview.refresh': 'Refresh preview',
   'admin.preview.description': 'Includes the inherited filters above and is limited to mail you can read yourself.',
   'admin.preview.emptyTitle': 'No captured mail matches',
-  'admin.preview.emptyDescription': "New mail that matches will reach the scope's assigned users.",
+  'admin.preview.emptyDescription': 'New mail that matches will reach the scope\'s assigned users.',
   'admin.preview.noSubject': '(no subject)',
   'admin.preview.loadError': 'The preview could not be loaded.',
   'admin.users.title': 'Users',
@@ -98,7 +98,7 @@ export default {
   'admin.scopes.root': 'Root',
   'admin.scopes.none': 'No scopes yet',
   'admin.scopes.allMail': 'all mail',
-  'admin.scopes.emptyDescription': "Scopes define which mail reaches users with scoped access. Users with access to all mail don't need one.",
+  'admin.scopes.emptyDescription': 'Scopes define which mail reaches users with scoped access. Users with access to all mail don\'t need one.',
   'admin.scopes.createFirst': 'Create the first scope',
   'admin.scopes.assignedCount': '{count} assigned',
   'admin.scopes.rootParent': 'None (root scope)',
@@ -106,7 +106,7 @@ export default {
   'admin.scopes.descriptionPlaceholder': 'Who this mail is for',
   'admin.scopes.inheritedFilters': 'Inherited filters',
   'admin.scopes.and': 'and',
-  'admin.scopes.inheritedDescription': "Mail must match every inherited filter as well as this scope's own filter.",
+  'admin.scopes.inheritedDescription': 'Mail must match every inherited filter as well as this scope\'s own filter.',
   'admin.scopes.assignedUsers': 'Assigned users',
   'admin.scopes.assignDescription': 'For users with scoped access, assigned scopes combine to determine which mail they can read.',
   'admin.scopes.noUsers': 'There are no users to assign yet. Add them in Users.',
@@ -247,5 +247,5 @@ export default {
   'admin.smtp.regenerateMenu': 'Regenerate password…',
   'admin.smtp.createError': 'The SMTP access could not be created.',
   'admin.smtp.laravelPlaceholder': 'Laravel Development',
-  'admin.smtp.nameActions': 'Actions for {name}',
+  'admin.smtp.nameActions': 'Actions for {name}'
 } as const

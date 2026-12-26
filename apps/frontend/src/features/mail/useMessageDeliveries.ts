@@ -44,11 +44,13 @@ export function useMessageDeliveries(client: SandpostClient, messageId: Ref<stri
       if (loaded.some((delivery) => isDeliveryUnfinished(delivery.status))) {
         pollTimer = setTimeout(() => { void refresh(current) }, MESSAGE_DELIVERY_POLL_INTERVAL)
       }
-    } catch {
+    }
+    catch {
       /*
        * Keep the last known list; delivery status never interrupts reading mail.
        */
-    } finally {
+    }
+    finally {
       if (current === generation) loading.value = false
     }
   }
@@ -73,6 +75,6 @@ export function useMessageDeliveries(client: SandpostClient, messageId: Ref<stri
     /**
      * Reread the open message's deliveries now.
      */
-    refresh: () => refresh(generation),
+    refresh: () => refresh(generation)
   }
 }

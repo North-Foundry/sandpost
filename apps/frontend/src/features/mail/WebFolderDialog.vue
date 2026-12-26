@@ -35,9 +35,11 @@ async function save(): Promise<void> {
     const saved = await workspace.saveManualFolder(props.folder?.id ?? null, input)
     open.value = false
     emit('saved', saved)
-  } catch (failure) {
+  }
+  catch (failure) {
     error.value = failure instanceof Error ? failure.message : t('mail.folder.saveError')
-  } finally { saving.value = false }
+  }
+  finally { saving.value = false }
 }
 
 watch(open, (isOpen) => {
@@ -55,24 +57,58 @@ watch(open, (isOpen) => {
     :description="t('mail.folder.description')"
     :busy="saving"
   >
-    <form class="contents" @submit.prevent="save">
+    <form
+      class="contents"
+      @submit.prevent="save"
+    >
       <DialogBody class="flex flex-col gap-4">
         <FieldGroup>
           <Field :data-disabled="saving">
             <FieldLabel for="web-folder-name">{{ t('mail.common.name') }}</FieldLabel>
-            <Input id="web-folder-name" v-model="name" :placeholder="t('mail.folder.namePlaceholder')" required maxlength="100" :disabled="saving" />
+            <Input
+              id="web-folder-name"
+              v-model="name"
+              :placeholder="t('mail.folder.namePlaceholder')"
+              required
+              maxlength="100"
+              :disabled="saving"
+            />
           </Field>
           <Field :data-disabled="saving">
             <FieldLabel for="web-folder-icon">{{ t('mail.icon.label') }}</FieldLabel>
-            <FolderIconPicker id="web-folder-icon" v-model="icon" :default-icon="folderIcon(null, 'folder')" :disabled="saving" />
+            <FolderIconPicker
+              id="web-folder-icon"
+              v-model="icon"
+              :default-icon="folderIcon(null, 'folder')"
+              :disabled="saving"
+            />
           </Field>
-          <Alert v-if="error" variant="destructive" role="alert"><AlertDescription>{{ error }}</AlertDescription></Alert>
+          <Alert
+            v-if="error"
+            variant="destructive"
+            role="alert"
+          >
+            <AlertDescription>{{ error }}</AlertDescription>
+          </Alert>
         </FieldGroup>
       </DialogBody>
       <DialogFooter>
-        <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('mail.common.cancel') }}</Button>
-        <Button type="submit" :disabled="saving || !name.trim()">
-          <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('mail.common.saving') : props.folder ? t('mail.folder.save') : t('mail.folder.create') }}
+        <Button
+          variant="outline"
+          type="button"
+          :disabled="saving"
+          @click="open = false"
+        >
+          {{ t('mail.common.cancel') }}
+        </Button>
+        <Button
+          type="submit"
+          :disabled="saving || !name.trim()"
+        >
+          <Spinner
+            v-if="saving"
+            aria-hidden="true"
+          />{{ saving ? t('mail.common.saving') : props.folder ? t('mail.folder.save') : t('mail.folder.create') }}
         </Button>
       </DialogFooter>
     </form>

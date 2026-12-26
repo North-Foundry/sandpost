@@ -29,7 +29,11 @@ function explain(problem: ListenerProblem): string {
 </script>
 
 <template>
-  <Alert v-for="problem in problems" :key="problem.service" variant="warning">
+  <Alert
+    v-for="problem in problems"
+    :key="problem.service"
+    variant="warning"
+  >
     <TriangleAlertIcon />
     <AlertTitle>{{ t('common.listener.title', { service: t(`common.listener.service.${problem.service}`) }) }}</AlertTitle>
     <AlertDescription>

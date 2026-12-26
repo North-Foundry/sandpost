@@ -11,20 +11,20 @@ import {
   outboundDeliveryListWire,
   routingActionWire,
   smtpOutboundTestWire,
-  smtpOutboundWire,
+  smtpOutboundWire
 } from './outbound'
 
 const wireOutbound: WireSmtpOutbound = {
   id: 'outbound-1', name: 'Pippo', host: 'smtp.example.com', port: 587, security: 'starttls', auth_type: 'plain',
   username: 'user', password_configured: true, enabled: true, override_from: null, envelope_from: 'bounces@example.com',
   connect_timeout: null, smtp_timeout: 30, tls_verify: true, helo_name: null, max_connections: null,
-  allowed_recipients: [], routing_action_count: 2, created_at: 1_700_000_000, updated_at: 1_700_000_100,
+  allowed_recipients: [], routing_action_count: 2, created_at: 1_700_000_000, updated_at: 1_700_000_100
 }
 
 const input: SmtpOutboundInput = {
   name: ' Pippo ', host: ' smtp.example.com ', port: 587, security: 'starttls', authenticationType: 'plain', username: ' user ',
   overrideFrom: ' ', envelopeFrom: null, connectTimeoutSeconds: null, smtpTimeoutSeconds: 30, tlsVerify: false, heloName: '',
-  maxConnections: 4, allowedRecipients: [],
+  maxConnections: 4, allowedRecipients: []
 }
 
 describe('SMTP Outbound DTO helpers', () => {
@@ -37,7 +37,7 @@ describe('SMTP Outbound DTO helpers', () => {
       id: 'outbound-1', name: 'Pippo', host: 'smtp.example.com', port: 587, security: 'starttls', authenticationType: 'plain',
       username: 'user', passwordConfigured: true, enabled: true, overrideFrom: null, envelopeFrom: 'bounces@example.com',
       connectTimeoutSeconds: null, smtpTimeoutSeconds: 30, tlsVerify: true, heloName: null, maxConnections: null,
-      allowedRecipients: [], routingActionCount: 2, createdAt: 1_700_000_000_000, updatedAt: 1_700_000_100_000,
+      allowedRecipients: [], routingActionCount: 2, createdAt: 1_700_000_000_000, updatedAt: 1_700_000_100_000
     })
     expect(JSON.stringify(outbound)).not.toContain('leaked')
     expect(normalizeSmtpOutbound({ ...wireOutbound, security: 'ssl' as never, auth_type: 'cram' as never }))
@@ -51,7 +51,7 @@ describe('SMTP Outbound DTO helpers', () => {
     expect(smtpOutboundWire(input)).toEqual({
       name: 'Pippo', host: 'smtp.example.com', port: 587, security: 'starttls', auth_type: 'plain', username: 'user',
       override_from: null, envelope_from: null, connect_timeout: null, smtp_timeout: 30, tls_verify: false, helo_name: null,
-      max_connections: 4, allowed_recipients: [],
+      max_connections: 4, allowed_recipients: []
     })
     expect(smtpOutboundWire({ ...input, password: '', enabled: false })).not.toHaveProperty('password')
     expect(smtpOutboundWire({ ...input, password: '', enabled: false }).enabled).toBe(false)
@@ -84,14 +84,14 @@ describe('SMTP Outbound DTO helpers', () => {
       .toEqual({ allowInternalAddresses: false, maximumAttempts: 8, retryDelaySeconds: 60, credentialsAvailable: false })
     expect(normalizeConnectionTest({
       success: false, address: '203.0.113.5:587', encrypted: true, authenticated: false, extensions: ['STARTTLS'],
-      duration_milliseconds: 231, error: { kind: 'authentication', message: '5.7.8 bad credentials', code: 535 },
+      duration_milliseconds: 231, error: { kind: 'authentication', message: '5.7.8 bad credentials', code: 535 }
     })).toEqual({
       success: false, address: '203.0.113.5:587', encrypted: true, authenticated: false, extensions: ['STARTTLS'],
-      durationMilliseconds: 231, error: { kind: 'authentication', message: '5.7.8 bad credentials', code: 535 },
+      durationMilliseconds: 231, error: { kind: 'authentication', message: '5.7.8 bad credentials', code: 535 }
     })
     expect(normalizeConnectionTest({
       success: false, address: null, encrypted: false, authenticated: false, extensions: [], duration_milliseconds: 3,
-      error: { kind: 'mystery', message: 'odd' },
+      error: { kind: 'mystery', message: 'odd' }
     }).error).toEqual({ kind: 'permanent', message: 'odd', code: null })
   })
 
@@ -101,10 +101,10 @@ describe('SMTP Outbound DTO helpers', () => {
   it('normalizes and encodes routing actions', () => {
     expect(normalizeRoutingAction({
       id: 'action-1', scope_id: 'scope-1', smtp_outbound_id: 'outbound-1', action_type: 'forward',
-      forward_recipients: ['qa@example.com'], enabled: true, created_at: 2, updated_at: 3,
+      forward_recipients: ['qa@example.com'], enabled: true, created_at: 2, updated_at: 3
     })).toEqual({
       id: 'action-1', scopeId: 'scope-1', smtpOutboundId: 'outbound-1', actionType: 'forward',
-      forwardRecipients: ['qa@example.com'], enabled: true, createdAt: 2000, updatedAt: 3000,
+      forwardRecipients: ['qa@example.com'], enabled: true, createdAt: 2000, updatedAt: 3000
     })
     expect(routingActionWire({ smtpOutboundId: 'outbound-1', actionType: 'relay', forwardRecipients: ['qa@example.com'] }))
       .toEqual({ smtp_outbound_id: 'outbound-1', action_type: 'relay', forward_recipients: [] })
@@ -123,17 +123,17 @@ describe('SMTP Outbound DTO helpers', () => {
       next_attempt_at: 71, delivered_at: null,
       recipients: [
         { address: 'qa@example.com', status: 'delivered', error: null, response: '250 queued', delivered_at: 11 },
-        { address: 'dev@example.com', status: 'bounced', error: null, response: null, delivered_at: null },
+        { address: 'dev@example.com', status: 'bounced', error: null, response: null, delivered_at: null }
       ],
-      attempts: [{ number: 1, started_at: 10, finished_at: 11, outcome: 'partial', error: null, delivered_recipients: 1, deferred_recipients: 1, failed_recipients: 0 }],
+      attempts: [{ number: 1, started_at: 10, finished_at: 11, outcome: 'partial', error: null, delivered_recipients: 1, deferred_recipients: 1, failed_recipients: 0 }]
     }
     const detail = normalizeOutboundDeliveryDetail(wire)
     expect(detail).toMatchObject({
       sequence: 42, status: 'retrying', createdAt: 10_000, lastAttemptAt: 11_000, nextAttemptAt: 71_000, deliveredAt: null,
-      lastError: { kind: 'temporary', code: 451 },
+      lastError: { kind: 'temporary', code: 451 }
     })
     expect(detail.recipients.map((recipient) => recipient.status)).toEqual(['delivered', 'failed'])
-    expect(detail.recipients[0]!.deliveredAt).toBe(11_000)
+    expect(detail.recipients[0].deliveredAt).toBe(11_000)
     expect(detail.attempts).toEqual([{ number: 1, startedAt: 10_000, finishedAt: 11_000, outcome: 'partial', error: null, deliveredRecipients: 1, deferredRecipients: 1, failedRecipients: 0 }])
   })
 

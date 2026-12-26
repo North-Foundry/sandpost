@@ -4,7 +4,7 @@ import type { Scope } from '@/api/contracts'
  * One scope placed in depth-first tree order.
  */
 export interface ScopeRow {
-  scope: Scope
+  scope: Scope,
   depth: number
 }
 
@@ -48,7 +48,7 @@ export function flattenScopes(scopes: Scope[]): ScopeRow[] {
  * One scope with its children nested below it.
  */
 export interface ScopeBranch {
-  scope: Scope
+  scope: Scope,
   children: ScopeBranch[]
 }
 

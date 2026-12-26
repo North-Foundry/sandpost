@@ -10,7 +10,7 @@ export default {
   'mail.address.title': 'Nuova casella con indirizzo',
   'mail.address.description': 'La posta inviata a questo indirizzo viene raccolta qui. Usane uno per servizio, ambiente o sessione di test.',
   'mail.address.namePlaceholder': 'Pagamenti',
-  'mail.address.addressPlaceholder': "pagamenti{'@'}example.com",
+  'mail.address.addressPlaceholder': 'pagamenti{\'@\'}example.com',
   'mail.address.hint': 'Inserisci l’indirizzo email completo. Corrisponde al destinatario dell’envelope SMTP.',
   'mail.address.creating': 'Creazione…',
   'mail.address.create': 'Crea casella',
@@ -340,5 +340,5 @@ export default {
   'mail.links.field.redirect': 'Reindirizzamento',
   'mail.links.field.error': 'Errore',
   'mail.links.field.checked': 'Verificato',
-  'mail.notification.several': '{count} nuove email',
+  'mail.notification.several': '{count} nuove email'
 } as const

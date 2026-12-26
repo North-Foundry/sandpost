@@ -75,13 +75,15 @@ async function save(): Promise<void> {
       icon: icon.value,
       address: address.value.trim(),
       script: script.value,
-      enabled: enabled.value,
+      enabled: enabled.value
     })
     open.value = false
     emit('saved', saved)
-  } catch (failure) {
+  }
+  catch (failure) {
     error.value = describeError(failure, t('personas.saveFailed'))
-  } finally { saving.value = false }
+  }
+  finally { saving.value = false }
 }
 
 watch(open, (isOpen) => {
@@ -103,16 +105,31 @@ watch(open, (isOpen) => {
     :description="t('personas.dialog.description')"
     :busy="saving"
   >
-    <form class="contents" @submit.prevent="save">
-      <Tabs v-model="activeTab" variant="border" class="contents">
+    <form
+      class="contents"
+      @submit.prevent="save"
+    >
+      <Tabs
+        v-model="activeTab"
+        variant="border"
+        class="contents"
+      >
         <TabsList :aria-label="t('personas.dialog.sections')">
           <TabsTrigger value="general">
             <Settings2Icon aria-hidden="true" />{{ t('personas.dialog.tab.general') }}
-            <span v-if="addressInvalid" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+            <span
+              v-if="addressInvalid"
+              class="size-1.5 rounded-full bg-destructive"
+              :title="t('common.invalidTab')"
+            />
           </TabsTrigger>
           <TabsTrigger value="script">
             <CodeIcon aria-hidden="true" />{{ t('personas.field.script') }}
-            <span v-if="scriptValid === false" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+            <span
+              v-if="scriptValid === false"
+              class="size-1.5 rounded-full bg-destructive"
+              :title="t('common.invalidTab')"
+            />
           </TabsTrigger>
         </TabsList>
         <DialogBody class="flex flex-col gap-4">
@@ -121,25 +138,61 @@ watch(open, (isOpen) => {
               <div class="grid gap-4 sm:grid-cols-2">
                 <Field :data-disabled="saving">
                   <FieldLabel for="persona-name">{{ t('personas.field.name') }}</FieldLabel>
-                  <Input id="persona-name" v-model="name" :placeholder="t('personas.field.namePlaceholder')" required maxlength="100" autocomplete="off" :disabled="saving" />
+                  <Input
+                    id="persona-name"
+                    v-model="name"
+                    :placeholder="t('personas.field.namePlaceholder')"
+                    required
+                    maxlength="100"
+                    autocomplete="off"
+                    :disabled="saving"
+                  />
                 </Field>
-                <Field :data-disabled="saving" :data-invalid="addressInvalid">
+                <Field
+                  :data-disabled="saving"
+                  :data-invalid="addressInvalid"
+                >
                   <FieldLabel for="persona-address">{{ t('personas.field.address') }}</FieldLabel>
-                  <Input id="persona-address" v-model="address" type="email" :placeholder="t('personas.field.addressPlaceholder')" required maxlength="254" autocomplete="off" spellcheck="false" class="font-mono" :disabled="saving" aria-describedby="persona-address-hint" :aria-invalid="addressInvalid" />
+                  <Input
+                    id="persona-address"
+                    v-model="address"
+                    type="email"
+                    :placeholder="t('personas.field.addressPlaceholder')"
+                    required
+                    maxlength="254"
+                    autocomplete="off"
+                    spellcheck="false"
+                    class="font-mono"
+                    :disabled="saving"
+                    aria-describedby="persona-address-hint"
+                    :aria-invalid="addressInvalid"
+                  />
                   <FieldError v-if="addressInvalid">{{ t('personas.field.invalidAddress') }}</FieldError>
                 </Field>
               </div>
               <FieldDescription id="persona-address-hint">{{ t('personas.field.addressHint') }}</FieldDescription>
               <Field :data-disabled="saving">
                 <FieldLabel for="persona-icon">{{ t('mail.icon.label') }}</FieldLabel>
-                <FolderIconPicker id="persona-icon" v-model="icon" :default-icon="folderIcon(null, 'persona')" :disabled="saving" />
+                <FolderIconPicker
+                  id="persona-icon"
+                  v-model="icon"
+                  :default-icon="folderIcon(null, 'persona')"
+                  :disabled="saving"
+                />
               </Field>
               <Alert v-if="accessNotice">
                 <InfoIcon />
                 <AlertDescription>{{ accessNotice }}</AlertDescription>
               </Alert>
-              <Field orientation="horizontal" :data-disabled="saving">
-                <Checkbox id="persona-enabled" v-model="enabled" :disabled="saving" />
+              <Field
+                orientation="horizontal"
+                :data-disabled="saving"
+              >
+                <Checkbox
+                  id="persona-enabled"
+                  v-model="enabled"
+                  :disabled="saving"
+                />
                 <FieldContent>
                   <FieldLabel for="persona-enabled">{{ t('personas.field.enabled') }}</FieldLabel>
                   <FieldDescription>{{ t('personas.field.enabledHint') }}</FieldDescription>
@@ -147,18 +200,53 @@ watch(open, (isOpen) => {
               </Field>
             </FieldGroup>
           </TabsContent>
-          <TabsContent value="script" force-mount class="data-[state=inactive]:hidden">
-            <Field :data-disabled="saving" :data-invalid="scriptValid === false">
-              <FieldLabel for="persona-script" class="sr-only">{{ t('personas.field.script') }}</FieldLabel>
-              <PersonaScriptEditor id="persona-script" v-model="script" v-model:valid="scriptValid" :disabled="saving" />
+          <TabsContent
+            value="script"
+            force-mount
+            class="data-[state=inactive]:hidden"
+          >
+            <Field
+              :data-disabled="saving"
+              :data-invalid="scriptValid === false"
+            >
+              <FieldLabel
+                for="persona-script"
+                class="sr-only"
+              >
+                {{ t('personas.field.script') }}
+              </FieldLabel>
+              <PersonaScriptEditor
+                id="persona-script"
+                v-model="script"
+                v-model:valid="scriptValid"
+                :disabled="saving"
+              />
             </Field>
           </TabsContent>
-          <FieldError v-if="error" role="alert">{{ error }}</FieldError>
+          <FieldError
+            v-if="error"
+            role="alert"
+          >
+            {{ error }}
+          </FieldError>
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" type="button" :disabled="saving" @click="open = false">{{ t('common.cancel') }}</Button>
-          <Button type="submit" :disabled="saving || !formValid">
-            <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('personas.saving') : editing ? t('personas.save') : t('personas.create') }}
+          <Button
+            variant="outline"
+            type="button"
+            :disabled="saving"
+            @click="open = false"
+          >
+            {{ t('common.cancel') }}
+          </Button>
+          <Button
+            type="submit"
+            :disabled="saving || !formValid"
+          >
+            <Spinner
+              v-if="saving"
+              aria-hidden="true"
+            />{{ saving ? t('personas.saving') : editing ? t('personas.save') : t('personas.create') }}
           </Button>
         </DialogFooter>
       </Tabs>

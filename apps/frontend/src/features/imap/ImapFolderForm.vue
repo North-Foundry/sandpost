@@ -18,7 +18,7 @@ const saving = defineModel<boolean>('saving', { required: true })
  */
 const valid = defineModel<boolean>('valid', { required: true })
 const props = defineProps<{
-  accountId: string
+  accountId: string,
 
   /**
    * The folder being edited, or null to create one.
@@ -52,10 +52,12 @@ async function save(): Promise<void> {
       ? await client.imap.folders.update(props.accountId, props.folder.id, input)
       : await client.imap.folders.create(props.accountId, input)
     emit('saved', saved)
-  } catch (failure) {
+  }
+  catch (failure) {
     const message = describeError(failure, t('imap.errors.saveFolder'))
     error.value = message === 'Conflict' ? t('imap.errors.folderNameTaken') : message
-  } finally { saving.value = false }
+  }
+  finally { saving.value = false }
 }
 
 watchEffect(() => { valid.value = Boolean(name.value.trim()) && filterValid.value === true })
@@ -63,7 +65,11 @@ onMounted(() => form.value?.querySelector?.<HTMLInputElement>('input')?.focus())
 </script>
 
 <template>
-  <form ref="form" class="flex flex-col gap-4" @submit.prevent="save">
+  <form
+    ref="form"
+    class="flex flex-col gap-4"
+    @submit.prevent="save"
+  >
     <div class="flex flex-col gap-1">
       <h3 class="text-sm font-medium">{{ folder ? t('imap.folder.editTitle') : t('imap.folder.newTitle') }}</h3>
       <FieldDescription>{{ t('imap.folder.description') }}</FieldDescription>
@@ -71,9 +77,20 @@ onMounted(() => form.value?.querySelector?.<HTMLInputElement>('input')?.focus())
     <FieldGroup>
       <Field :data-disabled="saving">
         <FieldLabel for="imap-folder-name">{{ t('imap.folder.mailboxName') }}</FieldLabel>
-        <Input id="imap-folder-name" v-model="name" :placeholder="t('imap.folder.namePlaceholder')" required maxlength="100" autocomplete="off" :disabled="saving" />
+        <Input
+          id="imap-folder-name"
+          v-model="name"
+          :placeholder="t('imap.folder.namePlaceholder')"
+          required
+          maxlength="100"
+          autocomplete="off"
+          :disabled="saving"
+        />
       </Field>
-      <Field :data-disabled="saving" :data-invalid="filterValid === false">
+      <Field
+        :data-disabled="saving"
+        :data-invalid="filterValid === false"
+      >
         <FieldLabel for="imap-folder-query">{{ t('imap.folder.query') }}</FieldLabel>
         <QueryEditor
           id="imap-folder-query"
@@ -83,7 +100,12 @@ onMounted(() => form.value?.querySelector?.<HTMLInputElement>('input')?.focus())
           :empty-hint="t('imap.folder.emptyQueryHint')"
         />
       </Field>
-      <FieldError v-if="error" role="alert">{{ error }}</FieldError>
+      <FieldError
+        v-if="error"
+        role="alert"
+      >
+        {{ error }}
+      </FieldError>
     </FieldGroup>
   </form>
 </template>

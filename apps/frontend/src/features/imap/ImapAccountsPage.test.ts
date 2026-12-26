@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ImapAccount, ImapAccountInput, ImapAccountMode, ImapAccountUpdate, ImapFolderInput, ImapLocalFolder, SandpostClient, SandpostEvent } from '@/api/contracts'
 import { i18n } from '@/i18n'
 
-const harness = vi.hoisted(() => ({ client: {} as SandpostClient, receive: null as null | ((event: SandpostEvent) => void), role: 'owner', route: { name: 'imap-account', params: { id: 'account-id' } } as { name: string; params: { id?: string } } }))
+const harness = vi.hoisted(() => ({ client: {} as SandpostClient, receive: null as null | ((event: SandpostEvent) => void), role: 'owner', route: { name: 'imap-account', params: { id: 'account-id' } } }))
 const { primitive, primitives } = vi.hoisted(() => {
 
   /**
@@ -25,7 +25,7 @@ const { primitive, primitives } = vi.hoisted(() => {
     /**
  * Build named stand-ins for each whitespace-separated UI primitive.
  */
-    primitives: (names: string) => Object.fromEntries(names.split(' ').map((name) => [name, primitive(name)])),
+    primitives: (names: string) => Object.fromEntries(names.split(' ').map((name) => [name, primitive(name)]))
   }
 })
 vi.mock('vue-router', async () => {
@@ -33,23 +33,23 @@ vi.mock('vue-router', async () => {
   harness.route = reactive(harness.route)
   return {
 
-  /**
+    /**
  * Supply the reactive address that decides which account is being edited.
  */
-  useRoute: () => harness.route,
-
-  /**
- * Supply a router double that moves the reactive address.
- */
-  useRouter: () => {
+    useRoute: () => harness.route,
 
     /**
+ * Supply a router double that moves the reactive address.
+ */
+    useRouter: () => {
+
+      /**
      * Apply a navigation to the shared address.
      */
-    const navigate = (target: { name: string; params?: { id?: string } }) => { Object.assign(harness.route, { name: target.name, params: target.params ?? {} }) }
-    return { push: navigate, replace: navigate }
-  },
-  RouterLink: primitive('a'),
+      const navigate = (target: { name: string, params?: { id?: string } }) => { Object.assign(harness.route, { name: target.name, params: target.params ?? {} }) }
+      return { push: navigate, replace: navigate }
+    },
+    RouterLink: primitive('a')
   }
 })
 vi.mock('@/runtime/client', () => ({
@@ -57,7 +57,7 @@ vi.mock('@/runtime/client', () => ({
   /**
  * Expose the client double configured by each account-page test.
  */
-  useSandpostClient: () => harness.client,
+  useSandpostClient: () => harness.client
 }))
 vi.mock('@/features/shell/workspace', () => ({
 
@@ -71,8 +71,8 @@ vi.mock('@/features/shell/workspace', () => ({
     /**
  * Capture the page listener and clear it when the returned disposer runs.
  */
-    onMailEvent: (receive: (event: SandpostEvent) => void) => { harness.receive = receive; return () => { harness.receive = null } },
-  }),
+    onMailEvent: (receive: (event: SandpostEvent) => void) => { harness.receive = receive; return () => { harness.receive = null } }
+  })
 }))
 vi.mock('@north-foundry/web-ui/alert', () => primitives('Alert AlertAction AlertDescription AlertTitle'))
 vi.mock('@north-foundry/web-ui/badge', () => primitives('Badge'))
@@ -100,7 +100,7 @@ vi.mock('@/components/BusyDialog.vue', () => ({
     /**
    * Render dialog details and slot content while open; once closed, keep what would fade out as props.
    */
-    setup: (props, { slots }) => () => props.open ? h('dialog', {}, [h('h2', props.title), h('p', props.description), slots.default?.()]) : h('closing', { title: props.title, content: slots.default?.() }),
+    setup: (props, { slots }) => () => props.open ? h('dialog', {}, [h('h2', props.title), h('p', props.description), slots.default?.()]) : h('closing', { title: props.title, content: slots.default?.() })
   })
 }))
 vi.mock('@/features/query/QueryEditor.vue', () => ({
@@ -110,7 +110,7 @@ vi.mock('@/features/query/QueryEditor.vue', () => ({
     /**
    * Mark the query stub valid after mounting and render its host marker.
    */
-    setup: (_, { emit }) => { onMounted(() => emit('update:valid', true)); return () => h('query') },
+    setup: (_, { emit }) => { onMounted(() => emit('update:valid', true)); return () => h('query') }
   })
 }))
 vi.mock('@/features/imap/ImapCredentialsDialog.vue', () => ({ default: primitive('credentials') }))
@@ -135,7 +135,7 @@ function attachRender(component: Component, source: string): void {
   const descriptor = parse(source).descriptor
   const compiled = compileTemplate({
     source: descriptor.template!.content, filename: 'test.vue', id: 'imap-page',
-    compilerOptions: { bindingMetadata: compileScript(descriptor, { id: 'imap-page' }).bindings },
+    compilerOptions: { bindingMetadata: compileScript(descriptor, { id: 'imap-page' }).bindings }
   })
   const render = new Function('VueRuntime', transpile(compiled.code, { target: ScriptTarget.ES2022, module: ModuleKind.ESNext })
     .replace(/^import \{([\s\S]*?)\} from "vue"\s*;?\s*/m, (_, bindings: string) => `const {${bindings.replace(/\s+as\s+/g, ': ')}} = VueRuntime;`)
@@ -144,7 +144,7 @@ function attachRender(component: Component, source: string): void {
 }
 for (const [component, source] of [[ImapAccountsPage, pageSource], [EditDialog, editSource], [CreateDialog, createSource], [FolderForm, folderSource], [AccountDialogs, dialogsSource]] as const) attachRender(component, source)
 
-interface HostNode { type: string; props: Record<string, any>; children: HostNode[]; parent: HostNode | null; text?: string }
+interface HostNode { type: string, props: Record<string, any>, children: HostNode[], parent: HostNode | null, text?: string }
 
 /**
  * Create one renderer node without depending on a DOM implementation.
@@ -209,7 +209,7 @@ const renderer = createRenderer<HostNode, HostNode>({
   /**
    * Insert compiled static markup as one inspectable child node.
    */
-  insertStaticContent: (text, parent) => { const item = node('#static', text); item.parent = parent; parent.children.push(item); return [item, item] },
+  insertStaticContent: (text, parent) => { const item = node('#static', text); item.parent = parent; parent.children.push(item); return [item, item] }
 })
 let root: HostNode
 let unmount: (() => void) | undefined
@@ -291,8 +291,8 @@ beforeEach(() => {
       folders: {
         create: vi.fn(async (_accountId: string, input: ImapFolderInput) => { const folder = { ...initialFolder, ...input, id: 'new-smart' }; account.folders.push(folder); return folder }),
         update: vi.fn(async (_accountId: string, id: string, input: ImapFolderInput) => { const folder = account.folders.find((candidate) => candidate.id === id)!; Object.assign(folder, input); return folder }),
-        delete: vi.fn(async (_accountId: string, id: string) => { account.folders = account.folders.filter((folder) => folder.id !== id) }),
-      },
+        delete: vi.fn(async (_accountId: string, id: string) => { account.folders = account.folders.filter((folder) => folder.id !== id) })
+      }
     }
   } as unknown as SandpostClient
 })
@@ -427,7 +427,7 @@ describe('IMAP account mode UI', () => {
         /**
          * Synchronize the dialog open model with the test ref.
          */
-        'onUpdate:open': (value) => { open.value = value }, onCreated: created
+        'onUpdate:open': (value: boolean) => { open.value = value }, onCreated: created
       })
     }))
     open.value = true; await flush()

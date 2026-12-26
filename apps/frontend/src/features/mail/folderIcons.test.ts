@@ -8,10 +8,10 @@ import mcpIcons from '../../../../../crates/sandpost-mcp/src/tools/folder-icons.
 import folderIconPickerSource from './FolderIconPicker.vue?raw'
 
 interface TestNode {
-  type: string
-  props: Record<string, unknown>
-  children: TestNode[]
-  parent: TestNode | null
+  type: string,
+  props: Record<string, unknown>,
+  children: TestNode[],
+  parent: TestNode | null,
   text?: string
 }
 
@@ -21,16 +21,16 @@ const pickerTemplate = compileTemplate({
   id: 'folder-icon-picker-test',
   filename: 'FolderIconPicker.vue',
   source: pickerDescriptor.template!.content,
-  compilerOptions: { bindingMetadata: pickerBindings },
+  compilerOptions: { bindingMetadata: pickerBindings }
 })
 const pickerRender = new Function('VueRuntime', pickerTemplate.code
   .replace(/^import \{([\s\S]*?)\} from "vue"\s*;?\s*/m, (_statement, names: string) =>
     `const {${names.replace(/\s+as\s+/g, ': ')}} = VueRuntime;`)
   .replace('export function render', 'return function render'))(VueRuntime) as (this: unknown) => unknown
-;(FolderIconPicker as typeof FolderIconPicker & { render: typeof pickerRender }).render = pickerRender
+;(FolderIconPicker).render = pickerRender
 
 const previewDefaultIcon = defineComponent({
-  setup: () => () => h('span', { 'data-default-icon': true }),
+  setup: () => () => h('span', { 'data-default-icon': true })
 })
 
 /**
@@ -59,7 +59,7 @@ function createTestRenderer() {
     nextSibling: node => {
       if (!node.parent) return null
       return node.parent.children[node.parent.children.indexOf(node) + 1] ?? null
-    },
+    }
   })
 }
 
@@ -81,7 +81,7 @@ function findNode(node: TestNode, predicate: (candidate: TestNode) => boolean): 
 function findNodes(node: TestNode, predicate: (candidate: TestNode) => boolean): TestNode[] {
   return [
     ...(predicate(node) ? [node] : []),
-    ...node.children.flatMap(child => findNodes(child, predicate)),
+    ...node.children.flatMap(child => findNodes(child, predicate))
   ]
 }
 
@@ -98,9 +98,9 @@ function mountPicker(initialIcon: string | null = null, defaultIcon: Component =
         modelValue: selectedIcon.value,
         'onUpdate:modelValue': (value: string | null) => { selectedIcon.value = value },
         defaultIcon,
-        disabled,
+        disabled
       })
-    },
+    }
   })
   const app = renderer.createApp(harness)
   app.provide(ssrContextKey, { modules: new Set<string>() })
@@ -117,14 +117,14 @@ function click(node: TestNode): void {
 }
 
 vi.mock('vue-i18n', () => ({
-  useI18n: () => ({ t: (key: string, values?: Record<string, string>) => values?.icon ? `${key}:${values.icon}` : key }),
+  useI18n: () => ({ t: (key: string, values?: Record<string, string>) => values?.icon ? `${key}:${values.icon}` : key })
 }))
 
 vi.mock('@north-foundry/web-ui/button', () => ({
   Button: defineComponent({
     inheritAttrs: false,
-    setup: (_, { attrs, slots }) => () => h('button', attrs, slots.default?.()),
-  }),
+    setup: (_, { attrs, slots }) => () => h('button', attrs, slots.default?.())
+  })
 }))
 
 vi.mock('@north-foundry/web-ui/input', () => ({
@@ -134,15 +134,15 @@ vi.mock('@north-foundry/web-ui/input', () => ({
     setup: (props, { attrs, emit }) => () => h('input', {
       ...attrs,
       value: props.modelValue,
-      onInput: (event: { target: { value: string } }) => emit('update:modelValue', event.target.value),
-    }),
-  }),
+      onInput: (event: { target: { value: string } }) => emit('update:modelValue', event.target.value)
+    })
+  })
 }))
 
 vi.mock('@north-foundry/web-ui/popover', () => ({
   Popover: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }),
   PopoverContent: defineComponent({ setup: (_, { slots }) => () => h('section', slots.default?.()) }),
-  PopoverTrigger: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) }),
+  PopoverTrigger: defineComponent({ setup: (_, { slots }) => () => h('div', slots.default?.()) })
 }))
 
 describe('folder icon catalog', () => {

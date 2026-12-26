@@ -14,7 +14,7 @@ describe('scope tree', () => {
 
   it('flattens depth-first in sibling order and keeps orphans visible', () => {
     expect(flattenScopes(scopes).map(({ scope, depth }) => `${depth}:${scope.id}`)).toEqual([
-      '0:clients', '1:bravo', '1:acme', '0:orphan', '0:eu', '1:it',
+      '0:clients', '1:bravo', '1:acme', '0:orphan', '0:eu', '1:it'
     ])
   })
 

@@ -33,7 +33,7 @@ export function extendSelection(
   selection: MessageSelection,
   anchorId: string | null,
   targetId: string,
-  additive: boolean,
+  additive: boolean
 ): Set<string> {
   const range = selectionRange(order, anchorId, targetId)
   return new Set(additive ? [...selection, ...range] : range)

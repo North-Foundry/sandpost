@@ -28,7 +28,7 @@ function copyChanged(from: string, to: string): void {
  * `source` is the `src` folder of a checkout. It is mirrored into `mirror`, inside the app, where
  * its imports find the app's own packages. Builds and tests use the installed package.
  */
-export function liveLibrary(options: { source: string; mirror: string }): Plugin {
+export function liveLibrary(options: { source: string, mirror: string }): Plugin {
   const { source, mirror } = options
 
   /**
@@ -58,9 +58,9 @@ export function liveLibrary(options: { source: string; mirror: string }): Plugin
             { find: new RegExp(`^${LIBRARY}/(utils|i18n)$`), replacement: path.join(mirror, 'lib/$1.ts') },
             { find: new RegExp(`^${LIBRARY}/themes/(.+\\.css)$`), replacement: path.join(mirror, 'styles/bundles/$1') },
             { find: new RegExp(`^${LIBRARY}/([^/]+\\.css)$`), replacement: path.join(mirror, 'styles/$1') },
-            { find: new RegExp(`^${LIBRARY}/([^/.]+)$`), replacement: path.join(mirror, 'components/$1/index.ts') },
-          ],
-        },
+            { find: new RegExp(`^${LIBRARY}/([^/.]+)$`), replacement: path.join(mirror, 'components/$1/index.ts') }
+          ]
+        }
       }
     },
 
@@ -75,7 +75,8 @@ export function liveLibrary(options: { source: string; mirror: string }): Plugin
         pending = setTimeout(() => {
           try {
             synchronize()
-          } catch (error) {
+          }
+          catch (error) {
             server.config.logger.warn(`The UI library could not be read; its next change retries. ${String(error)}`)
           }
         }, 60)
@@ -85,6 +86,6 @@ export function liveLibrary(options: { source: string; mirror: string }): Plugin
         watcher.close()
       })
       server.config.logger.info(`  UI library live from ${source}`)
-    },
+    }
   }
 }

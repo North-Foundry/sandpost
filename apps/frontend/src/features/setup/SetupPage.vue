@@ -18,7 +18,7 @@ const screen = ref<'loading' | 'unavailable' | 'key' | 'owner' | 'leaving'>('loa
 const setupKey = ref('')
 const authorization = ref('')
 const owner = ref<Omit<SetupInput, 'bootstrapSecret'> & { confirmation: string }>({
-  name: '', email: '', password: '', confirmation: '',
+  name: '', email: '', password: '', confirmation: ''
 })
 const error = ref('')
 const keyError = ref('')
@@ -74,7 +74,8 @@ async function loadStatus(): Promise<void> {
   clearCredentials()
   try {
     await showStatus(await client.instanceStatus())
-  } catch {
+  }
+  catch {
     if (active) screen.value = 'unavailable'
   }
 }
@@ -84,7 +85,7 @@ async function loadStatus(): Promise<void> {
  */
 async function handleFailure(failure: unknown): Promise<void> {
   if (!active) return
-  const metadata = failure as { status?: number; code?: unknown; message?: unknown } | null
+  const metadata = failure as { status?: number, code?: unknown, message?: unknown } | null
   const code = typeof metadata?.code === 'string' ? metadata.code : ''
   const message = typeof metadata?.message === 'string' ? metadata.message : ''
   if (code === 'already_initialized' || /already[ _]?initialized/i.test(message)) {
@@ -95,7 +96,8 @@ async function handleFailure(failure: unknown): Promise<void> {
   let status: InstanceStatus
   try {
     status = await client.instanceStatus()
-  } catch {
+  }
+  catch {
     if (!active) return
     error.value = t('auth.setup.error.cannotReach')
     return
@@ -109,7 +111,8 @@ async function handleFailure(failure: unknown): Promise<void> {
     if (status.setupKeyRequired !== false) {
       screen.value = 'key'
       keyError.value = t('auth.setup.error.invalidKey')
-    } else {
+    }
+    else {
       error.value = t('auth.setup.error.unauthorized')
     }
     return
@@ -118,7 +121,7 @@ async function handleFailure(failure: unknown): Promise<void> {
   const validation = [
     ['name', 'name must contain 1 to 100 printable characters', 'auth.setup.error.invalidName'],
     ['email', 'enter a valid email address', 'auth.setup.error.invalidEmail'],
-    ['password', 'password must contain 12 to 1024 bytes', 'auth.setup.error.invalidPassword'],
+    ['password', 'password must contain 12 to 1024 bytes', 'auth.setup.error.invalidPassword']
   ] as const
   for (const [field, backendMessage, readableMessage] of validation) {
     if (code === backendMessage || message.includes(backendMessage)) {
@@ -148,9 +151,11 @@ async function submitKey(): Promise<void> {
     setupKey.value = ''
     authorization.value = result.authorization
     screen.value = 'owner'
-  } catch (failure) {
+  }
+  catch (failure) {
     await handleFailure(failure)
-  } finally {
+  }
+  finally {
     submitting.value = false
     if (screen.value === 'owner') await focusField('owner-name')
     else if (screen.value === 'key') await focusField('setup-key')
@@ -173,12 +178,14 @@ async function submitOwner(): Promise<void> {
   try {
     await client.setup({
       bootstrapSecret: authorization.value,
-      name: owner.value.name.trim(), email: owner.value.email.trim(), password: owner.value.password,
+      name: owner.value.name.trim(), email: owner.value.email.trim(), password: owner.value.password
     })
     await leaveSetup()
-  } catch (failure) {
+  }
+  catch (failure) {
     await handleFailure(failure)
-  } finally {
+  }
+  finally {
     submitting.value = false
     if (screen.value === 'key') await focusField('setup-key')
     else {
@@ -197,18 +204,48 @@ onUnmounted(() => {
 
 <template>
   <AuthLayout :label="t('auth.setup.ariaLabel')">
-    <div v-if="screen === 'loading' || screen === 'leaving'" class="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground" role="status" aria-live="polite">
+    <div
+      v-if="screen === 'loading' || screen === 'leaving'"
+      class="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"
+      role="status"
+      aria-live="polite"
+    >
       <Spinner aria-hidden="true" />
       {{ screen === 'loading' ? t('auth.setup.checkingInstance') : t('auth.setup.opening') }}
     </div>
-    <div v-else-if="screen === 'unavailable'" class="flex flex-col gap-5">
+    <div
+      v-else-if="screen === 'unavailable'"
+      class="flex flex-col gap-5"
+    >
       <Alert>
         <AlertTitle>{{ t('auth.setup.error.cannotReachTitle') }}</AlertTitle>
         <AlertDescription>{{ t('auth.setup.error.checkServer') }}</AlertDescription>
       </Alert>
-      <Button class="w-full" size="lg" type="button" @click="loadStatus">{{ t('auth.common.tryAgain') }}</Button>
+      <Button
+        class="w-full"
+        size="lg"
+        type="button"
+        @click="loadStatus"
+      >
+        {{ t('auth.common.tryAgain') }}
+      </Button>
     </div>
-    <SetupKeyForm v-else-if="screen === 'key'" v-model="setupKey" :busy="submitting" :error="error" :key-error="keyError" @update:model-value="keyError = ''" @submit="submitKey" />
-    <CreateOwnerForm v-else-if="screen === 'owner'" v-model="owner" :busy="submitting" :error="error" :field-errors="fieldErrors" @submit="submitOwner" />
+    <SetupKeyForm
+      v-else-if="screen === 'key'"
+      v-model="setupKey"
+      :busy="submitting"
+      :error="error"
+      :key-error="keyError"
+      @update:model-value="keyError = ''"
+      @submit="submitKey"
+    />
+    <CreateOwnerForm
+      v-else-if="screen === 'owner'"
+      v-model="owner"
+      :busy="submitting"
+      :error="error"
+      :field-errors="fieldErrors"
+      @submit="submitOwner"
+    />
   </AuthLayout>
 </template>

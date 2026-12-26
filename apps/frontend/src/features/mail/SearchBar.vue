@@ -26,12 +26,12 @@ const emit = defineEmits<{
   /**
    * Open one matching message.
    */
-  (event: 'select', message: MessageSummary): void
+  (event: 'select', message: MessageSummary): void,
 
   /**
    * Show every match as the paginated message list.
    */
-  (event: 'submit', input: string): void
+  (event: 'submit', input: string): void,
 
   /**
    * The field was emptied by the user.
@@ -40,7 +40,7 @@ const emit = defineEmits<{
 }>()
 const client = useSandpostClient()
 const field = useTemplateRef<InstanceType<typeof InputGroupInput>>('field')
-const input = computed<HTMLInputElement | null>(() => field.value?.$el ?? null)
+const input = computed<HTMLInputElement | null>(() => (field.value?.$el as HTMLInputElement | undefined) ?? null)
 const container = useTemplateRef<HTMLElement>('container')
 const open = ref(false)
 const active = ref(-1)
@@ -94,9 +94,11 @@ function schedulePreview(): void {
       }
       const found = await client.messages.list({ query: interpreted.query, limit: PREVIEW_LIMIT })
       if (current === request) results.value = found
-    } catch (failure) {
+    }
+    catch (failure) {
       if (current === request) error.value = describeError(failure, t('mail.search.unavailable'))
-    } finally {
+    }
+    finally {
       if (current === request) loading.value = false
     }
   }, 150)
@@ -131,12 +133,14 @@ function insertShortcut(shortcut: SearchShortcut): void {
  */
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
-    if (open.value) { open.value = false; event.preventDefault() } else if (query.value) { clear() } else input.value?.blur()
+    if (open.value) { open.value = false; event.preventDefault() }
+    else if (query.value) { clear() }
+    else input.value?.blur()
     return
   }
   if (event.key === 'Tab' && open.value && suggestions.value.length && !event.shiftKey) {
     event.preventDefault()
-    insertShortcut(suggestions.value[0]!)
+    insertShortcut(suggestions.value[0])
     return
   }
   if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && optionCount.value) {
@@ -214,7 +218,10 @@ defineExpose({ focus: focusSearch })
 </script>
 
 <template>
-  <div ref="container" class="relative w-full max-w-2xl">
+  <div
+    ref="container"
+    class="relative w-full max-w-2xl"
+  >
     <InputGroup>
       <InputGroupAddon><SearchIcon /></InputGroupAddon>
       <InputGroupInput
@@ -240,9 +247,23 @@ defineExpose({ focus: focusSearch })
         @keydown="onKeydown"
       />
       <InputGroupAddon align="inline-end">
-        <Spinner v-if="loading" class="text-muted-foreground" aria-hidden="true" />
-        <InputGroupButton v-if="query" size="icon-xs" :aria-label="t('mail.search.clear')" @click="clear"><XIcon /></InputGroupButton>
-        <Kbd v-else class="max-sm:hidden">{{ shortcutLabel }}</Kbd>
+        <Spinner
+          v-if="loading"
+          class="text-muted-foreground"
+          aria-hidden="true"
+        />
+        <InputGroupButton
+          v-if="query"
+          size="icon-xs"
+          :aria-label="t('mail.search.clear')"
+          @click="clear"
+        >
+          <XIcon />
+        </InputGroupButton>
+        <Kbd
+          v-else
+          class="max-sm:hidden"
+        >{{ shortcutLabel }}</Kbd>
       </InputGroupAddon>
     </InputGroup>
 
@@ -254,7 +275,11 @@ defineExpose({ focus: focusSearch })
       <!--
         Shortcut completions for the token at the caret.
       -->
-      <div v-if="suggestions.length" class="flex flex-wrap items-center gap-1 border-b px-2.5 py-2" :aria-label="t('mail.search.shortcuts')">
+      <div
+        v-if="suggestions.length"
+        class="flex flex-wrap items-center gap-1 border-b px-2.5 py-2"
+        :aria-label="t('mail.search.shortcuts')"
+      >
         <Button
           v-for="(shortcut, index) in suggestions"
           :key="shortcut.key"
@@ -273,7 +298,10 @@ defineExpose({ focus: focusSearch })
       <!--
         Help shown before typing: the shortcut vocabulary and the canonical alternative.
       -->
-      <div v-if="interpretation.kind === 'empty' && !interpretation.pending" class="flex flex-col gap-2 px-3 py-3">
+      <div
+        v-if="interpretation.kind === 'empty' && !interpretation.pending"
+        class="flex flex-col gap-2 px-3 py-3"
+      >
         <span class="text-xs font-medium text-muted-foreground">{{ t('mail.search.by') }}</span>
         <div class="flex flex-wrap gap-1">
           <Button
@@ -285,18 +313,30 @@ defineExpose({ focus: focusSearch })
             :title="t(shortcut.description)"
             @mousedown.prevent
             @click="insertShortcut(shortcut)"
-          ><code>{{ shortcut.insert }}</code></Button>
+          >
+            <code>{{ shortcut.insert }}</code>
+          </Button>
         </div>
         <p class="text-xs text-muted-foreground">
           {{ t('mail.search.plainWords') }}
-          <code class="font-mono"><QueryHighlight source='from.domain == "example.com" and size > 1024' /></code>
+          <code class="font-mono"><QueryHighlight source="from.domain == &quot;example.com&quot; and size > 1024" /></code>
         </p>
       </div>
-      <p v-else-if="interpretation.kind === 'empty'" class="px-3 py-3 text-xs text-muted-foreground">
+      <p
+        v-else-if="interpretation.kind === 'empty'"
+        class="px-3 py-3 text-xs text-muted-foreground"
+      >
         {{ t('mail.search.typeValue', { key: interpretation.pending }) }}
       </p>
-      <p v-else-if="interpretation.kind === 'invalid'" class="flex items-center gap-1.5 px-3 py-3 text-xs text-destructive" role="alert">
-        <TriangleAlertIcon class="size-3.5 shrink-0" aria-hidden="true" />{{ interpretation.message }}
+      <p
+        v-else-if="interpretation.kind === 'invalid'"
+        class="flex items-center gap-1.5 px-3 py-3 text-xs text-destructive"
+        role="alert"
+      >
+        <TriangleAlertIcon
+          class="size-3.5 shrink-0"
+          aria-hidden="true"
+        />{{ interpretation.message }}
       </p>
 
       <template v-else>
@@ -305,25 +345,69 @@ defineExpose({ focus: focusSearch })
         -->
         <div class="flex min-w-0 items-center gap-1.5 border-b px-3 py-1.5 text-xs text-muted-foreground">
           <template v-if="interpretation.kind === 'shortcuts'">
-            <Badge v-for="(term, index) in interpretation.terms" :key="index" variant="secondary" class="max-w-48">
+            <Badge
+              v-for="(term, index) in interpretation.terms"
+              :key="index"
+              variant="secondary"
+              class="max-w-48"
+            >
               <span class="truncate"><span v-if="term.negated">{{ t('mail.search.negation') }}</span><span class="text-muted-foreground">{{ term.key }}:</span>{{ term.value }}</span>
             </Badge>
-            <span v-if="interpretation.text" class="truncate">“{{ interpretation.text }}”</span>
+            <span
+              v-if="interpretation.text"
+              class="truncate"
+            >“{{ interpretation.text }}”</span>
           </template>
-          <span v-else-if="interpretation.kind === 'text'" class="truncate">{{ t('mail.search.textAnywhere') }}</span>
-          <code v-else class="min-w-0 truncate font-mono"><QueryHighlight :source="interpretation.query" /></code>
+          <span
+            v-else-if="interpretation.kind === 'text'"
+            class="truncate"
+          >{{ t('mail.search.textAnywhere') }}</span>
+          <code
+            v-else
+            class="min-w-0 truncate font-mono"
+          ><QueryHighlight :source="interpretation.query" /></code>
           <span class="ml-auto shrink-0 pl-2 max-sm:hidden">{{ t(interpretation.kind === 'canonical' ? 'mail.search.query' : 'mail.search.search') }} {{ t('mail.search.acrossAll') }}</span>
         </div>
 
-        <div v-if="diagnostic && diagnosticCaret" class="flex flex-col gap-1.5 px-3 py-3" role="alert">
-          <span class="flex items-center gap-1.5 text-xs text-destructive"><TriangleAlertIcon class="size-3.5 shrink-0" aria-hidden="true" />{{ asSentence(diagnostic.message) }}</span>
+        <div
+          v-if="diagnostic && diagnosticCaret"
+          class="flex flex-col gap-1.5 px-3 py-3"
+          role="alert"
+        >
+          <span class="flex items-center gap-1.5 text-xs text-destructive"><TriangleAlertIcon
+            class="size-3.5 shrink-0"
+            aria-hidden="true"
+          />{{ asSentence(diagnostic.message) }}</span>
           <code class="block overflow-x-auto font-mono text-xs whitespace-pre text-muted-foreground">{{ diagnosticCaret.before }}<span class="border-b-2 border-destructive text-foreground">{{ diagnosticCaret.after.slice(0, 1) || ' ' }}</span>{{ diagnosticCaret.after.slice(1) }}</code>
           <span class="text-xs text-muted-foreground">{{ t('mail.search.quoteTip') }}</span>
         </div>
-        <p v-else-if="error" class="px-3 py-4 text-center text-xs text-destructive" role="alert">{{ error }}</p>
-        <div v-else class="min-h-0 overflow-y-auto p-1" role="listbox" :aria-label="t('mail.search.matchingMessages')" :aria-busy="loading">
-          <p v-if="loading && !results.length" class="px-2 py-3 text-center text-xs text-muted-foreground" role="status">{{ t('mail.search.searching') }}</p>
-          <p v-else-if="!results.length" class="px-2 py-3 text-center text-xs text-muted-foreground">{{ t('mail.search.noMatches') }}</p>
+        <p
+          v-else-if="error"
+          class="px-3 py-4 text-center text-xs text-destructive"
+          role="alert"
+        >
+          {{ error }}
+        </p>
+        <div
+          v-else
+          class="min-h-0 overflow-y-auto p-1"
+          role="listbox"
+          :aria-label="t('mail.search.matchingMessages')"
+          :aria-busy="loading"
+        >
+          <p
+            v-if="loading && !results.length"
+            class="px-2 py-3 text-center text-xs text-muted-foreground"
+            role="status"
+          >
+            {{ t('mail.search.searching') }}
+          </p>
+          <p
+            v-else-if="!results.length"
+            class="px-2 py-3 text-center text-xs text-muted-foreground"
+          >
+            {{ t('mail.search.noMatches') }}
+          </p>
           <button
             v-for="(message, index) in results"
             :id="`mail-search-option-${index}`"
@@ -338,10 +422,17 @@ defineExpose({ focus: focusSearch })
             <span class="truncate font-medium">{{ sendersLabel(message.from) }}</span>
             <span class="truncate">
               {{ message.subject || t('mail.detail.noSubject') }}
-              <span v-if="message.preview" class="text-muted-foreground"> — {{ message.preview }}</span>
+              <span
+                v-if="message.preview"
+                class="text-muted-foreground"
+              > — {{ message.preview }}</span>
             </span>
             <span class="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
-              <PaperclipIcon v-if="message.attachmentCount" class="size-3" :aria-label="t('mail.search.hasAttachments')" />
+              <PaperclipIcon
+                v-if="message.attachmentCount"
+                class="size-3"
+                :aria-label="t('mail.search.hasAttachments')"
+              />
               {{ formatListDate(message.receivedAt) }}
             </span>
           </button>

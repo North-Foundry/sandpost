@@ -24,7 +24,7 @@ const samples = [
   ['You have been added to “Mail refresh”', 'notifications@github.com', 'manu@northfoundry.dev', 'GitHub', 'You now have access to the mail-refresh repository.'],
   ['Weekly product update', 'updates@postmarkapp.com', 'team@northfoundry.dev', 'Postmark', 'This week: improved deliverability analytics.'],
   ['Re: Localization strings', 'giulia@northfoundry.dev', 'manu@northfoundry.dev', 'Giulia Ferri', 'Italian copy is ready; I left two questions in the sheet.'],
-  ['Your trial ends next week', 'hello@storybook.js.org', 'design@northfoundry.dev', 'Storybook', 'Choose a plan to keep your shared workspace active.'],
+  ['Your trial ends next week', 'hello@storybook.js.org', 'design@northfoundry.dev', 'Storybook', 'Choose a plan to keep your shared workspace active.']
 ] as const
 
 /**
@@ -40,7 +40,7 @@ export const mockSummaries: MessageSummary[] = samples.map(([subject, sender, re
   size: 1800 + index * 317,
   attachmentCount: 0,
   seen: false,
-  preview: samples[index][4],
+  preview: samples[index][4]
 }))
 
 const bodies = [
@@ -67,8 +67,8 @@ const bodies = [
   'You have been added to the Mail refresh repository.\n\nAccess level: Write\nInvited by: Elena Rossi\n\nYou can now clone the repository and review open pull requests.',
   'This week in product engineering\n\nBetter delivery diagnostics\nWe added a clearer timeline for each delivery attempt. Teams can now distinguish a temporary receiver failure from a configuration problem without searching through raw logs. The timeline keeps the original SMTP response alongside the normalized status.\n\nWorking with HTML email\nOur design team tested rendering across desktop and mobile clients. The most reliable layouts still use a narrow content column, inline styles, explicit image dimensions, and a useful plain-text alternative. Remember that remote images can be blocked by privacy settings. Your message should remain understandable without them.\n\nDeveloper workflow\nA good preview environment should be easy to reset and should make failed requests visible. This month we are simplifying our local setup so a new engineer can capture a verification email before connecting any external service.\n\nWhat is next\nWe are exploring saved searches and stronger accessibility for long message lists. These are research topics, not shipping announcements. If you have feedback on keyboard focus or screen reader output, we would love to see a small reproducible example.\n\nThanks for reading,\nThe product team',
   'Italian strings are ready.\n\nTwo questions remain:\n1. Should “Captured” be “Acquisita” or “Ricevuta”?\n2. Should dates follow the browser locale?\n\nI attached the draft strings as a CSV.\n\nGiulia',
-  'Your trial ends next week.\n\nYour shared workspace remains available until 10 October. Review available plans in your account dashboard if you want to continue. Your local projects are unaffected.\n\nThank you for trying the service.',
-];
+  'Your trial ends next week.\n\nYour shared workspace remains available until 10 October. Review available plans in your account dashboard if you want to continue. Your local projects are unaffected.\n\nThank you for trying the service.'
+]
 
 /**
  * Labelled links shown below the body of some fixtures, so link checks have something to verify.
@@ -81,46 +81,46 @@ const mockLinks: Record<number, [label: string, url: string][]> = {
     ['Delivery timeline guide', 'https://postmark.example/redirect/guides/timeline'],
     ['Rendering checklist', 'https://postmark.example/missing/rendering-checklist'],
     ['Status page', 'https://status.postmark.example/server-error'],
-    ['Local preferences', 'http://localhost:3000/preferences'],
-  ],
-};
+    ['Local preferences', 'http://localhost:3000/preferences']
+  ]
+}
 
 /**
  * Return real synthetic attachment bytes together with their presentation metadata.
  */
 export function mockAttachments(id: string) {
-  const index = mockSummaries.findIndex((message) => message.id === id);
-  const samples: Record<number, { filename: string; contentType: string; content: string }> = {
+  const index = mockSummaries.findIndex((message) => message.id === id)
+  const samples: Record<number, { filename: string, contentType: string, content: string }> = {
     2: { filename: 'daily-usage.csv', contentType: 'text/csv', content: 'date,messages,storage_mb\r\n2026-03-01,241,584\r\n2026-03-02,318,603\r\n' },
-    3: { filename: 'invoice-NF-2026-031.txt', contentType: 'text/plain', content: bodies[3]! },
+    3: { filename: 'invoice-NF-2026-031.txt', contentType: 'text/plain', content: bodies[3] },
     8: { filename: 'receipt-FG-2026-0841.html', contentType: 'text/html', content: '<h1>Payment receipt</h1><p>Figma Professional — 2 seats</p><p>Total paid: €30.00</p>' },
     18: { filename: 'interview-notes.txt', contentType: 'text/plain', content: 'Interview notes\n\n1. Fast sender filtering\n2. Readable plain text\n3. Download original MIME\n' },
-    22: { filename: 'it-strings.csv', contentType: 'text/csv', content: 'key,value\r\ninbox,Posta in arrivo\r\nattachments,Allegati\r\nsearch,Cerca nei messaggi caricati\r\n' },
-  };
-  const attachment = samples[index];
-  return attachment ? [{ ...attachment, size: new TextEncoder().encode(attachment.content).length }] : [];
+    22: { filename: 'it-strings.csv', contentType: 'text/csv', content: 'key,value\r\ninbox,Posta in arrivo\r\nattachments,Allegati\r\nsearch,Cerca nei messaggi caricati\r\n' }
+  }
+  const attachment = samples[index]
+  return attachment ? [{ ...attachment, size: new TextEncoder().encode(attachment.content).length }] : []
 }
 
 /*
  * Derive counts from the actual synthetic MIME parts used by raw-message downloads.
  */
 for (const summary of mockSummaries) {
-  summary.attachmentCount = mockAttachments(summary.id).length;
+  summary.attachmentCount = mockAttachments(summary.id).length
 }
 
 /**
  * Return deterministic message details matching each synthetic summary.
  */
 export function mockDetail(id: string): MessageDetail | undefined {
-  const index = mockSummaries.findIndex((message) => message.id === id);
-  const summary = mockSummaries[index];
-  if (!summary) return undefined;
-  const text = bodies[index]!;
-  const plainOnly = [7, 17, 19].includes(index);
-  const receipt = index === 3 || index === 8;
-  const links = mockLinks[index] ?? [];
-  const linkList = links.length ? `<p>${links.map(([label, url]) => `<a href="${escapeHtml(url)}" style="color:#2563eb">${escapeHtml(label)}</a>`).join(' · ')}</p>` : '';
-  const html = plainOnly ? '' : `<html><head><style>body{margin:0;padding:28px;font:14px/1.65 system-ui;color:#27272a;background:#fff}article{max-width:580px;margin:auto}h1{font-size:22px;line-height:1.3}p{margin:0 0 18px}pre{padding:18px;background:#f4f4f5;white-space:pre-wrap}footer{border-top:1px solid #e4e4e7;padding-top:16px;color:#71717a;font-size:12px}</style></head><body><article><h1>${escapeHtml(receipt ? 'Payment confirmation' : summary.subject)}</h1>${index === 0 ? `<pre>${escapeHtml(text)}</pre>` : text.split('\n\n').map((paragraph) => `<p>${escapeHtml(paragraph).replaceAll('\n', '<br>')}</p>`).join('')}${linkList}<footer>${escapeHtml(samples[index]![3])} · Local development sample</footer></article></body></html>`;
+  const index = mockSummaries.findIndex((message) => message.id === id)
+  const summary = mockSummaries[index]
+  if (!summary) return undefined
+  const text = bodies[index]
+  const plainOnly = [7, 17, 19].includes(index)
+  const receipt = index === 3 || index === 8
+  const links = mockLinks[index] ?? []
+  const linkList = links.length ? `<p>${links.map(([label, url]) => `<a href="${escapeHtml(url)}" style="color:#2563eb">${escapeHtml(label)}</a>`).join(' · ')}</p>` : ''
+  const html = plainOnly ? '' : `<html><head><style>body{margin:0;padding:28px;font:14px/1.65 system-ui;color:#27272a;background:#fff}article{max-width:580px;margin:auto}h1{font-size:22px;line-height:1.3}p{margin:0 0 18px}pre{padding:18px;background:#f4f4f5;white-space:pre-wrap}footer{border-top:1px solid #e4e4e7;padding-top:16px;color:#71717a;font-size:12px}</style></head><body><article><h1>${escapeHtml(receipt ? 'Payment confirmation' : summary.subject)}</h1>${index === 0 ? `<pre>${escapeHtml(text)}</pre>` : text.split('\n\n').map((paragraph) => `<p>${escapeHtml(paragraph).replaceAll('\n', '<br>')}</p>`).join('')}${linkList}<footer>${escapeHtml(samples[index][3])} · Local development sample</footer></article></body></html>`
   return {
     id,
     subject: summary.subject,
@@ -136,14 +136,14 @@ export function mockDetail(id: string): MessageDetail | undefined {
       from: [...summary.from],
       to: [...summary.to],
       subject: [summary.subject],
-      'message-id': [`<mock-${summary.sequence}@sandpost.local>`],
-    },
-  };
+      'message-id': [`<mock-${summary.sequence}@sandpost.local>`]
+    }
+  }
 }
 
 /**
  * Escape fixture text before embedding it inside the synthetic HTML document.
  */
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
+  return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' })[character]!)
 }

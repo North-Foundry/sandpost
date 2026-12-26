@@ -15,7 +15,7 @@ const props = defineProps<{ actions: ImapAccountActions }>()
 const { t } = useI18n()
 const {
   issued, regenerated, regenerateTarget, regenerating, regenerateError, restoreTarget, restoring, restoreError, deleteTarget, deleting,
-  deleteError,
+  deleteError
 } = props.actions
 </script>
 
@@ -28,11 +28,28 @@ const {
     :busy="regenerating"
     @update:open="!$event && (regenerateTarget = null)"
   >
-    <FieldError v-if="regenerateError" role="alert">{{ regenerateError }}</FieldError>
+    <FieldError
+      v-if="regenerateError"
+      role="alert"
+    >
+      {{ regenerateError }}
+    </FieldError>
     <DialogFooter>
-      <Button variant="outline" :disabled="regenerating" @click="regenerateTarget = null">{{ t('imap.common.cancel') }}</Button>
-      <Button :disabled="regenerating" @click="actions.regenerate()">
-        <Spinner v-if="regenerating" aria-hidden="true" />{{ regenerating ? t('imap.dialogs.regenerating') : t('imap.dialogs.regenerate') }}
+      <Button
+        variant="outline"
+        :disabled="regenerating"
+        @click="regenerateTarget = null"
+      >
+        {{ t('imap.common.cancel') }}
+      </Button>
+      <Button
+        :disabled="regenerating"
+        @click="actions.regenerate()"
+      >
+        <Spinner
+          v-if="regenerating"
+          aria-hidden="true"
+        />{{ regenerating ? t('imap.dialogs.regenerating') : t('imap.dialogs.regenerate') }}
       </Button>
     </DialogFooter>
   </BusyDialog>
@@ -45,11 +62,28 @@ const {
     :busy="restoring"
     @update:open="!$event && (restoreTarget = null)"
   >
-    <FieldError v-if="restoreError" role="alert">{{ restoreError }}</FieldError>
+    <FieldError
+      v-if="restoreError"
+      role="alert"
+    >
+      {{ restoreError }}
+    </FieldError>
     <DialogFooter>
-      <Button variant="outline" :disabled="restoring" @click="restoreTarget = null">{{ t('imap.common.cancel') }}</Button>
-      <Button :disabled="restoring" @click="actions.restore()">
-        <Spinner v-if="restoring" aria-hidden="true" />{{ restoring ? t('imap.dialogs.restoring') : t('imap.dialogs.restoreConfirm') }}
+      <Button
+        variant="outline"
+        :disabled="restoring"
+        @click="restoreTarget = null"
+      >
+        {{ t('imap.common.cancel') }}
+      </Button>
+      <Button
+        :disabled="restoring"
+        @click="actions.restore()"
+      >
+        <Spinner
+          v-if="restoring"
+          aria-hidden="true"
+        />{{ restoring ? t('imap.dialogs.restoring') : t('imap.dialogs.restoreConfirm') }}
       </Button>
     </DialogFooter>
   </BusyDialog>
@@ -62,14 +96,36 @@ const {
     :busy="deleting"
     @update:open="!$event && (deleteTarget = null)"
   >
-    <FieldError v-if="deleteError" role="alert">{{ deleteError }}</FieldError>
+    <FieldError
+      v-if="deleteError"
+      role="alert"
+    >
+      {{ deleteError }}
+    </FieldError>
     <DialogFooter>
-      <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('imap.common.cancel') }}</Button>
-      <Button variant="destructive" :disabled="deleting" @click="actions.remove()">
-        <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('imap.common.deleting') : t('imap.dialogs.deleteAccount') }}
+      <Button
+        variant="outline"
+        :disabled="deleting"
+        @click="deleteTarget = null"
+      >
+        {{ t('imap.common.cancel') }}
+      </Button>
+      <Button
+        variant="destructive"
+        :disabled="deleting"
+        @click="actions.remove()"
+      >
+        <Spinner
+          v-if="deleting"
+          aria-hidden="true"
+        />{{ deleting ? t('imap.common.deleting') : t('imap.dialogs.deleteAccount') }}
       </Button>
     </DialogFooter>
   </BusyDialog>
 
-  <ImapCredentialsDialog :credentials="issued" :regenerated="regenerated" @closed="actions.credentialsClosed()" />
+  <ImapCredentialsDialog
+    :credentials="issued"
+    :regenerated="regenerated"
+    @closed="actions.credentialsClosed()"
+  />
 </template>

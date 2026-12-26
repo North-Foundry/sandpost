@@ -1,19 +1,19 @@
 export interface MessageSummary {
-  id: string
-  sequence: number
-  subject: string
-  from: string[]
-  to: string[]
-  receivedAt: number
-  size: number
-  attachmentCount: number
-  seen: boolean
+  id: string,
+  sequence: number,
+  subject: string,
+  from: string[],
+  to: string[],
+  receivedAt: number,
+  size: number,
+  attachmentCount: number,
+  seen: boolean,
 
   /**
    * Server-authoritative IMAP-compatible flags; absent only on older server summaries.
    */
-  flags?: MessageFlags
-  envelopeTo?: string[]
+  flags?: MessageFlags,
+  envelopeTo?: string[],
   preview?: string
 }
 
@@ -21,25 +21,25 @@ export interface MessageSummary {
  * Primary Web flags supported by Mirror accounts. `deleted` is reported but cannot be changed here.
  */
 export interface MessageFlags {
-  seen: boolean
-  answered: boolean
-  flagged: boolean
-  draft: boolean
-  deleted: boolean
+  seen: boolean,
+  answered: boolean,
+  flagged: boolean,
+  draft: boolean,
+  deleted: boolean,
   keywords: string[]
 }
 
 export type MessageFlagOperation = 'add' | 'remove' | 'replace'
 
 export interface Inbox {
-  id: string
-  name: string
-  address: string | null
+  id: string,
+  name: string,
+  address: string | null,
   system: boolean
 }
 
 export interface InboxInput {
-  name: string
+  name: string,
   address: string
 }
 
@@ -50,10 +50,10 @@ export interface InboxInput {
  * A null owner marks a shared view managed by instance owners.
  */
 export interface SavedView {
-  id: string
-  ownerId: string | null
-  name: string
-  filter: string
+  id: string,
+  ownerId: string | null,
+  name: string,
+  filter: string,
   icon?: string | null
 }
 
@@ -61,17 +61,17 @@ export interface SavedView {
  * A user-owned manual folder; IMAP exposure follows each account's mode.
  */
 export interface WebFolder {
-  id: string
-  ownerId: string
-  name: string
-  icon?: string | null
-  exposedAccounts: string[]
-  createdAt: number
+  id: string,
+  ownerId: string,
+  name: string,
+  icon?: string | null,
+  exposedAccounts: string[],
+  createdAt: number,
   updatedAt: number
 }
 
 export interface WebFolderInput {
-  name: string
+  name: string,
   icon?: string | null
 }
 
@@ -83,9 +83,9 @@ export type GlobalRole = 'owner' | 'member' | 'viewer'
 export type MailAccess = 'all' | 'scoped'
 
 export interface SessionUser {
-  id: string
-  name: string
-  email: string
+  id: string,
+  name: string,
+  email: string,
   role: GlobalRole
 }
 
@@ -93,34 +93,34 @@ export interface SetupInput {
   /**
    * Legacy wire field accepting the setup key or its temporary authorization.
    */
-  bootstrapSecret: string
-  name: string
-  email: string
+  bootstrapSecret: string,
+  name: string,
+  email: string,
   password: string
 }
 
 export interface InstanceStatus {
-  initialized: boolean
+  initialized: boolean,
   setupKeyRequired: boolean
 }
 
 export interface LoginInput {
-  email: string
-  password: string
+  email: string,
+  password: string,
   rememberMe?: boolean
 }
 
 export interface MessageDetail {
-  id: string
-  subject: string
-  from: string[]
-  to: string[]
-  cc: string[]
-  receivedAt: number
-  text: string
-  html: string
-  attachments: { filename: string | null; contentType: string; size: number }[]
-  headers: Record<string, string[]>
+  id: string,
+  subject: string,
+  from: string[],
+  to: string[],
+  cc: string[],
+  receivedAt: number,
+  text: string,
+  html: string,
+  attachments: { filename: string | null, contentType: string, size: number }[],
+  headers: Record<string, string[]>,
 
   /**
    * True when the message has no HTML part and `html` was generated from its plain text.
@@ -155,22 +155,22 @@ export interface LinkCheckResult {
   /**
    * Absolute URL as found in the message, without its fragment.
    */
-  url: string
-  outcome: LinkOutcome
-  statusCode: number | null
+  url: string,
+  outcome: LinkOutcome,
+  statusCode: number | null,
 
   /**
    * Registered reason phrase of the status code, such as `Not Found`.
    */
-  statusText: string | null
+  statusText: string | null,
 
   /**
    * The URL that produced the final response, present only after redirects.
    */
-  finalUrl: string | null
-  redirects: number
-  errorKind: LinkCheckErrorKind | null
-  errorMessage: string | null
+  finalUrl: string | null,
+  redirects: number,
+  errorKind: LinkCheckErrorKind | null,
+  errorMessage: string | null,
 
   /**
    * Unix seconds when this link's verification finished.
@@ -182,11 +182,11 @@ export interface LinkCheckResult {
  * Counts of a message's stored link results by outcome.
  */
 export interface LinkCheckSummary {
-  total: number
-  healthy: number
-  broken: number
-  serverError: number
-  failed: number
+  total: number,
+  healthy: number,
+  broken: number,
+  serverError: number,
+  failed: number,
   inconclusive: number
 }
 
@@ -194,29 +194,29 @@ export interface LinkCheckSummary {
  * The shared link check state of one message, identical for every reader who can open it.
  */
 export interface LinkCheckReport {
-  messageId: string
+  messageId: string,
 
   /**
    * A check is queued or running; the stored results remain until it completes.
    */
-  running: boolean
-  startedAt: number | null
+  running: boolean,
+  startedAt: number | null,
 
   /**
    * Unix seconds when the stored check finished; null before the first check.
    */
-  checkedAt: number | null
+  checkedAt: number | null,
 
   /**
    * Distinct links found in the message, in first-appearance order, whether checked or not.
    */
-  urls: string[]
+  urls: string[],
 
   /**
    * Distinct links beyond the per-message limit, which are neither listed nor verified.
    */
-  omittedLinks: number
-  summary: LinkCheckSummary
+  omittedLinks: number,
+  summary: LinkCheckSummary,
   links: LinkCheckResult[]
 }
 
@@ -224,8 +224,8 @@ export interface LinkCheckReport {
  * What a bulk link check request did with the selected messages.
  */
 export interface BulkLinkCheckResult {
-  started: number
-  alreadyRunning: number
+  started: number,
+  alreadyRunning: number,
   skipped: number
 }
 
@@ -241,11 +241,11 @@ export interface EmailClient {
   /**
    * `<family>.<platform>`, as referenced by `ClientSupport.client`.
    */
-  id: string
-  family: string
-  familyName: string
-  platform: string
-  platformName: string
+  id: string,
+  family: string,
+  familyName: string,
+  platform: string,
+  platformName: string,
 
   /**
    * Whether the client belongs to the families most recipients use; the default filter shows only these.
@@ -257,14 +257,14 @@ export interface EmailClient {
  * The support of one client version for one feature.
  */
 export interface ClientSupport {
-  client: string
-  version: string
+  client: string,
+  version: string,
 
   /**
    * Whether this is the client's most recently tested version for the feature.
    */
-  latest: boolean
-  support: SupportLevel
+  latest: boolean,
+  support: SupportLevel,
   notes: number[]
 }
 
@@ -272,45 +272,45 @@ export interface ClientSupport {
  * One feature detected in a message's HTML, with its support results.
  */
 export interface CompatibilityFeature {
-  slug: string
-  title: string
-  category: string
-  url: string
+  slug: string,
+  title: string,
+  category: string,
+  url: string,
 
   /**
    * Markdown text from caniemail.com.
    */
-  description: string
+  description: string,
 
   /**
    * Markdown notes referenced by `ClientSupport.notes`, keyed by number.
    */
-  notes: Record<string, string>
-  occurrences: number
-  examples: string[]
+  notes: Record<string, string>,
+  occurrences: number,
+  examples: string[],
 
   /**
    * True when every occurrence comes from a selector that could not be checked against the document.
    */
-  selectorUnverified: boolean
+  selectorUnverified: boolean,
 
   /**
    * False for document-structure features that clients remove without breaking the message; they
    * are listed but excluded from the summary and the weighted score.
    */
-  scored: boolean
+  scored: boolean,
 
   /**
    * True when clients without support only lose an enhancement, accessibility metadata or a cosmetic
    * detail, including features used only inside `@media` or interaction rules; such features cause
    * differences, never problems.
    */
-  graceful: boolean
+  graceful: boolean,
 
   /**
    * Percentage points of clients without full support, weighted by the feature's share of elements.
    */
-  impact: number
+  impact: number,
   support: ClientSupport[]
 }
 
@@ -319,8 +319,8 @@ export interface CompatibilityFeature {
  * support, weighted by the fraction of elements using it.
  */
 export interface WeightedScore {
-  supported: number
-  partial: number
+  supported: number,
+  partial: number,
   unsupported: number
 }
 
@@ -330,10 +330,10 @@ export interface WeightedScore {
  * identical otherwise; untested without data.
  */
 export interface CompatibilitySummary {
-  clients: number
-  identical: number
-  withDifferences: number
-  withProblems: number
+  clients: number,
+  identical: number,
+  withDifferences: number,
+  withProblems: number,
   untested: number
 }
 
@@ -344,29 +344,29 @@ export interface HtmlCompatibilityReport {
   /**
    * False when the message has no HTML part; the HTML view then shows markup generated from text.
    */
-  htmlPresent: boolean
+  htmlPresent: boolean,
 
   /**
    * Linked stylesheets, which are never downloaded and therefore not analysed.
    */
-  externalStylesheets: number
+  externalStylesheets: number,
 
   /**
    * Elements inside `<body>`, the denominator of each feature's weight.
    */
-  elementCount: number
-  data: { source: string; url: string; updated: string; license: string }
-  clients: EmailClient[]
+  elementCount: number,
+  data: { source: string, url: string, updated: string, license: string },
+  clients: EmailClient[],
 
   /**
    * Outcomes using each client's latest tested version across all platforms.
    */
-  summary: CompatibilitySummary
+  summary: CompatibilitySummary,
 
   /**
    * Weighted coverage over scored features using latest versions across all platforms.
    */
-  weighted: WeightedScore
+  weighted: WeightedScore,
 
   /**
    * Detected features: scored ones first, by decreasing impact.
@@ -384,18 +384,18 @@ export type ListenerEncryption =
  * Runtime state of the global SMTP server's listener.
  */
 export interface ListenerStatus {
-  configuredAddress: string | null
-  boundAddress: string | null
+  configuredAddress: string | null,
+  boundAddress: string | null,
 
   /** Runtime configuration is the sole source of listener settings. */
-  source: 'configuration'
-  state: 'listening' | 'disabled' | 'failed'
-  error: string | null
+  source: 'configuration',
+  state: 'listening' | 'disabled' | 'failed',
+  error: string | null,
 
   /**
    * Whether SMTP sessions must authenticate with an SMTP access before sending mail.
    */
-  authenticationRequired: boolean
+  authenticationRequired: boolean,
 
   /**
    * Whether TLS protects sessions, and how it starts.
@@ -412,13 +412,13 @@ export type ListenerService = 'smtp' | 'imap' | 'http'
  * A service that is not running yet because its address could not be taken; it keeps trying.
  */
 export interface ListenerProblem {
-  service: ListenerService
+  service: ListenerService,
 
   /**
    * Configured `host:port` the service is waiting for.
    */
-  address: string
-  reason: 'address_in_use' | 'permission_denied' | 'other'
+  address: string,
+  reason: 'address_in_use' | 'permission_denied' | 'other',
   error: string
 }
 
@@ -429,7 +429,7 @@ export interface SmtpServer {
   /**
    * Runtime configured `host:port`; null when the server is disabled.
    */
-  listenAddress: string | null
+  listenAddress: string | null,
 
   /**
    * Null when no runtime owns the listener (for example, the mock client).
@@ -453,7 +453,7 @@ export interface SmtpAccessRules {
   /**
    * Accept the access only on TLS-protected sessions.
    */
-  requiresEncryption: boolean
+  requiresEncryption: boolean,
 
   /**
    * Never empty.
@@ -462,15 +462,15 @@ export interface SmtpAccessRules {
 }
 
 export interface SmtpAccess extends SmtpAccessRules {
-  id: string
-  name: string
-  username: string
-  enabled: boolean
+  id: string,
+  name: string,
+  username: string,
+  enabled: boolean,
 
   /**
    * Milliseconds since the Unix epoch.
    */
-  createdAt: number
+  createdAt: number,
 
   /**
    * Milliseconds since the Unix epoch of the latest successful authentication.
@@ -479,7 +479,7 @@ export interface SmtpAccess extends SmtpAccessRules {
 }
 
 export interface SmtpAccessInput extends Partial<SmtpAccessRules> {
-  name: string
+  name: string,
 
   /**
    * Omit to let the server derive a unique username from the name.
@@ -492,8 +492,8 @@ export interface SmtpAccessInput extends Partial<SmtpAccessRules> {
  * keep this object only in transient component state and discard it when the dialog closes.
  */
 export interface IssuedSmtpCredentials {
-  access: SmtpAccess
-  password: string
+  access: SmtpAccess,
+  password: string,
   server: SmtpServer
 }
 
@@ -511,14 +511,14 @@ export interface ImapServer {
   /**
    * False when the installation runs with the IMAP service disabled.
    */
-  enabled: boolean
+  enabled: boolean,
 
   /**
    * Host name or address mail clients should connect to.
    */
-  host: string | null
-  port: number | null
-  security: ImapSecurity
+  host: string | null,
+  port: number | null,
+  security: ImapSecurity,
 
   /**
    * The actual bound socket address.
@@ -530,7 +530,7 @@ export interface ImapServer {
  * A Smart Folder an IMAP account exposes when it does not mirror every Smart Folder.
  */
 export interface ImapLinkedView {
-  viewId: string
+  viewId: string,
 
   /**
    * IMAP mailbox name used instead of the Smart Folder's own name; null follows renames.
@@ -544,26 +544,26 @@ export interface ImapLinkedView {
 export type ImapLocalFolderKind = 'smart' | 'manual' | 'private'
 
 export interface ImapLocalFolder {
-  id: string
-  accountId: string
-  kind: ImapLocalFolderKind
-  definitionId: string | null
-  name: string
+  id: string,
+  accountId: string,
+  kind: ImapLocalFolderKind,
+  definitionId: string | null,
+  name: string,
 
   /**
    * Canonical query over the owner's readable mail.
    */
-  filter: string
+  filter: string,
 
   /**
    * Whether its messages also appear in INBOX when the account does not mirror Smart Folders.
    */
-  includeInInbox: boolean
+  includeInInbox: boolean,
 
   /**
    * Milliseconds since the Unix epoch.
    */
-  createdAt: number
+  createdAt: number,
   updatedAt: number
 }
 
@@ -576,9 +576,9 @@ export type ImapMailboxSource = 'inbox' | 'trash' | 'view' | 'folder'
  * One IMAP mailbox name an account currently exposes, in the order clients list them.
  */
 export interface ImapMailbox {
-  name: string
-  source: ImapMailboxSource
-  viewId: string | null
+  name: string,
+  source: ImapMailboxSource,
+  viewId: string | null,
   folderId: string | null
 }
 
@@ -587,39 +587,39 @@ export interface ImapMailbox {
  * never sees more mail than its owner can read in Sandpost.
  */
 export interface ImapAccount {
-  id: string
-  ownerId: string
-  name: string
-  username: string
-  enabled: boolean
+  id: string,
+  ownerId: string,
+  name: string,
+  username: string,
+  enabled: boolean,
 
   /**
    * Mirror exposes current Web folders; Independent keeps account-local folder state.
    */
-  mode: ImapAccountMode
+  mode: ImapAccountMode,
 
   /**
    * Milliseconds since the Unix epoch.
    */
-  createdAt: number
-  updatedAt: number
+  createdAt: number,
+  updatedAt: number,
 
   /**
    * Milliseconds since the Unix epoch of the latest successful IMAP login.
    */
-  lastUsedAt: number | null
-  linkedViews: ImapLinkedView[]
-  folders: ImapLocalFolder[]
+  lastUsedAt: number | null,
+  linkedViews: ImapLinkedView[],
+  folders: ImapLocalFolder[],
   mailboxes: ImapMailbox[]
 }
 
 export interface ImapAccountInput {
-  name: string
+  name: string,
 
   /**
    * Omit to let the server derive a unique username from the name.
    */
-  username?: string | null
+  username?: string | null,
 
   /**
    * Defaults to Mirror.
@@ -633,14 +633,14 @@ export type ImapAccountMode = 'mirror' | 'independent'
  * Partial account change.
  */
 export interface ImapAccountUpdate {
-  name?: string
-  enabled?: boolean
+  name?: string,
+  enabled?: boolean,
   mode?: ImapAccountMode
 }
 
 export interface ImapFolderInput {
-  name: string
-  filter: string
+  name: string,
+  filter: string,
 
   /**
    * Defaults to true.
@@ -653,8 +653,8 @@ export interface ImapFolderInput {
  * keep this object only in transient component state and discard it when the dialog closes.
  */
 export interface IssuedImapCredentials {
-  account: ImapAccount
-  password: string
+  account: ImapAccount,
+  password: string,
   server: ImapServer
 }
 
@@ -665,47 +665,47 @@ export interface SandpostImapClient {
   /**
    * Read the global SMTP listener configuration and runtime status.
    */
-  server(): Promise<ImapServer>
+  server(): Promise<ImapServer>,
 
   /**
    * List the records available through this client method.
    */
-  list(): Promise<ImapAccount[]>
+  list(): Promise<ImapAccount[]>,
 
   /**
    * Retrieve the record identified by the supplied ID.
    */
-  get(id: string): Promise<ImapAccount>
+  get(id: string): Promise<ImapAccount>,
 
   /**
    * Create a record from the supplied input.
    */
-  create(input: ImapAccountInput): Promise<IssuedImapCredentials>
+  create(input: ImapAccountInput): Promise<IssuedImapCredentials>,
 
   /**
    * Apply the supplied changes to the selected record.
    */
-  update(id: string, changes: ImapAccountUpdate): Promise<ImapAccount>
+  update(id: string, changes: ImapAccountUpdate): Promise<ImapAccount>,
 
   /**
    * Captured mail is untouched.
    */
-  delete(id: string): Promise<void>
+  delete(id: string): Promise<void>,
 
   /**
    * The previous password and every session it opened stop working immediately.
    */
-  regeneratePassword(id: string): Promise<IssuedImapCredentials>
+  regeneratePassword(id: string): Promise<IssuedImapCredentials>,
 
   /**
    * Let messages expunged by mail clients reappear; resolves to how many were restored.
    */
-  restoreHidden(id: string): Promise<number>
+  restoreHidden(id: string): Promise<number>,
   folders: {
     /**
      * Create a record from the supplied input.
      */
-    create(accountId: string, input: ImapFolderInput): Promise<ImapLocalFolder>
+    create(accountId: string, input: ImapFolderInput): Promise<ImapLocalFolder>,
 
     /**
      * Apply the supplied changes to the selected record.
@@ -714,7 +714,7 @@ export interface SandpostImapClient {
       accountId: string,
       folderId: string,
       input: ImapFolderInput
-    ): Promise<ImapLocalFolder>
+    ): Promise<ImapLocalFolder>,
 
     /**
      * Delete the record identified by the supplied ID.
@@ -733,19 +733,19 @@ export type AccessTokenPermission = 'read' | 'organize'
  * A credential for programs that use the MCP endpoint. It never carries the secret.
  */
 export interface AccessToken {
-  id: string
-  name: string
-  permission: AccessTokenPermission
+  id: string,
+  name: string,
+  permission: AccessTokenPermission,
 
   /**
    * Milliseconds since the Unix epoch.
    */
-  createdAt: number
+  createdAt: number,
 
   /**
    * Milliseconds since the Unix epoch from which the token is refused; null when it does not expire.
    */
-  expiresAt: number | null
+  expiresAt: number | null,
 
   /**
    * Milliseconds since the Unix epoch of a recent use.
@@ -754,8 +754,8 @@ export interface AccessToken {
 }
 
 export interface AccessTokenInput {
-  name: string
-  permission: AccessTokenPermission
+  name: string,
+  permission: AccessTokenPermission,
 
   /**
    * Days until the token stops working; null for a token that does not expire.
@@ -767,7 +767,7 @@ export interface AccessTokenInput {
  * A token with its secret, returned once by its creation. The secret cannot be read again.
  */
 export interface IssuedAccessToken {
-  accessToken: AccessToken
+  accessToken: AccessToken,
   secret: string
 }
 
@@ -775,7 +775,7 @@ export interface IssuedAccessToken {
  * Where programs reach the MCP endpoint; without an address it is disabled.
  */
 export interface McpServer {
-  enabled: boolean
+  enabled: boolean,
   url: string | null
 }
 
@@ -786,17 +786,17 @@ export interface SandpostAccessTokenClient {
   /**
    * Read where programs reach the MCP endpoint.
    */
-  server(): Promise<McpServer>
+  server(): Promise<McpServer>,
 
   /**
    * List the tokens, newest first.
    */
-  list(): Promise<AccessToken[]>
+  list(): Promise<AccessToken[]>,
 
   /**
    * Create a token and return its secret once.
    */
-  create(input: AccessTokenInput): Promise<IssuedAccessToken>
+  create(input: AccessTokenInput): Promise<IssuedAccessToken>,
 
   /**
    * Delete a token, which stops working immediately.
@@ -805,37 +805,37 @@ export interface SandpostAccessTokenClient {
 }
 
 export interface Scope {
-  id: string
-  parentId: string | null
-  name: string
-  description: string | null
-  filter: string
-  position: number
+  id: string,
+  parentId: string | null,
+  name: string,
+  description: string | null,
+  filter: string,
+  position: number,
   policyVersion: number
 }
 
 export type ScopeInput = Omit<Scope, 'policyVersion'>
 
 export interface UserAccount {
-  id: string
-  name: string
-  email: string
-  role: GlobalRole
+  id: string,
+  name: string,
+  email: string,
+  role: GlobalRole,
   mailAccess: MailAccess
 }
 
 export interface NewUserInput {
-  name: string
-  email: string
-  password: string
-  role: GlobalRole
+  name: string,
+  email: string,
+  password: string,
+  role: GlobalRole,
   mailAccess: MailAccess
 }
 
 export interface UserUpdate {
-  name?: string
-  password?: string
-  role?: GlobalRole
+  name?: string,
+  password?: string,
+  role?: GlobalRole,
   mailAccess?: MailAccess
 }
 
@@ -843,18 +843,18 @@ export interface UserUpdate {
  * A query compilation error at a zero-based UTF-8 byte offset.
  */
 export interface QueryDiagnostic {
-  message: string
+  message: string,
   position: number
 }
 
 export interface QueryValidation {
-  valid: boolean
+  valid: boolean,
   error: QueryDiagnostic | null
 }
 
 export interface ScopePreviewInput {
-  parentId: string | null
-  filter: string
+  parentId: string | null,
+  filter: string,
   limit?: number
 }
 
@@ -885,8 +885,8 @@ export type OutboundErrorKind =
  * An outbound failure; the message keeps the server's original text, including any SMTP reply.
  */
 export interface OutboundError {
-  kind: OutboundErrorKind
-  message: string
+  kind: OutboundErrorKind,
+  message: string,
 
   /**
    * SMTP reply code when the failure came from an SMTP reply.
@@ -898,39 +898,39 @@ export interface OutboundError {
  * Connection settings shared by stored SMTP Outbounds and their edit input.
  */
 export interface SmtpOutboundSettings {
-  name: string
-  host: string
-  port: number
-  security: OutboundSecurity
-  authenticationType: OutboundAuthenticationType
-  username: string | null
+  name: string,
+  host: string,
+  port: number,
+  security: OutboundSecurity,
+  authenticationType: OutboundAuthenticationType,
+  username: string | null,
 
   /**
    * Replaces the message From header; null keeps the original.
    */
-  overrideFrom: string | null
+  overrideFrom: string | null,
 
   /**
    * Replaces the SMTP envelope sender; null keeps the original.
    */
-  envelopeFrom: string | null
+  envelopeFrom: string | null,
 
   /**
    * Seconds; null uses the server default of 10.
    */
-  connectTimeoutSeconds: number | null
+  connectTimeoutSeconds: number | null,
 
   /**
    * Seconds; null uses the server default of 60.
    */
-  smtpTimeoutSeconds: number | null
-  tlsVerify: boolean
-  heloName: string | null
+  smtpTimeoutSeconds: number | null,
+  tlsVerify: boolean,
+  heloName: string | null,
 
   /**
    * Null uses the server default of 2.
    */
-  maxConnections: number | null
+  maxConnections: number | null,
 
   /**
    * Recipient safety allowlist of glob patterns. Empty permits no recipient; `*` permits everyone.
@@ -942,23 +942,23 @@ export interface SmtpOutboundSettings {
  * An instance-level connection to an external SMTP server. The password is never returned.
  */
 export interface SmtpOutbound extends SmtpOutboundSettings {
-  id: string
-  enabled: boolean
+  id: string,
+  enabled: boolean,
 
   /**
    * Whether a password is stored for this outbound.
    */
-  passwordConfigured: boolean
+  passwordConfigured: boolean,
 
   /**
    * Number of scope routing actions that deliver through this outbound.
    */
-  routingActionCount: number
+  routingActionCount: number,
 
   /**
    * Milliseconds since the Unix epoch.
    */
-  createdAt: number
+  createdAt: number,
 
   /**
    * Milliseconds since the Unix epoch.
@@ -973,7 +973,7 @@ export interface SmtpOutboundInput extends SmtpOutboundSettings {
   /**
    * Write-only; omit, null or blank keeps the stored password on update.
    */
-  password?: string | null
+  password?: string | null,
 
   /**
    * Omit to keep the current state on update; creation defaults to disabled.
@@ -985,9 +985,9 @@ export interface SmtpOutboundInput extends SmtpOutboundSettings {
  * Instance-wide limits for outbound delivery.
  */
 export interface OutboundPolicy {
-  allowInternalAddresses: boolean
-  maximumAttempts: number
-  retryDelaySeconds: number
+  allowInternalAddresses: boolean,
+  maximumAttempts: number,
+  retryDelaySeconds: number,
 
   /**
    * False when the instance has no secret key, so passwords cannot be saved.
@@ -999,12 +999,12 @@ export interface OutboundPolicy {
  * Result of connecting, negotiating TLS and authenticating to an external server without sending mail.
  */
 export interface OutboundConnectionTest {
-  success: boolean
-  address: string | null
-  encrypted: boolean
-  authenticated: boolean
-  extensions: string[]
-  durationMilliseconds: number
+  success: boolean,
+  address: string | null,
+  encrypted: boolean,
+  authenticated: boolean,
+  extensions: string[],
+  durationMilliseconds: number,
   error: OutboundError | null
 }
 
@@ -1017,21 +1017,21 @@ export type RoutingActionType = 'relay' | 'forward'
  * A delivery action of one scope through an SMTP Outbound; never inherited by child scopes.
  */
 export interface RoutingAction {
-  id: string
-  scopeId: string
-  smtpOutboundId: string
-  actionType: RoutingActionType
+  id: string,
+  scopeId: string,
+  smtpOutboundId: string,
+  actionType: RoutingActionType,
 
   /**
    * Empty for relay actions.
    */
-  forwardRecipients: string[]
-  enabled: boolean
+  forwardRecipients: string[],
+  enabled: boolean,
 
   /**
    * Milliseconds since the Unix epoch.
    */
-  createdAt: number
+  createdAt: number,
 
   /**
    * Milliseconds since the Unix epoch.
@@ -1040,13 +1040,13 @@ export interface RoutingAction {
 }
 
 export interface RoutingActionInput {
-  smtpOutboundId: string
-  actionType: RoutingActionType
+  smtpOutboundId: string,
+  actionType: RoutingActionType,
 
   /**
    * Required (1 to 50) for forward actions; ignored for relay actions.
    */
-  forwardRecipients: string[]
+  forwardRecipients: string[],
   enabled?: boolean
 }
 
@@ -1055,14 +1055,14 @@ export type OutboundDeliveryStatus = 'pending' | 'processing' | 'retrying' | 'de
 export type OutboundRecipientStatus = 'pending' | 'delivered' | 'failed'
 
 export interface OutboundDeliveryRecipient {
-  address: string
-  status: OutboundRecipientStatus
-  error: OutboundError | null
+  address: string,
+  status: OutboundRecipientStatus,
+  error: OutboundError | null,
 
   /**
    * The server's accepting reply, for example `250 2.0.0 queued`.
    */
-  response: string | null
+  response: string | null,
 
   /**
    * Milliseconds since the Unix epoch.
@@ -1074,27 +1074,27 @@ export interface OutboundDeliveryRecipient {
  * A durable background delivery of one message through one routing action. Times are milliseconds.
  */
 export interface OutboundDelivery {
-  id: string
+  id: string,
 
   /**
    * Keyset cursor for listing older deliveries.
    */
-  sequence: number
-  messageId: string
-  subject: string
-  scopeId: string | null
-  routingActionId: string | null
-  smtpOutboundId: string | null
-  smtpOutboundName: string
-  actionType: RoutingActionType
-  status: OutboundDeliveryStatus
-  envelopeFrom: string | null
-  attemptCount: number
-  lastError: OutboundError | null
-  createdAt: number
-  lastAttemptAt: number | null
-  nextAttemptAt: number | null
-  deliveredAt: number | null
+  sequence: number,
+  messageId: string,
+  subject: string,
+  scopeId: string | null,
+  routingActionId: string | null,
+  smtpOutboundId: string | null,
+  smtpOutboundName: string,
+  actionType: RoutingActionType,
+  status: OutboundDeliveryStatus,
+  envelopeFrom: string | null,
+  attemptCount: number,
+  lastError: OutboundError | null,
+  createdAt: number,
+  lastAttemptAt: number | null,
+  nextAttemptAt: number | null,
+  deliveredAt: number | null,
   recipients: OutboundDeliveryRecipient[]
 }
 
@@ -1104,13 +1104,13 @@ export type OutboundAttemptOutcome = 'delivered' | 'partial' | 'deferred' | 'fai
  * One connection attempt of a delivery. Times are milliseconds.
  */
 export interface OutboundDeliveryAttempt {
-  number: number
-  startedAt: number
-  finishedAt: number | null
-  outcome: OutboundAttemptOutcome
-  error: OutboundError | null
-  deliveredRecipients: number
-  deferredRecipients: number
+  number: number,
+  startedAt: number,
+  finishedAt: number | null,
+  outcome: OutboundAttemptOutcome,
+  error: OutboundError | null,
+  deliveredRecipients: number,
+  deferredRecipients: number,
   failedRecipients: number
 }
 
@@ -1119,12 +1119,12 @@ export interface OutboundDeliveryDetail extends OutboundDelivery {
 }
 
 export interface OutboundDeliveryListOptions {
-  status?: OutboundDeliveryStatus
+  status?: OutboundDeliveryStatus,
 
   /**
    * Exclusive delivery sequence; returns older deliveries.
    */
-  before?: number
+  before?: number,
 
   /**
    * 1 to 100; the server defaults to 50.
@@ -1143,38 +1143,38 @@ export interface SandpostAdminClient {
     /**
      * Read the global SMTP listener configuration and runtime status.
      */
-    server(): Promise<SmtpServer>
+    server(): Promise<SmtpServer>,
 
     /**
      * List the records available through this client method.
      */
-    list(): Promise<SmtpAccess[]>
+    list(): Promise<SmtpAccess[]>,
 
     /**
      * Create a record from the supplied input.
      */
-    create(input: SmtpAccessInput): Promise<IssuedSmtpCredentials>
+    create(input: SmtpAccessInput): Promise<IssuedSmtpCredentials>,
 
     /**
      * Issue a replacement credential and invalidate the previous password and sessions.
      */
-    regeneratePassword(id: string): Promise<IssuedSmtpCredentials>
+    regeneratePassword(id: string): Promise<IssuedSmtpCredentials>,
 
     /**
      * Enable or disable the SMTP access.
      */
-    setEnabled(id: string, enabled: boolean): Promise<SmtpAccess>
+    setEnabled(id: string, enabled: boolean): Promise<SmtpAccess>,
 
     /**
      * Replace how the access may authenticate; sessions that no longer comply stop delivering.
      */
-    updateRules(id: string, rules: SmtpAccessRules): Promise<SmtpAccess>
+    updateRules(id: string, rules: SmtpAccessRules): Promise<SmtpAccess>,
 
     /**
      * Delete the record identified by the supplied ID.
      */
     delete(id: string): Promise<void>
-  }
+  },
   /**
    * SMTP Outbound connections to external servers; only owners may use these.
    */
@@ -1182,48 +1182,48 @@ export interface SandpostAdminClient {
     /**
      * Read the instance-wide outbound delivery policy.
      */
-    policy(): Promise<OutboundPolicy>
+    policy(): Promise<OutboundPolicy>,
 
     /**
      * List SMTP Outbounds ordered by name.
      */
-    list(): Promise<SmtpOutbound[]>
+    list(): Promise<SmtpOutbound[]>,
 
     /**
      * Read one SMTP Outbound.
      */
-    get(id: string): Promise<SmtpOutbound>
+    get(id: string): Promise<SmtpOutbound>,
 
     /**
      * Create an SMTP Outbound; a duplicate name is a conflict.
      */
-    create(input: SmtpOutboundInput): Promise<SmtpOutbound>
+    create(input: SmtpOutboundInput): Promise<SmtpOutbound>,
 
     /**
      * Replace an SMTP Outbound; a blank password keeps the stored one.
      */
-    update(id: string, input: SmtpOutboundInput): Promise<SmtpOutbound>
+    update(id: string, input: SmtpOutboundInput): Promise<SmtpOutbound>,
 
     /**
      * Enable or disable an SMTP Outbound.
      */
-    setEnabled(id: string, enabled: boolean): Promise<SmtpOutbound>
+    setEnabled(id: string, enabled: boolean): Promise<SmtpOutbound>,
 
     /**
      * Delete an SMTP Outbound; refused while routing actions reference it.
      */
-    delete(id: string): Promise<void>
+    delete(id: string): Promise<void>,
 
     /**
      * Test the stored configuration of an SMTP Outbound without sending mail.
      */
-    test(id: string): Promise<OutboundConnectionTest>
+    test(id: string): Promise<OutboundConnectionTest>,
 
     /**
      * Test unsaved settings; with `id`, an omitted password reuses that outbound's stored password.
      */
     testDraft(input: SmtpOutboundInput, id?: string | null): Promise<OutboundConnectionTest>
-  }
+  },
 
   /**
    * Scope routing actions; only owners may use these.
@@ -1232,23 +1232,23 @@ export interface SandpostAdminClient {
     /**
      * List the routing actions of one scope.
      */
-    list(scopeId: string): Promise<RoutingAction[]>
+    list(scopeId: string): Promise<RoutingAction[]>,
 
     /**
      * Add a routing action to a scope.
      */
-    create(scopeId: string, input: RoutingActionInput): Promise<RoutingAction>
+    create(scopeId: string, input: RoutingActionInput): Promise<RoutingAction>,
 
     /**
      * Replace a routing action.
      */
-    update(id: string, input: RoutingActionInput): Promise<RoutingAction>
+    update(id: string, input: RoutingActionInput): Promise<RoutingAction>,
 
     /**
      * Delete a routing action.
      */
     delete(id: string): Promise<void>
-  }
+  },
 
   /**
    * Outbound delivery jobs; only owners may use these.
@@ -1257,80 +1257,80 @@ export interface SandpostAdminClient {
     /**
      * List deliveries newest first, optionally by status and before a sequence.
      */
-    list(options?: OutboundDeliveryListOptions): Promise<OutboundDelivery[]>
+    list(options?: OutboundDeliveryListOptions): Promise<OutboundDelivery[]>,
 
     /**
      * Read one delivery with its attempt history.
      */
-    get(id: string): Promise<OutboundDeliveryDetail>
+    get(id: string): Promise<OutboundDeliveryDetail>,
 
     /**
      * Schedule a failed delivery again.
      */
-    retry(id: string): Promise<OutboundDelivery>
+    retry(id: string): Promise<OutboundDelivery>,
 
     /**
      * List the deliveries of one readable message.
      */
     forMessage(messageId: string): Promise<OutboundDelivery[]>
-  }
+  },
   scopes: {
     /**
      * List the records available through this client method.
      */
-    list(): Promise<Scope[]>
+    list(): Promise<Scope[]>,
 
     /**
      * Save the supplied  definition.
      */
-    save(input: ScopeInput): Promise<Scope>
+    save(input: ScopeInput): Promise<Scope>,
 
     /**
      * Delete the record identified by the supplied ID.
      */
-    delete(id: string): Promise<void>
+    delete(id: string): Promise<void>,
 
     /**
      * Preview messages matching the supplied scope definition.
      */
-    preview(input: ScopePreviewInput): Promise<MessageSummary[]>
+    preview(input: ScopePreviewInput): Promise<MessageSummary[]>,
 
     /**
      * List user identifiers assigned to the selected scope.
      */
-    assignments(scopeId: string): Promise<string[]>
+    assignments(scopeId: string): Promise<string[]>,
 
     /**
      * Assign the user to the selected scope.
      */
-    assign(scopeId: string, userId: string): Promise<void>
+    assign(scopeId: string, userId: string): Promise<void>,
 
     /**
      * Remove the user from the selected scope.
      */
     unassign(scopeId: string, userId: string): Promise<void>
-  }
+  },
   users: {
     /**
      * List the records available through this client method.
      */
-    list(): Promise<UserAccount[]>
+    list(): Promise<UserAccount[]>,
 
     /**
      * Create a record from the supplied input.
      */
-    create(input: NewUserInput): Promise<UserAccount>
+    create(input: NewUserInput): Promise<UserAccount>,
 
     /**
      * Apply the supplied changes to the selected record.
      */
-    update(id: string, changes: UserUpdate): Promise<UserAccount>
+    update(id: string, changes: UserUpdate): Promise<UserAccount>,
 
     /**
      * Delete the record identified by the supplied ID.
      */
     delete(id: string): Promise<void>
-  }
+  },
 
   /**
    * Validate a query and return any compiler diagnostic.
@@ -1340,14 +1340,14 @@ export interface SandpostAdminClient {
 
 export type SandpostEvent =
   | { type: 'ready' | 'resync' | 'disconnected' }
-  | { type: 'message'; id: string; sequence: number }
+  | { type: 'message', id: string, sequence: number }
 
 export interface MessageListOptions {
-  before?: number
-  limit?: number
-  inboxId?: string
-  viewId?: string
-  folderId?: string
+  before?: number,
+  limit?: number,
+  inboxId?: string,
+  viewId?: string,
+  folderId?: string,
   query?: string
 }
 
@@ -1367,17 +1367,17 @@ export type PersonaActionStatus = 'started' | 'succeeded' | 'failed' | 'interrup
  * Personas only act on mail their owner can read; they never grant access. Timestamps are Unix seconds.
  */
 export interface Persona {
-  id: string
-  ownerId: string
-  name: string
-  address: string
-  icon?: string | null
-  script: string
-  enabled: boolean
-  revision: number
-  createdAt: number
-  updatedAt: number
-  addressAccess: PersonaAddressAccess
+  id: string,
+  ownerId: string,
+  name: string,
+  address: string,
+  icon?: string | null,
+  script: string,
+  enabled: boolean,
+  revision: number,
+  createdAt: number,
+  updatedAt: number,
+  addressAccess: PersonaAddressAccess,
 
   /**
    * The newest execution whose message the reader can currently read.
@@ -1386,10 +1386,10 @@ export interface Persona {
 }
 
 export interface PersonaInput {
-  name: string
-  address: string
-  icon?: string | null
-  script: string
+  name: string,
+  address: string,
+  icon?: string | null,
+  script: string,
   enabled: boolean
 }
 
@@ -1397,15 +1397,15 @@ export interface PersonaInput {
  * One run of a Persona's script for one message. Timestamps are Unix seconds.
  */
 export interface PersonaExecutionSummary {
-  id: string
-  sequence: number
-  personaId: string
-  messageId: string
-  status: PersonaExecutionStatus
-  scheduledAt: number
-  startedAt: number | null
-  completedAt: number | null
-  error: string | null
+  id: string,
+  sequence: number,
+  personaId: string,
+  messageId: string,
+  status: PersonaExecutionStatus,
+  scheduledAt: number,
+  startedAt: number | null,
+  completedAt: number | null,
+  error: string | null,
   subject: string
 }
 
@@ -1413,35 +1413,35 @@ export interface PersonaExecutionSummary {
  * The outcome of one outbound request made by a Persona.
  */
 export interface PersonaHttpRequest {
-  url: string
-  finalUrl: string | null
-  statusCode: number | null
-  redirectCount: number
-  contentType: string | null
-  receivedBytes: number
-  truncated: boolean
-  errorKind: LinkCheckErrorKind | null
-  error: string | null
+  url: string,
+  finalUrl: string | null,
+  statusCode: number | null,
+  redirectCount: number,
+  contentType: string | null,
+  receivedBytes: number,
+  truncated: boolean,
+  errorKind: LinkCheckErrorKind | null,
+  error: string | null,
   durationMilliseconds: number
 }
 
 export type PersonaActionDetail =
-  | { kind: 'branch'; condition: string; outcome: boolean }
-  | { kind: 'open'; images: PersonaHttpRequest[]; omittedImages: number; embeddedImages: number; rejectedImages: number }
-  | { kind: 'wait'; milliseconds: number }
-  | { kind: 'click'; selector: string; href: string | null; text: string | null; url: string | null; request: PersonaHttpRequest | null }
+  | { kind: 'branch', condition: string, outcome: boolean }
+  | { kind: 'open', images: PersonaHttpRequest[], omittedImages: number, embeddedImages: number, rejectedImages: number }
+  | { kind: 'wait', milliseconds: number }
+  | { kind: 'click', selector: string, href: string | null, text: string | null, url: string | null, request: PersonaHttpRequest | null }
 
 /**
  * One recorded step of an execution.
  */
 export interface PersonaExecutionAction {
-  step: number
-  status: PersonaActionStatus
-  line: number
-  column: number
-  startedAt: number
-  durationMilliseconds: number | null
-  error: string | null
+  step: number,
+  status: PersonaActionStatus,
+  line: number,
+  column: number,
+  startedAt: number,
+  durationMilliseconds: number | null,
+  error: string | null,
   detail: PersonaActionDetail
 }
 
@@ -1453,16 +1453,16 @@ export interface PersonaExecutionDetails extends PersonaExecutionSummary {
  * The first problem in a script; `position` is a UTF-8 byte offset.
  */
 export interface PersonaScriptDiagnostic {
-  message: string
-  position: number
-  line: number
+  message: string,
+  position: number,
+  line: number,
   column: number
 }
 
 export interface PersonaScriptValidation {
-  valid: boolean
-  error: PersonaScriptDiagnostic | null
-  statements: number | null
+  valid: boolean,
+  error: PersonaScriptDiagnostic | null,
+  statements: number | null,
   longestWaitMilliseconds: number | null
 }
 
@@ -1473,47 +1473,47 @@ export interface SandpostPersonaClient {
   /**
    * List the caller's own Personas.
    */
-  list(): Promise<Persona[]>
+  list(): Promise<Persona[]>,
 
   /**
    * Read one Persona.
    */
-  get(id: string): Promise<Persona>
+  get(id: string): Promise<Persona>,
 
   /**
    * Create a Persona owned by the caller.
    */
-  create(input: PersonaInput): Promise<Persona>
+  create(input: PersonaInput): Promise<Persona>,
 
   /**
    * Replace the caller's own Persona definition.
    */
-  update(id: string, input: PersonaInput): Promise<Persona>
+  update(id: string, input: PersonaInput): Promise<Persona>,
 
   /**
    * Enable or disable a Persona.
    */
-  setEnabled(id: string, enabled: boolean): Promise<Persona>
+  setEnabled(id: string, enabled: boolean): Promise<Persona>,
 
   /**
    * Delete a Persona and its history; its mail is kept.
    */
-  delete(id: string): Promise<void>
+  delete(id: string): Promise<void>,
 
   /**
    * Validate PersonaScript without saving it.
    */
-  validate(script: string): Promise<PersonaScriptValidation>
+  validate(script: string): Promise<PersonaScriptValidation>,
 
   /**
    * List readable mail addressed to a Persona, newest first.
    */
-  listMessages(id: string, options?: { before?: number; limit?: number; query?: string }): Promise<MessageSummary[]>
+  listMessages(id: string, options?: { before?: number, limit?: number, query?: string }): Promise<MessageSummary[]>,
 
   /**
    * List a Persona's executions whose messages the caller can read, newest first.
    */
-  executions(id: string, options?: { before?: number; limit?: number }): Promise<PersonaExecutionSummary[]>
+  executions(id: string, options?: { before?: number, limit?: number }): Promise<PersonaExecutionSummary[]>,
 
   /**
    * Read one execution with its recorded steps.
@@ -1525,51 +1525,51 @@ export interface SandpostClient {
   /**
    * Read whether initial setup is complete and whether a setup key is required.
    */
-  instanceStatus(): Promise<InstanceStatus>
+  instanceStatus(): Promise<InstanceStatus>,
 
   /**
    * Exchange the setup key for a temporary setup authorization.
    */
   authorizeSetup(input: {
     setupKey: string
-  }): Promise<{ authorization: string }>
+  }): Promise<{ authorization: string }>,
 
   /**
    * Create the initial owner using the temporary bootstrap authorization.
    */
-  setup(input: SetupInput): Promise<void>
+  setup(input: SetupInput): Promise<void>,
 
   /**
    * Authenticate the supplied credentials and return the signed-in user.
    */
-  login(input: LoginInput): Promise<SessionUser>
+  login(input: LoginInput): Promise<SessionUser>,
 
   /**
    * Read the current session, returning null when it is no longer authenticated.
    */
-  session(): Promise<SessionUser | null>
+  session(): Promise<SessionUser | null>,
 
   /**
    * End the current authenticated session.
    */
-  logout(): Promise<void>
+  logout(): Promise<void>,
 
   /**
    * List the services waiting for their address. Only the desktop app starts without them, so other
    * clients leave it out.
    */
-  listenerProblems?(): Promise<ListenerProblem[]>
+  listenerProblems?(): Promise<ListenerProblem[]>,
   inboxes: {
     /**
      * List the records available through this client method.
      */
-    list(): Promise<Inbox[]>
+    list(): Promise<Inbox[]>,
 
     /**
      * Create a record from the supplied input.
      */
     create(input: InboxInput): Promise<Inbox>
-  }
+  },
 
   /**
    * Saved views, presented as Smart Folders; listing returns the caller's personal views and every shared view.
@@ -1578,18 +1578,18 @@ export interface SandpostClient {
     /**
      * List the records available through this client method.
      */
-    list(): Promise<SavedView[]>
+    list(): Promise<SavedView[]>,
 
     /**
      * Save the supplied  definition.
      */
-    save(view: SavedView): Promise<SavedView>
+    save(view: SavedView): Promise<SavedView>,
 
     /**
      * Delete the record identified by the supplied ID.
      */
     delete(id: string): Promise<void>
-  }
+  },
 
   /**
    * User-owned manual folders, shared by Mirror accounts and snapshotted for Independent state.
@@ -1598,22 +1598,22 @@ export interface SandpostClient {
     /**
      * List the records available through this client method.
      */
-    list(): Promise<WebFolder[]>
+    list(): Promise<WebFolder[]>,
 
     /**
      * Create a record from the supplied input.
      */
-    create(input: WebFolderInput): Promise<WebFolder>
+    create(input: WebFolderInput): Promise<WebFolder>,
 
     /**
      * Apply the supplied changes to the selected record.
      */
-    update(id: string, input: WebFolderInput): Promise<WebFolder>
+    update(id: string, input: WebFolderInput): Promise<WebFolder>,
 
     /**
      * Delete the record identified by the supplied ID.
      */
-    delete(id: string): Promise<void>
+    delete(id: string): Promise<void>,
 
     /**
      * Fetch message summaries and convert each wire row to the frontend contract.
@@ -1622,25 +1622,25 @@ export interface SandpostClient {
       id: string,
       options?: Omit<MessageListOptions, 'inboxId' | 'viewId' | 'folderId'>
     ): Promise<MessageSummary[]>
-  }
+  },
   messages: {
     /**
      * `query` is canonical DSL; `viewId` applies a saved view on top of the caller's authorization.
      */
-    list(options?: MessageListOptions): Promise<MessageSummary[]>
+    list(options?: MessageListOptions): Promise<MessageSummary[]>,
 
     /**
      * Search messages and return matching summaries.
      */
     search(
       query: string,
-      options?: { before?: number; limit?: number }
-    ): Promise<MessageSummary[]>
+      options?: { before?: number, limit?: number }
+    ): Promise<MessageSummary[]>,
 
     /**
      * Set shared read status for up to 256 messages.
      */
-    setSeen(identifiers: string[], seen: boolean): Promise<number>
+    setSeen(identifiers: string[], seen: boolean): Promise<number>,
 
     /**
      * Copy up to 256 messages into a Web folder or Inbox; fails atomically on an existing destination copy.
@@ -1648,51 +1648,51 @@ export interface SandpostClient {
     copy(
       identifiers: string[],
       folderIdentifier: string | null
-    ): Promise<number>
+    ): Promise<number>,
 
     /**
      * Apply supported primary flags; Deleted remains an IMAP occurrence flag and is immutable here.
      */
     setFlags(input: {
-      identifiers: string[]
-      operation: MessageFlagOperation
+      identifiers: string[],
+      operation: MessageFlagOperation,
       flags: MessageFlags
-    }): Promise<number>
+    }): Promise<number>,
 
     /**
      * Retrieve the record identified by the supplied ID.
      */
-    get(id: string): Promise<MessageDetail>
+    get(id: string): Promise<MessageDetail>,
 
     /**
      * Perform the get raw operation.
      */
-    getRaw(id: string): Promise<Uint8Array>
+    getRaw(id: string): Promise<Uint8Array>,
 
     /**
      * Check the message's original HTML against email client support data.
      */
-    htmlCheck(id: string): Promise<HtmlCompatibilityReport>
+    htmlCheck(id: string): Promise<HtmlCompatibilityReport>,
 
     /**
      * Read the message's stored link check without starting one.
      */
-    linkCheck(id: string): Promise<LinkCheckReport>
+    linkCheck(id: string): Promise<LinkCheckReport>,
 
     /**
      * Start, or join, a background check of the message's links and return its state.
      */
-    startLinkCheck(id: string): Promise<LinkCheckReport>
+    startLinkCheck(id: string): Promise<LinkCheckReport>,
 
     /**
      * Start background link checks of up to 256 messages.
      */
-    checkLinks(identifiers: string[]): Promise<BulkLinkCheckResult>
+    checkLinks(identifiers: string[]): Promise<BulkLinkCheckResult>,
 
     /**
      * Permanently hide one message for the caller; from outside Trash prefer `trash`.
      */
-    delete(id: string): Promise<void>
+    delete(id: string): Promise<void>,
 
     /**
      * Place up to 256 messages in a manual folder, or back in Inbox when null; this also restores them from Trash.
@@ -1700,18 +1700,18 @@ export interface SandpostClient {
     move(
       identifiers: string[],
       folderIdentifier: string | null
-    ): Promise<number>
+    ): Promise<number>,
 
     /**
      * Move up to 256 messages to the caller's Trash; resolves to how many authorized messages are now trashed.
      */
-    trash(identifiers: string[]): Promise<number>
+    trash(identifiers: string[]): Promise<number>,
 
     /**
      * Perform the get attachment operation.
      */
     getAttachment(id: string, index: number): Promise<Uint8Array>
-  }
+  },
 
   /**
    * The caller's Trash: messages deleted from the Web UI that can still be restored or deleted permanently.
@@ -1722,29 +1722,29 @@ export interface SandpostClient {
      */
     listMessages(
       options?: Omit<MessageListOptions, 'inboxId' | 'viewId' | 'folderId'>
-    ): Promise<MessageSummary[]>
+    ): Promise<MessageSummary[]>,
 
     /**
      * Permanently delete every trashed message; resolves to how many were deleted.
      */
     empty(): Promise<number>
-  }
+  },
   events: {
     /**
      * Subscribe to runtime events and return a function that removes the subscription.
      */
     subscribe(listener: (event: SandpostEvent) => void): Promise<() => void>
-  }
+  },
 
   /**
    * Personal IMAP accounts for mail clients such as Apple Mail and Thunderbird.
    */
-  imap: SandpostImapClient
-  accessTokens: SandpostAccessTokenClient
+  imap: SandpostImapClient,
+  accessTokens: SandpostAccessTokenClient,
 
   /**
    * Personas; absent when the transport does not offer them, such as an older desktop preload.
    */
-  personas?: SandpostPersonaClient
+  personas?: SandpostPersonaClient,
   admin: SandpostAdminClient
 }

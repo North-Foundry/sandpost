@@ -10,7 +10,7 @@ import type {
   PersonaExecutionSummary,
   PersonaHttpRequest,
   PersonaInput,
-  PersonaScriptValidation,
+  PersonaScriptValidation
 } from './contracts'
 import type {
   WirePersona,
@@ -18,7 +18,7 @@ import type {
   WirePersonaExecution,
   WirePersonaExecutionAction,
   WirePersonaHttpRequest,
-  WirePersonaScriptValidation,
+  WirePersonaScriptValidation
 } from './wire'
 
 const EXECUTION_STATUSES: readonly PersonaExecutionStatus[] = ['pending', 'running', 'completed', 'failed', 'cancelled']
@@ -60,7 +60,7 @@ function normalizeHttpRequest(representation: WirePersonaHttpRequest): PersonaHt
     truncated: Boolean(representation.truncated),
     errorKind: (representation.error_kind as LinkCheckErrorKind | null) ?? null,
     error: representation.error_message ?? null,
-    durationMilliseconds: Number(representation.duration_milliseconds ?? 0),
+    durationMilliseconds: Number(representation.duration_milliseconds ?? 0)
   }
 }
 
@@ -77,7 +77,7 @@ function normalizeDetail(detail: WirePersonaActionDetail): PersonaActionDetail {
         images: (detail.images ?? []).map(normalizeHttpRequest),
         omittedImages: Number(detail.omitted_images ?? 0),
         embeddedImages: Number(detail.embedded_images ?? 0),
-        rejectedImages: Number(detail.rejected_images ?? 0),
+        rejectedImages: Number(detail.rejected_images ?? 0)
       }
     case 'wait':
       return { kind: 'wait', milliseconds: Number(detail.milliseconds) }
@@ -88,7 +88,7 @@ function normalizeDetail(detail: WirePersonaActionDetail): PersonaActionDetail {
         href: detail.href ?? null,
         text: detail.text ?? null,
         url: detail.url ?? null,
-        request: detail.request ? normalizeHttpRequest(detail.request) : null,
+        request: detail.request ? normalizeHttpRequest(detail.request) : null
       }
   }
 }
@@ -105,7 +105,7 @@ function normalizeAction(representation: WirePersonaExecutionAction): PersonaExe
     startedAt: Number(representation.started_at),
     durationMilliseconds: representation.duration_milliseconds == null ? null : Number(representation.duration_milliseconds),
     error: representation.error_message ?? null,
-    detail: normalizeDetail(representation.detail),
+    detail: normalizeDetail(representation.detail)
   }
 }
 
@@ -123,7 +123,7 @@ export function normalizePersonaExecution(representation: WirePersonaExecution):
     startedAt: representation.started_at == null ? null : Number(representation.started_at),
     completedAt: representation.completed_at == null ? null : Number(representation.completed_at),
     error: representation.error_message ?? null,
-    subject: String(representation.subject ?? ''),
+    subject: String(representation.subject ?? '')
   }
 }
 
@@ -150,7 +150,7 @@ export function normalizePersona(representation: WirePersona): Persona {
     createdAt: Number(representation.created_at),
     updatedAt: Number(representation.updated_at),
     addressAccess: normalizeAddressAccess(representation.address_access),
-    lastExecution: representation.last_execution ? normalizePersonaExecution(representation.last_execution) : null,
+    lastExecution: representation.last_execution ? normalizePersonaExecution(representation.last_execution) : null
   }
 }
 
@@ -165,17 +165,17 @@ export function normalizePersonaScriptValidation(representation: WirePersonaScri
         message: String(representation.error.message),
         position: Number(representation.error.position),
         line: Number(representation.error.line),
-        column: Number(representation.error.column),
+        column: Number(representation.error.column)
       }
       : null,
     statements: representation.statements == null ? null : Number(representation.statements),
-    longestWaitMilliseconds: representation.longest_wait_milliseconds == null ? null : Number(representation.longest_wait_milliseconds),
+    longestWaitMilliseconds: representation.longest_wait_milliseconds == null ? null : Number(representation.longest_wait_milliseconds)
   }
 }
 
 /**
  * Build the Rust Persona request body.
  */
-export function personaWire(input: PersonaInput): { name: string; address: string; icon: string | null; script: string; enabled: boolean } {
+export function personaWire(input: PersonaInput): { name: string, address: string, icon: string | null, script: string, enabled: boolean } {
   return { name: input.name, address: input.address, icon: input.icon ?? null, script: input.script, enabled: input.enabled }
 }

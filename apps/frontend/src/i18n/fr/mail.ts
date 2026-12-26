@@ -10,7 +10,7 @@ export default {
   'mail.address.title': 'Nouvelle boîte de réception',
   'mail.address.description': 'Les messages envoyés à cette adresse sont collectés ici. Utilisez-en une par service, environnement ou série de tests.',
   'mail.address.namePlaceholder': 'Paiements',
-  'mail.address.addressPlaceholder': "paiements{'@'}example.com",
+  'mail.address.addressPlaceholder': 'paiements{\'@\'}example.com',
   'mail.address.hint': 'Saisissez l’adresse e-mail complète. Correspond au destinataire de l’enveloppe SMTP.',
   'mail.address.creating': 'Création…',
   'mail.address.create': 'Créer une boîte de réception',
@@ -340,5 +340,5 @@ export default {
   'mail.links.field.redirect': 'Redirection',
   'mail.links.field.error': 'Erreur',
   'mail.links.field.checked': 'Vérifié',
-  'mail.notification.several': '{count} nouveaux e-mails',
+  'mail.notification.several': '{count} nouveaux e-mails'
 } as const

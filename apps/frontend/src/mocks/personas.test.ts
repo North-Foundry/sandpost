@@ -6,7 +6,7 @@ const member: SessionUser = { id: 'member', name: 'Member', email: 'member@examp
 const viewer: SessionUser = { ...member, id: 'viewer', role: 'viewer' }
 const messages: MessageSummary[] = [
   { id: 'one', sequence: 2, subject: 'Verify', from: ['app@example.test'], to: ['alice@example.test'], envelopeTo: ['Alice@example.test'], receivedAt: 1, size: 1, attachmentCount: 0, seen: false },
-  { id: 'two', sequence: 1, subject: 'Other', from: ['app@example.test'], to: ['bob@example.test'], receivedAt: 1, size: 1, attachmentCount: 0, seen: false },
+  { id: 'two', sequence: 1, subject: 'Other', from: ['app@example.test'], to: ['bob@example.test'], receivedAt: 1, size: 1, attachmentCount: 0, seen: false }
 ]
 
 describe('mock personas', () => {
@@ -41,7 +41,7 @@ describe('mock personas', () => {
     const disabled = await personas.setEnabled(created.id, false)
     expect(disabled.icon).toBe('bot')
     expect((await personas.update(created.id, { ...definition, icon: 'user-round' })).icon).toBe('user-round')
-    const edited = (await personas.list())[0]!
+    const edited = (await personas.list())[0]
     expect(edited.icon).toBe('user-round')
     expect(edited.revision).toBe(disabled.revision + 1)
     const reset = await personas.update(created.id, { ...definition, icon: null })

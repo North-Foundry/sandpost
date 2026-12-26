@@ -22,7 +22,7 @@ describe('PersonaScript highlighting', () => {
     expect(tokens('wait 5s; click link(text: "Go"); // done')).toEqual([
       ['wait', 'keyword'], ['5s', 'number'], [';', 'punctuation'], ['click', 'keyword'], ['link', 'keyword'],
       ['(', 'punctuation'], ['text', 'field'], [':', 'punctuation'], ['"Go"', 'string'], [')', 'punctuation'],
-      [';', 'punctuation'], ['// done', 'comment'],
+      [';', 'punctuation'], ['// done', 'comment']
     ])
   })
 
@@ -46,10 +46,10 @@ describe('PersonaScript highlighting', () => {
   it('maps byte diagnostics to the offending word', () => {
     const source = 'open;\nwait 5x;'
     const [diagnostic] = scriptDiagnostics(source, { message: 'unknown duration unit `x`', position: 12, line: 2, column: 7 })
-    expect(source.slice(diagnostic!.from, diagnostic!.to)).toBe('x')
+    expect(source.slice(diagnostic.from, diagnostic.to)).toBe('x')
     expect(scriptDiagnostics(source, null)).toEqual([])
     const unicode = 'é jump;'
     const [shifted] = scriptDiagnostics(unicode, { message: 'unknown', position: 3, line: 1, column: 3 })
-    expect(unicode.slice(shifted!.from, shifted!.to)).toBe('jump')
+    expect(unicode.slice(shifted.from, shifted.to)).toBe('jump')
   })
 })

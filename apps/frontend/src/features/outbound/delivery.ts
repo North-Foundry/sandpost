@@ -5,7 +5,7 @@ import type {
   OutboundAttemptOutcome,
   OutboundDelivery,
   OutboundDeliveryStatus,
-  OutboundRecipientStatus,
+  OutboundRecipientStatus
 } from '@/api/contracts'
 import type { StatusTone } from '@/features/personas/format'
 
@@ -88,7 +88,7 @@ export function overallDeliveryStatus(deliveries: readonly Pick<OutboundDelivery
  * Format an error for display as `kind label · [code] message`, leaving the server text unchanged.
  * The code is not repeated when the server text already starts with it.
  */
-export function outboundErrorText(error: { kind: string; message: string; code: number | null }, kindLabel: string): string {
+export function outboundErrorText(error: { kind: string, message: string, code: number | null }, kindLabel: string): string {
   const code = error.code === null || error.message.startsWith(String(error.code)) ? '' : `${error.code} `
   return error.message ? `${kindLabel} · ${code}${error.message}` : `${kindLabel}${code ? ` · ${code.trim()}` : ''}`
 }

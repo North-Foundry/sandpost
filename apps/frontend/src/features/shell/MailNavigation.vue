@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  AtSignIcon, CheckIcon, CopyIcon, EllipsisIcon, FolderIcon, FolderSearchIcon, InboxIcon, PencilIcon, PlusIcon, RotateCwIcon, Trash2Icon,
+  AtSignIcon, CheckIcon, CopyIcon, EllipsisIcon, FolderIcon, FolderSearchIcon, InboxIcon, PencilIcon, PlusIcon, RotateCwIcon, Trash2Icon
 } from '@lucide/vue'
 import type { SavedView, WebFolder } from '@/api/contracts'
 import { describeError } from '@/utils/errors'
@@ -11,11 +11,11 @@ import { Alert, AlertDescription } from '@north-foundry/web-ui/alert'
 import { Button } from '@north-foundry/web-ui/button'
 import { DialogFooter } from '@north-foundry/web-ui/dialog'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger
 } from '@north-foundry/web-ui/dropdown-menu'
 import {
   SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuAction, SidebarMenuItem,
-  SidebarMenuSkeleton,
+  SidebarMenuSkeleton
 } from '@north-foundry/web-ui/sidebar'
 import { Spinner } from '@north-foundry/web-ui/spinner'
 import BusyDialog from '@/components/BusyDialog.vue'
@@ -47,7 +47,7 @@ const deleteAllOpen = ref(false)
 const deletingAll = ref(false)
 const deleteAllError = ref('')
 const exposedAccountNames = computed(() => workspace.imapAccounts.value.filter((account) => account.mode === 'mirror').map((account) => account.name))
-const deleteAllProgress = ref<{ deleted: number; total: number } | null>(null)
+const deleteAllProgress = ref<{ deleted: number, total: number } | null>(null)
 const emptyTrashOpen = ref(false)
 const emptyingTrash = ref(false)
 const emptyTrashError = ref('')
@@ -120,7 +120,7 @@ function editSmartFolder(view: SavedView | null, address: string | null = null):
 useMenuCommands(() => canDeleteMail.value ? {
   'new-smart-folder': () => editSmartFolder(null),
   'new-address-inbox': () => { addressOpen.value = true },
-  'new-folder': () => editManualFolder(null),
+  'new-folder': () => editManualFolder(null)
 } : {})
 
 /**
@@ -153,10 +153,13 @@ async function deleteAllMail(): Promise<void> {
     if (route.name === 'mail-message') await router.push({ name: 'mail', query: route.query })
     if (failed.length) {
       deleteAllError.value = t('common.deletePartial', { failed: n(failed.length), total: n(total), error: describeError(error, '') }).trim()
-    } else deleteAllOpen.value = false
-  } catch (failure) {
+    }
+    else deleteAllOpen.value = false
+  }
+  catch (failure) {
     deleteAllError.value = describeError(failure, t('common.deleteListFailed'))
-  } finally { deletingAll.value = false }
+  }
+  finally { deletingAll.value = false }
 }
 
 /**
@@ -164,7 +167,8 @@ async function deleteAllMail(): Promise<void> {
  */
 async function checkTrash(open: boolean): Promise<void> {
   if (!open) return
-  try { trashEmpty.value = await workspace.isTrashEmpty() } catch { trashEmpty.value = false }
+  try { trashEmpty.value = await workspace.isTrashEmpty() }
+  catch { trashEmpty.value = false }
 }
 
 /**
@@ -186,9 +190,11 @@ async function emptyTrash(): Promise<void> {
     await workspace.emptyTrash()
     emptyTrashOpen.value = false
     if (route.name === 'mail-message' && activeFolderId.value === TRASH_FOLDER_ID) await router.push({ name: 'mail', query: route.query })
-  } catch (failure) {
+  }
+  catch (failure) {
     emptyTrashError.value = describeError(failure, t('mail.error.emptyTrashFailed'))
-  } finally { emptyingTrash.value = false }
+  }
+  finally { emptyingTrash.value = false }
 }
 
 /**
@@ -204,9 +210,11 @@ async function deleteFolder(): Promise<void> {
     else await workspace.deleteView(target.id)
     deleteTarget.value = null
     if (onMail.value && activeFolderId.value === target.id) await router.push({ name: 'mail' })
-  } catch (failure) {
+  }
+  catch (failure) {
     deleteError.value = describeError(failure, t('common.deleteFolderFailed'))
-  } finally { deleting.value = false }
+  }
+  finally { deleting.value = false }
 }
 </script>
 
@@ -214,10 +222,22 @@ async function deleteFolder(): Promise<void> {
   <SidebarGroup>
     <SidebarGroupLabel>{{ t('common.mail') }}</SidebarGroupLabel>
     <DropdownMenu v-if="canDeleteMail">
-      <DropdownMenuTrigger as-child data-slot="sidebar-group-action">
-        <SidebarGroupAction :title="t('common.newFolder')" :aria-label="t('common.newFolder')"><PlusIcon /></SidebarGroupAction>
+      <DropdownMenuTrigger
+        as-child
+        data-slot="sidebar-group-action"
+      >
+        <SidebarGroupAction
+          :title="t('common.newFolder')"
+          :aria-label="t('common.newFolder')"
+        >
+          <PlusIcon />
+        </SidebarGroupAction>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="right" align="start" class="w-64">
+      <DropdownMenuContent
+        side="right"
+        align="start"
+        class="w-64"
+      >
         <DropdownMenuGroup>
           <DropdownMenuItem @select="editSmartFolder(null)">
             <FolderSearchIcon />
@@ -252,7 +272,12 @@ async function deleteFolder(): Promise<void> {
             :label="t('common.trash')"
             :active="browsingFolder && activeFolderId === TRASH_FOLDER_ID"
           />
-          <SidebarMenuItem v-for="index in 3" :key="index"><SidebarMenuSkeleton show-icon /></SidebarMenuItem>
+          <SidebarMenuItem
+            v-for="index in 3"
+            :key="index"
+          >
+            <SidebarMenuSkeleton show-icon />
+          </SidebarMenuItem>
         </template>
         <template v-else>
           <SidebarNavItem
@@ -267,45 +292,132 @@ async function deleteFolder(): Promise<void> {
             :active="browsingFolder && activeFolderId === folder.id"
             :drop-target="folder"
           >
-            <template v-if="folder.kind === 'inbox' && canDeleteMail" #action>
+            <template
+              v-if="folder.kind === 'inbox' && canDeleteMail"
+              #action
+            >
               <DropdownMenu>
-                <DropdownMenuTrigger as-child data-slot="sidebar-menu-action">
-                  <SidebarMenuAction show-on-hover :aria-label="t('common.folderActions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
+                <DropdownMenuTrigger
+                  as-child
+                  data-slot="sidebar-menu-action"
+                >
+                  <SidebarMenuAction
+                    show-on-hover
+                    :aria-label="t('common.folderActions', { name: folder.name })"
+                  >
+                    <EllipsisIcon />
+                  </SidebarMenuAction>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent side="right" align="start" class="w-52">
-                  <DropdownMenuItem variant="destructive" @select="confirmDeleteAll"><Trash2Icon />{{ t('common.deleteAllMenu') }}</DropdownMenuItem>
+                <DropdownMenuContent
+                  side="right"
+                  align="start"
+                  class="w-52"
+                >
+                  <DropdownMenuItem
+                    variant="destructive"
+                    @select="confirmDeleteAll"
+                  >
+                    <Trash2Icon />{{ t('common.deleteAllMenu') }}
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </template>
-            <template v-else-if="folder.kind === 'trash' && canDeleteMail" #action>
+            <template
+              v-else-if="folder.kind === 'trash' && canDeleteMail"
+              #action
+            >
               <DropdownMenu @update:open="checkTrash">
-                <DropdownMenuTrigger as-child data-slot="sidebar-menu-action">
-                  <SidebarMenuAction show-on-hover :aria-label="t('common.folderActions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
+                <DropdownMenuTrigger
+                  as-child
+                  data-slot="sidebar-menu-action"
+                >
+                  <SidebarMenuAction
+                    show-on-hover
+                    :aria-label="t('common.folderActions', { name: folder.name })"
+                  >
+                    <EllipsisIcon />
+                  </SidebarMenuAction>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent side="right" align="start" class="w-52">
-                  <DropdownMenuItem variant="destructive" :disabled="trashEmpty" @select="confirmEmptyTrash"><Trash2Icon />{{ t('common.emptyTrashMenu') }}</DropdownMenuItem>
+                <DropdownMenuContent
+                  side="right"
+                  align="start"
+                  class="w-52"
+                >
+                  <DropdownMenuItem
+                    variant="destructive"
+                    :disabled="trashEmpty"
+                    @select="confirmEmptyTrash"
+                  >
+                    <Trash2Icon />{{ t('common.emptyTrashMenu') }}
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </template>
-            <template v-else-if="canDeleteMail && folder.kind !== 'inbox' && folder.kind !== 'trash'" #action>
+            <template
+              v-else-if="canDeleteMail && folder.kind !== 'inbox' && folder.kind !== 'trash'"
+              #action
+            >
               <DropdownMenu>
-                <DropdownMenuTrigger as-child data-slot="sidebar-menu-action">
-                  <SidebarMenuAction show-on-hover :aria-label="t('common.folderActions', { name: folder.name })"><EllipsisIcon /></SidebarMenuAction>
+                <DropdownMenuTrigger
+                  as-child
+                  data-slot="sidebar-menu-action"
+                >
+                  <SidebarMenuAction
+                    show-on-hover
+                    :aria-label="t('common.folderActions', { name: folder.name })"
+                  >
+                    <EllipsisIcon />
+                  </SidebarMenuAction>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent side="right" align="start" class="w-52">
-                  <DropdownMenuLabel v-if="folder.address" class="truncate font-mono">{{ folder.address }}</DropdownMenuLabel>
+                <DropdownMenuContent
+                  side="right"
+                  align="start"
+                  class="w-52"
+                >
+                  <DropdownMenuLabel
+                    v-if="folder.address"
+                    class="truncate font-mono"
+                  >
+                    {{ folder.address }}
+                  </DropdownMenuLabel>
                   <DropdownMenuGroup>
-                    <DropdownMenuItem v-if="folder.address" @select="(event: Event) => { event.preventDefault(); void copyAddress(folder) }">
-                      <CheckIcon v-if="copiedFolder === folder.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedFolder === folder.id ? t('common.copied') : t('common.copyAddress') }}
+                    <DropdownMenuItem
+                      v-if="folder.address"
+                      @select="(event: Event) => { event.preventDefault(); void copyAddress(folder) }"
+                    >
+                      <CheckIcon
+                        v-if="copiedFolder === folder.id"
+                        class="text-success! *:text-success!"
+                      /><CopyIcon v-else />{{ copiedFolder === folder.id ? t('common.copied') : t('common.copyAddress') }}
                     </DropdownMenuItem>
-                    <DropdownMenuItem v-if="folder.kind === 'smart' && manageable(folder)" @select="editSmartFolder(folder.view)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
-                    <DropdownMenuItem v-if="folder.kind === 'address' && manageable(folder)" @select="editSmartFolder(folder.view, folder.address)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
-                    <DropdownMenuItem v-if="folder.kind === 'folder'" @select="editManualFolder(folder.manual ?? null)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
+                    <DropdownMenuItem
+                      v-if="folder.kind === 'smart' && manageable(folder)"
+                      @select="editSmartFolder(folder.view)"
+                    >
+                      <PencilIcon />{{ t('common.editMenu') }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      v-if="folder.kind === 'address' && manageable(folder)"
+                      @select="editSmartFolder(folder.view, folder.address)"
+                    >
+                      <PencilIcon />{{ t('common.editMenu') }}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      v-if="folder.kind === 'folder'"
+                      @select="editManualFolder(folder.manual ?? null)"
+                    >
+                      <PencilIcon />{{ t('common.editMenu') }}
+                    </DropdownMenuItem>
                   </DropdownMenuGroup>
                   <template v-if="manageable(folder)">
                     <DropdownMenuSeparator />
                     <DropdownMenuGroup>
-                      <DropdownMenuItem variant="destructive" @select="deleteError = ''; deleteTarget = folder"><Trash2Icon />{{ t('common.deleteMenu') }}</DropdownMenuItem>
+                      <DropdownMenuItem
+                        variant="destructive"
+                        @select="deleteError = ''; deleteTarget = folder"
+                      >
+                        <Trash2Icon />{{ t('common.deleteMenu') }}
+                      </DropdownMenuItem>
                     </DropdownMenuGroup>
                   </template>
                 </DropdownMenuContent>
@@ -314,17 +426,49 @@ async function deleteFolder(): Promise<void> {
           </SidebarNavItem>
         </template>
       </SidebarMenu>
-      <div v-if="workspace.foldersError.value" class="flex items-center gap-1 px-2 pt-1 text-xs text-destructive" role="status">
-        <span class="min-w-0 flex-1 truncate" :title="workspace.foldersError.value">{{ t('common.foldersUnavailable') }}</span>
-        <Button variant="ghost" size="icon-xs" :aria-label="t('common.retryFolders')" @click="workspace.reloadFolders()"><RotateCwIcon /></Button>
+      <div
+        v-if="workspace.foldersError.value"
+        class="flex items-center gap-1 px-2 pt-1 text-xs text-destructive"
+        role="status"
+      >
+        <span
+          class="min-w-0 flex-1 truncate"
+          :title="workspace.foldersError.value"
+        >{{ t('common.foldersUnavailable') }}</span>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          :aria-label="t('common.retryFolders')"
+          @click="workspace.reloadFolders()"
+        >
+          <RotateCwIcon />
+        </Button>
       </div>
-      <p v-if="copyError" class="px-2 pt-1 text-xs text-destructive" role="status">{{ copyError }}</p>
+      <p
+        v-if="copyError"
+        class="px-2 pt-1 text-xs text-destructive"
+        role="status"
+      >
+        {{ copyError }}
+      </p>
     </SidebarGroupContent>
   </SidebarGroup>
 
-  <AddressInboxDialog v-model:open="addressOpen" @created="(inbox) => router.push({ name: 'mail', query: { folder: inbox.id } })" />
-  <SmartFolderDialog v-model:open="smartOpen" :view="editingView" :address="editingAddress" @saved="(view) => router.push({ name: 'mail', query: { folder: view.id } })" />
-  <WebFolderDialog v-model:open="manualFolderOpen" :folder="editingManualFolder" @saved="(folder) => router.push({ name: 'mail', query: { folder: folder.id } })" />
+  <AddressInboxDialog
+    v-model:open="addressOpen"
+    @created="(inbox) => router.push({ name: 'mail', query: { folder: inbox.id } })"
+  />
+  <SmartFolderDialog
+    v-model:open="smartOpen"
+    :view="editingView"
+    :address="editingAddress"
+    @saved="(view) => router.push({ name: 'mail', query: { folder: view.id } })"
+  />
+  <WebFolderDialog
+    v-model:open="manualFolderOpen"
+    :folder="editingManualFolder"
+    @saved="(folder) => router.push({ name: 'mail', query: { folder: folder.id } })"
+  />
   <BusyDialog
     v-model:open="deleteAllOpen"
     size="sm"
@@ -332,11 +476,30 @@ async function deleteFolder(): Promise<void> {
     :description="t('common.deleteAllHint')"
     :busy="deletingAll"
   >
-    <Alert v-if="deleteAllError" variant="destructive" role="alert"><AlertDescription>{{ deleteAllError }}</AlertDescription></Alert>
+    <Alert
+      v-if="deleteAllError"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertDescription>{{ deleteAllError }}</AlertDescription>
+    </Alert>
     <DialogFooter>
-      <Button variant="outline" :disabled="deletingAll" @click="deleteAllOpen = false">{{ t('common.cancel') }}</Button>
-      <Button variant="destructive" :disabled="deletingAll" @click="deleteAllMail">
-        <Spinner v-if="deletingAll" aria-hidden="true" />{{ deleteAllLabel }}
+      <Button
+        variant="outline"
+        :disabled="deletingAll"
+        @click="deleteAllOpen = false"
+      >
+        {{ t('common.cancel') }}
+      </Button>
+      <Button
+        variant="destructive"
+        :disabled="deletingAll"
+        @click="deleteAllMail"
+      >
+        <Spinner
+          v-if="deletingAll"
+          aria-hidden="true"
+        />{{ deleteAllLabel }}
       </Button>
     </DialogFooter>
   </BusyDialog>
@@ -347,11 +510,30 @@ async function deleteFolder(): Promise<void> {
     :description="t('mail.delete.emptyDescription', { subject: t('mail.delete.allEmails') })"
     :busy="emptyingTrash"
   >
-    <Alert v-if="emptyTrashError" variant="destructive" role="alert"><AlertDescription>{{ emptyTrashError }}</AlertDescription></Alert>
+    <Alert
+      v-if="emptyTrashError"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertDescription>{{ emptyTrashError }}</AlertDescription>
+    </Alert>
     <DialogFooter>
-      <Button variant="outline" :disabled="emptyingTrash" @click="emptyTrashOpen = false">{{ t('common.cancel') }}</Button>
-      <Button variant="destructive" :disabled="emptyingTrash" @click="emptyTrash">
-        <Spinner v-if="emptyingTrash" aria-hidden="true" />{{ emptyingTrash ? t('mail.delete.emptying') : t('mail.delete.empty') }}
+      <Button
+        variant="outline"
+        :disabled="emptyingTrash"
+        @click="emptyTrashOpen = false"
+      >
+        {{ t('common.cancel') }}
+      </Button>
+      <Button
+        variant="destructive"
+        :disabled="emptyingTrash"
+        @click="emptyTrash"
+      >
+        <Spinner
+          v-if="emptyingTrash"
+          aria-hidden="true"
+        />{{ emptyingTrash ? t('mail.delete.emptying') : t('mail.delete.empty') }}
       </Button>
     </DialogFooter>
   </BusyDialog>
@@ -367,7 +549,14 @@ async function deleteFolder(): Promise<void> {
         <AlertDescription>
           <template v-if="exposedAccountNames.length">
             <span>{{ t('common.sharingAccounts') }}</span>
-            <ul class="my-2 flex list-disc flex-col gap-1 pl-5"><li v-for="name in exposedAccountNames" :key="name">{{ name }}</li></ul>
+            <ul class="my-2 flex list-disc flex-col gap-1 pl-5">
+              <li
+                v-for="name in exposedAccountNames"
+                :key="name"
+              >
+                {{ name }}
+              </li>
+            </ul>
             <span>{{ t('common.removeSharedFolder') }}</span>
           </template>
           <span v-else>{{ t('common.noSharingAccounts') }}</span>
@@ -375,11 +564,30 @@ async function deleteFolder(): Promise<void> {
         </AlertDescription>
       </Alert>
     </template>
-    <Alert v-if="deleteError" variant="destructive" role="alert"><AlertDescription>{{ deleteError }}</AlertDescription></Alert>
+    <Alert
+      v-if="deleteError"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertDescription>{{ deleteError }}</AlertDescription>
+    </Alert>
     <DialogFooter>
-      <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('common.cancel') }}</Button>
-      <Button variant="destructive" :disabled="deleting" @click="deleteFolder">
-        <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('common.deleting') : t('common.deleteFolder') }}
+      <Button
+        variant="outline"
+        :disabled="deleting"
+        @click="deleteTarget = null"
+      >
+        {{ t('common.cancel') }}
+      </Button>
+      <Button
+        variant="destructive"
+        :disabled="deleting"
+        @click="deleteFolder"
+      >
+        <Spinner
+          v-if="deleting"
+          aria-hidden="true"
+        />{{ deleting ? t('common.deleting') : t('common.deleteFolder') }}
       </Button>
     </DialogFooter>
   </BusyDialog>

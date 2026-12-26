@@ -12,12 +12,12 @@ import { ancestors, nestScopes, type ScopeBranch } from './scopeTree'
  * The scope hierarchy, to choose a scope or start one inside another; the other actions are in the
  * editor's header. The page decides what is selected, since unsaved edits can hold a change back.
  */
-const props = defineProps<{ scopes: Scope[]; assignments: Record<string, string[]>; selectedId?: string }>()
+const props = defineProps<{ scopes: Scope[], assignments: Record<string, string[]>, selectedId?: string }>()
 const emit = defineEmits<{
   /**
    * Ask to open a scope in the editor.
    */
-  (event: 'select', id: string): void
+  (event: 'select', id: string): void,
 
   /**
    * Ask to start a new scope inside this one.
@@ -85,12 +85,25 @@ watch(() => props.selectedId, () => open(ancestors(props.scopes, selected.value?
     @update:expanded="toggle"
   >
     <template #actions="{ item: { scope } }">
-      <Badge v-if="props.assignments[scope.id]?.length" variant="secondary" class="tabular-nums">
+      <Badge
+        v-if="props.assignments[scope.id]?.length"
+        variant="secondary"
+        class="tabular-nums"
+      >
         <UsersIcon aria-hidden="true" />
         <span aria-hidden="true">{{ props.assignments[scope.id]!.length }}</span>
         <span class="sr-only">{{ t('admin.scopes.assignedCount', { count: props.assignments[scope.id]!.length }) }}</span>
       </Badge>
-      <Button variant="ghost" size="icon-sm" type="button" :aria-label="t('admin.scopes.newInside', { name: scope.name })" :title="t('admin.scopes.newChild')" @click="emit('new-child', scope.id)"><PlusIcon /></Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        type="button"
+        :aria-label="t('admin.scopes.newInside', { name: scope.name })"
+        :title="t('admin.scopes.newChild')"
+        @click="emit('new-child', scope.id)"
+      >
+        <PlusIcon />
+      </Button>
     </template>
   </TreeView>
 </template>

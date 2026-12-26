@@ -9,9 +9,9 @@ const i18n = createI18n({ legacy: false, locale: 'en', fallbackLocale: 'en', fla
 
 const harness = vi.hoisted(() => ({
   client: {
-    instanceStatus: vi.fn(), authorizeSetup: vi.fn(), setup: vi.fn(),
+    instanceStatus: vi.fn(), authorizeSetup: vi.fn(), setup: vi.fn()
   },
-  router: { replace: vi.fn() },
+  router: { replace: vi.fn() }
 }))
 
 vi.mock('vue-router', () => ({
@@ -114,8 +114,8 @@ vi.mock('@north-foundry/web-ui/input', async () => {
         /**
          * Forward the input element value through the component stand-in model update.
          */
-        onInput: (event: Event) => emit('update:modelValue', (event.target as HTMLInputElement).value),
-      }),
+        onInput: (event: Event) => emit('update:modelValue', (event.target as HTMLInputElement).value)
+      })
     })
   }
 })
@@ -168,10 +168,10 @@ attachTemplate(SetupKeyForm, keyFormSource, 'SetupKeyForm.vue', 'setup-key-form-
 attachTemplate(CreateOwnerForm, ownerFormSource, 'CreateOwnerForm.vue', 'create-owner-form-test')
 
 interface TestNode {
-  type: string
-  props: Record<string, any>
-  children: TestNode[]
-  parent: TestNode | null
+  type: string,
+  props: Record<string, any>,
+  children: TestNode[],
+  parent: TestNode | null,
   text?: string
 }
 
@@ -241,7 +241,7 @@ const renderer = createRenderer<TestNode, TestNode>({
     else parent.children.splice(index, 0, node)
     node.parent = parent
     return [node, node]
-  },
+  }
 })
 
 /**
@@ -333,7 +333,7 @@ describe('setup page', () => {
   }
 
   it('shows a neutral loading state before status, then only the permitted form', async () => {
-    const status = deferred<{ initialized: boolean; setupKeyRequired: boolean }>()
+    const status = deferred<{ initialized: boolean, setupKeyRequired: boolean }>()
     harness.client.instanceStatus.mockReturnValueOnce(status.promise)
     const { app, root } = mount()
     expect(textContent(root)).toContain('Checking this instance…')
@@ -348,7 +348,7 @@ describe('setup page', () => {
   })
 
   it('fails closed when the status omits setupKeyRequired', async () => {
-    harness.client.instanceStatus.mockResolvedValueOnce({ initialized: false } as never)
+    harness.client.instanceStatus.mockResolvedValueOnce({ initialized: false })
     const { app, root } = mount()
     await settle()
     expect(findNode(root.children, (node) => node.props.id === 'setup-key')).toBeDefined()
@@ -375,9 +375,9 @@ describe('setup page', () => {
     await ownerForm.props.onSubmit({ preventDefault: vi.fn() })
     await settle()
     expect(harness.client.setup).toHaveBeenCalledWith({
-      bootstrapSecret: 'opaque-setup-token', name: 'Owner', email: 'owner@example.test', password: 'correct horse battery',
+      bootstrapSecret: 'opaque-setup-token', name: 'Owner', email: 'owner@example.test', password: 'correct horse battery'
     })
-    expect(harness.client.setup.mock.calls[0]![0].bootstrapSecret).not.toBe('mock key copied')
+    expect(harness.client.setup.mock.calls[0][0].bootstrapSecret).not.toBe('mock key copied')
     expect(harness.router.replace).toHaveBeenCalledWith({ name: 'login' })
     app.unmount()
   })
@@ -479,7 +479,7 @@ describe('setup page', () => {
   it.each([
     ['name', 'name must contain 1 to 100 printable characters', 'Enter a name with 1 to 100 printable characters.'],
     ['email', 'enter a valid email address', 'Enter a valid email address.'],
-    ['password', 'password must contain 12 to 1024 bytes', 'Use a password between 12 and 1024 bytes.'],
+    ['password', 'password must contain 12 to 1024 bytes', 'Use a password between 12 and 1024 bytes.']
   ] as const)('maps backend %s validation beside the field without exposing internals', async (field, detail, message) => {
     harness.client.instanceStatus.mockResolvedValue({ initialized: false, setupKeyRequired: false })
     harness.client.setup.mockRejectedValueOnce(new Error(`private backend detail: ${detail}`))
@@ -527,7 +527,7 @@ describe('setup page', () => {
     harness.client.authorizeSetup.mockReturnValueOnce(authorization.promise)
     const { app, root } = mount()
     await settle()
-    const focused: { id: string; disabled: boolean }[] = []
+    const focused: { id: string, disabled: boolean }[] = []
     vi.spyOn(document, 'getElementById').mockImplementation((id) => {
       const target = findNode(root.children, (node) => node.props.id === id)
       return target ? {

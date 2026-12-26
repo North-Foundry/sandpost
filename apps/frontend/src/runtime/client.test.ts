@@ -21,27 +21,27 @@ const bridge = {
     setFlags: vi.fn(async () => ({ changed: 1 })),
     get: vi.fn(async () => ({
       id: 'mail-id', facts: {
-        subject: '', from: [], to: [], cc: [], received_at: 0, text: '', html: '', headers: {},
+        subject: '', from: [], to: [], cc: [], received_at: 0, text: '', html: '', headers: {}
       }, attachments: []
     })),
     getRaw: vi.fn(async () => new Uint8Array()),
     htmlCheck: vi.fn(async () => ({
       html_present: false, external_stylesheets: 0, element_count: 0, weighted: { supported: 0, partial: 0, unsupported: 0 }, data: { source: '', url: '', updated: '', license: '' },
-      clients: [], summary: { clients: 0, identical: 0, with_differences: 0, with_problems: 0, untested: 0 }, features: [],
+      clients: [], summary: { clients: 0, identical: 0, with_differences: 0, with_problems: 0, untested: 0 }, features: []
     })),
     getAttachment: vi.fn(async () => new Uint8Array()),
     linkCheck: vi.fn(async () => ({
       message_id: 'mail-id', running: false, started_at: null, checked_at: null, urls: [], omitted_links: 0,
-      summary: { total: 0, healthy: 0, broken: 0, server_error: 0, failed: 0, inconclusive: 0 }, links: [],
+      summary: { total: 0, healthy: 0, broken: 0, server_error: 0, failed: 0, inconclusive: 0 }, links: []
     })),
     linkCheckStart: vi.fn(async () => ({
       message_id: 'mail-id', running: true, started_at: 1, checked_at: null, urls: [], omitted_links: 0,
-      summary: { total: 0, healthy: 0, broken: 0, server_error: 0, failed: 0, inconclusive: 0 }, links: [],
+      summary: { total: 0, healthy: 0, broken: 0, server_error: 0, failed: 0, inconclusive: 0 }, links: []
     })),
     checkLinks: vi.fn(async () => ({ started: 0, already_running: 0, skipped: 0 })),
     delete: vi.fn(async () => { }),
     move: vi.fn(async () => ({ moved: 0 })),
-    trash: vi.fn(async () => ({ trashed: 0 })),
+    trash: vi.fn(async () => ({ trashed: 0 }))
   },
   trash: { listMessages: vi.fn(async () => []), empty: vi.fn(async () => ({ deleted: 0 })) },
   clipboard: { writeText: vi.fn(async () => { }) },
@@ -58,8 +58,8 @@ const bridge = {
     smtp: { list: vi.fn(async () => []) },
     scopes: { preview: vi.fn(async () => []) },
     users: { list: vi.fn(async () => []) },
-    validateQuery: vi.fn(async () => ({ valid: true, error: null })),
-  },
+    validateQuery: vi.fn(async () => ({ valid: true, error: null }))
+  }
 }
 
 afterEach(() => {

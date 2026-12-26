@@ -10,7 +10,7 @@ export function configuredListenerAddress(server: Pick<SmtpServer, 'listenAddres
 /**
  * Split a runtime `host:port` (IPv6 hosts are bracketed) into host and port.
  */
-export function splitAddress(address: string | null): { host: string; port: string } {
+export function splitAddress(address: string | null): { host: string, port: string } {
   if (!address) return { host: '127.0.0.1', port: '' }
   const separator = address.lastIndexOf(':')
   return { host: address.slice(0, separator).replace(/^\[|\]$/g, ''), port: address.slice(separator + 1) }
@@ -23,7 +23,7 @@ export function splitAddress(address: string | null): { host: string; port: stri
  * browser used to reach Sandpost is the best guess for external clients; desktop and local
  * pages fall back to loopback.
  */
-export function connectionAddress(address: string, pageHost = globalThis.location?.hostname ?? ''): { host: string; port: string } {
+export function connectionAddress(address: string, pageHost = globalThis.location?.hostname ?? ''): { host: string, port: string } {
   const { host, port } = splitAddress(address)
   if (host !== '0.0.0.0' && host !== '::') return { host, port }
   const browserHost = pageHost.replace(/^\[|\]$/g, '')

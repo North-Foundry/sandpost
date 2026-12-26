@@ -2,7 +2,7 @@
  * Quote a value for a POSIX shell only when it needs it.
  */
 function shellQuoted(value: string): string {
-  return /^[\w@%+=:,./-]+$/.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`
+  return /^[\w@%+=:,./-]+$/.test(value) ? value : `'${value.replaceAll('\'', '\'\\\'\'')}'`
 }
 
 /**
@@ -17,6 +17,6 @@ export function claudeCodeCommand(url: string, secret: string): string {
  */
 export function jsonConfiguration(url: string, secret: string): string {
   return JSON.stringify({
-    mcpServers: { sandpost: { type: 'http', url, headers: { Authorization: `Bearer ${secret}` } } },
+    mcpServers: { sandpost: { type: 'http', url, headers: { Authorization: `Bearer ${secret}` } } }
   }, null, 2)
 }

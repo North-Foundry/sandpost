@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import {
   CheckIcon, CircleCheckIcon, CircleXIcon, CopyIcon, EllipsisIcon, KeyRoundIcon, LockIcon, PencilIcon, PlusIcon, PowerIcon, PowerOffIcon,
-  RefreshCwIcon, ServerIcon, ShieldCheckIcon, Trash2Icon,
+  RefreshCwIcon, ServerIcon, ShieldCheckIcon, Trash2Icon
 } from '@lucide/vue'
 import type { IssuedSmtpCredentials, SmtpAccess, SmtpMechanism, SmtpServer } from '@/api/contracts'
 import { SMTP_MECHANISMS } from '@/api/admin'
@@ -17,7 +17,7 @@ import { Button } from '@north-foundry/web-ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@north-foundry/web-ui/card'
 import { DialogBody, DialogFooter } from '@north-foundry/web-ui/dialog'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger
 } from '@north-foundry/web-ui/dropdown-menu'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/web-ui/empty'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/web-ui/field'
@@ -105,7 +105,7 @@ const activeTab = computed<'accesses' | 'server'>({
   /**
    * Reflect the tab in the URL so reloads and links reopen it.
    */
-  set: (tab) => { void router.replace({ query: { ...route.query, tab: tab === 'server' ? 'server' : undefined } }) },
+  set: (tab) => { void router.replace({ query: { ...route.query, tab: tab === 'server' ? 'server' : undefined } }) }
 })
 
 /**
@@ -126,9 +126,11 @@ async function load(): Promise<void> {
     const [loadedServer, loadedAccesses] = await Promise.all([client.admin.smtp.server(), client.admin.smtp.list()])
     server.value = loadedServer
     accesses.value = loadedAccesses
-  } catch (failure) {
+  }
+  catch (failure) {
     error.value = describeError(failure, t('admin.smtp.loadError'))
-  } finally {
+  }
+  finally {
     loading.value = false
   }
 }
@@ -137,7 +139,8 @@ async function load(): Promise<void> {
  * Reread the server alone, keeping the shown status when that fails.
  */
 async function refreshServer(): Promise<void> {
-  try { server.value = await client.admin.smtp.server() } catch (failure) { console.error('SMTP server status not loaded:', failure) }
+  try { server.value = await client.admin.smtp.server() }
+  catch (failure) { console.error('SMTP server status not loaded:', failure) }
 }
 
 /**
@@ -188,16 +191,18 @@ async function create(): Promise<void> {
       name: name.value.trim(),
       username: username.value.trim() || null,
       requiresEncryption: requiresEncryption.value,
-      allowedMechanisms: mechanisms.value,
+      allowedMechanisms: mechanisms.value
     })
     editorOpen.value = false
     regenerated.value = false
     issued.value = credentials
     await load()
-  } catch (failure) {
+  }
+  catch (failure) {
     const message = describeError(failure, t('admin.smtp.createError'))
     formError.value = message === 'Conflict' ? t('admin.smtp.createConflict') : message
-  } finally {
+  }
+  finally {
     saving.value = false
   }
 }
@@ -216,9 +221,11 @@ async function regenerate(): Promise<void> {
     regenerated.value = true
     issued.value = credentials
     await load()
-  } catch (failure) {
+  }
+  catch (failure) {
     regenerateError.value = describeError(failure, t('admin.smtp.regenerateError'))
-  } finally {
+  }
+  finally {
     regenerating.value = false
   }
 }
@@ -233,9 +240,11 @@ async function toggle(access: SmtpAccess): Promise<void> {
   try {
     const updated = await client.admin.smtp.setEnabled(access.id, !access.enabled)
     accesses.value = accesses.value.map((candidate) => candidate.id === updated.id ? updated : candidate)
-  } catch (failure) {
+  }
+  catch (failure) {
     rowError.value = describeError(failure, t('admin.smtp.updateError'))
-  } finally {
+  }
+  finally {
     toggling.value = null
   }
 }
@@ -251,13 +260,15 @@ async function saveRules(): Promise<void> {
   try {
     const updated = await client.admin.smtp.updateRules(target.id, {
       requiresEncryption: requiresEncryption.value,
-      allowedMechanisms: mechanisms.value,
+      allowedMechanisms: mechanisms.value
     })
     accesses.value = accesses.value.map((candidate) => candidate.id === updated.id ? updated : candidate)
     editorOpen.value = false
-  } catch (failure) {
+  }
+  catch (failure) {
     formError.value = describeError(failure, t('admin.smtp.rulesError'))
-  } finally {
+  }
+  finally {
     saving.value = false
   }
 }
@@ -274,9 +285,11 @@ async function remove(): Promise<void> {
     await client.admin.smtp.delete(target.id)
     deleteTarget.value = null
     await load()
-  } catch (failure) {
+  }
+  catch (failure) {
     deleteError.value = describeError(failure, t('admin.smtp.deleteError'))
-  } finally {
+  }
+  finally {
     deleting.value = false
   }
 }
@@ -308,10 +321,20 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
         <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('admin.smtp.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('admin.smtp.description') }}</p>
       </div>
-      <Button v-if="isGlobalAdmin" class="loading-disabled" :disabled="loading || Boolean(error)" @click="openCreate"><PlusIcon />{{ t('admin.smtp.createAccess') }}</Button>
+      <Button
+        v-if="isGlobalAdmin"
+        class="loading-disabled"
+        :disabled="loading || Boolean(error)"
+        @click="openCreate"
+      >
+        <PlusIcon />{{ t('admin.smtp.createAccess') }}
+      </Button>
     </div>
 
-    <Empty v-if="!isGlobalAdmin" variant="outline">
+    <Empty
+      v-if="!isGlobalAdmin"
+      variant="outline"
+    >
       <EmptyHeader>
         <EmptyMedia variant="icon"><KeyRoundIcon /></EmptyMedia>
         <EmptyTitle>{{ t('admin.smtp.onlyAdmins') }}</EmptyTitle>
@@ -319,36 +342,83 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
       </EmptyHeader>
     </Empty>
     <template v-else>
-      <Alert v-if="error" variant="destructive" role="alert">
+      <Alert
+        v-if="error"
+        variant="destructive"
+        role="alert"
+      >
         <AlertDescription>{{ error }}</AlertDescription>
-        <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('admin.smtp.retry') }}</Button></AlertAction>
+        <AlertAction>
+          <Button
+            variant="outline"
+            size="sm"
+            @click="load"
+          >
+            {{ t('admin.smtp.retry') }}
+          </Button>
+        </AlertAction>
       </Alert>
 
       <ListenerProblems :services="['smtp', 'http']" />
-      <Alert v-if="!loading && listener?.state === 'failed' && !waitingForAddress" variant="destructive" role="alert">
+      <Alert
+        v-if="!loading && listener?.state === 'failed' && !waitingForAddress"
+        variant="destructive"
+        role="alert"
+      >
         <CircleXIcon />
         <AlertTitle>{{ t('admin.smtp.server') }}: {{ t('admin.smtp.notListening') }}</AlertTitle>
         <AlertDescription>{{ asSentence(listener.error ?? t('admin.smtp.listenerStartError')) }}</AlertDescription>
       </Alert>
 
-      <div v-if="loading" class="flex flex-col gap-3">
+      <div
+        v-if="loading"
+        class="flex flex-col gap-3"
+      >
         <Skeleton class="h-40 w-full" />
-        <Skeleton v-for="index in 3" :key="index" class="h-12 w-full" />
+        <Skeleton
+          v-for="index in 3"
+          :key="index"
+          class="h-12 w-full"
+        />
       </div>
-      <Tabs v-else-if="server" v-model="activeTab" variant="border">
-        <TabsList class="shrink-0" :aria-label="t('admin.smtp.sections')">
+      <Tabs
+        v-else-if="server"
+        v-model="activeTab"
+        variant="border"
+      >
+        <TabsList
+          class="shrink-0"
+          :aria-label="t('admin.smtp.sections')"
+        >
           <TabsTrigger value="accesses">
             <KeyRoundIcon aria-hidden="true" />{{ t('admin.smtp.tab.accesses') }}
-            <Badge variant="secondary" class="tabular-nums">{{ accesses.length }}</Badge>
+            <Badge
+              variant="secondary"
+              class="tabular-nums"
+            >
+              {{ accesses.length }}
+            </Badge>
           </TabsTrigger>
           <TabsTrigger value="server">
             <ServerIcon aria-hidden="true" />{{ t('admin.smtp.server') }}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="accesses" class="flex flex-col gap-4">
-          <Alert v-if="rowError" variant="destructive" role="alert"><AlertDescription>{{ rowError }}</AlertDescription></Alert>
-          <Empty v-if="!accesses.length" variant="outline">
+        <TabsContent
+          value="accesses"
+          class="flex flex-col gap-4"
+        >
+          <Alert
+            v-if="rowError"
+            variant="destructive"
+            role="alert"
+          >
+            <AlertDescription>{{ rowError }}</AlertDescription>
+          </Alert>
+          <Empty
+            v-if="!accesses.length"
+            variant="outline"
+          >
             <EmptyHeader>
               <EmptyMedia variant="icon"><KeyRoundIcon /></EmptyMedia>
               <EmptyTitle>{{ t('admin.smtp.noAccesses') }}</EmptyTitle>
@@ -356,7 +426,11 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
             </EmptyHeader>
             <EmptyContent><Button @click="openCreate"><PlusIcon />{{ t('admin.smtp.createAccess') }}</Button></EmptyContent>
           </Empty>
-          <Table v-else striped :aria-label="t('admin.smtp.title')">
+          <Table
+            v-else
+            striped
+            :aria-label="t('admin.smtp.title')"
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>{{ t('admin.smtp.name') }}</TableHead>
@@ -369,42 +443,75 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow v-for="access in accesses" :key="access.id" class="cursor-pointer" @click="openEdit(access)">
+              <TableRow
+                v-for="access in accesses"
+                :key="access.id"
+                class="cursor-pointer"
+                @click="openEdit(access)"
+              >
                 <TableRowHeader class="max-w-48">
                   <button
                     type="button"
                     class="block w-full truncate rounded-sm text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                     :aria-label="t('admin.smtp.editTitle', { name: access.name })"
                     @click.stop="openEdit(access)"
-                  >{{ access.name }}</button>
+                  >
+                    {{ access.name }}
+                  </button>
                 </TableRowHeader>
                 <TableCell class="max-w-56"><span class="block truncate font-mono text-xs">{{ access.username }}</span></TableCell>
                 <TableCell class="max-lg:hidden">
                   <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <ShieldCheckIcon v-if="access.requiresEncryption" class="size-3.5 text-foreground" aria-hidden="true" />{{ rulesSummary(access) }}
+                    <ShieldCheckIcon
+                      v-if="access.requiresEncryption"
+                      class="size-3.5 text-foreground"
+                      aria-hidden="true"
+                    />{{ rulesSummary(access) }}
                   </span>
                 </TableCell>
                 <TableCell>
                   <Badge :variant="access.enabled ? 'secondary' : 'outline'">{{ access.enabled ? t('admin.smtp.active') : t('admin.smtp.disabledStatus') }}</Badge>
                 </TableCell>
-                <TableCell class="text-muted-foreground max-md:hidden" :title="formatFullDate(access.createdAt)">{{ formatListDate(access.createdAt) }}</TableCell>
-                <TableCell class="text-muted-foreground max-md:hidden" :title="access.lastUsedAt ? formatFullDate(access.lastUsedAt) : undefined">
+                <TableCell
+                  class="text-muted-foreground max-md:hidden"
+                  :title="formatFullDate(access.createdAt)"
+                >
+                  {{ formatListDate(access.createdAt) }}
+                </TableCell>
+                <TableCell
+                  class="text-muted-foreground max-md:hidden"
+                  :title="access.lastUsedAt ? formatFullDate(access.lastUsedAt) : undefined"
+                >
                   {{ access.lastUsedAt ? formatListDate(access.lastUsedAt) : t('admin.smtp.never') }}
                 </TableCell>
                 <TableCell @click.stop>
                   <div class="flex justify-end">
                     <DropdownMenu>
                       <DropdownMenuTrigger as-child>
-                        <Button variant="ghost" size="icon-sm" :aria-label="t('admin.smtp.nameActions', { name: access.name })" :disabled="toggling === access.id">
-                          <Spinner v-if="toggling === access.id" aria-hidden="true" />
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          :aria-label="t('admin.smtp.nameActions', { name: access.name })"
+                          :disabled="toggling === access.id"
+                        >
+                          <Spinner
+                            v-if="toggling === access.id"
+                            aria-hidden="true"
+                          />
                           <EllipsisIcon v-else />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" class="w-52">
+                      <DropdownMenuContent
+                        align="end"
+                        class="w-52"
+                      >
                         <DropdownMenuGroup>
                           <DropdownMenuItem @select="openEdit(access)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
                           <DropdownMenuItem @select="(event: Event) => { event.preventDefault(); void copyUsername(access) }">
-                            <CheckIcon v-if="copiedUsername === access.id" class="text-success! *:text-success!" /><CopyIcon v-else />{{ copiedUsername === access.id ? t('admin.smtp.copied') : t('admin.smtp.copyUsername') }}
+                            <CheckIcon
+                              v-if="copiedUsername === access.id"
+                              class="text-success! *:text-success!"
+                            /><CopyIcon v-else />{{ copiedUsername === access.id ? t('admin.smtp.copied') : t('admin.smtp.copyUsername') }}
                           </DropdownMenuItem>
                           <DropdownMenuItem @select="regenerateError = ''; regenerateTarget = access"><RefreshCwIcon />{{ t('admin.smtp.regenerateMenu') }}</DropdownMenuItem>
                           <DropdownMenuItem @select="toggle(access)">
@@ -413,7 +520,12 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
                         </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                          <DropdownMenuItem variant="destructive" @select="deleteError = ''; deleteTarget = access"><Trash2Icon />{{ t('common.deleteMenu') }}</DropdownMenuItem>
+                          <DropdownMenuItem
+                            variant="destructive"
+                            @select="deleteError = ''; deleteTarget = access"
+                          >
+                            <Trash2Icon />{{ t('common.deleteMenu') }}
+                          </DropdownMenuItem>
                         </DropdownMenuGroup>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -467,17 +579,41 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
       :description="editTarget ? t('admin.smtp.authDescription') : t('admin.smtp.passwordGenerated')"
       :busy="saving"
     >
-      <form class="contents" @submit.prevent="submit">
+      <form
+        class="contents"
+        @submit.prevent="submit"
+      >
         <DialogBody class="flex flex-col gap-4">
           <FieldGroup>
             <Field :data-disabled="saving || Boolean(editTarget)">
               <FieldLabel for="smtp-access-name">{{ t('admin.smtp.name') }}</FieldLabel>
-              <Input id="smtp-access-name" v-model="name" :placeholder="t('admin.smtp.laravelPlaceholder')" required maxlength="100" autocomplete="off" :disabled="saving || Boolean(editTarget)" />
+              <Input
+                id="smtp-access-name"
+                v-model="name"
+                :placeholder="t('admin.smtp.laravelPlaceholder')"
+                required
+                maxlength="100"
+                autocomplete="off"
+                :disabled="saving || Boolean(editTarget)"
+              />
               <FieldDescription v-if="!editTarget">{{ t('admin.smtp.createNameDescription') }}</FieldDescription>
             </Field>
             <Field :data-disabled="saving || Boolean(editTarget)">
-              <FieldLabel for="smtp-access-username">{{ t('admin.smtp.username') }} <span v-if="!editTarget" class="font-normal text-muted-foreground">{{ t('admin.smtp.optional') }}</span></FieldLabel>
-              <Input id="smtp-access-username" v-model="username" class="font-mono" maxlength="64" autocomplete="off" spellcheck="false" :disabled="saving || Boolean(editTarget)" />
+              <FieldLabel for="smtp-access-username">
+                {{ t('admin.smtp.username') }} <span
+                  v-if="!editTarget"
+                  class="font-normal text-muted-foreground"
+                >{{ t('admin.smtp.optional') }}</span>
+              </FieldLabel>
+              <Input
+                id="smtp-access-username"
+                v-model="username"
+                class="font-mono"
+                maxlength="64"
+                autocomplete="off"
+                spellcheck="false"
+                :disabled="saving || Boolean(editTarget)"
+              />
               <FieldDescription>{{ editTarget ? t('admin.smtp.identityFixed') : t('admin.smtp.usernameHint') }}</FieldDescription>
             </Field>
             <SmtpAccessRulesFields
@@ -487,13 +623,31 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
               :disabled="saving"
               :encryption-available="encryptionAvailable"
             />
-            <FieldError v-if="formError" role="alert">{{ formError }}</FieldError>
+            <FieldError
+              v-if="formError"
+              role="alert"
+            >
+              {{ formError }}
+            </FieldError>
           </FieldGroup>
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" type="button" :disabled="saving" @click="editorOpen = false">{{ t('admin.smtp.cancel') }}</Button>
-          <Button type="submit" :disabled="!canSubmit">
-            <Spinner v-if="saving" aria-hidden="true" />
+          <Button
+            variant="outline"
+            type="button"
+            :disabled="saving"
+            @click="editorOpen = false"
+          >
+            {{ t('admin.smtp.cancel') }}
+          </Button>
+          <Button
+            type="submit"
+            :disabled="!canSubmit"
+          >
+            <Spinner
+              v-if="saving"
+              aria-hidden="true"
+            />
             <template v-if="editTarget">{{ saving ? t('admin.users.saving') : t('admin.scopes.save') }}</template>
             <template v-else>{{ saving ? t('admin.smtp.creating') : t('admin.smtp.createAccess') }}</template>
           </Button>
@@ -509,11 +663,28 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
       :busy="regenerating"
       @update:open="!$event && (regenerateTarget = null)"
     >
-      <FieldError v-if="regenerateError" role="alert">{{ regenerateError }}</FieldError>
+      <FieldError
+        v-if="regenerateError"
+        role="alert"
+      >
+        {{ regenerateError }}
+      </FieldError>
       <DialogFooter>
-        <Button variant="outline" :disabled="regenerating" @click="regenerateTarget = null">{{ t('admin.smtp.cancel') }}</Button>
-        <Button :disabled="regenerating" @click="regenerate">
-          <Spinner v-if="regenerating" aria-hidden="true" />{{ regenerating ? t('admin.smtp.regenerating') : t('admin.smtp.regenerate') }}
+        <Button
+          variant="outline"
+          :disabled="regenerating"
+          @click="regenerateTarget = null"
+        >
+          {{ t('admin.smtp.cancel') }}
+        </Button>
+        <Button
+          :disabled="regenerating"
+          @click="regenerate"
+        >
+          <Spinner
+            v-if="regenerating"
+            aria-hidden="true"
+          />{{ regenerating ? t('admin.smtp.regenerating') : t('admin.smtp.regenerate') }}
         </Button>
       </DialogFooter>
     </BusyDialog>
@@ -526,15 +697,37 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
       :busy="deleting"
       @update:open="!$event && (deleteTarget = null)"
     >
-      <FieldError v-if="deleteError" role="alert">{{ deleteError }}</FieldError>
+      <FieldError
+        v-if="deleteError"
+        role="alert"
+      >
+        {{ deleteError }}
+      </FieldError>
       <DialogFooter>
-        <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('admin.smtp.cancel') }}</Button>
-        <Button variant="destructive" :disabled="deleting" @click="remove">
-          <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('admin.users.deleting') : t('admin.smtp.deleteAccess') }}
+        <Button
+          variant="outline"
+          :disabled="deleting"
+          @click="deleteTarget = null"
+        >
+          {{ t('admin.smtp.cancel') }}
+        </Button>
+        <Button
+          variant="destructive"
+          :disabled="deleting"
+          @click="remove"
+        >
+          <Spinner
+            v-if="deleting"
+            aria-hidden="true"
+          />{{ deleting ? t('admin.users.deleting') : t('admin.smtp.deleteAccess') }}
         </Button>
       </DialogFooter>
     </BusyDialog>
 
-    <SmtpCredentialsDialog :credentials="issued" :regenerated="regenerated" @closed="credentialsClosed" />
+    <SmtpCredentialsDialog
+      :credentials="issued"
+      :regenerated="regenerated"
+      @closed="credentialsClosed"
+    />
   </div>
 </template>

@@ -8,7 +8,7 @@ import type {
   ImapMailbox,
   ImapSecurity,
   ImapServer,
-  IssuedImapCredentials,
+  IssuedImapCredentials
 } from './contracts'
 import type {
   WireImapAccount,
@@ -20,7 +20,7 @@ import type {
   WireImapMailbox,
   WireImapSecurity,
   WireImapServer,
-  WireIssuedImapCredentials,
+  WireIssuedImapCredentials
 } from './wire'
 
 /**
@@ -30,7 +30,7 @@ const MAILBOX_SOURCES = new Set<ImapMailbox['source']>([
   'inbox',
   'trash',
   'view',
-  'folder',
+  'folder'
 ])
 
 /**
@@ -65,7 +65,7 @@ export function normalizeImapServer(
     listenAddress:
       representation.listen_address == null
         ? null
-        : String(representation.listen_address),
+        : String(representation.listen_address)
   }
 }
 
@@ -80,7 +80,7 @@ function normalizeLinkedView(
     alias:
       representation.alias == null || !String(representation.alias).trim()
         ? null
-        : String(representation.alias),
+        : String(representation.alias)
   }
 }
 
@@ -102,7 +102,7 @@ export function normalizeImapFolder(
     filter: String(representation.filter ?? ''),
     includeInInbox: Boolean(representation.include_in_inbox),
     createdAt: Number(representation.created_at) * 1000,
-    updatedAt: Number(representation.updated_at) * 1000,
+    updatedAt: Number(representation.updated_at) * 1000
   }
 }
 
@@ -122,7 +122,7 @@ function normalizeMailbox(representation: WireImapMailbox): ImapMailbox {
     folderId:
       representation.folder_identifier == null
         ? null
-        : String(representation.folder_identifier),
+        : String(representation.folder_identifier)
   }
 }
 
@@ -149,7 +149,7 @@ export function normalizeImapAccount(
         : Number(representation.last_used_at) * 1000,
     linkedViews: (representation.linked_views ?? []).map(normalizeLinkedView),
     folders: (representation.folders ?? []).map(normalizeImapFolder),
-    mailboxes: (representation.mailboxes ?? []).map(normalizeMailbox),
+    mailboxes: (representation.mailboxes ?? []).map(normalizeMailbox)
   }
 }
 
@@ -162,7 +162,7 @@ export function normalizeIssuedImapCredentials(
   return {
     account: normalizeImapAccount(representation.account),
     password: String(representation.password),
-    server: normalizeImapServer(representation.server),
+    server: normalizeImapServer(representation.server)
   }
 }
 
@@ -173,7 +173,7 @@ export function imapAccountWire(input: ImapAccountInput): WireImapAccountInput {
   return {
     name: input.name,
     username: input.username?.trim() || null,
-    mode: input.mode ?? 'mirror',
+    mode: input.mode ?? 'mirror'
   }
 }
 
@@ -186,7 +186,7 @@ export function imapAccountUpdateWire(
   return {
     ...(changes.name !== undefined ? { name: changes.name } : {}),
     ...(changes.enabled !== undefined ? { enabled: changes.enabled } : {}),
-    ...(changes.mode !== undefined ? { mode: changes.mode } : {}),
+    ...(changes.mode !== undefined ? { mode: changes.mode } : {})
   }
 }
 
@@ -197,6 +197,6 @@ export function imapFolderWire(input: ImapFolderInput): WireImapFolderInput {
   return {
     name: input.name,
     filter: input.filter,
-    include_in_inbox: input.includeInInbox ?? true,
+    include_in_inbox: input.includeInInbox ?? true
   }
 }

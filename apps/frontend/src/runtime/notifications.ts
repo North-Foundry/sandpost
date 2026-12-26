@@ -60,7 +60,7 @@ export function useNotificationSetting() {
   const desktop = inDesktopApp()
   const wanted = useStorage<boolean | null>(NOTIFICATIONS_STORAGE_KEY, null, undefined, {
     serializer: StorageSerializers.boolean,
-    writeDefaults: false,
+    writeDefaults: false
   })
   const obstacle = ref(notificationObstacle())
   const granted = ref(false)
@@ -89,7 +89,7 @@ export function useNotificationSetting() {
     enabled: computed(() => (wanted.value ?? desktop) && granted.value),
     undecided: computed(() => !desktop && wanted.value === null && obstacle.value === null),
     obstacle,
-    setEnabled,
+    setEnabled
   }
 }
 
@@ -118,7 +118,7 @@ export function createMailNotifier(client: SandpostClient, options: MailNotifier
       body,
       tag,
       lang: i18n.global.locale.value,
-      icon: inDesktopApp() ? undefined : notificationIcon,
+      icon: inDesktopApp() ? undefined : notificationIcon
     })
     notification.onclick = () => {
       notification.close()
@@ -171,6 +171,6 @@ export function createMailNotifier(client: SandpostClient, options: MailNotifier
     stop(): void {
       stopped = true
       if (timer) clearTimeout(timer)
-    },
+    }
   }
 }

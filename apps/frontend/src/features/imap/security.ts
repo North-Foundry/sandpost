@@ -41,8 +41,8 @@ export function usesTls(security: ImapSecurity): boolean {
  * One copyable connection field shown to the user.
  */
 export interface ImapConnectionField {
-  key: 'host' | 'port' | 'security' | 'username' | 'password'
-  label: string
+  key: 'host' | 'port' | 'security' | 'username' | 'password',
+  label: string,
   value: string
 }
 
@@ -56,7 +56,7 @@ export function imapConnectionFields(server: ImapServer, account: Pick<ImapAccou
     { key: 'port', label: i18n.global.t('imap.connection.port'), value: server.enabled && server.port !== null ? String(server.port) : '—' },
     { key: 'security', label: i18n.global.t('imap.connection.security'), value: imapSecurityLabel(server.security) },
     { key: 'username', label: i18n.global.t('imap.connection.username'), value: account.username },
-    { key: 'password', label: i18n.global.t('imap.connection.password'), value: password ?? '********' },
+    { key: 'password', label: i18n.global.t('imap.connection.password'), value: password ?? '********' }
   ]
 }
 

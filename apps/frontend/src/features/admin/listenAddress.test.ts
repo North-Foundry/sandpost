@@ -7,8 +7,8 @@ describe('listener address fields', () => {
       listenAddress: '127.0.0.1:32000',
       listener: {
         configuredAddress: '0.0.0.0:0', boundAddress: '0.0.0.0:32000', source: 'configuration',
-        state: 'listening', error: null, authenticationRequired: true, encryption: 'none',
-      },
+        state: 'listening', error: null, authenticationRequired: true, encryption: 'none'
+      }
     })).toBe('0.0.0.0:0')
   })
 

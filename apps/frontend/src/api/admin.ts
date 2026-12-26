@@ -13,7 +13,7 @@ import type {
   SmtpMechanism,
   SmtpServer,
   UserAccount,
-  UserUpdate,
+  UserUpdate
 } from './contracts'
 import type {
   WireAccount,
@@ -24,7 +24,7 @@ import type {
   WireSmtpAccess,
   WireSmtpAccessInput,
   WireSmtpAccessUpdate,
-  WireSmtpServer,
+  WireSmtpServer
 } from './wire'
 
 /**
@@ -43,7 +43,7 @@ function normalizeListener(status: WireListenerStatus): ListenerStatus {
     state: status.state,
     error: status.error ?? null,
     authenticationRequired: Boolean(status.authentication_required),
-    encryption: normalizeEncryption(status.encryption),
+    encryption: normalizeEncryption(status.encryption)
   }
 }
 
@@ -75,7 +75,7 @@ export function normalizeSmtpServer(
     listenAddress: representation.listen_address ?? null,
     listener: representation.listener
       ? normalizeListener(representation.listener)
-      : null,
+      : null
   }
 }
 
@@ -96,7 +96,7 @@ export function normalizeSmtpAccess(
         ? null
         : Number(representation.last_used_at) * 1000,
     requiresEncryption: Boolean(representation.requires_encryption),
-    allowedMechanisms: normalizeMechanisms(representation.allowed_mechanisms),
+    allowedMechanisms: normalizeMechanisms(representation.allowed_mechanisms)
   }
 }
 
@@ -123,7 +123,7 @@ export function smtpAccessRulesWire(
 ): WireSmtpAccessUpdate {
   return {
     requires_encryption: rules.requiresEncryption,
-    allowed_mechanisms: [...rules.allowedMechanisms],
+    allowed_mechanisms: [...rules.allowedMechanisms]
   }
 }
 
@@ -136,7 +136,7 @@ export function normalizeIssuedCredentials(
   return {
     access: normalizeSmtpAccess(representation.access),
     password: String(representation.password),
-    server: normalizeSmtpServer(representation.server),
+    server: normalizeSmtpServer(representation.server)
   }
 }
 
@@ -152,7 +152,7 @@ export function smtpAccessWire(input: SmtpAccessInput): WireSmtpAccessInput {
       : { requires_encryption: input.requiresEncryption }),
     ...(input.allowedMechanisms === undefined
       ? {}
-      : { allowed_mechanisms: [...input.allowedMechanisms] }),
+      : { allowed_mechanisms: [...input.allowedMechanisms] })
   }
 }
 
@@ -167,7 +167,7 @@ export function normalizeScope(representation: WireScope): Scope {
     description: representation.description ?? null,
     filter: String(representation.filter ?? ''),
     position: Number(representation.position),
-    policyVersion: Number(representation.policy_version),
+    policyVersion: Number(representation.policy_version)
   }
 }
 
@@ -182,7 +182,7 @@ export function scopeWire(input: ScopeInput): WireScope {
     description: input.description,
     filter: input.filter,
     position: input.position,
-    policy_version: 0,
+    policy_version: 0
   }
 }
 
@@ -193,7 +193,7 @@ export function scopePreviewWire(input: ScopePreviewInput) {
   return {
     parent: input.parentId,
     filter: input.filter,
-    limit: input.limit ?? SCOPE_PREVIEW_LIMIT,
+    limit: input.limit ?? SCOPE_PREVIEW_LIMIT
   }
 }
 
@@ -206,7 +206,7 @@ export function normalizeAccount(representation: WireAccount): UserAccount {
     name: String(representation.name),
     email: String(representation.email),
     role: representation.role,
-    mailAccess: representation.mail_access === 'all' ? 'all' : 'scoped',
+    mailAccess: representation.mail_access === 'all' ? 'all' : 'scoped'
   }
 }
 
@@ -219,7 +219,7 @@ export function newAccountWire(input: NewUserInput) {
     email: input.email,
     password: input.password,
     role: input.role,
-    mail_access: input.mailAccess,
+    mail_access: input.mailAccess
   }
 }
 
@@ -233,7 +233,7 @@ export function accountUpdateWire(changes: UserUpdate) {
     ...(changes.role !== undefined ? { role: changes.role } : {}),
     ...(changes.mailAccess !== undefined
       ? { mail_access: changes.mailAccess }
-      : {}),
+      : {})
   }
 }
 
@@ -248,9 +248,9 @@ export function normalizeValidation(
     error: representation.error
       ? {
         message: String(representation.error.message),
-        position: Number(representation.error.position),
+        position: Number(representation.error.position)
       }
-      : null,
+      : null
   }
 }
 

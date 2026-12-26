@@ -12,7 +12,7 @@ import {
   relativeTimeParts,
   resultsByUrl,
   sortByConcern,
-  summaryParts,
+  summaryParts
 } from './linkCheck'
 
 /**
@@ -21,7 +21,7 @@ import {
 function result(fields: Partial<LinkCheckResult>): LinkCheckResult {
   return {
     url: 'https://example.test/', outcome: 'healthy', statusCode: 200, statusText: 'OK', finalUrl: null, redirects: 0,
-    errorKind: null, errorMessage: null, checkedAt: 1_700_000_000, ...fields,
+    errorKind: null, errorMessage: null, checkedAt: 1_700_000_000, ...fields
   }
 }
 
@@ -55,10 +55,10 @@ describe('link check presentation', () => {
       result({ url: 'https://b.test/', outcome: 'inconclusive' }),
       result({ url: 'https://c.test/', outcome: 'broken', statusCode: 404 }),
       result({ url: 'https://d.test/', outcome: 'failed', statusCode: null, errorKind: 'timeout' }),
-      result({ url: 'https://e.test/', outcome: 'broken', statusCode: 410 }),
+      result({ url: 'https://e.test/', outcome: 'broken', statusCode: 410 })
     ]
     expect(sortByConcern(links).map((link) => link.url)).toEqual([
-      'https://c.test/', 'https://e.test/', 'https://d.test/', 'https://b.test/', 'https://a.test/',
+      'https://c.test/', 'https://e.test/', 'https://d.test/', 'https://b.test/', 'https://a.test/'
     ])
     const report = { links } as LinkCheckReport
     expect(resultsByUrl(report).get('https://d.test/')?.errorKind).toBe('timeout')
@@ -67,10 +67,10 @@ describe('link check presentation', () => {
 
   it('lists only non-zero counts, healthy first', () => {
     const report = {
-      summary: { total: 7, healthy: 4, broken: 2, serverError: 0, failed: 1, inconclusive: 0 },
+      summary: { total: 7, healthy: 4, broken: 2, serverError: 0, failed: 1, inconclusive: 0 }
     } as LinkCheckReport
     expect(summaryParts(report)).toEqual([
-      { outcome: 'healthy', count: 4 }, { outcome: 'broken', count: 2 }, { outcome: 'failed', count: 1 },
+      { outcome: 'healthy', count: 4 }, { outcome: 'broken', count: 2 }, { outcome: 'failed', count: 1 }
     ])
   })
 
@@ -94,19 +94,19 @@ describe('link check presentation', () => {
       explanation: 'The destination returned an HTTP error.',
       destination: null,
       checked: 'Checked 2 minutes ago',
-      checkedAbsolute: 'at 1700000000000',
+      checkedAbsolute: 'at 1700000000000'
     })
     expect(describeLinkResult(result({ finalUrl: 'https://www.example.test/', redirects: 2 }), t, now, 'en', absolute)).toMatchObject({
-      tone: 'success', status: 'HTTP 200 — OK', destination: 'Redirected 2 times to https://www.example.test/',
+      tone: 'success', status: 'HTTP 200 — OK', destination: 'Redirected 2 times to https://www.example.test/'
     })
     expect(describeLinkResult(result({ outcome: 'inconclusive', statusCode: 403, statusText: 'Forbidden' }), t, now, 'en', absolute)).toMatchObject({
-      tone: 'warning', title: 'Inconclusive', explanation: expect.stringContaining('refused the automated check'),
+      tone: 'warning', title: 'Inconclusive', explanation: expect.stringContaining('refused the automated check')
     })
     expect(describeLinkResult(result({ outcome: 'inconclusive', statusCode: null, statusText: null, errorKind: 'blocked_address' }), t, now, 'en', absolute)).toMatchObject({
-      status: 'Private address', explanation: expect.stringContaining('private or local address'),
+      status: 'Private address', explanation: expect.stringContaining('private or local address')
     })
     expect(describeLinkResult(result({ outcome: 'failed', statusCode: 302, statusText: 'Found', errorKind: 'redirect_loop', redirects: 1, finalUrl: 'https://example.test/' }), t, now, 'en', absolute)).toMatchObject({
-      tone: 'warning', title: 'Check failed', status: 'Redirect loop',
+      tone: 'warning', title: 'Check failed', status: 'Redirect loop'
     })
   })
 

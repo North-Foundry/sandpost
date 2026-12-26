@@ -11,9 +11,9 @@ defineOptions({ inheritAttrs: false })
 const EMPTY = '\u0000'
 
 const props = defineProps<{
-  options: readonly Option[]
-  size?: 'sm' | 'default'
-  disabled?: boolean
+  options: readonly Option[],
+  size?: 'sm' | 'default',
+  disabled?: boolean,
   class?: HTMLAttributes['class']
 }>()
 defineSlots<{
@@ -28,14 +28,32 @@ const open = ref(false)
 const current = computed(() => props.options.find((option) => option.value === model.value))
 const selected = computed({
   get: () => model.value || EMPTY,
-  set: (value) => { model.value = (value === EMPTY ? '' : value) as Value },
+  // Only `vue-tsc` sees that the generic value needs the assertion.
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+  set: (value) => { model.value = (value === EMPTY ? '' : value) as Value }
 })
 </script>
 
 <template>
-  <Select v-model="selected" v-model:open="open" :disabled="disabled">
-    <SelectTrigger v-bind="$attrs" :size="size" :class="props.class">
-      <SelectValue><slot v-if="current" name="option" :option="current">{{ current.label }}</slot></SelectValue>
+  <Select
+    v-model="selected"
+    v-model:open="open"
+    :disabled="disabled"
+  >
+    <SelectTrigger
+      v-bind="$attrs"
+      :size="size"
+      :class="props.class"
+    >
+      <SelectValue>
+        <slot
+          v-if="current"
+          name="option"
+          :option="current"
+        >
+          {{ current.label }}
+        </slot>
+      </SelectValue>
     </SelectTrigger>
     <SelectContent>
       <SelectItem
@@ -46,7 +64,12 @@ const selected = computed({
         :text-value="option.label"
         :style="option.depth ? { paddingInlineStart: `${0.5 + option.depth * 0.875}rem` } : undefined"
       >
-        <slot name="option" :option="option">{{ option.label }}</slot>
+        <slot
+          name="option"
+          :option="option"
+        >
+          {{ option.label }}
+        </slot>
       </SelectItem>
     </SelectContent>
   </Select>

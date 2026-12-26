@@ -13,7 +13,7 @@ import { Checkbox } from '@north-foundry/web-ui/checkbox'
 import { ancestors, flattenScopes, siblings, subtreeIds } from './scopeTree'
 import { DialogBody, DialogFooter } from '@north-foundry/web-ui/dialog'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger
 } from '@north-foundry/web-ui/dropdown-menu'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/web-ui/empty'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@north-foundry/web-ui/field'
@@ -159,9 +159,11 @@ async function loadUserScopes(account: UserAccount | 'new'): Promise<void> {
     savedScopeIdentifiers.value = new Set(assigned)
     expandedScopeIdentifiers.value = loaded.filter((scope) => loaded.some((child) => child.parentId === scope.id)).map((scope) => scope.id)
     scopesLoaded.value = true
-  } catch (failure) {
+  }
+  catch (failure) {
     if (request === scopeRequest && editing.value !== null) scopesError.value = describeError(failure, t('admin.users.scopesLoadError'))
-  } finally {
+  }
+  finally {
     if (request === scopeRequest && editing.value !== null) loadingScopes.value = false
   }
 }
@@ -201,9 +203,11 @@ async function load(): Promise<void> {
   try {
     const order: Record<GlobalRole, number> = { owner: 0, member: 1, viewer: 2 }
     users.value = (await client.admin.users.list()).sort((first, second) => order[first.role] - order[second.role] || first.name.localeCompare(second.name))
-  } catch (failure) {
+  }
+  catch (failure) {
     error.value = describeError(failure, t('admin.users.loadError'))
-  } finally {
+  }
+  finally {
     loading.value = false
   }
 }
@@ -240,17 +244,18 @@ async function save(): Promise<void> {
     let changes: UserUpdate = {}
     if (target === 'new') {
       target = await client.admin.users.create({
-        name: name.value.trim(), email: email.value.trim(), password: password.value, role: role.value, mailAccess: mailAccess.value,
+        name: name.value.trim(), email: email.value.trim(), password: password.value, role: role.value, mailAccess: mailAccess.value
       })
       // Keep a successfully created account open if assigning its scopes fails, avoiding duplicate creation.
       editing.value = target
       password.value = ''
-    } else {
+    }
+    else {
       changes = {
         ...(name.value.trim() !== target.name ? { name: name.value.trim() } : {}),
         ...(role.value !== target.role ? { role: role.value } : {}),
         ...(mailAccess.value !== target.mailAccess ? { mailAccess: mailAccess.value } : {}),
-        ...(password.value ? { password: password.value } : {}),
+        ...(password.value ? { password: password.value } : {})
       }
     }
     // All access keeps persisted memberships unchanged for a later switch back to Scoped.
@@ -266,12 +271,14 @@ async function save(): Promise<void> {
     editing.value = null
     if (signedOut) { await router.replace({ name: 'login' }); return }
     await load()
-  } catch (failure) {
+  }
+  catch (failure) {
     const message = describeError(failure, t('admin.users.saveError'))
     formError.value = savingAssignments
       ? `${t('admin.users.scopesSaveError')} ${message}`
       : message === 'Conflict' ? t('admin.users.conflict') : message
-  } finally {
+  }
+  finally {
     saving.value = false
   }
 }
@@ -288,9 +295,11 @@ async function remove(): Promise<void> {
     await client.admin.users.delete(target.id)
     deleteTarget.value = null
     await load()
-  } catch (failure) {
+  }
+  catch (failure) {
     deleteError.value = describeError(failure, t('admin.users.deleteError'))
-  } finally {
+  }
+  finally {
     deleting.value = false
   }
 }
@@ -303,13 +312,21 @@ onMounted(load)
   <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
       <div class="flex flex-col gap-1">
-    <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('admin.users.title') }}</h1>
+        <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('admin.users.title') }}</h1>
         <p class="text-sm text-muted-foreground">{{ t('admin.users.description') }}</p>
       </div>
-      <Button v-if="isGlobalAdmin" @click="openForm('new')"><PlusIcon />{{ t('admin.users.new') }}</Button>
+      <Button
+        v-if="isGlobalAdmin"
+        @click="openForm('new')"
+      >
+        <PlusIcon />{{ t('admin.users.new') }}
+      </Button>
     </div>
 
-    <Empty v-if="!isGlobalAdmin" variant="outline">
+    <Empty
+      v-if="!isGlobalAdmin"
+      variant="outline"
+    >
       <EmptyHeader>
         <EmptyMedia variant="icon"><UsersIcon /></EmptyMedia>
         <EmptyTitle>{{ t('admin.users.onlyAdmins') }}</EmptyTitle>
@@ -317,12 +334,37 @@ onMounted(load)
       </EmptyHeader>
     </Empty>
     <template v-else>
-      <Alert v-if="error" variant="destructive" role="alert">
+      <Alert
+        v-if="error"
+        variant="destructive"
+        role="alert"
+      >
         <AlertDescription>{{ error }}</AlertDescription>
-        <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('admin.users.retry') }}</Button></AlertAction>
+        <AlertAction>
+          <Button
+            variant="outline"
+            size="sm"
+            @click="load"
+          >
+            {{ t('admin.users.retry') }}
+          </Button>
+        </AlertAction>
       </Alert>
-      <div v-if="loading" class="flex flex-col gap-2"><Skeleton v-for="index in 4" :key="index" class="h-12 w-full" /></div>
-      <Table v-else striped :aria-label="t('admin.users.title')">
+      <div
+        v-if="loading"
+        class="flex flex-col gap-2"
+      >
+        <Skeleton
+          v-for="index in 4"
+          :key="index"
+          class="h-12 w-full"
+        />
+      </div>
+      <Table
+        v-else
+        striped
+        :aria-label="t('admin.users.title')"
+      >
         <TableHeader>
           <TableRow>
             <TableHead>{{ t('admin.users.name') }}</TableHead>
@@ -333,7 +375,12 @@ onMounted(load)
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="account in users" :key="account.id" class="cursor-pointer" @click="openForm(account)">
+          <TableRow
+            v-for="account in users"
+            :key="account.id"
+            class="cursor-pointer"
+            @click="openForm(account)"
+          >
             <TableRowHeader class="max-w-48">
               <button
                 type="button"
@@ -341,7 +388,10 @@ onMounted(load)
                 :aria-label="t('admin.users.editName', { name: account.name })"
                 @click.stop="openForm(account)"
               >
-                <span class="truncate">{{ account.name }}<span v-if="account.id === user?.id" class="font-normal text-muted-foreground">{{ ' ' + t('admin.users.you') }}</span></span>
+                <span class="truncate">{{ account.name }}<span
+                  v-if="account.id === user?.id"
+                  class="font-normal text-muted-foreground"
+                >{{ ' ' + t('admin.users.you') }}</span></span>
                 <span class="truncate text-xs font-normal text-muted-foreground sm:hidden">{{ account.email }}</span>
               </button>
             </TableRowHeader>
@@ -352,15 +402,30 @@ onMounted(load)
               <div class="flex justify-end">
                 <DropdownMenu>
                   <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="icon-sm" :aria-label="t('admin.users.actionsName', { name: account.name })"><EllipsisIcon /></Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      :aria-label="t('admin.users.actionsName', { name: account.name })"
+                    >
+                      <EllipsisIcon />
+                    </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" class="w-48">
+                  <DropdownMenuContent
+                    align="end"
+                    class="w-48"
+                  >
                     <DropdownMenuGroup>
                       <DropdownMenuItem @select="openForm(account)"><PencilIcon />{{ t('common.editMenu') }}</DropdownMenuItem>
                     </DropdownMenuGroup>
                     <DropdownMenuSeparator />
                     <DropdownMenuGroup>
-                      <DropdownMenuItem variant="destructive" :disabled="account.id === user?.id" @select="deleteError = ''; deleteTarget = account"><Trash2Icon />{{ t('common.deleteMenu') }}</DropdownMenuItem>
+                      <DropdownMenuItem
+                        variant="destructive"
+                        :disabled="account.id === user?.id"
+                        @select="deleteError = ''; deleteTarget = account"
+                      >
+                        <Trash2Icon />{{ t('common.deleteMenu') }}
+                      </DropdownMenuItem>
                     </DropdownMenuGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -378,16 +443,31 @@ onMounted(load)
       :busy="saving"
       @update:open="!$event && (editing = null)"
     >
-      <form class="contents" @submit.prevent="save">
-        <Tabs v-model="activeTab" variant="border" class="contents">
+      <form
+        class="contents"
+        @submit.prevent="save"
+      >
+        <Tabs
+          v-model="activeTab"
+          variant="border"
+          class="contents"
+        >
           <TabsList :aria-label="t('admin.users.sections')">
             <TabsTrigger value="account">
               <UserIcon aria-hidden="true" />{{ t('admin.users.tab.account') }}
-              <span v-if="emailInvalid || passwordTooShort" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+              <span
+                v-if="emailInvalid || passwordTooShort"
+                class="size-1.5 rounded-full bg-destructive"
+                :title="t('common.invalidTab')"
+              />
             </TabsTrigger>
             <TabsTrigger value="access">
               <MailIcon aria-hidden="true" />{{ t('admin.users.mailAccess') }}
-              <span v-if="accessInvalid" class="size-1.5 rounded-full bg-destructive" :title="t('common.invalidTab')" />
+              <span
+                v-if="accessInvalid"
+                class="size-1.5 rounded-full bg-destructive"
+                :title="t('common.invalidTab')"
+              />
             </TabsTrigger>
           </TabsList>
           <DialogBody class="flex flex-col gap-4">
@@ -395,22 +475,57 @@ onMounted(load)
               <FieldGroup>
                 <Field :data-disabled="saving">
                   <FieldLabel for="user-name">{{ t('admin.users.name') }}</FieldLabel>
-                  <Input id="user-name" v-model="name" required maxlength="100" autocomplete="off" :disabled="saving" />
+                  <Input
+                    id="user-name"
+                    v-model="name"
+                    required
+                    maxlength="100"
+                    autocomplete="off"
+                    :disabled="saving"
+                  />
                 </Field>
-                <Field :data-disabled="saving || editing !== 'new'" :data-invalid="emailInvalid">
+                <Field
+                  :data-disabled="saving || editing !== 'new'"
+                  :data-invalid="emailInvalid"
+                >
                   <FieldLabel for="user-email">{{ t('admin.users.email') }}</FieldLabel>
-                  <Input id="user-email" v-model="email" type="email" required autocomplete="off" :disabled="saving || editing !== 'new'" :aria-invalid="emailInvalid" />
+                  <Input
+                    id="user-email"
+                    v-model="email"
+                    type="email"
+                    required
+                    autocomplete="off"
+                    :disabled="saving || editing !== 'new'"
+                    :aria-invalid="emailInvalid"
+                  />
                   <FieldError v-if="emailInvalid">{{ t('admin.users.invalidEmail') }}</FieldError>
                   <FieldDescription v-if="editing !== 'new'">{{ t('admin.users.emailImmutable') }}</FieldDescription>
                 </Field>
-                <Field :data-disabled="saving" :data-invalid="passwordTooShort">
+                <Field
+                  :data-disabled="saving"
+                  :data-invalid="passwordTooShort"
+                >
                   <FieldLabel for="user-password">{{ t(editing === 'new' ? 'admin.users.password' : 'admin.users.newPassword') }}</FieldLabel>
-                  <Input id="user-password" v-model="password" type="password" autocomplete="new-password" :required="editing === 'new'" :placeholder="editing === 'new' ? '' : t('admin.users.leavePassword')" :disabled="saving" :aria-invalid="passwordTooShort" />
+                  <Input
+                    id="user-password"
+                    v-model="password"
+                    type="password"
+                    autocomplete="new-password"
+                    :required="editing === 'new'"
+                    :placeholder="editing === 'new' ? '' : t('admin.users.leavePassword')"
+                    :disabled="saving"
+                    :aria-invalid="passwordTooShort"
+                  />
                   <FieldError v-if="passwordTooShort">{{ t('admin.users.minPassword', { count: MINIMUM_PASSWORD_BYTES }) }}</FieldError>
                 </Field>
                 <Field :data-disabled="saving">
                   <FieldLabel for="user-role">{{ t('admin.users.roleLabel') }}</FieldLabel>
-                  <SelectField id="user-role" v-model="role" :options="grantableRoles.map((option) => ({ value: option, label: t(`admin.users.role.${option}`) }))" :disabled="saving" />
+                  <SelectField
+                    id="user-role"
+                    v-model="role"
+                    :options="grantableRoles.map((option) => ({ value: option, label: t(`admin.users.role.${option}`) }))"
+                    :disabled="saving"
+                  />
                   <FieldDescription>{{ roleDescription }}</FieldDescription>
                 </Field>
               </FieldGroup>
@@ -419,23 +534,59 @@ onMounted(load)
               <FieldGroup>
                 <Field :data-disabled="saving">
                   <FieldLabel for="user-mail-access">{{ t('admin.users.mailAccess') }}</FieldLabel>
-                  <SelectField id="user-mail-access" v-model="mailAccess" :options="MAIL_ACCESS.map((option) => ({ value: option, label: t(`admin.users.${option === 'all' ? 'allMail' : 'scoped'}`) }))" :disabled="saving" />
+                  <SelectField
+                    id="user-mail-access"
+                    v-model="mailAccess"
+                    :options="MAIL_ACCESS.map((option) => ({ value: option, label: t(`admin.users.${option === 'all' ? 'allMail' : 'scoped'}`) }))"
+                    :disabled="saving"
+                  />
                   <FieldDescription>{{ mailAccessDescription }}</FieldDescription>
                 </Field>
-                <Field v-if="mailAccess === 'scoped'" :data-disabled="saving || loadingScopes">
+                <Field
+                  v-if="mailAccess === 'scoped'"
+                  :data-disabled="saving || loadingScopes"
+                >
                   <div class="flex items-baseline justify-between gap-2">
                     <FieldLabel for="user-scopes">{{ t('admin.users.scopes') }}</FieldLabel>
-                    <span v-if="scopesLoaded && selectedScopes.length" class="text-xs text-muted-foreground" aria-live="polite">{{ t('admin.users.selectedScopes', { count: selectedScopes.length }) }}</span>
+                    <span
+                      v-if="scopesLoaded && selectedScopes.length"
+                      class="text-xs text-muted-foreground"
+                      aria-live="polite"
+                    >{{ t('admin.users.selectedScopes', { count: selectedScopes.length }) }}</span>
                   </div>
-                  <p v-if="loadingScopes" class="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Spinner aria-hidden="true" />{{ t('admin.users.loadingScopes') }}</p>
-                  <FieldError v-else-if="scopesError" role="alert">
+                  <p
+                    v-if="loadingScopes"
+                    class="flex items-center gap-2 text-sm text-muted-foreground"
+                    role="status"
+                  >
+                    <Spinner aria-hidden="true" />{{ t('admin.users.loadingScopes') }}
+                  </p>
+                  <FieldError
+                    v-else-if="scopesError"
+                    role="alert"
+                  >
                     {{ scopesError }}
-                    <Button type="button" variant="outline" size="sm" :disabled="saving" @click="editing && loadUserScopes(editing)">{{ t('admin.users.retry') }}</Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      :disabled="saving"
+                      @click="editing && loadUserScopes(editing)"
+                    >
+                      {{ t('admin.users.retry') }}
+                    </Button>
                   </FieldError>
                   <template v-else-if="scopesLoaded">
                     <InputGroup>
                       <InputGroupAddon><SearchIcon aria-hidden="true" /></InputGroupAddon>
-                      <InputGroupInput id="user-scopes" v-model="scopeSearch" type="search" :placeholder="t('admin.users.searchScopes')" :disabled="saving" aria-describedby="user-scopes-hint" />
+                      <InputGroupInput
+                        id="user-scopes"
+                        v-model="scopeSearch"
+                        type="search"
+                        :placeholder="t('admin.users.searchScopes')"
+                        :disabled="saving"
+                        aria-describedby="user-scopes-hint"
+                      />
                     </InputGroup>
                     <div class="rounded border">
                       <TreeView
@@ -452,15 +603,39 @@ onMounted(load)
                       >
                         <template #item="{ item: scope, hasChildren, isExpanded, isSelected }">
                           <!-- The row is the control; the checkbox only shows its state. -->
-                          <Checkbox :id="`user-scope-${scope.id}`" :model-value="isSelected" :disabled="saving" :tabindex="-1" aria-hidden="true" class="pointer-events-none" />
-                          <span class="min-w-0 flex-1 truncate" :title="scopeParentPath(scope)">{{ scope.name }}</span>
-                          <span v-if="hasChildren && !isExpanded" class="flex items-center gap-1.5 text-xs tabular-nums" aria-hidden="true">
-                            <span v-if="hasSelectedDescendant(scope)" class="size-1.5 rounded-full bg-primary" data-selected-descendant />
+                          <Checkbox
+                            :id="`user-scope-${scope.id}`"
+                            :model-value="isSelected"
+                            :disabled="saving"
+                            :tabindex="-1"
+                            aria-hidden="true"
+                            class="pointer-events-none"
+                          />
+                          <span
+                            class="min-w-0 flex-1 truncate"
+                            :title="scopeParentPath(scope)"
+                          >{{ scope.name }}</span>
+                          <span
+                            v-if="hasChildren && !isExpanded"
+                            class="flex items-center gap-1.5 text-xs tabular-nums"
+                            aria-hidden="true"
+                          >
+                            <span
+                              v-if="hasSelectedDescendant(scope)"
+                              class="size-1.5 rounded-full bg-primary"
+                              data-selected-descendant
+                            />
                             {{ scopeChildren(scope)?.length }}
                           </span>
                         </template>
                       </TreeView>
-                      <p v-if="!filteredScopes.length" class="px-3 py-4 text-center text-sm text-muted-foreground" role="status">{{ t(scopes.length ? 'admin.users.noMatchingScopes' : 'admin.users.noScopes') }}</p>
+                      <p
+                        v-if="!filteredScopes.length"
+                        class="px-3 py-4 text-center text-sm text-muted-foreground"
+                        role="status"
+                      >
+                        {{ t(scopes.length ? 'admin.users.noMatchingScopes' : 'admin.users.noScopes') }}
+                      </p>
                     </div>
                   </template>
                   <FieldDescription id="user-scopes-hint">{{ t('admin.users.scopesHint') }}</FieldDescription>
@@ -468,24 +643,68 @@ onMounted(load)
               </FieldGroup>
             </TabsContent>
             <Alert v-if="editingSelf"><AlertDescription>{{ t('admin.users.selfEdit') }}</AlertDescription></Alert>
-            <FieldError v-if="formError" role="alert">{{ formError }}</FieldError>
+            <FieldError
+              v-if="formError"
+              role="alert"
+            >
+              {{ formError }}
+            </FieldError>
           </DialogBody>
           <DialogFooter>
-            <Button variant="outline" type="button" :disabled="saving" @click="editing = null">{{ t('admin.users.cancel') }}</Button>
-            <Button type="submit" :disabled="saving || !formValid">
-              <Spinner v-if="saving" aria-hidden="true" />{{ saving ? t('admin.users.saving') : editing === 'new' ? t('admin.users.new') : t('admin.users.save') }}
+            <Button
+              variant="outline"
+              type="button"
+              :disabled="saving"
+              @click="editing = null"
+            >
+              {{ t('admin.users.cancel') }}
+            </Button>
+            <Button
+              type="submit"
+              :disabled="saving || !formValid"
+            >
+              <Spinner
+                v-if="saving"
+                aria-hidden="true"
+              />{{ saving ? t('admin.users.saving') : editing === 'new' ? t('admin.users.new') : t('admin.users.save') }}
             </Button>
           </DialogFooter>
         </Tabs>
       </form>
     </BusyDialog>
 
-    <BusyDialog :open="Boolean(deleteTarget)" size="sm" :title="t('admin.users.deleteTitle', { name: deleteTarget?.name ?? t('admin.users.title') })" :description="t('admin.users.deleteDescription')" :busy="deleting" @update:open="!$event && (deleteTarget = null)">
-      <Alert v-if="deleteError" variant="destructive" role="alert"><AlertDescription>{{ deleteError }}</AlertDescription></Alert>
+    <BusyDialog
+      :open="Boolean(deleteTarget)"
+      size="sm"
+      :title="t('admin.users.deleteTitle', { name: deleteTarget?.name ?? t('admin.users.title') })"
+      :description="t('admin.users.deleteDescription')"
+      :busy="deleting"
+      @update:open="!$event && (deleteTarget = null)"
+    >
+      <Alert
+        v-if="deleteError"
+        variant="destructive"
+        role="alert"
+      >
+        <AlertDescription>{{ deleteError }}</AlertDescription>
+      </Alert>
       <DialogFooter>
-          <Button variant="outline" :disabled="deleting" @click="deleteTarget = null">{{ t('admin.users.cancel') }}</Button>
-        <Button variant="destructive" :disabled="deleting" @click="remove">
-          <Spinner v-if="deleting" aria-hidden="true" />{{ deleting ? t('admin.users.deleting') : t('admin.users.deleteUser') }}
+        <Button
+          variant="outline"
+          :disabled="deleting"
+          @click="deleteTarget = null"
+        >
+          {{ t('admin.users.cancel') }}
+        </Button>
+        <Button
+          variant="destructive"
+          :disabled="deleting"
+          @click="remove"
+        >
+          <Spinner
+            v-if="deleting"
+            aria-hidden="true"
+          />{{ deleting ? t('admin.users.deleting') : t('admin.users.deleteUser') }}
         </Button>
       </DialogFooter>
     </BusyDialog>

@@ -13,7 +13,7 @@ vi.mock('@vueuse/core', async () => {
     useStorage: (key: string, initial: unknown) => {
       if (!storage.has(key)) storage.set(key, ref(initial))
       return storage.get(key)!
-    },
+    }
   }
 })
 

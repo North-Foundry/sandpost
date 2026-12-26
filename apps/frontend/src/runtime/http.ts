@@ -6,7 +6,7 @@ import type {
   MessageDetail,
   MessageSummary,
   SandpostClient,
-  SetupInput,
+  SetupInput
 } from '@/api/contracts'
 import type {
   WireAccount,
@@ -30,7 +30,7 @@ import type {
   WireSmtpAccess,
   WireSmtpServer,
   WireView,
-  WireWebFolder,
+  WireWebFolder
 } from '@/api/wire'
 import {
   normalizeBulkLinkCheck,
@@ -40,7 +40,7 @@ import {
   normalizeSummary,
   normalizeView,
   normalizeWebFolder,
-  viewWire,
+  viewWire
 } from '@/api/normalize'
 import {
   accountUpdateWire,
@@ -54,7 +54,7 @@ import {
   scopePreviewWire,
   scopeWire,
   smtpAccessRulesWire,
-  smtpAccessWire,
+  smtpAccessWire
 } from '@/api/admin'
 import {
   imapAccountUpdateWire,
@@ -63,7 +63,7 @@ import {
   normalizeImapAccount,
   normalizeImapFolder,
   normalizeImapServer,
-  normalizeIssuedImapCredentials,
+  normalizeIssuedImapCredentials
 } from '@/api/imap'
 import { normalizeInboxAddress } from '@/api/inboxAddress'
 import {
@@ -76,14 +76,14 @@ import {
   outboundDeliveryListQuery,
   routingActionWire,
   smtpOutboundTestWire,
-  smtpOutboundWire,
+  smtpOutboundWire
 } from '@/api/outbound'
 import {
   normalizePersona,
   normalizePersonaExecution,
   normalizePersonaExecutionDetails,
   normalizePersonaScriptValidation,
-  personaWire,
+  personaWire
 } from '@/api/personas'
 import type {
   WireConnectionTestResult,
@@ -94,7 +94,7 @@ import type {
   WirePersonaExecution,
   WirePersonaScriptValidation,
   WireRoutingAction,
-  WireSmtpOutbound,
+  WireSmtpOutbound
 } from '@/api/wire'
 
 /**
@@ -115,13 +115,13 @@ export function createHttpClient(): SandpostClient {
     const response = await fetch(path, {
       ...init,
       headers,
-      credentials: 'same-origin',
+      credentials: 'same-origin'
     })
     if (!response.ok) {
       const body = await response
         .clone()
         .json()
-        .catch(() => null) as { error?: unknown; code?: unknown } | null
+        .catch(() => null) as { error?: unknown, code?: unknown } | null
       const detail = typeof body?.error === 'string' ? `: ${body.error}` : ''
       const code = typeof body?.code === 'string' ? ` [${body.code}]` : ''
       throw Object.assign(
@@ -129,7 +129,7 @@ export function createHttpClient(): SandpostClient {
         {
           status: response.status,
           code: typeof body?.code === 'string' ? body.code : body?.error,
-          detail: typeof body?.error === 'string' ? body.error : undefined,
+          detail: typeof body?.error === 'string' ? body.error : undefined
         }
       )
     }
@@ -150,8 +150,8 @@ export function createHttpClient(): SandpostClient {
         ? {}
         : {
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        }),
+          body: JSON.stringify(body)
+        })
     })
     return response.json() as Promise<T>
   }
@@ -170,8 +170,8 @@ export function createHttpClient(): SandpostClient {
         ? {}
         : {
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        }),
+          body: JSON.stringify(body)
+        })
     })
   }
   const segment = encodeURIComponent
@@ -188,8 +188,8 @@ export function createHttpClient(): SandpostClient {
    * Encode a keyset page and optional DSL narrowing as a query string, empty when nothing is set.
    */
   const pageSuffix = (options: {
-    before?: number
-    limit?: number
+    before?: number,
+    limit?: number,
     query?: string
   }): string => {
     const query = new URLSearchParams()
@@ -205,7 +205,7 @@ export function createHttpClient(): SandpostClient {
    */
   const listFolderMessages = async (
     id: string,
-    options: { before?: number; limit?: number; query?: string } = {}
+    options: { before?: number, limit?: number, query?: string } = {}
   ): Promise<MessageSummary[]> => {
     return listMessages(
       `/api/v1/folders/${segment(id)}/messages${pageSuffix(options)}`
@@ -230,7 +230,7 @@ export function createHttpClient(): SandpostClient {
         await request('/api/v1/setup/authorize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(input),
+          body: JSON.stringify(input)
         })
       ).json() as Promise<{ authorization: string }>
     },
@@ -242,7 +242,7 @@ export function createHttpClient(): SandpostClient {
       await request('/api/v1/setup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input),
+        body: JSON.stringify(input)
       })
     },
 
@@ -254,9 +254,9 @@ export function createHttpClient(): SandpostClient {
         await request('/api/v1/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(input),
+          body: JSON.stringify(input)
         })
-      ).json() as { token: string; user: WireSessionUser }
+      ).json() as { token: string, user: WireSessionUser }
       token = result.token
       return result.user
     },
@@ -267,7 +267,8 @@ export function createHttpClient(): SandpostClient {
     async session() {
       try {
         return await (await request('/api/v1/session')).json() as WireSessionUser
-      } catch (error) {
+      }
+      catch (error) {
         if (
           error &&
           typeof error === 'object' &&
@@ -287,7 +288,8 @@ export function createHttpClient(): SandpostClient {
     async logout() {
       try {
         await request('/api/v1/logout', { method: 'POST' })
-      } finally {
+      }
+      finally {
         token = null
       }
     },
@@ -313,11 +315,11 @@ export function createHttpClient(): SandpostClient {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: normalizedName,
-            address: normalizedAddress,
-          }),
+            address: normalizedAddress
+          })
         })
         return response.json() as Promise<WireInbox>
-      },
+      }
     },
     views: {
       /**
@@ -345,7 +347,7 @@ export function createHttpClient(): SandpostClient {
       /**
        * Delete the record identified by the supplied ID.
        */
-      delete: (id) => sendEmpty('DELETE', `/api/v1/views/${segment(id)}`),
+      delete: (id) => sendEmpty('DELETE', `/api/v1/views/${segment(id)}`)
     },
     folders: {
       /**
@@ -389,7 +391,7 @@ export function createHttpClient(): SandpostClient {
        */
       async listMessages(id, options = {}) {
         return listFolderMessages(id, options)
-      },
+      }
     },
     messages: {
       /**
@@ -416,7 +418,7 @@ export function createHttpClient(): SandpostClient {
        */
       async search(query, options = {}) {
         const parameters = new URLSearchParams({
-          q: `content contains "${query.replace(/[\\"]/g, '\\$&')}"`,
+          q: `content contains "${query.replace(/[\\"]/g, '\\$&')}"`
         })
         if (options.before !== undefined)
           parameters.set('before', String(options.before))
@@ -543,7 +545,7 @@ export function createHttpClient(): SandpostClient {
        */
       async delete(id) {
         await request(`/api/v1/messages/${encodeURIComponent(id)}`, {
-          method: 'DELETE',
+          method: 'DELETE'
         })
       },
 
@@ -556,7 +558,7 @@ export function createHttpClient(): SandpostClient {
           '/api/v1/messages/placement',
           {
             identifiers,
-            folderIdentifier,
+            folderIdentifier
           }
         )
         return Number(result.moved)
@@ -585,7 +587,7 @@ export function createHttpClient(): SandpostClient {
             )
           ).arrayBuffer()
         )
-      },
+      }
     },
     trash: {
       /**
@@ -603,7 +605,7 @@ export function createHttpClient(): SandpostClient {
           (await sendJson<{ deleted: number }>('DELETE', '/api/v1/trash'))
             .deleted
         )
-      },
+      }
     },
     personas: {
       /**
@@ -712,7 +714,7 @@ export function createHttpClient(): SandpostClient {
             `/api/v1/personas/${segment(id)}/executions/${segment(executionId)}`
           )
         )
-      },
+      }
     },
     accessTokens: {
       /**
@@ -745,7 +747,7 @@ export function createHttpClient(): SandpostClient {
       /**
        * Delete a token, which stops working immediately.
        */
-      delete: (id) => sendEmpty('DELETE', `/api/v1/access-tokens/${segment(id)}`),
+      delete: (id) => sendEmpty('DELETE', `/api/v1/access-tokens/${segment(id)}`)
     },
     imap: {
       /**
@@ -869,8 +871,8 @@ export function createHttpClient(): SandpostClient {
           sendEmpty(
             'DELETE',
             `/api/v1/imap/accounts/${segment(accountId)}/folders/${segment(folderId)}`
-          ),
-      },
+          )
+      }
     },
     admin: {
       smtp: {
@@ -947,7 +949,7 @@ export function createHttpClient(): SandpostClient {
          * Delete the record identified by the supplied ID.
          */
         delete: (id) =>
-          sendEmpty('DELETE', `/api/v1/smtp/accesses/${segment(id)}`),
+          sendEmpty('DELETE', `/api/v1/smtp/accesses/${segment(id)}`)
       },
       outbound: {
         /**
@@ -1048,7 +1050,7 @@ export function createHttpClient(): SandpostClient {
               smtpOutboundTestWire(input, id)
             )
           )
-        },
+        }
       },
       routing: {
         /**
@@ -1093,7 +1095,7 @@ export function createHttpClient(): SandpostClient {
          * Delete a routing action.
          */
         delete: (id) =>
-          sendEmpty('DELETE', `/api/v1/routing-actions/${segment(id)}`),
+          sendEmpty('DELETE', `/api/v1/routing-actions/${segment(id)}`)
       },
       deliveries: {
         /**
@@ -1142,7 +1144,7 @@ export function createHttpClient(): SandpostClient {
               `/api/v1/messages/${segment(messageId)}/deliveries`
             )
           ).map(normalizeOutboundDelivery)
-        },
+        }
       },
       scopes: {
         /**
@@ -1210,7 +1212,7 @@ export function createHttpClient(): SandpostClient {
           sendEmpty(
             'DELETE',
             `/api/v1/scopes/${segment(scopeId)}/assignments/${segment(userId)}`
-          ),
+          )
       },
       users: {
         /**
@@ -1251,7 +1253,7 @@ export function createHttpClient(): SandpostClient {
         /**
          * Delete the record identified by the supplied ID.
          */
-        delete: (id) => sendEmpty('DELETE', `/api/v1/users/${segment(id)}`),
+        delete: (id) => sendEmpty('DELETE', `/api/v1/users/${segment(id)}`)
       },
 
       /**
@@ -1265,7 +1267,7 @@ export function createHttpClient(): SandpostClient {
             { query }
           )
         )
-      },
+      }
     },
     events: {
       /**
@@ -1273,7 +1275,7 @@ export function createHttpClient(): SandpostClient {
        */
       async subscribe(listener): Promise<() => void> {
         const source = new EventSource('/api/v1/events', {
-          withCredentials: true,
+          withCredentials: true
         })
 
         /**
@@ -1287,7 +1289,7 @@ export function createHttpClient(): SandpostClient {
                 const payload: unknown = JSON.parse(event.data)
                 if (!payload || typeof payload !== 'object')
                   throw new TypeError('Invalid message event')
-                const { id, seq } = payload as { id?: unknown; seq?: unknown }
+                const { id, seq } = payload as { id?: unknown, seq?: unknown }
                 if (
                   typeof id !== 'string' ||
                   typeof seq !== 'number' ||
@@ -1296,7 +1298,8 @@ export function createHttpClient(): SandpostClient {
                   throw new TypeError('Invalid message event')
                 }
                 listener({ type, id, sequence: seq })
-              } catch {
+              }
+              catch {
                 listener({ type: 'resync' })
               }
             }
@@ -1319,7 +1322,7 @@ export function createHttpClient(): SandpostClient {
           source.onerror = null
           source.close()
         }
-      },
-    },
+      }
+    }
   }
 }

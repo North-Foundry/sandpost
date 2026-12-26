@@ -38,7 +38,7 @@ export const TONE_DOT: Record<StatusTone, string> = {
   destructive: 'bg-destructive',
   warning: 'bg-warning',
   muted: 'bg-muted-foreground/50',
-  progress: 'bg-primary animate-pulse',
+  progress: 'bg-primary animate-pulse'
 }
 
 /**

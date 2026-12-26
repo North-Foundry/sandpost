@@ -8,8 +8,8 @@
 export type QueryFieldType = 'mailbox' | 'string' | 'number' | 'boolean'
 
 export interface QueryField {
-  name: string
-  type: QueryFieldType
+  name: string,
+  type: QueryFieldType,
   description: string
 }
 
@@ -36,7 +36,7 @@ export const QUERY_FIELDS: readonly QueryField[] = [
   { name: 'received_at', type: 'number', description: 'Unix seconds (UTC)' },
   { name: 'size', type: 'number', description: 'Message size in bytes' },
   { name: 'attachment_count', type: 'number', description: 'Number of attachments' },
-  { name: 'has_attachments', type: 'boolean', description: 'true or false' },
+  { name: 'has_attachments', type: 'boolean', description: 'true or false' }
 ]
 
 /**
@@ -68,7 +68,7 @@ const FIELD_NAME = new RegExp(`^(?:${FIELD_SOURCE})$`, 'i')
  */
 const CANONICAL_COMPARISON = new RegExp(
   String.raw`(?:^|[\s(])(?:${FIELD_SOURCE}|header\s*\[\s*"(?:[^"\\]|\\.)*"\s*\])(?:\s*(?:==|!=|>=|<=|<|>)|\s+(?:contains|starts_with|ends_with|matches)\b)`,
-  'i',
+  'i'
 )
 
 /**
@@ -105,7 +105,7 @@ export function classifyQueryWord(word: string): QueryTokenKind {
 export type QueryTokenKind = 'field' | 'operator' | 'keyword' | 'string' | 'number' | 'punctuation' | 'plain'
 
 export interface QueryToken {
-  text: string
+  text: string,
   kind: QueryTokenKind
 }
 
@@ -137,8 +137,8 @@ export function highlightTokens(source: string): QueryToken[] {
     else if (operator) push(operator[0], 'operator')
     else if (number) push(number[0], 'number')
     else if (word) push(word[0], classifyQueryWord(word[0]))
-    else if ('()[]'.includes(rest[0]!)) push(rest[0]!, 'punctuation')
-    else push(rest[0]!, 'plain')
+    else if ('()[]'.includes(rest[0])) push(rest[0], 'punctuation')
+    else push(rest[0], 'plain')
     index += (string ?? operator ?? number ?? word)?.[0].length ?? 1
   }
   return tokens

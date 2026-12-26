@@ -42,9 +42,11 @@ async function retry(delivery: OutboundDelivery): Promise<void> {
   try {
     await client.admin.deliveries.retry(delivery.id)
     emit('changed')
-  } catch (failure) {
+  }
+  catch (failure) {
     retryError.value = describeError(failure, t('outbound.delivery.retryError'))
-  } finally {
+  }
+  finally {
     retrying.value = null
   }
 }
@@ -60,19 +62,45 @@ function errorText(failure: OutboundError): string {
 <template>
   <div class="flex flex-col gap-3">
     <p class="text-xs text-muted-foreground">{{ t('outbound.message.description') }}</p>
-    <Alert v-if="retryError" variant="destructive" role="alert"><AlertDescription>{{ retryError }}</AlertDescription></Alert>
+    <Alert
+      v-if="retryError"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertDescription>{{ retryError }}</AlertDescription>
+    </Alert>
     <ul class="flex flex-col gap-3">
-      <li v-for="delivery in props.deliveries" :key="delivery.id" class="flex flex-col gap-2 rounded border p-3">
+      <li
+        v-for="delivery in props.deliveries"
+        :key="delivery.id"
+        class="flex flex-col gap-2 rounded border p-3"
+      >
         <div class="flex min-w-0 flex-wrap items-center gap-2">
           <Badge variant="outline">
-            <span :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(delivery.status)])" aria-hidden="true" />{{ t(`outbound.status.${delivery.status}`) }}
+            <span
+              :class="cn('size-1.5 rounded-full', TONE_DOT[deliveryTone(delivery.status)])"
+              aria-hidden="true"
+            />{{ t(`outbound.status.${delivery.status}`) }}
           </Badge>
           <Badge variant="secondary">{{ t(`outbound.action.${delivery.actionType}`) }}</Badge>
           <span class="min-w-0 truncate text-sm">{{ t('outbound.delivery.via', { name: delivery.smtpOutboundName }) }}</span>
           <span class="ml-auto flex shrink-0 gap-1">
-            <Button variant="ghost" size="sm" @click="openId = delivery.id"><HistoryIcon />{{ t('outbound.message.history') }}</Button>
-            <Button v-if="canRetryDelivery(delivery)" variant="outline" size="sm" :disabled="Boolean(retrying)" @click="retry(delivery)">
-              <Spinner v-if="retrying === delivery.id" aria-hidden="true" /><RotateCwIcon v-else />{{ t('outbound.delivery.retry') }}
+            <Button
+              variant="ghost"
+              size="sm"
+              @click="openId = delivery.id"
+            ><HistoryIcon />{{ t('outbound.message.history') }}</Button>
+            <Button
+              v-if="canRetryDelivery(delivery)"
+              variant="outline"
+              size="sm"
+              :disabled="Boolean(retrying)"
+              @click="retry(delivery)"
+            >
+              <Spinner
+                v-if="retrying === delivery.id"
+                aria-hidden="true"
+              /><RotateCwIcon v-else />{{ t('outbound.delivery.retry') }}
             </Button>
           </span>
         </div>
@@ -85,21 +113,40 @@ function errorText(failure: OutboundError): string {
             · <time :title="formatFullDate(delivery.deliveredAt)">{{ t('outbound.message.deliveredAt', { time: formatStamp(delivery.deliveredAt) }) }}</time>
           </template>
         </p>
-        <p v-if="delivery.lastError && delivery.status !== 'delivered'" class="text-xs break-words text-destructive">{{ errorText(delivery.lastError) }}</p>
+        <p
+          v-if="delivery.lastError && delivery.status !== 'delivered'"
+          class="text-xs break-words text-destructive"
+        >
+          {{ errorText(delivery.lastError) }}
+        </p>
         <ul class="flex flex-col gap-1">
-          <li v-for="recipient in delivery.recipients" :key="recipient.address" class="flex min-w-0 items-start gap-2 text-xs">
-            <span :class="cn('mt-1 size-1.5 shrink-0 rounded-full', TONE_DOT[recipientTone(recipient.status)])" aria-hidden="true" />
+          <li
+            v-for="recipient in delivery.recipients"
+            :key="recipient.address"
+            class="flex min-w-0 items-start gap-2 text-xs"
+          >
+            <span
+              :class="cn('mt-1 size-1.5 shrink-0 rounded-full', TONE_DOT[recipientTone(recipient.status)])"
+              aria-hidden="true"
+            />
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="flex min-w-0 items-center gap-2">
                 <span class="truncate font-mono">{{ recipient.address }}</span>
                 <span class="ml-auto shrink-0 text-muted-foreground">{{ t(`outbound.recipientStatus.${recipient.status}`) }}</span>
               </span>
-              <span v-if="recipient.error" class="break-words text-destructive">{{ errorText(recipient.error) }}</span>
+              <span
+                v-if="recipient.error"
+                class="break-words text-destructive"
+              >{{ errorText(recipient.error) }}</span>
             </span>
           </li>
         </ul>
       </li>
     </ul>
-    <DeliveryDetailsSheet :delivery-id="openId" @close="openId = null" @changed="emit('changed')" />
+    <DeliveryDetailsSheet
+      :delivery-id="openId"
+      @close="openId = null"
+      @changed="emit('changed')"
+    />
   </div>
 </template>

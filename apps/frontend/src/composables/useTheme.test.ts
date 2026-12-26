@@ -19,19 +19,19 @@ vi.mock('@vueuse/core', async () => {
     useColorMode: () => {
       const store = useStorage('mode', 'auto')
       return Object.assign(store, { store, state: computed(() => store.value === 'auto' ? 'light' : store.value) })
-    },
+    }
   }
 })
 vi.mock('@north-foundry/web-ui/themes', async (importOriginal) => {
   const themes = [
     { value: 'plain', name: 'Plain' },
     { value: 'sandpost', name: 'Sandpost', load },
-    { value: 'metal', name: 'Metal', accents: [{ value: 'silver', name: 'Silver' }, { value: 'black', name: 'Black', scheme: 'dark' }], schemes: false, load },
+    { value: 'metal', name: 'Metal', accents: [{ value: 'silver', name: 'Silver' }, { value: 'black', name: 'Black', scheme: 'dark' }], schemes: false, load }
   ]
   return {
     ...await importOriginal<typeof import('@north-foundry/web-ui/themes')>(),
     themes,
-    sandpostTheme: themes[1],
+    sandpostTheme: themes[1]
   }
 })
 

@@ -8,7 +8,7 @@ const props = defineProps<{
   /**
    * The hovered or focused link's result, or null to hide the card.
    */
-  description: LinkResultDescription | null
+  description: LinkResultDescription | null,
 
   /**
    * The link's box in viewport coordinates.
@@ -59,13 +59,25 @@ watch(() => [props.description, props.anchor?.x, props.anchor?.y, props.anchor?.
       :style="{ top: `${position.top}px`, left: `${position.left}px` }"
     >
       <p class="flex items-center gap-1.5 font-medium">
-        <span :class="cn('size-1.5 shrink-0 rounded-full', TONE_DOTS[props.description.tone])" aria-hidden="true" />{{ props.description.title }}
+        <span
+          :class="cn('size-1.5 shrink-0 rounded-full', TONE_DOTS[props.description.tone])"
+          aria-hidden="true"
+        />{{ props.description.title }}
       </p>
       <p class="text-xs font-medium tabular-nums">{{ props.description.status }}</p>
       <p class="text-xs text-muted-foreground">{{ props.description.explanation }}</p>
-      <p v-if="props.description.destination" class="text-xs break-all text-muted-foreground">{{ props.description.destination }}</p>
+      <p
+        v-if="props.description.destination"
+        class="text-xs break-all text-muted-foreground"
+      >
+        {{ props.description.destination }}
+      </p>
       <p class="text-xs text-muted-foreground">{{ props.description.checked }} · {{ props.description.checkedAbsolute }}</p>
     </div>
   </Teleport>
-  <span class="sr-only" role="status" aria-live="polite">{{ props.description ? `${props.description.title}. ${props.description.status}.` : '' }}</span>
+  <span
+    class="sr-only"
+    role="status"
+    aria-live="polite"
+  >{{ props.description ? `${props.description.title}. ${props.description.status}.` : '' }}</span>
 </template>

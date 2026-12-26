@@ -167,5 +167,5 @@ export default {
   'imap.serverNotice.disabledTitle': 'IMAP está desactivado en esta instalación',
   'imap.serverNotice.enableBody': 'Para activar IMAP, establece imap.enabled en true en el archivo de configuración o SANDPOST_IMAP_ENABLED=true y reinicia Sandpost. El servidor predeterminado es {defaultAddress}.',
   'imap.serverNotice.unencryptedBody': 'Este servicio IMAP no tiene TLS. Los clientes de correo envían la contraseña sin cifrar, algo apropiado solo en esta máquina (una dirección de bucle local como 127.0.0.1).',
-  'imap.serverNotice.unencryptedTitle': 'Las contraseñas se transmiten sin cifrar',
+  'imap.serverNotice.unencryptedTitle': 'Las contraseñas se transmiten sin cifrar'
 } as const

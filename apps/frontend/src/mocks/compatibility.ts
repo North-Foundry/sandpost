@@ -3,7 +3,7 @@ import type {
   CompatibilityFeature,
   EmailClient,
   HtmlCompatibilityReport,
-  SupportLevel,
+  SupportLevel
 } from '@/api/contracts'
 import {
   DEFAULT_COMPATIBILITY_FILTER,
@@ -11,7 +11,7 @@ import {
   featureImpact,
   featureResults,
   summarizeReport,
-  weightedScore,
+  weightedScore
 } from '@/features/mail/htmlCompatibility'
 
 /**
@@ -43,21 +43,21 @@ const CLIENTS: [string, string, string, string][] = [
   ['thunderbird', 'Mozilla Thunderbird', 'windows', 'Windows'],
   ['samsung-email', 'Samsung Email', 'android', 'Android'],
   ['protonmail', 'ProtonMail', 'desktop-webmail', 'Desktop Webmail'],
-  ['fastmail', 'Fastmail', 'desktop-webmail', 'Desktop Webmail'],
+  ['fastmail', 'Fastmail', 'desktop-webmail', 'Desktop Webmail']
 ]
 
 /**
  * A fixture feature: every client supports it unless listed in `exceptions` as `[level, ...notes]`.
  */
 interface FixtureFeature {
-  slug: string
-  title: string
-  category: string
-  description: string
-  notes?: Record<string, string>
-  occurrences: number
-  examples: string[]
-  graceful?: boolean
+  slug: string,
+  title: string,
+  category: string,
+  description: string,
+  notes?: Record<string, string>,
+  occurrences: number,
+  examples: string[],
+  graceful?: boolean,
   exceptions?: Record<string, [SupportLevel, ...number[]]>
 }
 
@@ -87,8 +87,8 @@ const FEATURES: FixtureFeature[] = [
       'outlook.outlook-com': ['partial', 1],
       'yahoo.desktop-webmail': ['no'],
       'samsung-email.android': ['partial', 1],
-      'protonmail.desktop-webmail': ['unknown'],
-    },
+      'protonmail.desktop-webmail': ['unknown']
+    }
   },
   {
     slug: 'css-max-width',
@@ -97,7 +97,7 @@ const FEATURES: FixtureFeature[] = [
     description: 'Sets the maximum width of an element.',
     occurrences: 1,
     examples: ['max-width: 580px'],
-    exceptions: { 'outlook.windows': ['no'], 'outlook.windows-mail': ['no'] },
+    exceptions: { 'outlook.windows': ['no'], 'outlook.windows-mail': ['no'] }
   },
   {
     slug: 'html-semantics',
@@ -107,7 +107,7 @@ const FEATURES: FixtureFeature[] = [
     notes: { '1': 'Elements are rendered but [styles applied to them](https://www.caniemail.com/) are ignored.' },
     occurrences: 2,
     examples: ['<article>', '<footer>'],
-    exceptions: { 'outlook.windows': ['partial', 1], 'gmail.android': ['partial', 1] },
+    exceptions: { 'outlook.windows': ['partial', 1], 'gmail.android': ['partial', 1] }
   },
   {
     slug: 'html-style',
@@ -117,7 +117,7 @@ const FEATURES: FixtureFeature[] = [
     notes: { '1': 'Not supported in non-Google accounts.' },
     occurrences: 1,
     examples: ['<style>'],
-    exceptions: { 'gmail.android': ['partial', 1], 'gmail.ios': ['partial', 1] },
+    exceptions: { 'gmail.android': ['partial', 1], 'gmail.ios': ['partial', 1] }
   },
   {
     slug: 'css-pseudo-class-hover',
@@ -133,8 +133,8 @@ const FEATURES: FixtureFeature[] = [
       'outlook.windows': ['no'],
       'outlook.ios': ['no'],
       'outlook.android': ['no'],
-      'samsung-email.android': ['no'],
-    },
+      'samsung-email.android': ['no']
+    }
   },
   {
     slug: 'css-border',
@@ -142,7 +142,7 @@ const FEATURES: FixtureFeature[] = [
     category: 'css',
     description: 'The `border` shorthand and its per-side variants.',
     occurrences: 1,
-    examples: ['border-top: 1px solid #e4e4e7'],
+    examples: ['border-top: 1px solid #e4e4e7']
   },
   {
     slug: 'css-unit-px',
@@ -150,7 +150,7 @@ const FEATURES: FixtureFeature[] = [
     category: 'css',
     description: 'Absolute lengths in CSS pixels.',
     occurrences: 6,
-    examples: ['padding: 28px', 'max-width: 580px', 'font-size: 22px'],
+    examples: ['padding: 28px', 'max-width: 580px', 'font-size: 22px']
   },
   {
     slug: 'html-h1-h6',
@@ -158,7 +158,7 @@ const FEATURES: FixtureFeature[] = [
     category: 'html',
     description: 'Headings.',
     occurrences: 1,
-    examples: ['<h1>'],
+    examples: ['<h1>']
   },
   {
     slug: 'css-selector-type',
@@ -166,8 +166,8 @@ const FEATURES: FixtureFeature[] = [
     category: 'css',
     description: 'Selecting elements by tag name, such as `body` or `p`.',
     occurrences: 7,
-    examples: ['body', 'article', 'h1'],
-  },
+    examples: ['body', 'article', 'h1']
+  }
 ]
 
 /**
@@ -190,7 +190,7 @@ export function mockCompatibilityReport(hasHtml: boolean): HtmlCompatibilityRepo
     return {
       htmlPresent: false, externalStylesheets: 0, elementCount: 0, data, clients: [],
       summary: { clients: 0, identical: 0, withDifferences: 0, withProblems: 0, untested: 0 },
-      weighted: { supported: 0, partial: 0, unsupported: 0 }, features: [],
+      weighted: { supported: 0, partial: 0, unsupported: 0 }, features: []
     }
   }
   const clients: EmailClient[] = CLIENTS.map(([family, familyName, platform, platformName]) => ({ id: `${family}.${platform}`, family, familyName, platform, platformName, main: MAIN_FAMILIES.includes(family) }))
@@ -207,7 +207,7 @@ export function mockCompatibilityReport(hasHtml: boolean): HtmlCompatibilityRepo
     scored: !UNSCORED_SLUGS.includes(feature.slug),
     graceful: feature.graceful ?? false,
     impact: 0,
-    support: supportResults(feature),
+    support: supportResults(feature)
   }))
   for (const feature of features) {
     const weight = Math.min(feature.occurrences / ELEMENT_COUNT, 1)
@@ -216,7 +216,7 @@ export function mockCompatibilityReport(hasHtml: boolean): HtmlCompatibilityRepo
   const report: HtmlCompatibilityReport = {
     htmlPresent: true, externalStylesheets: 0, elementCount: ELEMENT_COUNT, data, clients, features,
     summary: { clients: 0, identical: 0, withDifferences: 0, withProblems: 0, untested: 0 },
-    weighted: { supported: 0, partial: 0, unsupported: 0 },
+    weighted: { supported: 0, partial: 0, unsupported: 0 }
   }
   report.summary = summarizeReport(report, DEFAULT_COMPATIBILITY_FILTER)
   report.weighted = weightedScore(report, DEFAULT_COMPATIBILITY_FILTER)

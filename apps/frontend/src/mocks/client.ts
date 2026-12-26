@@ -9,7 +9,7 @@ import { createMockPersonas } from './personas'
 import { normalizeInboxAddress } from '@/api/inboxAddress'
 
 const defaultInbox: Inbox = {
-  id: '00000000-0000-0000-0000-000000000000', name: 'Default Inbox', address: null, system: true,
+  id: '00000000-0000-0000-0000-000000000000', name: 'Default Inbox', address: null, system: true
 }
 
 /**
@@ -49,13 +49,13 @@ export function createMockClient(): SandpostClient {
    * Return a detached flag record, using the all-false fixture state when unset.
    */
   const flagsFor = (id: string): MessageFlags => structuredClone(messageFlags.get(id) ?? {
-    seen: false, answered: false, flagged: false, draft: false, deleted: false, keywords: [],
+    seen: false, answered: false, flagged: false, draft: false, deleted: false, keywords: []
   })
 
   /**
    * Overlay the current seen bit and complete flags on a message summary.
    */
-  const withFlags = <T extends { id: string; seen: boolean }>(message: T): T & { flags: MessageFlags } => {
+  const withFlags = <T extends { id: string, seen: boolean }>(message: T): T & { flags: MessageFlags } => {
     const flags = flagsFor(message.id)
     return { ...message, seen: flags.seen, flags }
   }
@@ -73,7 +73,7 @@ export function createMockClient(): SandpostClient {
   let nextInboxId = 1
   let initialized = false
   const setupAuthorizations = new Map<string, number>()
-  let owner: { user: SessionUser; password: string } | null = null
+  let owner: { user: SessionUser, password: string } | null = null
   let activeUser: SessionUser | null = null
 
   /**
@@ -81,7 +81,8 @@ export function createMockClient(): SandpostClient {
    */
   const notify = () => {
     for (const listener of [...listeners]) {
-      try { listener({ type: 'resync' }) } catch (error) { console.error('Mock event listener failed:', error) }
+      try { listener({ type: 'resync' }) }
+      catch (error) { console.error('Mock event listener failed:', error) }
     }
   }
 
@@ -128,7 +129,7 @@ export function createMockClient(): SandpostClient {
       const email = input.email.trim().toLowerCase()
       owner = {
         user: { id: 'mock-owner', name: input.name.trim(), email, role: 'owner' },
-        password: input.password,
+        password: input.password
       }
       initialized = true
       setupAuthorizations.clear()
@@ -174,11 +175,11 @@ export function createMockClient(): SandpostClient {
         const inbox = { id: `10000000-0000-4000-8000-${String(nextInboxId++).padStart(12, '0')}`, name: normalizedName, address: normalizedAddress, system: false }
         views.set(inbox.id, {
           id: inbox.id, ownerId: activeUser?.id ?? null, name: normalizedName,
-          filter: `envelope.to.address == "${normalizedAddress}"`,
+          filter: `envelope.to.address == "${normalizedAddress}"`
         })
         notify()
         return { ...inbox }
-      },
+      }
     },
     views: {
 
@@ -210,7 +211,7 @@ export function createMockClient(): SandpostClient {
       async delete(id) {
         if (!views.delete(id)) throw new Error(`Mock view not found: ${id}`)
         notify()
-      },
+      }
     },
     messages: {
 
@@ -255,7 +256,7 @@ export function createMockClient(): SandpostClient {
           if (deleted.has(summary.id) || trashed.has(summary.id) || (options.before !== undefined && summary.sequence >= options.before)) return false
           const detail = mockDetail(summary.id)!
           return [summary.subject, summary.preview, ...summary.from, ...summary.to, ...detail.cc,
-          detail.text, detail.html, ...Object.entries(detail.headers).flatMap(([key, values]) => [key, ...values])]
+            detail.text, detail.html, ...Object.entries(detail.headers).flatMap(([key, values]) => [key, ...values])]
             .some((value) => value !== undefined && asciiLowercase(value).includes(term))
         }).slice(0, limit).map((message) => ({ ...withFlags(message), envelopeTo: [...(message.envelopeTo ?? message.to)] }))
       },
@@ -321,7 +322,10 @@ export function createMockClient(): SandpostClient {
               if (input.flags[key]) next[key] = input.operation === 'add'
             }
             const keywords = new Set(current.keywords)
-            for (const keyword of input.flags.keywords) input.operation === 'add' ? keywords.add(keyword) : keywords.delete(keyword)
+            for (const keyword of input.flags.keywords) {
+              if (input.operation === 'add') keywords.add(keyword)
+              else keywords.delete(keyword)
+            }
             next.keywords = [...keywords]
           }
           if (JSON.stringify(current) !== JSON.stringify(next)) changed += 1
@@ -387,7 +391,7 @@ export function createMockClient(): SandpostClient {
           ...(message.cc.length ? [`Cc: ${message.cc.join(', ')}`] : []),
           `Subject: ${message.subject}`,
           `Date: ${new Date(message.receivedAt).toUTCString()}`,
-          `Message-ID: ${message.headers['message-id']![0]}`,
+          `Message-ID: ${message.headers['message-id'][0]}`,
           'MIME-Version: 1.0',
           `Content-Type: multipart/mixed; boundary="${mixed}"`,
           '',
@@ -404,7 +408,7 @@ export function createMockClient(): SandpostClient {
             'Content-Type: text/html; charset=utf-8',
             'Content-Transfer-Encoding: base64',
             '',
-            encodeMime(message.html),
+            encodeMime(message.html)
           ] : []),
           `--${alternative}--`,
           ...mockAttachments(id).flatMap((attachment) => [
@@ -413,10 +417,10 @@ export function createMockClient(): SandpostClient {
             `Content-Disposition: attachment; filename="${attachment.filename}"`,
             'Content-Transfer-Encoding: base64',
             '',
-            encodeMime(attachment.content),
+            encodeMime(attachment.content)
           ]),
           `--${mixed}--`,
-          '',
+          ''
         ].join('\r\n')
         return new TextEncoder().encode(source)
       },
@@ -472,7 +476,7 @@ export function createMockClient(): SandpostClient {
         const attachment = mockAttachments(id)[index]
         if (!attachment) throw new Error(`Mock attachment not found: ${id}/${index}`)
         return new TextEncoder().encode(attachment.content)
-      },
+      }
     },
     folders: {
 
@@ -519,7 +523,7 @@ export function createMockClient(): SandpostClient {
           && (options.before === undefined || message.sequence < options.before)
           && (!filters.length || matches(message, filters)))
           .slice(0, limit).map((message) => ({ ...withFlags(message), from: [...message.from], to: [...message.to] }))
-      },
+      }
     },
     trash: {
 
@@ -548,7 +552,7 @@ export function createMockClient(): SandpostClient {
         trashed.clear()
         if (count) notify()
         return count
-      },
+      }
     },
     imap: mockImap,
     accessTokens: createMockAccessTokens(() => activeUser),
@@ -568,10 +572,11 @@ export function createMockClient(): SandpostClient {
         const resync = (event: { type: 'resync' }) => listener(event)
 
         listeners.add(resync)
-        try { listener({ type: 'ready' }) } catch (error) { console.error('Mock event listener failed:', error) }
+        try { listener({ type: 'ready' }) }
+        catch (error) { console.error('Mock event listener failed:', error) }
         return () => { listeners.delete(resync) }
-      },
-    },
+      }
+    }
   }
 
   /**
@@ -590,7 +595,7 @@ export function createMockClient(): SandpostClient {
     const now = Date.now()
     const saved: WebFolder = {
       id: previous?.id ?? crypto.randomUUID(), ownerId: user.id, name, icon: input.icon ?? null, exposedAccounts: [],
-      createdAt: previous?.createdAt ?? now, updatedAt: now,
+      createdAt: previous?.createdAt ?? now, updatedAt: now
     }
     folders.set(saved.id, saved)
     notify()

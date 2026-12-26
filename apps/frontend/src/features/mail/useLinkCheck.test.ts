@@ -7,7 +7,7 @@ vi.mock('vue-i18n', () => ({
   /**
    * Return message keys so error fallbacks are observable without a component instance.
    */
-  useI18n: () => ({ t: (key: string) => key }),
+  useI18n: () => ({ t: (key: string) => key })
 }))
 
 /**
@@ -17,14 +17,14 @@ function report(fields: Partial<LinkCheckReport> = {}): LinkCheckReport {
   return {
     messageId: 'message-1', running: false, startedAt: null, checkedAt: null, urls: ['https://example.test/'], omittedLinks: 0,
     summary: { total: 0, healthy: 0, broken: 0, serverError: 0, failed: 0, inconclusive: 0 },
-    links: [], ...fields,
+    links: [], ...fields
   }
 }
 
 const previous = report({
   checkedAt: 100,
   summary: { total: 1, healthy: 0, broken: 1, serverError: 0, failed: 0, inconclusive: 0 },
-  links: [{ url: 'https://example.test/', outcome: 'broken', statusCode: 404, statusText: 'Not Found', finalUrl: null, redirects: 0, errorKind: null, errorMessage: null, checkedAt: 100 }],
+  links: [{ url: 'https://example.test/', outcome: 'broken', statusCode: 404, statusText: 'Not Found', finalUrl: null, redirects: 0, errorKind: null, errorMessage: null, checkedAt: 100 }]
 })
 
 /**
@@ -42,8 +42,8 @@ describe('useLinkCheck', () => {
     client = {
       messages: {
         linkCheck: vi.fn(async () => previous),
-        startLinkCheck: vi.fn(async () => ({ ...previous, running: true, startedAt: 200 })),
-      },
+        startLinkCheck: vi.fn(async () => ({ ...previous, running: true, startedAt: 200 }))
+      }
     } as unknown as SandpostClient
   })
 

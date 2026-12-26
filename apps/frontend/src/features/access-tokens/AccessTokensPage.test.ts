@@ -25,27 +25,27 @@ const { primitive, primitives } = vi.hoisted(() => {
     /**
  * Build named stand-ins for each whitespace-separated UI primitive.
  */
-    primitives: (names: string) => Object.fromEntries(names.split(' ').map((name) => [name, primitive(name)])),
+    primitives: (names: string) => Object.fromEntries(names.split(' ').map((name) => [name, primitive(name)]))
   }
 })
 vi.mock('@/runtime/client', () => ({
   /**
    * Expose the client double configured by each test.
    */
-  useSandpostClient: () => harness.client,
+  useSandpostClient: () => harness.client
 }))
 vi.mock('@/runtime/clipboard', () => ({
   /**
    * Record what would reach the clipboard.
    */
-  copyText: async (text: string) => { harness.copied.push(text) },
+  copyText: async (text: string) => { harness.copied.push(text) }
 }))
 vi.mock('@/runtime/menuCommands', () => ({ useMenuModal: vi.fn() }))
 vi.mock('@/features/shell/workspace', () => ({
   /**
    * Expose the signed-in user's role.
    */
-  useWorkspace: () => ({ user: { value: { role: harness.role } } }),
+  useWorkspace: () => ({ user: { value: { role: harness.role } } })
 }))
 vi.mock('@north-foundry/web-ui/alert', () => primitives('Alert AlertAction AlertDescription AlertTitle'))
 vi.mock('@north-foundry/web-ui/badge', () => primitives('Badge'))
@@ -68,7 +68,7 @@ vi.mock('@/components/BusyDialog.vue', () => ({
     /**
    * Render dialog details and slot content while open; once closed, keep what would fade out as props.
    */
-    setup: (props, { slots }) => () => props.open ? h('dialog', {}, [h('h2', props.title), h('p', props.description), slots.default?.()]) : h('closing', { title: props.title, content: slots.default?.() }),
+    setup: (props, { slots }) => () => props.open ? h('dialog', {}, [h('h2', props.title), h('p', props.description), slots.default?.()]) : h('closing', { title: props.title, content: slots.default?.() })
   })
 }))
 
@@ -86,7 +86,7 @@ function attachRender(component: Component, source: string): void {
   const descriptor = parse(source).descriptor
   const compiled = compileTemplate({
     source: descriptor.template!.content, filename: 'test.vue', id: 'access-token-page',
-    compilerOptions: { bindingMetadata: compileScript(descriptor, { id: 'access-token-page' }).bindings },
+    compilerOptions: { bindingMetadata: compileScript(descriptor, { id: 'access-token-page' }).bindings }
   })
   const render = new Function('VueRuntime', transpile(compiled.code, { target: ScriptTarget.ES2022, module: ModuleKind.ESNext })
     .replace(/^import \{([\s\S]*?)\} from "vue"\s*;?\s*/m, (_, bindings: string) => `const {${bindings.replace(/\s+as\s+/g, ': ')}} = VueRuntime;`)
@@ -95,7 +95,7 @@ function attachRender(component: Component, source: string): void {
 }
 for (const [component, source] of [[AccessTokensPage, pageSource], [CreateDialog, createSource], [SecretDialog, secretSource]] as const) attachRender(component, source)
 
-interface HostNode { type: string; props: Record<string, any>; children: HostNode[]; parent: HostNode | null; text?: string }
+interface HostNode { type: string, props: Record<string, any>, children: HostNode[], parent: HostNode | null, text?: string }
 
 /**
  * Create one renderer node without depending on a DOM implementation.
@@ -160,7 +160,7 @@ const renderer = createRenderer<HostNode, HostNode>({
   /**
    * Insert compiled static markup as one inspectable child node.
    */
-  insertStaticContent: (text, parent) => { const item = node('#static', text); item.parent = parent; parent.children.push(item); return [item, item] },
+  insertStaticContent: (text, parent) => { const item = node('#static', text); item.parent = parent; parent.children.push(item); return [item, item] }
 })
 let root: HostNode
 let unmount: (() => void) | undefined
@@ -233,10 +233,10 @@ beforeEach(() => {
       list: vi.fn(async () => [...tokens]),
       create: vi.fn(async (input: AccessTokenInput) => ({
         accessToken: { id: 'new', name: input.name, permission: input.permission, createdAt: 3, expiresAt: null, lastUsedAt: null },
-        secret: 'SANDPOST-once',
+        secret: 'SANDPOST-once'
       })),
-      delete: vi.fn(async () => { }),
-    },
+      delete: vi.fn(async () => { })
+    }
   } as unknown as SandpostClient
 })
 afterEach(() => unmount?.())
@@ -263,7 +263,7 @@ describe('access tokens page', () => {
     find((item) => item.type === 'InputGroupButton' && item.props['aria-label'] === 'Copy Command for Claude Code')!.props.onClick(); await flush()
     button('Copy JSON configuration').props.onClick(); await flush()
     expect(harness.copied[0]).toBe(command)
-    expect(JSON.parse(harness.copied[1]!).mcpServers.sandpost.headers.Authorization).toBe('Bearer SANDPOST-once')
+    expect(JSON.parse(harness.copied[1]).mcpServers.sandpost.headers.Authorization).toBe('Bearer SANDPOST-once')
     // The secret cannot be read again, so the dialog closes only once it is confirmed as saved.
     button('Done').props.onClick(); await flush()
     expect(find((item) => item.props.id === 'access-token-secret')).toBeDefined()

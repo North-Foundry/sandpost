@@ -5,7 +5,7 @@
 export function dropsSelection(
   press: Pick<PointerEvent, 'button' | 'shiftKey'>,
   pressedUserSelect: string,
-  editing: boolean,
+  editing: boolean
 ): boolean {
   return press.button === 0 && !press.shiftKey && pressedUserSelect === 'none' && !editing
 }

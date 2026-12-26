@@ -20,7 +20,7 @@ import { useCopy } from '@/composables/useCopy'
  * The parent owns the credentials and must drop them on `closed`; this dialog keeps no copy of the
  * password and can only be dismissed after the administrator confirms the credentials were saved.
  */
-const props = defineProps<{ credentials: IssuedSmtpCredentials | null; regenerated: boolean }>()
+const props = defineProps<{ credentials: IssuedSmtpCredentials | null, regenerated: boolean }>()
 useMenuModal(() => Boolean(props.credentials))
 const { t } = useI18n()
 const emit = defineEmits<{
@@ -47,7 +47,7 @@ const fields = computed(() => {
     { target: 'host' as const, label: t('admin.smtp.host'), value: connection.value?.host ?? t('admin.smtp.serverDisabled') },
     { target: 'port' as const, label: t('admin.smtp.port'), value: connection.value?.port ?? '—' },
     { target: 'username' as const, label: t('admin.smtp.username'), value: credentials.access.username },
-    { target: 'password' as const, label: t('admin.smtp.password'), value: credentials.password },
+    { target: 'password' as const, label: t('admin.smtp.password'), value: credentials.password }
   ]
 })
 const authenticationNote = computed(() => {
@@ -86,7 +86,10 @@ watch(() => props.credentials, () => {
 </script>
 
 <template>
-  <Dialog :open="Boolean(credentials)" @update:open="!$event && close()">
+  <Dialog
+    :open="Boolean(credentials)"
+    @update:open="!$event && close()"
+  >
     <DialogContent
       :close-label="t('common.close')"
       :show-close-button="acknowledged"
@@ -105,13 +108,20 @@ watch(() => props.credentials, () => {
           <AlertTitle>{{ t('admin.smtp.savePasswordNow') }}</AlertTitle>
           <AlertDescription>{{ t('admin.smtp.passwordShownOnce') }}</AlertDescription>
         </Alert>
-        <Alert v-if="regenerated" variant="destructive">
-            <AlertTitle>{{ t('admin.smtp.previousPasswordInvalid') }}</AlertTitle>
-            <AlertDescription>{{ t('admin.smtp.updateApplications') }}</AlertDescription>
+        <Alert
+          v-if="regenerated"
+          variant="destructive"
+        >
+          <AlertTitle>{{ t('admin.smtp.previousPasswordInvalid') }}</AlertTitle>
+          <AlertDescription>{{ t('admin.smtp.updateApplications') }}</AlertDescription>
         </Alert>
 
         <FieldGroup class="grid sm:grid-cols-2">
-          <Field v-for="field in fields" :key="field.target" :class="['username', 'password'].includes(field.target) && 'sm:col-span-2'">
+          <Field
+            v-for="field in fields"
+            :key="field.target"
+            :class="['username', 'password'].includes(field.target) && 'sm:col-span-2'"
+          >
             <FieldLabel :for="`smtp-credential-${field.target}`">{{ field.label }}</FieldLabel>
             <InputGroup>
               <InputGroupInput
@@ -124,31 +134,60 @@ watch(() => props.credentials, () => {
                 @focus="($event.target as HTMLInputElement).select()"
               />
               <InputGroupAddon align="inline-end">
-                <InputGroupButton size="icon-xs" :aria-label="t('admin.smtp.copyField', { field: field.label })" @click="copy(field.target)">
-                  <CheckIcon v-if="copied === field.target" class="text-success" />
+                <InputGroupButton
+                  size="icon-xs"
+                  :aria-label="t('admin.smtp.copyField', { field: field.label })"
+                  @click="copy(field.target)"
+                >
+                  <CheckIcon
+                    v-if="copied === field.target"
+                    class="text-success"
+                  />
                   <CopyIcon v-else />
                 </InputGroupButton>
               </InputGroupAddon>
             </InputGroup>
           </Field>
           <FieldDescription class="sm:col-span-2">{{ authenticationNote }}</FieldDescription>
-          <FieldError v-if="copyError" class="sm:col-span-2" role="alert">{{ copyError }}</FieldError>
+          <FieldError
+            v-if="copyError"
+            class="sm:col-span-2"
+            role="alert"
+          >
+            {{ copyError }}
+          </FieldError>
         </FieldGroup>
       </DialogBody>
 
       <DialogFooter>
         <div class="flex w-full flex-col gap-4">
           <Field orientation="horizontal">
-            <Checkbox id="smtp-credentials-saved" v-model="acknowledged" />
+            <Checkbox
+              id="smtp-credentials-saved"
+              v-model="acknowledged"
+            />
             <FieldLabel for="smtp-credentials-saved">{{ t('admin.smtp.savedCredentials') }}</FieldLabel>
           </Field>
           <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-            <Button variant="outline" type="button" @click="copy('all')">
-              <CheckIcon v-if="copied === 'all'" class="text-success" />
+            <Button
+              variant="outline"
+              type="button"
+              @click="copy('all')"
+            >
+              <CheckIcon
+                v-if="copied === 'all'"
+                class="text-success"
+              />
               <CopyIcon v-else />
               {{ t('admin.smtp.copyDetails') }}
             </Button>
-            <Button type="button" :disabled="!acknowledged" @click="close">{{ t('admin.smtp.done') }}</Button>
+            <Button
+              type="button"
+              :disabled="!acknowledged"
+              @click="close"
+            >
+              {{ t('admin.smtp.done') }}
+            </Button>
           </div>
         </div>
       </DialogFooter>

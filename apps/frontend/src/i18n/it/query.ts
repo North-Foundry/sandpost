@@ -65,5 +65,5 @@ export default {
   'query.completion.fields.received_at': 'Secondi Unix (UTC)',
   'query.completion.fields.size': 'Dimensione del messaggio in byte',
   'query.completion.fields.attachment_count': 'Numero di allegati',
-  'query.completion.fields.has_attachments': 'true o false',
+  'query.completion.fields.has_attachments': 'true o false'
 } as const

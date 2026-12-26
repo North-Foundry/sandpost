@@ -5,12 +5,12 @@ import type { SessionUser } from '@/api/contracts'
  * Signed-in administrator identity shared by every admin page.
  */
 export interface AdminContext {
-  user: Ref<SessionUser | null>
+  user: Ref<SessionUser | null>,
 
   /**
    * Owners manage users, scopes, and SMTP access.
    */
-  isGlobalAdmin: ComputedRef<boolean>
+  isGlobalAdmin: ComputedRef<boolean>,
   isOwner: ComputedRef<boolean>
 }
 
@@ -23,7 +23,7 @@ export function createAdminContext(user: Ref<SessionUser | null>): AdminContext 
   return {
     user,
     isGlobalAdmin: computed(() => user.value?.role === 'owner'),
-    isOwner: computed(() => user.value?.role === 'owner'),
+    isOwner: computed(() => user.value?.role === 'owner')
   }
 }
 

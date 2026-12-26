@@ -59,7 +59,7 @@ export function createMockAccessTokens(activeUser: () => SessionUser | null): Sa
         permission: input.permission,
         createdAt,
         expiresAt: input.expiresInDays === null ? null : createdAt + input.expiresInDays * 86_400_000,
-        lastUsedAt: null,
+        lastUsedAt: null
       }
       tokens.push({ ...accessToken, ownerId: user.id })
       return { accessToken, secret: `SANDPOST-${mockPassword()}` }
@@ -73,6 +73,6 @@ export function createMockAccessTokens(activeUser: () => SessionUser | null): Sa
       const index = tokens.findIndex((token) => token.id === id && token.ownerId === user.id)
       if (index < 0) fail('item not found')
       tokens.splice(index, 1)
-    },
+    }
   }
 }

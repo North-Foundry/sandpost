@@ -8,7 +8,7 @@ describe('describeError', () => {
   })
 
   it('strips the Electron IPC wrapper from native errors', () => {
-    expect(describeError(new Error("Error invoking remote method 'sandpost:admin:scopes:save': Error: forbidden"), 'fallback')).toBe('Forbidden')
+    expect(describeError(new Error('Error invoking remote method \'sandpost:admin:scopes:save\': Error: forbidden'), 'fallback')).toBe('Forbidden')
   })
 
   it('falls back for values without a message', () => {
@@ -24,8 +24,8 @@ describe('describeError', () => {
 describe('isConflictError', () => {
   it('recognizes conflicts from HTTP and from Electron, and nothing else', () => {
     expect(isConflictError(Object.assign(new Error('Sandpost API 409: conflict: /api/v1/messages/copy'), { code: 'conflict' }))).toBe(true)
-    expect(isConflictError(new Error("Error invoking remote method 'sandpost:messages:copy': Error: conflict"))).toBe(true)
-    expect(isConflictError(new Error("Error invoking remote method 'sandpost:messages:copy': Error: forbidden"))).toBe(false)
+    expect(isConflictError(new Error('Error invoking remote method \'sandpost:messages:copy\': Error: conflict'))).toBe(true)
+    expect(isConflictError(new Error('Error invoking remote method \'sandpost:messages:copy\': Error: forbidden'))).toBe(false)
     expect(isConflictError(null)).toBe(false)
   })
 })

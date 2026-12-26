@@ -4,7 +4,7 @@ import { applyShortcut, interpretSearch, suggestShortcuts, tokenAtCaret } from '
 describe('search syntax normalization', () => {
   it('keeps plain text as the original literal content search', () => {
     expect(interpretSearch('  password reset ')).toEqual({
-      kind: 'text', query: 'content contains "password reset"', terms: [], text: 'password reset',
+      kind: 'text', query: 'content contains "password reset"', terms: [], text: 'password reset'
     })
     expect(interpretSearch('say "hi" \\ there')).toMatchObject({ query: 'content contains "say \\"hi\\" \\\\ there"' })
     expect(interpretSearch('https://example.test/reset')).toMatchObject({ kind: 'text' })
@@ -17,7 +17,7 @@ describe('search syntax normalization', () => {
       '(to.domain == "a.test" or cc.domain == "b.test") and size > 10',
       'not (subject contains "x")',
       'header["X-App"] == "payments"',
-      'envelope.to matches "*@sandpost.local"',
+      'envelope.to matches "*@sandpost.local"'
     ]) expect(interpretSearch(query)).toEqual({ kind: 'canonical', query, terms: [], text: '' })
   })
 
@@ -28,16 +28,16 @@ describe('search syntax normalization', () => {
         + ' and subject contains "password reset" and content contains "invoice"',
       terms: [
         { key: 'from', value: 'dev@example.test', negated: false },
-        { key: 'subject', value: 'password reset', negated: false },
+        { key: 'subject', value: 'password reset', negated: false }
       ],
-      text: 'invoice',
+      text: 'invoice'
     })
     expect(interpretSearch('TO:qa@sandpost.local -has:attachment')).toMatchObject({
       query: '(to.address contains "qa@sandpost.local" or envelope.to.address contains "qa@sandpost.local")'
-        + ' and not (has_attachments == true)',
+        + ' and not (has_attachments == true)'
     })
     expect(interpretSearch('-from:noreply')).toMatchObject({
-      query: 'not (from.address contains "noreply" or envelope.from.address contains "noreply")',
+      query: 'not (from.address contains "noreply" or envelope.from.address contains "noreply")'
     })
   })
 
@@ -60,7 +60,7 @@ describe('search syntax normalization', () => {
     expect(token).toEqual({ start: 8, end: 11, text: '-fr' })
     const [from] = suggestShortcuts(token.text)
     expect(from?.key).toBe('from')
-    expect(applyShortcut(input, token, from!)).toEqual({ value: 'invoice -from:', caret: 14 })
+    expect(applyShortcut(input, token, from)).toEqual({ value: 'invoice -from:', caret: 14 })
     expect(suggestShortcuts('has:').map((shortcut) => shortcut.insert)).toEqual(['has:attachment'])
     expect(suggestShortcuts('from:')).toEqual([])
     expect(tokenAtCaret('from ', 5)).toBeNull()

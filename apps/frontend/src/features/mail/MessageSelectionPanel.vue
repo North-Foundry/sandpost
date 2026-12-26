@@ -14,23 +14,23 @@ import MessageFlagsMenu from './MessageFlagsMenu.vue'
  * Inside `trash`, Delete removes messages permanently; elsewhere it moves them to Trash.
  */
 const props = withDefaults(defineProps<{
-  count: number
-  deleting: boolean
-  folders?: MailFolder[]
+  count: number,
+  deleting: boolean,
+  folders?: MailFolder[],
 
   /**
    * The copy destination that already holds the messages, null for Inbox; undefined when unknown.
    */
-  copySource?: string | null
-  flags?: MessageFlags[]
-  trash?: boolean
+  copySource?: string | null,
+  flags?: MessageFlags[],
+  trash?: boolean,
 
   /**
    * The user may change, move or delete the selected messages.
    */
-  canMutate?: boolean
+  canMutate?: boolean,
 
-  checkingLinks?: boolean
+  checkingLinks?: boolean,
 
   /**
    * Confirmation of the last bulk link check request.
@@ -45,33 +45,33 @@ const props = withDefaults(defineProps<{
   /**
    * Give each selection panel its own empty collection of selected message flags.
    */
-  flags: () => [], trash: false, canMutate: true, checkingLinks: false, linkCheckNotice: '',
+  flags: () => [], trash: false, canMutate: true, checkingLinks: false, linkCheckNotice: ''
 })
 const emit = defineEmits<{
   /**
    * Requests deleting the applicable message or messages.
    */
-  (event: 'delete'): void
+  (event: 'delete'): void,
 
   /**
    * Requests moving the applicable messages to the destination.
    */
-  (event: 'move', folderIdentifier: string | null): void
+  (event: 'move', folderIdentifier: string | null): void,
 
   /**
    * Requests copying the applicable messages to the destination.
    */
-  (event: 'copy', folderIdentifier: string | null): void
+  (event: 'copy', folderIdentifier: string | null): void,
 
   /**
    * Requests applying the specified flag operation.
    */
-  (event: 'set-flags', operation: MessageFlagOperation, flags: MessageFlags): void
+  (event: 'set-flags', operation: MessageFlagOperation, flags: MessageFlags): void,
 
   /**
    * Requests clearing the bulk selection.
    */
-  (event: 'clear'): void
+  (event: 'clear'): void,
 
   /**
    * Requests checking the links of every selected message.
@@ -87,7 +87,10 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <section class="flex min-h-0 min-w-0 flex-col bg-background" :aria-label="t('mail.selection.label')">
+  <section
+    class="flex min-h-0 min-w-0 flex-col bg-background"
+    :aria-label="t('mail.selection.label')"
+  >
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon"><MailsIcon /></EmptyMedia>
@@ -99,19 +102,58 @@ const { t } = useI18n()
       </EmptyHeader>
       <EmptyContent>
         <template v-if="props.canMutate">
-          <Button variant="destructive" size="sm" :disabled="props.deleting" @click="emit('delete')">
+          <Button
+            variant="destructive"
+            size="sm"
+            :disabled="props.deleting"
+            @click="emit('delete')"
+          >
             <Trash2Icon />{{ props.trash ? t('mail.selection.deleteCount', { count: props.count }) : t('mail.selection.trashCount', { count: props.count }) }}
           </Button>
-          <MoveToMenu :folders="props.folders" :disabled="props.deleting" @move="emit('move', $event)" />
-          <MoveToMenu :folders="props.folders" :disabled="props.deleting" copy :copy-source="props.copySource" @copy="emit('copy', $event)" />
-          <MessageFlagsMenu :flags="props.flags" :disabled="props.deleting" @change="(operation, flags) => emit('set-flags', operation, flags)" />
+          <MoveToMenu
+            :folders="props.folders"
+            :disabled="props.deleting"
+            @move="emit('move', $event)"
+          />
+          <MoveToMenu
+            :folders="props.folders"
+            :disabled="props.deleting"
+            copy
+            :copy-source="props.copySource"
+            @copy="emit('copy', $event)"
+          />
+          <MessageFlagsMenu
+            :flags="props.flags"
+            :disabled="props.deleting"
+            @change="(operation, flags) => emit('set-flags', operation, flags)"
+          />
         </template>
-        <Button variant="outline" size="sm" :disabled="props.deleting || props.checkingLinks" @click="emit('check-links')">
-          <Spinner v-if="props.checkingLinks" aria-hidden="true" /><LinkIcon v-else />{{ t('mail.links.bulk') }}
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="props.deleting || props.checkingLinks"
+          @click="emit('check-links')"
+        >
+          <Spinner
+            v-if="props.checkingLinks"
+            aria-hidden="true"
+          /><LinkIcon v-else />{{ t('mail.links.bulk') }}
         </Button>
-        <Button variant="outline" size="sm" :disabled="props.deleting" @click="emit('clear')">{{ t('mail.list.clearSelection') }}</Button>
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="props.deleting"
+          @click="emit('clear')"
+        >
+          {{ t('mail.list.clearSelection') }}
+        </Button>
       </EmptyContent>
-      <p class="max-w-sm text-center text-xs text-muted-foreground" role="status">{{ props.linkCheckNotice }}</p>
+      <p
+        class="max-w-sm text-center text-xs text-muted-foreground"
+        role="status"
+      >
+        {{ props.linkCheckNotice }}
+      </p>
     </Empty>
   </section>
 </template>

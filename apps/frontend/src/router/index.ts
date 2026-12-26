@@ -160,12 +160,12 @@ export function createAppRouter(client: SandpostClient, history: RouterHistory =
                  * Load administration of users and their access policies.
                  */
                 component: () => import('@/features/admin/UsersPage.vue')
-              },
-            ],
-          },
-        ],
-      },
-    ],
+              }
+            ]
+          }
+        ]
+      }
+    ]
   })
 
   router.beforeEach(async (to, from) => {
@@ -183,7 +183,8 @@ export function createAppRouter(client: SandpostClient, history: RouterHistory =
     let initialized: boolean
     try {
       ({ initialized } = await client.instanceStatus())
-    } catch {
+    }
+    catch {
       return to.name === 'setup' || to.name === 'login' ? true : { name: 'login' }
     }
     if (!initialized) return to.name === 'setup' ? true : { name: 'setup' }
@@ -191,7 +192,8 @@ export function createAppRouter(client: SandpostClient, history: RouterHistory =
     let user
     try {
       user = await client.session()
-    } catch {
+    }
+    catch {
       user = null
     }
     if (to.name === 'setup') return user ? { name: 'mail' } : { name: 'login' }

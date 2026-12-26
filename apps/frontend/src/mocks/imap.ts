@@ -1,5 +1,5 @@
 import type {
-  ImapAccount, ImapAccountMode, ImapLocalFolder, ImapMailbox, ImapServer, IssuedImapCredentials, SandpostImapClient, SavedView, SessionUser, WebFolder,
+  ImapAccount, ImapAccountMode, ImapLocalFolder, ImapMailbox, ImapServer, IssuedImapCredentials, SandpostImapClient, SavedView, SessionUser, WebFolder
 } from '@/api/contracts'
 import { mockPassword, validateMockQuery } from './admin'
 
@@ -19,16 +19,16 @@ const MOCK_SERVER: ImapServer = { enabled: true, host: '127.0.0.1', port: 1143, 
  * Mock account state; like the server, only a fake hash is kept, never the password.
  */
 interface StoredAccount {
-  id: string
-  ownerId: string
-  name: string
-  username: string
-  enabled: boolean
-  mode: ImapAccountMode
-  createdAt: number
-  updatedAt: number
-  lastUsedAt: number | null
-  folders: ImapLocalFolder[]
+  id: string,
+  ownerId: string,
+  name: string,
+  username: string,
+  enabled: boolean,
+  mode: ImapAccountMode,
+  createdAt: number,
+  updatedAt: number,
+  lastUsedAt: number | null,
+  folders: ImapLocalFolder[],
   passwordHash: string
 }
 
@@ -71,7 +71,7 @@ function uniqueName(taken: string[], wanted: string): string {
 /**
  * Order mailbox candidates by case-insensitive name, then identifier, like the server.
  */
-function byName<T extends { name: string; id: string }>(first: T, second: T): number {
+function byName<T extends { name: string, id: string }>(first: T, second: T): number {
   const firstName = first.name.toLowerCase()
   const secondName = second.name.toLowerCase()
   return firstName < secondName ? -1 : firstName > secondName ? 1 : first.id.localeCompare(second.id)
@@ -84,7 +84,7 @@ function planMailboxes(account: Pick<StoredAccount, 'mode' | 'folders'>, visible
   const taken = ['INBOX', 'Trash']
   const mailboxes: ImapMailbox[] = [
     { name: 'INBOX', source: 'inbox', viewId: null, folderId: null },
-    { name: 'Trash', source: 'trash', viewId: null, folderId: null },
+    { name: 'Trash', source: 'trash', viewId: null, folderId: null }
   ]
   const views = account.mode === 'mirror' ? visibleViews.map((view) => ({ id: view.id, name: sanitized(view.name) })) : []
   for (const view of views.sort(byName)) {
@@ -121,7 +121,7 @@ export function createMockImap(activeUser: () => SessionUser | null, visibleView
   const webFolderProjections = (accountId: string, kind: 'manual' | 'private'): ImapLocalFolder[] => visibleWebFolders().map((folder) => ({
     id: kind === 'manual' ? `mirror-${accountId}-${folder.id}` : crypto.randomUUID(), accountId, kind,
     definitionId: kind === 'manual' ? folder.id : null, name: folder.name, filter: 'true', includeInInbox: false,
-    createdAt: folder.createdAt, updatedAt: folder.updatedAt,
+    createdAt: folder.createdAt, updatedAt: folder.updatedAt
   }))
 
   /**
@@ -153,7 +153,7 @@ export function createMockImap(activeUser: () => SessionUser | null, visibleView
   /**
    * Validate a local folder's name and query, rejecting a duplicate name in the same account.
    */
-  const validatedFolder = (account: StoredAccount, input: { name: string; filter: string }, except?: string) => {
+  const validatedFolder = (account: StoredAccount, input: { name: string, filter: string }, except?: string) => {
     const name = validatedName(input.name)
     const validation = validateMockQuery(input.filter)
     if (!validation.valid) fail(validation.error!.message)
@@ -198,7 +198,7 @@ export function createMockImap(activeUser: () => SessionUser | null, visibleView
       const account: StoredAccount = {
         id: crypto.randomUUID(), ownerId: user.id, name, username: requested || `${slug}-${crypto.randomUUID().slice(0, 6)}`,
         enabled: true, mode: input.mode ?? 'mirror', createdAt: now, updatedAt: now, lastUsedAt: null,
-        folders: [], passwordHash: '',
+        folders: [], passwordHash: ''
       }
       account.folders = webFolderProjections(account.id, 'private')
       accounts.push(account)
@@ -215,7 +215,7 @@ export function createMockImap(activeUser: () => SessionUser | null, visibleView
         name,
         enabled: changes.enabled ?? account.enabled,
         mode: changes.mode ?? account.mode,
-        updatedAt: Date.now(),
+        updatedAt: Date.now()
       })
       return details(account)
     },
@@ -251,7 +251,7 @@ export function createMockImap(activeUser: () => SessionUser | null, visibleView
         if (account.folders.length >= MAXIMUM_FOLDERS_PER_ACCOUNT) fail(`an IMAP account can have at most ${MAXIMUM_FOLDERS_PER_ACCOUNT} folders`)
         const now = Date.now()
         const folder: ImapLocalFolder = {
-          id: crypto.randomUUID(), accountId, kind: 'smart', definitionId: null, name, filter, includeInInbox: input.includeInInbox ?? true, createdAt: now, updatedAt: now,
+          id: crypto.randomUUID(), accountId, kind: 'smart', definitionId: null, name, filter, includeInInbox: input.includeInInbox ?? true, createdAt: now, updatedAt: now
         }
         account.folders.push(folder)
         return { ...folder }
@@ -275,7 +275,7 @@ export function createMockImap(activeUser: () => SessionUser | null, visibleView
         const index = account.folders.findIndex((folder) => folder.id === folderId)
         if (index < 0) fail('item not found')
         account.folders.splice(index, 1)
-      },
-    },
+      }
+    }
   }
 }

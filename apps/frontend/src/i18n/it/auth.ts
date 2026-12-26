@@ -46,5 +46,5 @@ export default {
   'auth.setup.error.enterKey': 'Inserisci la chiave di configurazione.',
   'auth.setup.error.passwordMismatch': 'Le password non corrispondono.',
   'auth.setup.error.cannotReachTitle': 'Impossibile raggiungere Sandpost',
-  'auth.setup.error.checkServer': 'Verifica che il server sia in esecuzione e riprova.',
+  'auth.setup.error.checkServer': 'Verifica che il server sia in esecuzione e riprova.'
 } as const

@@ -32,7 +32,7 @@ const deliveries = ref<OutboundDelivery[]>([])
 const status = ref<OutboundDeliveryStatus | typeof ALL>(ALL)
 const statusOptions = computed(() => [
   { value: ALL, label: t('outbound.deliveries.allStatuses') } as const,
-  ...DELIVERY_STATUSES.map((value) => ({ value, label: t(`outbound.status.${value}`) })),
+  ...DELIVERY_STATUSES.map((value) => ({ value, label: t(`outbound.status.${value}`) }))
 ])
 const loading = ref(true)
 const loadingOlder = ref(false)
@@ -53,9 +53,11 @@ async function load(): Promise<void> {
     if (request !== generation) return
     deliveries.value = page
     hasOlder.value = page.length === PAGE_SIZE
-  } catch (failure) {
+  }
+  catch (failure) {
     if (request === generation) error.value = describeError(failure, t('outbound.deliveries.loadError'))
-  } finally {
+  }
+  finally {
     if (request === generation) loading.value = false
   }
 }
@@ -73,9 +75,11 @@ async function loadOlder(): Promise<void> {
     if (request !== generation) return
     deliveries.value = [...deliveries.value, ...page]
     hasOlder.value = page.length === PAGE_SIZE
-  } catch (failure) {
+  }
+  catch (failure) {
     if (request === generation) error.value = describeError(failure, t('outbound.deliveries.loadError'))
-  } finally {
+  }
+  finally {
     loadingOlder.value = false
   }
 }
@@ -99,32 +103,85 @@ defineExpose({ load })
       <CardTitle as="h2">{{ t('outbound.deliveries.title') }}</CardTitle>
       <CardDescription>{{ t('outbound.deliveries.description') }}</CardDescription>
       <CardAction class="flex items-center gap-2">
-        <SelectField v-model="status" :options="statusOptions" size="sm" :aria-label="t('outbound.deliveries.filter')" />
-        <Button variant="ghost" size="icon-sm" :aria-label="t('outbound.deliveries.refresh')" :disabled="loading" @click="load">
-          <Spinner v-if="loading && deliveries.length" aria-hidden="true" /><RefreshCwIcon v-else />
+        <SelectField
+          v-model="status"
+          :options="statusOptions"
+          size="sm"
+          :aria-label="t('outbound.deliveries.filter')"
+        />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          :aria-label="t('outbound.deliveries.refresh')"
+          :disabled="loading"
+          @click="load"
+        >
+          <Spinner
+            v-if="loading && deliveries.length"
+            aria-hidden="true"
+          /><RefreshCwIcon v-else />
         </Button>
       </CardAction>
     </CardHeader>
     <CardContent class="flex flex-col gap-3">
-      <Alert v-if="error" variant="destructive" role="alert">
+      <Alert
+        v-if="error"
+        variant="destructive"
+        role="alert"
+      >
         <AlertDescription>{{ error }}</AlertDescription>
-        <AlertAction><Button variant="outline" size="sm" @click="load">{{ t('outbound.common.retry') }}</Button></AlertAction>
+        <AlertAction>
+          <Button
+            variant="outline"
+            size="sm"
+            @click="load"
+          >
+            {{ t('outbound.common.retry') }}
+          </Button>
+        </AlertAction>
       </Alert>
-      <div v-if="loading && !deliveries.length" class="flex flex-col gap-2">
-        <Skeleton v-for="index in 3" :key="index" class="h-10 w-full" />
+      <div
+        v-if="loading && !deliveries.length"
+        class="flex flex-col gap-2"
+      >
+        <Skeleton
+          v-for="index in 3"
+          :key="index"
+          class="h-10 w-full"
+        />
       </div>
-      <Empty v-else-if="!deliveries.length && !error" variant="outline" size="sm">
+      <Empty
+        v-else-if="!deliveries.length && !error"
+        variant="outline"
+        size="sm"
+      >
         <EmptyHeader>
           <EmptyMedia variant="icon"><SendIcon /></EmptyMedia>
           <EmptyTitle>{{ t('outbound.deliveries.empty') }}</EmptyTitle>
           <EmptyDescription>{{ t('outbound.deliveries.emptyDescription') }}</EmptyDescription>
         </EmptyHeader>
       </Empty>
-      <ItemGroup v-else joined>
-        <div v-for="delivery in deliveries" :key="delivery.id" role="listitem">
-          <Item as="button" type="button" variant="outline" size="sm" @click="openId = delivery.id">
+      <ItemGroup
+        v-else
+        joined
+      >
+        <div
+          v-for="delivery in deliveries"
+          :key="delivery.id"
+          role="listitem"
+        >
+          <Item
+            as="button"
+            type="button"
+            variant="outline"
+            size="sm"
+            @click="openId = delivery.id"
+          >
             <ItemMedia>
-              <span :class="cn('size-2 rounded-full', TONE_DOT[deliveryTone(delivery.status)])" aria-hidden="true" />
+              <span
+                :class="cn('size-2 rounded-full', TONE_DOT[deliveryTone(delivery.status)])"
+                aria-hidden="true"
+              />
             </ItemMedia>
             <ItemContent>
               <ItemTitle class="truncate">{{ delivery.subject || t('outbound.delivery.noSubject') }}</ItemTitle>
@@ -133,16 +190,39 @@ defineExpose({ load })
               </ItemDescription>
             </ItemContent>
             <ItemActions>
-              <Badge v-if="delivery.attemptCount > 1" variant="outline" class="tabular-nums max-sm:hidden">{{ t('outbound.deliveries.attemptCount', { count: delivery.attemptCount }) }}</Badge>
-              <time class="text-xs text-muted-foreground group-hover/item:text-accent-foreground" :title="formatFullDate(delivery.createdAt)">{{ formatListDate(delivery.createdAt) }}</time>
+              <Badge
+                v-if="delivery.attemptCount > 1"
+                variant="outline"
+                class="tabular-nums max-sm:hidden"
+              >
+                {{ t('outbound.deliveries.attemptCount', { count: delivery.attemptCount }) }}
+              </Badge>
+              <time
+                class="text-xs text-muted-foreground group-hover/item:text-accent-foreground"
+                :title="formatFullDate(delivery.createdAt)"
+              >{{ formatListDate(delivery.createdAt) }}</time>
             </ItemActions>
           </Item>
         </div>
       </ItemGroup>
-      <Button v-if="hasOlder && deliveries.length" variant="outline" size="sm" class="self-center" :disabled="loadingOlder" @click="loadOlder">
-        <Spinner v-if="loadingOlder" aria-hidden="true" />{{ loadingOlder ? t('outbound.deliveries.loadingOlder') : t('outbound.deliveries.loadOlder') }}
+      <Button
+        v-if="hasOlder && deliveries.length"
+        variant="outline"
+        size="sm"
+        class="self-center"
+        :disabled="loadingOlder"
+        @click="loadOlder"
+      >
+        <Spinner
+          v-if="loadingOlder"
+          aria-hidden="true"
+        />{{ loadingOlder ? t('outbound.deliveries.loadingOlder') : t('outbound.deliveries.loadOlder') }}
       </Button>
     </CardContent>
-    <DeliveryDetailsSheet :delivery-id="openId" @close="openId = null" @changed="load" />
+    <DeliveryDetailsSheet
+      :delivery-id="openId"
+      @close="openId = null"
+      @changed="load"
+    />
   </Card>
 </template>

@@ -10,7 +10,7 @@ export default {
   'mail.address.title': 'Nueva bandeja con dirección',
   'mail.address.description': 'El correo enviado a esta dirección se recopila aquí. Usa una por servicio, entorno o ejecución de pruebas.',
   'mail.address.namePlaceholder': 'Pagos',
-  'mail.address.addressPlaceholder': "pagos{'@'}example.com",
+  'mail.address.addressPlaceholder': 'pagos{\'@\'}example.com',
   'mail.address.hint': 'Introduce la dirección de correo completa. Coincide con el destinatario del sobre SMTP.',
   'mail.address.creating': 'Creando…',
   'mail.address.create': 'Crear bandeja',
@@ -340,5 +340,5 @@ export default {
   'mail.links.field.redirect': 'Redirección',
   'mail.links.field.error': 'Error',
   'mail.links.field.checked': 'Comprobado',
-  'mail.notification.several': '{count} correos nuevos',
+  'mail.notification.several': '{count} correos nuevos'
 } as const

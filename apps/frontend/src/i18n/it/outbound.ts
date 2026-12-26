@@ -196,5 +196,5 @@ export default {
   'outbound.message.history': 'Cronologia',
   'outbound.message.attempts': '{count} tentativo | {count} tentativi',
   'outbound.message.nextAttempt': 'prossimo tentativo {time}',
-  'outbound.message.deliveredAt': 'consegnato {time}',
+  'outbound.message.deliveredAt': 'consegnato {time}'
 }

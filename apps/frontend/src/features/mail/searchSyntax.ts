@@ -15,12 +15,12 @@ export interface SearchShortcut {
   /**
    * The text typed before the colon.
    */
-  key: string
+  key: string,
 
   /**
    * Completion inserted for the shortcut; values are filled in by the user unless fixed.
    */
-  insert: string
+  insert: string,
   description: string
 }
 
@@ -34,7 +34,7 @@ export const SEARCH_SHORTCUTS: readonly SearchShortcut[] = [
   { key: 'subject', insert: 'subject:', description: 'mail.search.shortcut.subject' },
   { key: 'has', insert: 'has:attachment', description: 'mail.search.shortcut.has' },
   { key: 'after', insert: 'after:', description: 'mail.search.shortcut.after' },
-  { key: 'before', insert: 'before:', description: 'mail.search.shortcut.before' },
+  { key: 'before', insert: 'before:', description: 'mail.search.shortcut.before' }
 ]
 
 const SHORTCUT_KEYS = new Set(SEARCH_SHORTCUTS.map((shortcut) => shortcut.key))
@@ -43,8 +43,8 @@ const SHORTCUT_KEYS = new Set(SEARCH_SHORTCUTS.map((shortcut) => shortcut.key))
  * One recognized shortcut, shown back to the user as a parsed chip.
  */
 export interface SearchTerm {
-  key: string
-  value: string
+  key: string,
+  value: string,
   negated: boolean
 }
 
@@ -52,13 +52,13 @@ export type SearchInterpretation =
   /**
    * Nothing to search yet; `pending` names a shortcut still waiting for its value.
    */
-  | { kind: 'empty'; pending?: string }
-  | { kind: 'text' | 'shortcuts' | 'canonical'; query: string; terms: SearchTerm[]; text: string }
-  | { kind: 'invalid'; message: string }
+  | { kind: 'empty', pending?: string }
+  | { kind: 'text' | 'shortcuts' | 'canonical', query: string, terms: SearchTerm[], text: string }
+  | { kind: 'invalid', message: string }
 
 interface RawToken {
-  key: string | null
-  value: string
+  key: string | null,
+  value: string,
   negated: boolean
 }
 
@@ -84,12 +84,13 @@ function tokenize(input: string): RawToken[] {
     return match
   }
   while (index < input.length) {
-    if (/\s/.test(input[index]!)) { index += 1; continue }
+    if (/\s/.test(input[index])) { index += 1; continue }
     const shortcut = /^(-?)([A-Za-z]+):/.exec(input.slice(index))
-    if (shortcut && SHORTCUT_KEYS.has(shortcut[2]!.toLowerCase())) {
+    if (shortcut && SHORTCUT_KEYS.has(shortcut[2].toLowerCase())) {
       index += shortcut[0].length
-      tokens.push({ key: shortcut[2]!.toLowerCase(), negated: shortcut[1] === '-', value: readValue() })
-    } else {
+      tokens.push({ key: shortcut[2].toLowerCase(), negated: shortcut[1] === '-', value: readValue() })
+    }
+    else {
       tokens.push({ key: null, negated: false, value: readValue() })
     }
   }
@@ -170,8 +171,8 @@ export function interpretSearch(input: string): SearchInterpretation {
  * The whitespace-delimited token under the caret, used to offer shortcut completions.
  */
 export interface SearchToken {
-  start: number
-  end: number
+  start: number,
+  end: number,
   text: string
 }
 
@@ -202,7 +203,7 @@ export function suggestShortcuts(token: string): SearchShortcut[] {
 /**
  * Replace a token with a shortcut completion, keeping its negation, and return the new input and caret.
  */
-export function applyShortcut(input: string, token: SearchToken, shortcut: SearchShortcut): { value: string; caret: number } {
+export function applyShortcut(input: string, token: SearchToken, shortcut: SearchShortcut): { value: string, caret: number } {
   const prefix = token.text.startsWith('-') ? '-' : ''
   /*
    * Fixed shortcuts are complete terms, so a trailing space lets the user continue typing.

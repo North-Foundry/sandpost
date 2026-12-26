@@ -21,7 +21,7 @@ describe('createGrains', () => {
     const grains = createGrains()
     const horizontal: number[] = []
     for (let index = 0; index < grains.length; index += GRAIN_STRIDE) {
-      if (grains[index + GRAIN_STRIDE - 1] === 1) horizontal.push(grains[index]!)
+      if (grains[index + GRAIN_STRIDE - 1] === 1) horizontal.push(grains[index])
     }
     const filled = ENVELOPE_ROWS.join('').replaceAll('.', '').length
     expect(horizontal).toHaveLength(filled * GRAINS_PER_PIXEL ** 2)

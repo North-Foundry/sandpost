@@ -46,5 +46,5 @@ export default {
   'auth.setup.error.enterKey': 'Indtast opsætningsnøglen.',
   'auth.setup.error.passwordMismatch': 'Adgangskoderne er ikke ens.',
   'auth.setup.error.cannotReachTitle': 'Kan ikke oprette forbindelse til Sandpost',
-  'auth.setup.error.checkServer': 'Kontrollér, at serveren kører, og prøv igen.',
+  'auth.setup.error.checkServer': 'Kontrollér, at serveren kører, og prøv igen.'
 } as const

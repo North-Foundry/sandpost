@@ -1,7 +1,7 @@
 import { computed, watch } from 'vue'
 import { createSharedComposable, useColorMode, useStorage } from '@vueuse/core'
 import {
-  accentFor, defineThemes, drawnScheme, sandpostTheme, themes, type Theme, type ThemeAccent,
+  accentFor, defineThemes, drawnScheme, sandpostTheme, themes, type Theme, type ThemeAccent
 } from '@north-foundry/web-ui/themes'
 
 export const COLOR_MODES = ['light', 'dark', 'auto'] as const
@@ -30,7 +30,8 @@ async function listsClosed(): Promise<void> {
 async function applyTheme(theme: Theme, accent: ThemeAccent | undefined, current: () => boolean): Promise<void> {
   try {
     await theme.load?.()
-  } catch (error) {
+  }
+  catch (error) {
     console.error(`The ${theme.name} theme could not be loaded.`, error)
     return
   }
@@ -54,14 +55,14 @@ export const useTheme = createSharedComposable(() => {
   const { store, state } = useColorMode({
     attribute: 'class',
     modes: { light: 'paper', dark: 'dark' },
-    storageKey: 'sandpost.theme',
+    storageKey: 'sandpost.theme'
   })
   const storedTheme = useStorage<string>('sandpost.themeName', '')
   const storedAccents = useStorage<Record<string, string>>('sandpost.themeAccents', {})
 
   const mode = computed<ColorMode>({
     get: () => COLOR_MODES.find((choice) => choice === store.value) ?? 'auto',
-    set: (value) => { store.value = value },
+    set: (value) => { store.value = value }
   })
   const theme = computed<Theme>(() => themeFor(storedTheme.value))
   const accent = computed<ThemeAccent | undefined>(() => accentFor(theme.value, storedAccents.value[theme.value.value]))
@@ -116,6 +117,6 @@ export const useTheme = createSharedComposable(() => {
     /**
      * Wait for the theme in progress, so the first paint already has it.
      */
-    ready: () => applied,
+    ready: () => applied
   }
 })

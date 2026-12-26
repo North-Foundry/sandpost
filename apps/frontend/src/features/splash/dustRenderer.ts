@@ -221,12 +221,12 @@ function createProgram(context: WebGL2RenderingContext, vertex: string, fragment
  * graphics card works out where each grain is, so a frame costs the same however many there are.
  */
 export function createDustRenderer(canvas: HTMLCanvasElement | OffscreenCanvas): (time: number) => void {
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }) as WebGL2RenderingContext | null
+  const context = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true })
   if (!context) throw new Error('WebGL 2 is not available')
 
   const programs = {
     scenery: createProgram(context, SCENERY_VERTEX, SCENERY_FRAGMENT),
-    grains: createProgram(context, GRAIN_VERTEX, GRAIN_FRAGMENT),
+    grains: createProgram(context, GRAIN_VERTEX, GRAIN_FRAGMENT)
   }
   const grains = createGrains()
   const sceneryArray = context.createVertexArray()
@@ -255,13 +255,13 @@ export function createDustRenderer(canvas: HTMLCanvasElement | OffscreenCanvas):
   return (time) => {
     context.disable(context.BLEND)
     context.useProgram(programs.scenery)
-    context.uniform1f(times[0]!, time)
+    context.uniform1f(times[0], time)
     context.bindVertexArray(sceneryArray)
     context.drawArrays(context.TRIANGLES, 0, 3)
 
     context.enable(context.BLEND)
     context.useProgram(programs.grains)
-    context.uniform1f(times[1]!, time)
+    context.uniform1f(times[1], time)
     context.bindVertexArray(grainArray)
     context.drawArraysInstanced(context.TRIANGLE_STRIP, 0, 4, grains.length / GRAIN_STRIDE)
   }

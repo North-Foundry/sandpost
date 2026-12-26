@@ -72,7 +72,7 @@ function openResult(message: MessageSummary): void {
   void router.push({
     name: 'mail-message',
     params: { id: message.id },
-    query: folder && folder.id !== DEFAULT_INBOX.id ? { folder: folder.id } : {},
+    query: folder && folder.id !== DEFAULT_INBOX.id ? { folder: folder.id } : {}
   })
 }
 
@@ -100,7 +100,7 @@ useMenuCommands(() => {
     'go-users': owner && (() => open('admin-users')),
     'go-scopes': owner && (() => open('admin-scopes')),
     'go-smtp-access': owner && (() => open('admin-smtp-access')),
-    'go-smtp-outbound': owner && (() => open('admin-smtp-outbound')),
+    'go-smtp-outbound': owner && (() => open('admin-smtp-outbound'))
   } : {}
 })
 
@@ -112,7 +112,7 @@ const notifier = createMailNotifier(client, {
     ? { name: 'mail-message', params: { id: messageIdentifier } }
     : { name: 'mail' })
 })
-workspace.onMailEvent(notifier.receive)
+workspace.onMailEvent((event) => notifier.receive(event))
 
 onMounted(start)
 onBeforeUnmount(() => { notifier.stop(); stop() })
@@ -121,7 +121,12 @@ onBeforeUnmount(() => { notifier.stop(); stop() })
 <template>
   <SidebarProvider class="h-dvh min-h-0 flex-col overflow-hidden">
     <ShellHeader>
-      <SearchBar v-model:query="search" @submit="submitSearch" @select="openResult" @clear="clearSearch" />
+      <SearchBar
+        v-model:query="search"
+        @submit="submitSearch"
+        @select="openResult"
+        @clear="clearSearch"
+      />
     </ShellHeader>
     <div class="flex min-h-0 flex-1">
       <AppSidebar />

@@ -10,7 +10,7 @@ export default {
   'mail.address.title': 'New address inbox',
   'mail.address.description': 'Mail sent to this address is collected here. Use one per service, environment, or test run.',
   'mail.address.namePlaceholder': 'Payments',
-  'mail.address.addressPlaceholder': "payments{'@'}example.com",
+  'mail.address.addressPlaceholder': 'payments{\'@\'}example.com',
   'mail.address.hint': 'Enter the full email address. Matches the SMTP envelope recipient.',
   'mail.address.creating': 'Creating…',
   'mail.address.create': 'Create inbox',
@@ -53,7 +53,7 @@ export default {
   'mail.flags.answered': 'Answered',
   'mail.flags.draft': 'Draft',
   'mail.flags.editKeywords': 'Edit message keywords',
-  'mail.flags.description': "Replace the message's IMAP keywords. Use spaces or commas between keywords.",
+  'mail.flags.description': 'Replace the message\'s IMAP keywords. Use spaces or commas between keywords.',
   'mail.flags.keywords': 'Keywords',
   'mail.flags.saveKeywords': 'Save keywords',
   'mail.flags.multipleHint': 'Edit keywords is available for one message at a time.',
@@ -340,5 +340,5 @@ export default {
   'mail.links.field.redirect': 'Redirect',
   'mail.links.field.error': 'Error',
   'mail.links.field.checked': 'Checked',
-  'mail.notification.several': '{count} new emails',
+  'mail.notification.several': '{count} new emails'
 } as const

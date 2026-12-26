@@ -11,8 +11,8 @@ const props = defineProps<{
   /**
    * Prefix for element ids, so two instances never collide.
    */
-  idPrefix: string
-  disabled?: boolean
+  idPrefix: string,
+  disabled?: boolean,
 
   /**
    * Whether the server can offer TLS at all; without it a TLS-only access cannot sign in.
@@ -23,9 +23,9 @@ const requiresEncryption = defineModel<boolean>('requiresEncryption', { required
 const { t } = useI18n()
 const mechanisms = defineModel<SmtpMechanism[]>('mechanisms', { required: true })
 
-const MECHANISM_DETAILS: Record<SmtpMechanism, { label: string; description: string }> = {
+const MECHANISM_DETAILS: Record<SmtpMechanism, { label: string, description: string }> = {
   plain: { label: 'PLAIN', description: 'admin.smtp.mechanism.plain' },
-  login: { label: 'LOGIN', description: 'admin.smtp.mechanism.login' },
+  login: { label: 'LOGIN', description: 'admin.smtp.mechanism.login' }
 }
 
 const noMechanism = computed(() => mechanisms.value.length === 0)
@@ -44,7 +44,10 @@ function setMechanism(mechanism: SmtpMechanism, allowed: boolean): void {
 <template>
   <FieldSet>
     <FieldLegend variant="label">{{ t('admin.smtp.auth') }}</FieldLegend>
-    <Field orientation="horizontal" :data-disabled="props.disabled">
+    <Field
+      orientation="horizontal"
+      :data-disabled="props.disabled"
+    >
       <Checkbox
         :id="`${props.idPrefix}-requires-encryption`"
         :model-value="requiresEncryption"
@@ -58,12 +61,20 @@ function setMechanism(mechanism: SmtpMechanism, allowed: boolean): void {
         </FieldDescription>
       </FieldContent>
     </Field>
-    <Alert v-if="requiresEncryption && !props.encryptionAvailable" variant="destructive">
+    <Alert
+      v-if="requiresEncryption && !props.encryptionAvailable"
+      variant="destructive"
+    >
       <AlertDescription>
         {{ t('admin.smtp.noCertificate') }}
       </AlertDescription>
     </Alert>
-    <Field v-for="mechanism in SMTP_MECHANISMS" :key="mechanism" orientation="horizontal" :data-disabled="props.disabled">
+    <Field
+      v-for="mechanism in SMTP_MECHANISMS"
+      :key="mechanism"
+      orientation="horizontal"
+      :data-disabled="props.disabled"
+    >
       <Checkbox
         :id="`${props.idPrefix}-mechanism-${mechanism}`"
         :model-value="mechanisms.includes(mechanism)"

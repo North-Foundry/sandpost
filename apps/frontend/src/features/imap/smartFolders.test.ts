@@ -7,7 +7,7 @@ describe('exposable Smart Folders', () => {
     expect(exposableViews([
       { id: 'inbox', kind: 'inbox', name: 'Inbox', address: null, view: null },
       { id: 'a', kind: 'address', name: 'QA', address: 'qa@sandpost.local', view: null },
-      { id: 'v', kind: 'smart', name: 'Receipts', address: null, view },
+      { id: 'v', kind: 'smart', name: 'Receipts', address: null, view }
     ])).toEqual([view])
   })
 })

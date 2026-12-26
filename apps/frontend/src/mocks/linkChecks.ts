@@ -11,8 +11,8 @@ const MOCK_CHECK_DURATION = 1200
  */
 function mockMessageLinks(detail: MessageDetail): string[] {
   const candidates = [
-    ...[...detail.html.matchAll(/<a\s[^>]*href="([^"]*)"/gi)].map((match) => match[1]!.replaceAll('&amp;', '&')),
-    ...[...detail.text.matchAll(/https?:\/\/[^\s<>"']+/gi)].map((match) => match[0]),
+    ...[...detail.html.matchAll(/<a\s[^>]*href="([^"]*)"/gi)].map((match) => match[1].replaceAll('&amp;', '&')),
+    ...[...detail.text.matchAll(/https?:\/\/[^\s<>"']+/gi)].map((match) => match[0])
   ]
   return [...new Set(candidates.map(normalizeLinkHref).filter((url): url is string => url !== null))]
 }
@@ -25,7 +25,7 @@ function mockResult(url: string, checkedAt: number): LinkCheckResult {
    * Build a result with the shared defaults of the simulated checker.
    */
   const result = (outcome: LinkOutcome, fields: Partial<LinkCheckResult>): LinkCheckResult => ({
-    url, outcome, statusCode: null, statusText: null, finalUrl: null, redirects: 0, errorKind: null, errorMessage: null, checkedAt, ...fields,
+    url, outcome, statusCode: null, statusText: null, finalUrl: null, redirects: 0, errorKind: null, errorMessage: null, checkedAt, ...fields
   })
   const { hostname, pathname } = new URL(url)
   if (['localhost', '127.0.0.1', '[::1]'].includes(hostname)) {
@@ -52,7 +52,7 @@ function summarize(links: LinkCheckResult[]): LinkCheckReport['summary'] {
     broken: count('broken'),
     serverError: count('server_error'),
     failed: count('failed'),
-    inconclusive: count('inconclusive'),
+    inconclusive: count('inconclusive')
   }
 }
 
@@ -60,7 +60,7 @@ function summarize(links: LinkCheckResult[]): LinkCheckReport['summary'] {
  * Simulated, shared link checks for the mock client; results survive for the client lifetime.
  */
 export function createMockLinkChecks(getMessage: (id: string) => MessageDetail | undefined) {
-  const stored = new Map<string, { checkedAt: number; links: LinkCheckResult[] }>()
+  const stored = new Map<string, { checkedAt: number, links: LinkCheckResult[] }>()
   const running = new Map<string, number>()
 
   /**
@@ -78,7 +78,7 @@ export function createMockLinkChecks(getMessage: (id: string) => MessageDetail |
       urls: detail ? mockMessageLinks(detail) : [],
       omittedLinks: 0,
       summary: summarize(links),
-      links,
+      links
     }
   }
 
@@ -128,6 +128,6 @@ export function createMockLinkChecks(getMessage: (id: string) => MessageDetail |
       }
       result.skipped += identifiers.length - new Set(identifiers).size
       return result
-    },
+    }
   }
 }

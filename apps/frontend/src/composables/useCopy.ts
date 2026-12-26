@@ -12,7 +12,7 @@ export const COPY_CONFIRMATION_DURATION = 2000
  * a confirmation. A failure clears the confirmation and exposes `failureMessage` through `error`.
  */
 export function useCopy<Target extends string = string>(
-  failureMessage?: string,
+  failureMessage?: string
 ) {
   const copied = shallowRef<Target | null>(null)
   const error = shallowRef('')
@@ -27,7 +27,8 @@ export function useCopy<Target extends string = string>(
 
     try {
       await copyText(text)
-    } catch {
+    }
+    catch {
       copied.value = null
       error.value = failureMessage ?? i18n.global.t('common.copyFailed')
       return false

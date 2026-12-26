@@ -36,10 +36,9 @@ import {
   sortFeatures,
   summarizeReport,
   weightedScore,
-  type ClientScope,
   type CompatibilityFilter,
   type FeatureSeverity,
-  type PlatformGroup,
+  type PlatformGroup
 } from './htmlCompatibility'
 
 const props = defineProps<{ messageId: string }>()
@@ -58,7 +57,8 @@ let request = 0
 function readFilter(): CompatibilityFilter {
   try {
     return parseCompatibilityFilter(window.localStorage.getItem(FILTER_STORAGE_KEY))
-  } catch {
+  }
+  catch {
     return parseCompatibilityFilter(null)
   }
 }
@@ -84,9 +84,11 @@ async function load(): Promise<void> {
     if (reportCache.size >= REPORT_CACHE_LIMIT) reportCache.delete(reportCache.keys().next().value!)
     reportCache.set(messageId, loaded)
     report.value = loaded
-  } catch (failure) {
+  }
+  catch (failure) {
     if (current === request) error.value = describeError(failure, t('mail.compatibility.failed'))
-  } finally {
+  }
+  finally {
     if (current === request) loading.value = false
   }
 }
@@ -95,7 +97,8 @@ watch(() => props.messageId, load, { immediate: true })
 watch(filter, (value) => {
   try {
     window.localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(value))
-  } catch {
+  }
+  catch {
     // The filter is a convenience; it simply resets when storage is unavailable.
   }
 }, { deep: true })
@@ -142,7 +145,7 @@ const updated = computed(() => {
  * Accept the client scope toggle group's value, ignoring attempts to deselect it.
  */
 function setScope(value: unknown): void {
-  if (value === 'main' || value === 'all') filter.value = { ...filter.value, scope: value as ClientScope }
+  if (value === 'main' || value === 'all') filter.value = { ...filter.value, scope: value }
 }
 
 /**
@@ -164,7 +167,7 @@ function barSegments(summary: CompatibilitySummary) {
     { key: 'identical', width: (summary.identical / total) * 100, class: 'bg-success' },
     { key: 'differences', width: (summary.withDifferences / total) * 100, class: 'bg-success/45' },
     { key: 'problems', width: (summary.withProblems / total) * 100, class: 'bg-destructive' },
-    { key: 'untested', width: (summary.untested / total) * 100, class: 'bg-muted-foreground/25' },
+    { key: 'untested', width: (summary.untested / total) * 100, class: 'bg-muted-foreground/25' }
   ].filter((segment) => segment.width > 0)
 }
 
@@ -177,20 +180,42 @@ function platformLabel(group: PlatformGroup): string {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4" :aria-busy="loading">
-    <Empty v-if="loading" size="sm" role="status">
+  <div
+    class="flex flex-col gap-4"
+    :aria-busy="loading"
+  >
+    <Empty
+      v-if="loading"
+      size="sm"
+      role="status"
+    >
       <EmptyHeader>
         <EmptyMedia variant="icon"><Spinner aria-hidden="true" /></EmptyMedia>
         <EmptyTitle>{{ t('mail.compatibility.checking') }}</EmptyTitle>
       </EmptyHeader>
     </Empty>
 
-    <Alert v-else-if="error" variant="destructive" role="alert">
+    <Alert
+      v-else-if="error"
+      variant="destructive"
+      role="alert"
+    >
       <AlertDescription>{{ error }}</AlertDescription>
-      <AlertAction><Button variant="outline" size="xs" @click="load"><RotateCwIcon />{{ t('mail.detail.retry') }}</Button></AlertAction>
+      <AlertAction>
+        <Button
+          variant="outline"
+          size="xs"
+          @click="load"
+        >
+          <RotateCwIcon />{{ t('mail.detail.retry') }}
+        </Button>
+      </AlertAction>
     </Alert>
 
-    <Empty v-else-if="report && !report.htmlPresent" size="sm">
+    <Empty
+      v-else-if="report && !report.htmlPresent"
+      size="sm"
+    >
       <EmptyHeader>
         <EmptyTitle>{{ t('mail.compatibility.noHtmlTitle') }}</EmptyTitle>
         <EmptyDescription>{{ t('mail.compatibility.noHtmlDescription') }}</EmptyDescription>
@@ -198,33 +223,107 @@ function platformLabel(group: PlatformGroup): string {
     </Empty>
 
     <template v-else-if="report && summary">
-      <section class="flex flex-col gap-3 rounded border p-4" :aria-label="t('mail.compatibility.summaryLabel')">
+      <section
+        class="flex flex-col gap-3 rounded border p-4"
+        :aria-label="t('mail.compatibility.summaryLabel')"
+      >
         <p class="text-base font-semibold tabular-nums">
           {{ t('mail.compatibility.worksIn', { works: summary.identical + summary.withDifferences, clients: summary.clients }) }}
         </p>
-        <div v-if="summary.clients" class="flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-          <span v-for="segment in barSegments(summary)" :key="segment.key" :class="segment.class" :style="{ width: `${segment.width}%` }" />
+        <div
+          v-if="summary.clients"
+          class="flex h-2 overflow-hidden rounded-full bg-muted"
+          aria-hidden="true"
+        >
+          <span
+            v-for="segment in barSegments(summary)"
+            :key="segment.key"
+            :class="segment.class"
+            :style="{ width: `${segment.width}%` }"
+          />
         </div>
-        <ul v-if="summary.clients" class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
-          <li class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-success" aria-hidden="true" />{{ t('mail.compatibility.identicalCount', { count: summary.identical }) }}</li>
-          <li class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-success/45" aria-hidden="true" />{{ t('mail.compatibility.differencesCount', { count: summary.withDifferences }) }}</li>
-          <li class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-destructive" aria-hidden="true" />{{ t('mail.compatibility.problemsCount', { count: summary.withProblems }) }}</li>
-          <li v-if="summary.untested" class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-muted-foreground/25" aria-hidden="true" />{{ t('mail.compatibility.untestedCount', { count: summary.untested }) }}</li>
+        <ul
+          v-if="summary.clients"
+          class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums"
+        >
+          <li class="flex items-center gap-1.5">
+            <span
+              class="size-2 rounded-full bg-success"
+              aria-hidden="true"
+            />{{ t('mail.compatibility.identicalCount', { count: summary.identical }) }}
+          </li>
+          <li class="flex items-center gap-1.5">
+            <span
+              class="size-2 rounded-full bg-success/45"
+              aria-hidden="true"
+            />{{ t('mail.compatibility.differencesCount', { count: summary.withDifferences }) }}
+          </li>
+          <li class="flex items-center gap-1.5">
+            <span
+              class="size-2 rounded-full bg-destructive"
+              aria-hidden="true"
+            />{{ t('mail.compatibility.problemsCount', { count: summary.withProblems }) }}
+          </li>
+          <li
+            v-if="summary.untested"
+            class="flex items-center gap-1.5"
+          >
+            <span
+              class="size-2 rounded-full bg-muted-foreground/25"
+              aria-hidden="true"
+            />{{ t('mail.compatibility.untestedCount', { count: summary.untested }) }}
+          </li>
         </ul>
-        <p v-if="summary.clients && weighted" class="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+        <p
+          v-if="summary.clients && weighted"
+          class="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums"
+        >
           <span class="font-medium text-foreground/80">{{ t('mail.compatibility.weightedLabel') }}</span>
           {{ t('mail.compatibility.weightedValues', { supported: percent(weighted.supported), partial: percent(weighted.partial), unsupported: percent(weighted.unsupported) }) }}
-          <InfoIcon class="size-3.5 shrink-0 cursor-help" :aria-label="t('mail.compatibility.weightedHelp')" role="img" :title="t('mail.compatibility.weightedHelp')" />
+          <InfoIcon
+            class="size-3.5 shrink-0 cursor-help"
+            :aria-label="t('mail.compatibility.weightedHelp')"
+            role="img"
+            :title="t('mail.compatibility.weightedHelp')"
+          />
         </p>
         <div class="flex flex-wrap items-center gap-3 border-t pt-3">
-          <ToggleGroup type="single" size="sm" :model-value="filter.scope" :aria-label="t('mail.compatibility.scopeLabel')" @update:model-value="setScope">
-            <ToggleGroupItem v-for="scope in (['main', 'all'] as const)" :key="scope" :value="scope">{{ t(`mail.compatibility.scope.${scope}`) }}</ToggleGroupItem>
+          <ToggleGroup
+            type="single"
+            size="sm"
+            :model-value="filter.scope"
+            :aria-label="t('mail.compatibility.scopeLabel')"
+            @update:model-value="setScope"
+          >
+            <ToggleGroupItem
+              v-for="scope in (['main', 'all'] as const)"
+              :key="scope"
+              :value="scope"
+            >
+              {{ t(`mail.compatibility.scope.${scope}`) }}
+            </ToggleGroupItem>
           </ToggleGroup>
-          <ToggleGroup type="multiple" size="sm" :model-value="filter.platforms" :aria-label="t('mail.compatibility.platforms')" @update:model-value="setPlatforms">
-            <ToggleGroupItem v-for="group in PLATFORM_GROUPS" :key="group" :value="group" class="data-[state=off]:line-through">{{ platformLabel(group) }}</ToggleGroupItem>
+          <ToggleGroup
+            type="multiple"
+            size="sm"
+            :model-value="filter.platforms"
+            :aria-label="t('mail.compatibility.platforms')"
+            @update:model-value="setPlatforms"
+          >
+            <ToggleGroupItem
+              v-for="group in PLATFORM_GROUPS"
+              :key="group"
+              :value="group"
+              class="data-[state=off]:line-through"
+            >
+              {{ platformLabel(group) }}
+            </ToggleGroupItem>
           </ToggleGroup>
           <label class="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
-            <Checkbox :model-value="filter.olderVersions" @update:model-value="filter = { ...filter, olderVersions: $event === true }" />
+            <Checkbox
+              :model-value="filter.olderVersions"
+              @update:model-value="filter = { ...filter, olderVersions: $event === true }"
+            />
             {{ t('mail.compatibility.olderVersions') }}
           </label>
         </div>
@@ -235,16 +334,37 @@ function platformLabel(group: PlatformGroup): string {
         <AlertDescription>{{ t('mail.compatibility.externalStylesheets', { count: report.externalStylesheets }) }}</AlertDescription>
       </Alert>
 
-      <section v-if="summary.clients" class="flex flex-col gap-2" :aria-label="t('mail.compatibility.problemFeatures')">
+      <section
+        v-if="summary.clients"
+        class="flex flex-col gap-2"
+        :aria-label="t('mail.compatibility.problemFeatures')"
+      >
         <h3 class="text-xs font-medium text-muted-foreground">{{ t('mail.compatibility.problemFeatures') }}</h3>
-        <p v-if="!problemFeatures.length" class="rounded border border-dashed px-3 py-4 text-center text-muted-foreground">{{ t('mail.compatibility.noProblems') }}</p>
-        <HtmlCompatibilityFeature v-for="entry in problemFeatures" :key="entry.feature.slug" v-bind="entry" />
+        <p
+          v-if="!problemFeatures.length"
+          class="rounded border border-dashed px-3 py-4 text-center text-muted-foreground"
+        >
+          {{ t('mail.compatibility.noProblems') }}
+        </p>
+        <HtmlCompatibilityFeature
+          v-for="entry in problemFeatures"
+          :key="entry.feature.slug"
+          v-bind="entry"
+        />
       </section>
 
-      <section v-if="summary.clients && differenceFeatures.length" class="flex flex-col gap-2" :aria-label="t('mail.compatibility.differenceFeatures')">
+      <section
+        v-if="summary.clients && differenceFeatures.length"
+        class="flex flex-col gap-2"
+        :aria-label="t('mail.compatibility.differenceFeatures')"
+      >
         <h3 class="text-xs font-medium text-muted-foreground">{{ t('mail.compatibility.differenceFeatures') }}</h3>
         <p class="text-xs text-muted-foreground">{{ t('mail.compatibility.differenceHelp') }}</p>
-        <HtmlCompatibilityFeature v-for="entry in differenceFeatures" :key="entry.feature.slug" v-bind="entry" />
+        <HtmlCompatibilityFeature
+          v-for="entry in differenceFeatures"
+          :key="entry.feature.slug"
+          v-bind="entry"
+        />
       </section>
 
 
@@ -254,7 +374,11 @@ function platformLabel(group: PlatformGroup): string {
         </CollapsibleTrigger>
         <CollapsibleContent class="flex flex-col gap-2">
           <p class="text-xs text-muted-foreground">{{ t('mail.compatibility.unscoredHelp') }}</p>
-          <HtmlCompatibilityFeature v-for="entry in unscoredFeatures" :key="entry.feature.slug" v-bind="entry" />
+          <HtmlCompatibilityFeature
+            v-for="entry in unscoredFeatures"
+            :key="entry.feature.slug"
+            v-bind="entry"
+          />
         </CollapsibleContent>
       </Collapsible>
 
@@ -264,9 +388,20 @@ function platformLabel(group: PlatformGroup): string {
         </CollapsibleTrigger>
         <CollapsibleContent>
           <ul class="flex flex-wrap gap-1.5">
-            <li v-for="{ feature } in supportedFeatures" :key="feature.slug">
-              <a :href="feature.url" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs hover:bg-muted/40">
-                <span class="size-1.5 rounded-full bg-success" aria-hidden="true" />{{ feature.title }}
+            <li
+              v-for="{ feature } in supportedFeatures"
+              :key="feature.slug"
+            >
+              <a
+                :href="feature.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs hover:bg-muted/40"
+              >
+                <span
+                  class="size-1.5 rounded-full bg-success"
+                  aria-hidden="true"
+                />{{ feature.title }}
               </a>
             </li>
           </ul>
@@ -274,7 +409,12 @@ function platformLabel(group: PlatformGroup): string {
       </Collapsible>
 
       <p class="text-xs text-muted-foreground/70">
-        <a :href="report.data.url" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">{{ report.data.source }}</a>
+        <a
+          :href="report.data.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline underline-offset-2"
+        >{{ report.data.source }}</a>
         {{ t('mail.compatibility.dataSource', { license: report.data.license, date: updated }) }}
       </p>
     </template>

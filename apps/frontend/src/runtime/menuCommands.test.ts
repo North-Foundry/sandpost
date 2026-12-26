@@ -16,7 +16,7 @@ function createBridge() {
     /**
      * Choose a command in the native menu.
      */
-    choose: (command: DesktopMenuCommand) => listener?.(command),
+    choose: (command: DesktopMenuCommand) => listener?.(command)
   }
 }
 

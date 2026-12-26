@@ -48,7 +48,8 @@ describe('frontend languages', () => {
       setLocale('unsupported')
       setLocale(null)
       expect(i18n.global.locale.value).toBe('fr')
-    } finally { scope.stop() }
+    }
+    finally { scope.stop() }
   })
 
   it('reactively changes labels, dates and decimal separators', () => {
@@ -65,15 +66,15 @@ describe('frontend languages', () => {
   it('has complete matching catalogs and valid message syntax for every language', () => {
     const warnings = vi.spyOn(console, 'warn').mockImplementation(() => { })
     const errors = vi.spyOn(console, 'error').mockImplementation(() => { })
-    const english = messages.en!
+    const english = messages.en
     for (const locale of SUPPORTED_LOCALES) {
-      const catalog = messages[locale]!
+      const catalog = messages[locale]
       expect(Object.keys(catalog).sort(), locale).toEqual(Object.keys(english).sort())
       const translator = createI18n({ legacy: false, locale, fallbackLocale: false, flatJson: true, messages: { [locale]: { ...catalog } } }).global
       for (const [key, source] of Object.entries(english)) {
-        const message = catalog[key]!
+        const message = catalog[key]
         expect(message.trim().length, `${locale}/${key}`).toBeGreaterThan(0)
-        const parameters = Object.fromEntries([...source.matchAll(/\{(\w+)\}/g)].map((match) => [match[1]!, '2']))
+        const parameters = Object.fromEntries([...source.matchAll(/\{(\w+)\}/g)].map((match) => [match[1], '2']))
         expect([...message.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort(), `${locale}/${key}`)
           .toEqual([...source.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort())
         const result = translator.t(key, parameters)

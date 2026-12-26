@@ -3,7 +3,7 @@ import type {
   MessageFlagOperation,
   MessageFlags,
   MessageListOptions,
-  SetupInput,
+  SetupInput
 } from './contracts'
 import type {
   WireAccount,
@@ -46,7 +46,7 @@ import type {
   WireSmtpOutboundInput,
   WireSmtpServer,
   WireView,
-  WireWebFolder,
+  WireWebFolder
 } from './wire'
 
 /**
@@ -54,7 +54,7 @@ import type {
  */
 export type WireDesktopEvent =
   | { type: 'ready' | 'resync' | 'disconnected' }
-  | { type: 'message'; id: string; seq: number }
+  | { type: 'message', id: string, seq: number }
 
 /**
  * Commands of the native menu that the interface carries out.
@@ -70,7 +70,7 @@ export type DesktopMenuCommand =
  * What the native menu shows: its language and the commands that can run now.
  */
 export interface DesktopMenuState {
-  locale: string
+  locale: string,
   commands: DesktopMenuCommand[]
 }
 
@@ -87,7 +87,7 @@ export interface BackgroundChoices {
   /**
    * Whether SMTP, IMAP and HTTP go on after the app quits.
    */
-  keepRunning: boolean
+  keepRunning: boolean,
 
   /**
    * How Sandpost starts at login; `background` needs `keepRunning`.
@@ -109,159 +109,159 @@ export interface BackgroundState extends BackgroundChoices {
  * Narrow renderer API exposed by Electron's context-isolated preload.
  */
 export interface SandpostDesktopBridge {
-  runtime: 'electron'
+  runtime: 'electron',
 
   /**
    * `inset` when native window controls are drawn over the top-left of the renderer.
    */
-  titleBar?: 'inset' | 'native'
+  titleBar?: 'inset' | 'native',
 
   /**
    * Whether this is the first window since the app started; macOS can close it and open another.
    */
-  firstWindow?: boolean
-  preview?: SandpostEmailPreviewBridge
+  firstWindow?: boolean,
+  preview?: SandpostEmailPreviewBridge,
   menu?: {
     /**
      * Report the interface's language and available commands to the native menu.
      */
-    update(state: DesktopMenuState): Promise<void>
+    update(state: DesktopMenuState): Promise<void>,
 
     /**
      * Receive the commands chosen in the native menu; returns how to stop.
      */
     subscribe(listener: (command: DesktopMenuCommand) => void): () => void
-  }
+  },
   window?: {
     /**
      * Bring the application window forward, restoring it when minimized.
      */
-    show(): Promise<void>
+    show(): Promise<void>,
 
     /**
      * Size the interface; 1 is its normal size.
      */
     setZoom(factor: number): Promise<void>
-  }
+  },
   background?: {
     /**
      * Read the choices about running in the background; null where the app cannot.
      */
-    get(): Promise<BackgroundState | null>
+    get(): Promise<BackgroundState | null>,
 
     /**
      * Choose whether the server goes on after the app quits.
      */
-    setKeepRunning(enabled: boolean): Promise<BackgroundState | null>
+    setKeepRunning(enabled: boolean): Promise<BackgroundState | null>,
 
     /**
      * Choose how Sandpost starts at login.
      */
-    setLoginStart(choice: LoginStart): Promise<BackgroundState | null>
+    setLoginStart(choice: LoginStart): Promise<BackgroundState | null>,
 
     /**
      * Save the answers given at the first start, which are then not asked again.
      */
     welcome(choices: BackgroundChoices): Promise<BackgroundState | null>
-  }
+  },
 
   /**
    * Read whether initial setup is complete and whether a setup key is required.
    */
-  instanceStatus(): Promise<{ initialized: boolean; setupKeyRequired: false }>
+  instanceStatus(): Promise<{ initialized: boolean, setupKeyRequired: false }>,
 
   /**
    * Create the initial owner using the temporary bootstrap authorization.
    */
-  setup(input: SetupInput): Promise<void>
+  setup(input: SetupInput): Promise<void>,
 
   /**
    * Authenticate the supplied credentials and return the signed-in user.
    */
-  login(input: LoginInput): Promise<WireSessionUser>
+  login(input: LoginInput): Promise<WireSessionUser>,
 
   /**
    * Read the current session, returning null when it is no longer authenticated.
    */
-  session(): Promise<WireSessionUser | null>
+  session(): Promise<WireSessionUser | null>,
 
   /**
    * End the current authenticated session.
    */
-  logout(): Promise<void>
+  logout(): Promise<void>,
 
   /**
    * List the services waiting for their address.
    */
-  listenerProblems(): Promise<WireListenerProblem[]>
+  listenerProblems(): Promise<WireListenerProblem[]>,
   inboxes: {
     /**
      * List the records available through this client method.
      */
-    list(): Promise<WireInbox[]>
+    list(): Promise<WireInbox[]>,
 
     /**
      * Create a record from the supplied input.
      */
     create(name: string, address: string): Promise<WireInbox>
-  }
+  },
   folders: {
     /**
      * List the records available through this client method.
      */
-    list(): Promise<WireWebFolder[]>
+    list(): Promise<WireWebFolder[]>,
 
     /**
      * Create a record from the supplied input.
      */
     create(input: {
-      name: string
-      icon?: string | null
+      name: string,
+      icon?: string | null,
       exposedAccounts?: string[]
-    }): Promise<WireWebFolder>
+    }): Promise<WireWebFolder>,
 
     /**
      * Apply the supplied changes to the selected record.
      */
     update(
       id: string,
-      input: { name: string; icon?: string | null; exposedAccounts?: string[] }
-    ): Promise<WireWebFolder>
+      input: { name: string, icon?: string | null, exposedAccounts?: string[] }
+    ): Promise<WireWebFolder>,
 
     /**
      * Delete the record identified by the supplied ID.
      */
-    delete(id: string): Promise<void>
+    delete(id: string): Promise<void>,
 
     /**
      * Fetch message summaries and convert each wire row to the frontend contract.
      */
     listMessages(
       id: string,
-      options?: { before?: number; limit?: number; query?: string }
+      options?: { before?: number, limit?: number, query?: string }
     ): Promise<WireMessageSummary[]>
-  }
+  },
   views: {
     /**
      * List the records available through this client method.
      */
-    list(): Promise<WireView[]>
+    list(): Promise<WireView[]>,
 
     /**
      * Save the supplied  definition.
      */
-    save(input: WireView): Promise<WireView>
+    save(input: WireView): Promise<WireView>,
 
     /**
      * Delete the record identified by the supplied ID.
      */
     delete(id: string): Promise<void>
-  }
+  },
   messages: {
     /**
      * List the records available through this client method.
      */
-    list(options?: MessageListOptions): Promise<WireMessageSummary[]>
+    list(options?: MessageListOptions): Promise<WireMessageSummary[]>,
 
     /**
      * Search messages and return matching summaries.
@@ -270,114 +270,114 @@ export interface SandpostDesktopBridge {
       query: string,
       before?: number,
       limit?: number
-    ): Promise<WireMessageSummary[]>
+    ): Promise<WireMessageSummary[]>,
 
     /**
      * Set the Seen flag for the selected messages and return the number changed.
      */
     setSeen(input: {
-      identifiers: string[]
+      identifiers: string[],
       seen: boolean
-    }): Promise<{ changed: number }>
+    }): Promise<{ changed: number }>,
 
     /**
      * Copy the selected messages to the requested folder.
      */
     copy(input: {
-      identifiers: string[]
+      identifiers: string[],
       folderIdentifier: string | null
-    }): Promise<{ copied: number }>
+    }): Promise<{ copied: number }>,
 
     /**
      * Apply the requested flag operation to the selected messages.
      */
     setFlags(input: {
-      identifiers: string[]
-      operation: MessageFlagOperation
+      identifiers: string[],
+      operation: MessageFlagOperation,
       flags: MessageFlags
-    }): Promise<{ changed: number }>
+    }): Promise<{ changed: number }>,
 
     /**
      * Retrieve the record identified by the supplied ID.
      */
-    get(id: string): Promise<WireMessageDetail>
+    get(id: string): Promise<WireMessageDetail>,
 
     /**
      * Perform the get raw operation.
      */
-    getRaw(id: string): Promise<Uint8Array>
+    getRaw(id: string): Promise<Uint8Array>,
 
     /**
      * Check the message's original HTML against email client support data.
      */
-    htmlCheck(id: string): Promise<WireCompatibilityReport>
+    htmlCheck(id: string): Promise<WireCompatibilityReport>,
 
     /**
      * Read the message's stored link check without starting one.
      */
-    linkCheck(id: string): Promise<WireLinkCheckReport>
+    linkCheck(id: string): Promise<WireLinkCheckReport>,
 
     /**
      * Start, or join, a background check of the message's links.
      */
-    linkCheckStart(id: string): Promise<WireLinkCheckReport>
+    linkCheckStart(id: string): Promise<WireLinkCheckReport>,
 
     /**
      * Start background link checks of up to 256 messages.
      */
-    checkLinks(input: { identifiers: string[] }): Promise<WireBulkLinkCheckResult>
+    checkLinks(input: { identifiers: string[] }): Promise<WireBulkLinkCheckResult>,
 
     /**
      * Delete the record identified by the supplied ID.
      */
-    delete(id: string): Promise<void>
+    delete(id: string): Promise<void>,
 
     /**
      * Move the selected messages to the requested folder.
      */
     move(input: {
-      identifiers: string[]
+      identifiers: string[],
       folderIdentifier: string | null
-    }): Promise<{ moved: number }>
+    }): Promise<{ moved: number }>,
 
     /**
      * Move the selected messages to Trash.
      */
-    trash(input: { identifiers: string[] }): Promise<{ trashed: number }>
+    trash(input: { identifiers: string[] }): Promise<{ trashed: number }>,
 
     /**
      * Perform the get attachment operation.
      */
     getAttachment(id: string, index: number): Promise<Uint8Array>
-  }
+  },
   trash: {
     /**
      * Fetch message summaries and convert each wire row to the frontend contract.
      */
     listMessages(options?: {
-      before?: number
-      limit?: number
+      before?: number,
+      limit?: number,
       query?: string
-    }): Promise<WireMessageSummary[]>
+    }): Promise<WireMessageSummary[]>,
 
     /**
      * Permanently remove messages currently held in Trash and return the removed count.
      */
     empty(): Promise<{ deleted: number }>
-  }
+  },
   clipboard: {
     /**
      * Write the supplied text to the system clipboard.
      */
     writeText(text: string): Promise<void>
-  }
+  },
   events: {
     /**
      * Subscribe to runtime events and return a function that removes the subscription.
      */
     subscribe(listener: (event: WireDesktopEvent) => void): Promise<() => void>
-  }
-  imap: SandpostDesktopImapBridge
+  },
+  imap: SandpostDesktopImapBridge,
 
   /**
    * The user's access tokens and the address of the MCP endpoint (`access-tokens:*`).
@@ -386,28 +386,28 @@ export interface SandpostDesktopBridge {
     /**
      * Read where programs reach the MCP endpoint.
      */
-    server(): Promise<WireMcpServer>
+    server(): Promise<WireMcpServer>,
 
     /**
      * List the user's access tokens.
      */
-    list(): Promise<WireAccessToken[]>
+    list(): Promise<WireAccessToken[]>,
 
     /**
      * Create an access token; only this call returns its secret.
      */
-    create(input: WireAccessTokenInput): Promise<WireIssuedAccessToken>
+    create(input: WireAccessTokenInput): Promise<WireIssuedAccessToken>,
 
     /**
      * Delete one of the user's access tokens.
      */
     delete(id: string): Promise<void>
-  }
+  },
 
   /**
    * Persona management; absent in preloads that predate Personas.
    */
-  personas?: SandpostDesktopPersonaBridge
+  personas?: SandpostDesktopPersonaBridge,
   admin: SandpostDesktopAdminBridge
 }
 
@@ -418,47 +418,47 @@ export interface SandpostDesktopPersonaBridge {
   /**
    * List the caller's own Personas.
    */
-  list(): Promise<WirePersona[]>
+  list(): Promise<WirePersona[]>,
 
   /**
    * Read one Persona.
    */
-  get(id: string): Promise<WirePersona>
+  get(id: string): Promise<WirePersona>,
 
   /**
    * Create a Persona owned by the caller.
    */
-  create(input: { name: string; address: string; icon?: string | null; script: string; enabled: boolean }): Promise<WirePersona>
+  create(input: { name: string, address: string, icon?: string | null, script: string, enabled: boolean }): Promise<WirePersona>,
 
   /**
    * Replace the caller's own Persona definition.
    */
-  update(id: string, input: { name: string; address: string; icon?: string | null; script: string; enabled: boolean }): Promise<WirePersona>
+  update(id: string, input: { name: string, address: string, icon?: string | null, script: string, enabled: boolean }): Promise<WirePersona>,
 
   /**
    * Enable or disable a Persona.
    */
-  setEnabled(id: string, enabled: boolean): Promise<WirePersona>
+  setEnabled(id: string, enabled: boolean): Promise<WirePersona>,
 
   /**
    * Delete a Persona and its history.
    */
-  delete(id: string): Promise<void>
+  delete(id: string): Promise<void>,
 
   /**
    * Validate PersonaScript without saving it.
    */
-  validate(script: string): Promise<WirePersonaScriptValidation>
+  validate(script: string): Promise<WirePersonaScriptValidation>,
 
   /**
    * List readable mail addressed to a Persona.
    */
-  messages(id: string, options?: { before?: number; limit?: number; query?: string }): Promise<WireMessageSummary[]>
+  messages(id: string, options?: { before?: number, limit?: number, query?: string }): Promise<WireMessageSummary[]>,
 
   /**
    * List a Persona's visible executions.
    */
-  executions(id: string, options?: { before?: number; limit?: number }): Promise<WirePersonaExecution[]>
+  executions(id: string, options?: { before?: number, limit?: number }): Promise<WirePersonaExecution[]>,
 
   /**
    * Read one execution with its recorded steps.
@@ -473,53 +473,53 @@ export interface SandpostEmailPreviewBridge {
   /**
    * Display the supplied email in the native preview.
    */
-  show(input: { id: string; html: string }): Promise<void>
+  show(input: { id: string, html: string }): Promise<void>,
 
   /**
    * Update native preview rectangles and the active theme.
    */
   layout(input: {
-    id: string
-    preview: EmailPreviewRectangle | null
-    devtools: EmailPreviewRectangle | null
+    id: string,
+    preview: EmailPreviewRectangle | null,
+    devtools: EmailPreviewRectangle | null,
     theme: 'light' | 'dark'
-  }): Promise<void>
+  }): Promise<void>,
 
   /**
    * Set whether the native inspector is open for the email preview.
    */
-  inspect(input: { id: string; open: boolean }): Promise<void>
+  inspect(input: { id: string, open: boolean }): Promise<void>,
 
   /**
    * Release native preview resources for the email identifier.
    */
-  release(id: string): Promise<void>
+  release(id: string): Promise<void>,
 
   /**
    * Subscribe to runtime events and return a function that removes the subscription.
    */
   subscribe(
     listener: (state: {
-      id: string
-      open: boolean
-      ready?: boolean
+      id: string,
+      open: boolean,
+      ready?: boolean,
       error?: string
     }) => void
-  ): () => void
+  ): () => void,
 
   /**
    * Subscribe to the link under the pointer or keyboard focus in the native preview; `url` is
    * null when no link is targeted. The email document runs no script for this.
    */
   subscribeLinks?(
-    listener: (event: { id: string; url: string | null }) => void
-  ): () => void
+    listener: (event: { id: string, url: string | null }) => void
+  ): () => void,
 
   /**
    * Show a stored link result next to the targeted link above the native preview, or hide it.
    */
   linkPopover?(input: {
-    id: string
+    id: string,
     popover: EmailPreviewLinkPopover | null
   }): Promise<void>
 }
@@ -528,18 +528,18 @@ export interface SandpostEmailPreviewBridge {
  * Localized, plain-text content of the native link result popover.
  */
 export interface EmailPreviewLinkPopover {
-  tone: 'success' | 'destructive' | 'warning' | 'muted'
-  title: string
-  status: string
-  explanation: string
-  destination: string | null
+  tone: 'success' | 'destructive' | 'warning' | 'muted',
+  title: string,
+  status: string,
+  explanation: string,
+  destination: string | null,
   checked: string
 }
 
 export interface EmailPreviewRectangle {
-  x: number
-  y: number
-  width: number
+  x: number,
+  y: number,
+  width: number,
   height: number
 }
 
@@ -550,42 +550,42 @@ export interface SandpostDesktopImapBridge {
   /**
    * Read the IMAP server connection details.
    */
-  server(): Promise<WireImapServer>
+  server(): Promise<WireImapServer>,
 
   /**
    * List the records available through this client method.
    */
-  list(): Promise<WireImapAccount[]>
+  list(): Promise<WireImapAccount[]>,
 
   /**
    * Retrieve the record identified by the supplied ID.
    */
-  get(id: string): Promise<WireImapAccount>
+  get(id: string): Promise<WireImapAccount>,
 
   /**
    * Create a record from the supplied input.
    */
-  create(input: WireImapAccountInput): Promise<WireIssuedImapCredentials>
+  create(input: WireImapAccountInput): Promise<WireIssuedImapCredentials>,
 
   /**
    * Apply the supplied changes to the selected record.
    */
-  update(id: string, input: WireImapAccountUpdate): Promise<WireImapAccount>
+  update(id: string, input: WireImapAccountUpdate): Promise<WireImapAccount>,
 
   /**
    * Delete the record identified by the supplied ID.
    */
-  delete(id: string): Promise<void>
+  delete(id: string): Promise<void>,
 
   /**
    * Issue a replacement credential and invalidate the previous password.
    */
-  regenerate(id: string): Promise<WireIssuedImapCredentials>
+  regenerate(id: string): Promise<WireIssuedImapCredentials>,
 
   /**
    * Restore messages hidden by mail-client expunges and return the restored count.
    */
-  restore(id: string): Promise<{ restored: number }>
+  restore(id: string): Promise<{ restored: number }>,
   folders: {
     /**
      * Create a record from the supplied input.
@@ -593,7 +593,7 @@ export interface SandpostDesktopImapBridge {
     create(
       accountId: string,
       input: WireImapFolderInput
-    ): Promise<WireImapLocalFolder>
+    ): Promise<WireImapLocalFolder>,
 
     /**
      * Apply the supplied changes to the selected record.
@@ -602,7 +602,7 @@ export interface SandpostDesktopImapBridge {
       accountId: string,
       folderId: string,
       input: WireImapFolderInput
-    ): Promise<WireImapLocalFolder>
+    ): Promise<WireImapLocalFolder>,
 
     /**
      * Delete the record identified by the supplied ID.
@@ -619,89 +619,89 @@ export interface SandpostDesktopAdminBridge {
     /**
      * Read the IMAP server connection details.
      */
-    server(): Promise<WireSmtpServer>
+    server(): Promise<WireSmtpServer>,
 
     /**
      * List the records available through this client method.
      */
-    list(): Promise<WireSmtpAccess[]>
+    list(): Promise<WireSmtpAccess[]>,
 
     /**
      * Create a record from the supplied input.
      */
-    create(input: WireSmtpAccessInput): Promise<WireIssuedSmtpCredentials>
+    create(input: WireSmtpAccessInput): Promise<WireIssuedSmtpCredentials>,
 
     /**
      * Issue a replacement credential and invalidate the previous password.
      */
-    regenerate(id: string): Promise<WireIssuedSmtpCredentials>
+    regenerate(id: string): Promise<WireIssuedSmtpCredentials>,
 
     /**
      * Apply the supplied changes to the selected record.
      */
-    update(id: string, input: WireSmtpAccessUpdate): Promise<WireSmtpAccess>
+    update(id: string, input: WireSmtpAccessUpdate): Promise<WireSmtpAccess>,
 
     /**
      * Delete the record identified by the supplied ID.
      */
     delete(id: string): Promise<void>
-  }
+  },
   scopes: {
     /**
      * List the records available through this client method.
      */
-    list(): Promise<WireScope[]>
+    list(): Promise<WireScope[]>,
 
     /**
      * Save the supplied  definition.
      */
-    save(input: WireScope): Promise<WireScope>
+    save(input: WireScope): Promise<WireScope>,
 
     /**
      * Delete the record identified by the supplied ID.
      */
-    delete(id: string): Promise<void>
+    delete(id: string): Promise<void>,
 
     /**
      * Preview messages matching the supplied scope definition.
      */
     preview(input: {
-      parent: string | null
-      filter: string
+      parent: string | null,
+      filter: string,
       limit: number
-    }): Promise<WireMessageSummary[]>
+    }): Promise<WireMessageSummary[]>,
 
     /**
      * List user identifiers assigned to the selected scope.
      */
-    assignments(scopeId: string): Promise<string[]>
+    assignments(scopeId: string): Promise<string[]>,
 
     /**
      * Assign the user to the selected scope.
      */
-    assign(scopeId: string, userId: string): Promise<void>
+    assign(scopeId: string, userId: string): Promise<void>,
 
     /**
      * Remove the user from the selected scope.
      */
     unassign(scopeId: string, userId: string): Promise<void>
-  }
+  },
   users: {
     /**
      * List the records available through this client method.
      */
-    list(): Promise<WireAccount[]>
+    list(): Promise<WireAccount[]>,
 
     /**
      * Create a record from the supplied input.
      */
     create(input: {
-      name: string
-      email: string
-      password: string
-      role: string
+      name: string,
+      email: string,
+      password: string,
+      role: string,
       mail_access: string
-    }): Promise<WireAccount>
+    }): Promise<WireAccount>,
 
     /**
      * Apply the supplied changes to the selected record.
@@ -709,33 +709,33 @@ export interface SandpostDesktopAdminBridge {
     update(
       id: string,
       input: {
-        name?: string
-        password?: string
-        role?: string
+        name?: string,
+        password?: string,
+        role?: string,
         mail_access?: string
       }
-    ): Promise<WireAccount>
+    ): Promise<WireAccount>,
 
     /**
      * Delete the record identified by the supplied ID.
      */
     delete(id: string): Promise<void>
-  }
+  },
 
   /**
    * SMTP Outbound administration; absent in preloads that predate outbound delivery.
    */
-  outbound?: SandpostDesktopOutboundBridge
+  outbound?: SandpostDesktopOutboundBridge,
 
   /**
    * Scope routing actions; absent in preloads that predate outbound delivery.
    */
-  routing?: SandpostDesktopRoutingBridge
+  routing?: SandpostDesktopRoutingBridge,
 
   /**
    * Outbound delivery jobs; absent in preloads that predate outbound delivery.
    */
-  deliveries?: SandpostDesktopDeliveryBridge
+  deliveries?: SandpostDesktopDeliveryBridge,
 
   /**
    * Validate a query and return any compiler diagnostic.
@@ -750,42 +750,42 @@ export interface SandpostDesktopOutboundBridge {
   /**
    * Read the instance-wide outbound policy (`admin:outbound:policy`).
    */
-  policy(): Promise<WireOutboundPolicy>
+  policy(): Promise<WireOutboundPolicy>,
 
   /**
    * List SMTP Outbounds (`admin:outbound:list`).
    */
-  list(): Promise<WireSmtpOutbound[]>
+  list(): Promise<WireSmtpOutbound[]>,
 
   /**
    * Read one SMTP Outbound (`admin:outbound:get`).
    */
-  get(id: string): Promise<WireSmtpOutbound>
+  get(id: string): Promise<WireSmtpOutbound>,
 
   /**
    * Create an SMTP Outbound (`admin:outbound:create`).
    */
-  create(input: WireSmtpOutboundInput): Promise<WireSmtpOutbound>
+  create(input: WireSmtpOutboundInput): Promise<WireSmtpOutbound>,
 
   /**
    * Replace an SMTP Outbound (`admin:outbound:update`).
    */
-  update(id: string, input: WireSmtpOutboundInput): Promise<WireSmtpOutbound>
+  update(id: string, input: WireSmtpOutboundInput): Promise<WireSmtpOutbound>,
 
   /**
    * Enable or disable an SMTP Outbound (`admin:outbound:enabled`).
    */
-  setEnabled(id: string, enabled: boolean): Promise<WireSmtpOutbound>
+  setEnabled(id: string, enabled: boolean): Promise<WireSmtpOutbound>,
 
   /**
    * Delete an SMTP Outbound (`admin:outbound:delete`).
    */
-  delete(id: string): Promise<void | null>
+  delete(id: string): Promise<void | null>,
 
   /**
    * Test a stored SMTP Outbound (`admin:outbound:test`).
    */
-  test(id: string): Promise<WireConnectionTestResult>
+  test(id: string): Promise<WireConnectionTestResult>,
 
   /**
    * Test unsaved settings, reusing the stored password of `id` (`admin:outbound:test-draft`).
@@ -800,17 +800,17 @@ export interface SandpostDesktopRoutingBridge {
   /**
    * List the routing actions of a scope (`admin:routing:list`).
    */
-  list(scopeId: string): Promise<WireRoutingAction[]>
+  list(scopeId: string): Promise<WireRoutingAction[]>,
 
   /**
    * Add a routing action to a scope (`admin:routing:create`).
    */
-  create(scopeId: string, input: WireRoutingActionInput): Promise<WireRoutingAction>
+  create(scopeId: string, input: WireRoutingActionInput): Promise<WireRoutingAction>,
 
   /**
    * Replace a routing action (`admin:routing:update`).
    */
-  update(id: string, input: WireRoutingActionInput): Promise<WireRoutingAction>
+  update(id: string, input: WireRoutingActionInput): Promise<WireRoutingAction>,
 
   /**
    * Delete a routing action (`admin:routing:delete`).
@@ -825,17 +825,17 @@ export interface SandpostDesktopDeliveryBridge {
   /**
    * List deliveries newest first (`admin:deliveries:list`).
    */
-  list(options: WireOutboundDeliveryListOptions): Promise<WireOutboundDelivery[]>
+  list(options: WireOutboundDeliveryListOptions): Promise<WireOutboundDelivery[]>,
 
   /**
    * Read one delivery with its attempts (`admin:deliveries:get`).
    */
-  get(id: string): Promise<WireOutboundDeliveryDetail>
+  get(id: string): Promise<WireOutboundDeliveryDetail>,
 
   /**
    * Schedule a failed delivery again (`admin:deliveries:retry`).
    */
-  retry(id: string): Promise<WireOutboundDelivery>
+  retry(id: string): Promise<WireOutboundDelivery>,
 
   /**
    * List the deliveries of one readable message (`admin:deliveries:message`).

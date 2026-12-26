@@ -9,5 +9,10 @@ const tokens = computed(() => highlightTokens(props.source))
 </script>
 
 <template>
-  <template v-for="(token, index) in tokens" :key="index"><span :class="QUERY_TOKEN_CLASSES[token.kind]">{{ token.text }}</span></template>
+  <template
+    v-for="(token, index) in tokens"
+    :key="index"
+  >
+    <span :class="QUERY_TOKEN_CLASSES[token.kind]">{{ token.text }}</span>
+  </template>
 </template>

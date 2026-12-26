@@ -13,8 +13,8 @@ import { formatDuration } from './format'
 import { scriptDiagnostics, scriptExtensions } from './scriptEditor'
 
 const props = defineProps<{
-  id: string
-  disabled?: boolean
+  id: string,
+  disabled?: boolean,
   describedBy?: string
 }>()
 const source = defineModel<string>({ required: true })
@@ -42,7 +42,7 @@ const REFERENCE = computed(() => [
   ['click link("a.verify");', t('personas.reference.click')],
   ['click link(text: "Confirm*");', t('personas.reference.clickText')],
   ['click link(href: "*unsubscribe*");', t('personas.reference.clickHref')],
-  ['if (from.domain == "example.com") { … } else { … }', t('personas.reference.condition')],
+  ['if (from.domain == "example.com") { … } else { … }', t('personas.reference.condition')]
 ] as const)
 
 const statusError = computed(() => failure.value || (validation.value?.error ? asSentence(validation.value.error.message) : t('personas.script.invalid')))
@@ -51,7 +51,7 @@ const summary = computed(() => {
   if (!result?.valid || result.statements === null) return t('personas.script.valid')
   return t('personas.script.summary', {
     statements: result.statements,
-    wait: formatDuration(result.longestWaitMilliseconds ?? 0, locale.value),
+    wait: formatDuration(result.longestWaitMilliseconds ?? 0, locale.value)
   })
 })
 
@@ -71,7 +71,8 @@ function scheduleValidation(): void {
       failure.value = ''
       valid.value = result.valid
       diagnostics.value = scriptDiagnostics(checked, result.error)
-    } catch (error) {
+    }
+    catch (error) {
       if (current !== request) return
       failure.value = describeError(error, t('personas.script.checkFailed'))
       valid.value = false
@@ -104,12 +105,32 @@ onBeforeUnmount(() => {
       :aria-describedby="[props.describedBy, `${props.id}-status`].filter(Boolean).join(' ')"
     >
       <template #status="{ line, column }">
-        <div :id="`${props.id}-status`" class="flex min-w-0 items-center gap-1.5" aria-live="polite">
-          <template v-if="valid === null"><Spinner size="xs" aria-hidden="true" /><span>{{ t('personas.script.checking') }}</span></template>
-          <template v-else-if="valid"><CircleCheckIcon class="size-3.5 shrink-0 text-success" aria-hidden="true" /><span class="truncate">{{ summary }}</span></template>
+        <div
+          :id="`${props.id}-status`"
+          class="flex min-w-0 items-center gap-1.5"
+          aria-live="polite"
+        >
+          <template v-if="valid === null">
+            <Spinner
+              size="xs"
+              aria-hidden="true"
+            /><span>{{ t('personas.script.checking') }}</span>
+          </template>
+          <template v-else-if="valid">
+            <CircleCheckIcon
+              class="size-3.5 shrink-0 text-success"
+              aria-hidden="true"
+            /><span class="truncate">{{ summary }}</span>
+          </template>
           <template v-else>
-            <CircleAlertIcon class="size-3.5 shrink-0 text-destructive" aria-hidden="true" />
-            <span class="truncate text-destructive" :title="statusError">
+            <CircleAlertIcon
+              class="size-3.5 shrink-0 text-destructive"
+              aria-hidden="true"
+            />
+            <span
+              class="truncate text-destructive"
+              :title="statusError"
+            >
               <template v-if="validation?.error && !failure">{{ t('personas.step.line', { line: validation.error.line }) }} · </template>{{ statusError }}
             </span>
           </template>
@@ -121,7 +142,11 @@ onBeforeUnmount(() => {
       <CollapsibleTrigger>{{ t('personas.reference.title') }}</CollapsibleTrigger>
       <CollapsibleContent class="flex flex-col gap-3">
         <dl class="flex flex-col gap-2.5 text-sm">
-          <div v-for="[syntax, meaning] in REFERENCE" :key="syntax" class="flex min-w-0 flex-col gap-0.5">
+          <div
+            v-for="[syntax, meaning] in REFERENCE"
+            :key="syntax"
+            class="flex min-w-0 flex-col gap-0.5"
+          >
             <dt class="font-mono break-words">{{ syntax }}</dt>
             <dd class="text-muted-foreground">{{ meaning }}</dd>
           </div>

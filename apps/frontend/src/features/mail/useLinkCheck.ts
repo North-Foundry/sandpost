@@ -60,7 +60,8 @@ export function useLinkCheck(client: SandpostClient, messageId: Ref<string | nul
     try {
       accept(await client.messages.linkCheck(id), current)
       if (current === generation) error.value = ''
-    } catch (failure) {
+    }
+    catch (failure) {
       if (current !== generation) return
       error.value = describeError(failure, t('mail.links.loadFailed'))
       if (report.value?.running) pollTimer = setTimeout(() => { void refresh(current) }, LINK_CHECK_POLL_INTERVAL)
@@ -78,9 +79,11 @@ export function useLinkCheck(client: SandpostClient, messageId: Ref<string | nul
     error.value = ''
     try {
       accept(await client.messages.startLinkCheck(id), current)
-    } catch (failure) {
+    }
+    catch (failure) {
       if (current === generation) error.value = describeError(failure, t('mail.links.startFailed'))
-    } finally {
+    }
+    finally {
       if (current === generation) starting.value = false
     }
   }
@@ -95,7 +98,8 @@ export function useLinkCheck(client: SandpostClient, messageId: Ref<string | nul
     loading.value = true
     try {
       await refresh(current)
-    } finally {
+    }
+    finally {
       if (current === generation) loading.value = false
     }
   }, { immediate: true })
@@ -115,7 +119,7 @@ export function useLinkCheck(client: SandpostClient, messageId: Ref<string | nul
     running: computed(() => starting.value || Boolean(report.value?.running)),
     results: computed(() => resultsByUrl(report.value)),
     start,
-    refresh: () => refresh(),
+    refresh: () => refresh()
   }
 }
 

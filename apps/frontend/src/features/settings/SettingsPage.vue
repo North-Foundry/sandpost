@@ -51,18 +51,50 @@ function chooseZoom(size: number | null | undefined): void {
         <p class="text-sm text-muted-foreground">{{ t('settings.description') }}</p>
       </div>
 
-      <section class="flex flex-col gap-2" aria-labelledby="settings-appearance">
-        <h2 id="settings-appearance" class="text-sm font-medium text-muted-foreground">{{ t('settings.appearance') }}</h2>
+      <section
+        class="flex flex-col gap-2"
+        aria-labelledby="settings-appearance"
+      >
+        <h2
+          id="settings-appearance"
+          class="text-sm font-medium text-muted-foreground"
+        >
+          {{ t('settings.appearance') }}
+        </h2>
         <div class="divide-y rounded border bg-card text-card-foreground">
-          <SettingRow :title="t('settings.mode')" :hint="theme.schemes === false ? t('settings.modeFixed', { theme: theme.name }) : t('settings.modeHint')" v-slot="{ hintIdentifier }">
-            <ToggleGroup type="single" :model-value="mode" :disabled="theme.schemes === false" :aria-label="t('settings.mode')" :aria-describedby="hintIdentifier" @update:model-value="chooseMode">
-              <ToggleGroupItem v-for="option in COLOR_MODES" :key="option" :value="option">
-                <component :is="modeIcons[option]" aria-hidden="true" />{{ t(`settings.modes.${option}`) }}
+          <SettingRow
+            v-slot="{ hintIdentifier }"
+            :title="t('settings.mode')"
+            :hint="theme.schemes === false ? t('settings.modeFixed', { theme: theme.name }) : t('settings.modeHint')"
+          >
+            <ToggleGroup
+              type="single"
+              :model-value="mode"
+              :disabled="theme.schemes === false"
+              :aria-label="t('settings.mode')"
+              :aria-describedby="hintIdentifier"
+              @update:model-value="chooseMode"
+            >
+              <ToggleGroupItem
+                v-for="option in COLOR_MODES"
+                :key="option"
+                :value="option"
+              >
+                <component
+                  :is="modeIcons[option]"
+                  aria-hidden="true"
+                />{{ t(`settings.modes.${option}`) }}
               </ToggleGroupItem>
             </ToggleGroup>
           </SettingRow>
           <SettingRow :title="t('settings.theme')">
-            <SelectField :model-value="theme.value" :options="themeOptions" class="w-52" :aria-label="t('settings.theme')" @update:model-value="chooseTheme">
+            <SelectField
+              :model-value="theme.value"
+              :options="themeOptions"
+              class="w-52"
+              :aria-label="t('settings.theme')"
+              @update:model-value="chooseTheme"
+            >
               <template #option="{ option }">
                 <span class="flex items-center gap-2">
                   <span
@@ -75,40 +107,94 @@ function chooseZoom(size: number | null | undefined): void {
               </template>
             </SelectField>
           </SettingRow>
-          <SettingRow v-if="accent" :title="t('settings.accent')">
-            <SelectField :model-value="accent.value" :options="accentOptions" class="w-52" :aria-label="t('settings.accent')" @update:model-value="chooseAccent">
+          <SettingRow
+            v-if="accent"
+            :title="t('settings.accent')"
+          >
+            <SelectField
+              :model-value="accent.value"
+              :options="accentOptions"
+              class="w-52"
+              :aria-label="t('settings.accent')"
+              @update:model-value="chooseAccent"
+            >
               <template #option="{ option }">
                 <span class="flex items-center gap-2">
-                  <span :data-theme-sample="theme.value" :data-accent-sample="option.value" class="mx-1 size-4 shrink-0 rounded-full border bg-(--sample-accent)" aria-hidden="true" />
+                  <span
+                    :data-theme-sample="theme.value"
+                    :data-accent-sample="option.value"
+                    class="mx-1 size-4 shrink-0 rounded-full border bg-(--sample-accent)"
+                    aria-hidden="true"
+                  />
                   {{ option.label }}
                 </span>
               </template>
             </SelectField>
           </SettingRow>
-          <SettingRow v-if="zoom" :title="t('settings.zoom')" :hint="t('settings.zoomHint')" v-slot="{ hintIdentifier }">
+          <SettingRow
+            v-if="zoom"
+            v-slot="{ hintIdentifier }"
+            :title="t('settings.zoom')"
+            :hint="t('settings.zoomHint')"
+          >
             <NumberField
-              v-bind="ZOOM_RANGE" :model-value="zoom.level.value" variant="joined" steps-only class="w-36"
-              :format-options="{ style: 'unit', unit: 'percent' }" :locale="locale"
-              disable-wheel-change @update:model-value="chooseZoom"
+              v-bind="ZOOM_RANGE"
+              :model-value="zoom.level.value"
+              variant="joined"
+              steps-only
+              class="w-36"
+              :format-options="{ style: 'unit', unit: 'percent' }"
+              :locale="locale"
+              disable-wheel-change
+              @update:model-value="chooseZoom"
             >
               <NumberFieldContent>
                 <NumberFieldDecrement :aria-label="t('settings.zoomOut')" />
-                <NumberFieldInput :aria-label="t('settings.zoom')" :aria-describedby="hintIdentifier" />
+                <NumberFieldInput
+                  :aria-label="t('settings.zoom')"
+                  :aria-describedby="hintIdentifier"
+                />
                 <NumberFieldIncrement :aria-label="t('settings.zoomIn')" />
               </NumberFieldContent>
             </NumberField>
           </SettingRow>
-          <SettingRow v-if="isDesktop" :title="t('settings.splash')" :hint="t('settings.splashHint')" v-slot="{ hintIdentifier }">
-            <Switch v-model="splash" :aria-label="t('settings.splash')" :aria-describedby="hintIdentifier" />
+          <SettingRow
+            v-if="isDesktop"
+            v-slot="{ hintIdentifier }"
+            :title="t('settings.splash')"
+            :hint="t('settings.splashHint')"
+          >
+            <Switch
+              v-model="splash"
+              :aria-label="t('settings.splash')"
+              :aria-describedby="hintIdentifier"
+            />
           </SettingRow>
         </div>
       </section>
 
-      <section class="flex flex-col gap-2" aria-labelledby="settings-general">
-        <h2 id="settings-general" class="text-sm font-medium text-muted-foreground">{{ t('settings.general') }}</h2>
-        <Alert v-if="backgroundFailed" variant="destructive"><AlertDescription>{{ t('settings.backgroundFailed') }}</AlertDescription></Alert>
+      <section
+        class="flex flex-col gap-2"
+        aria-labelledby="settings-general"
+      >
+        <h2
+          id="settings-general"
+          class="text-sm font-medium text-muted-foreground"
+        >
+          {{ t('settings.general') }}
+        </h2>
+        <Alert
+          v-if="backgroundFailed"
+          variant="destructive"
+        >
+          <AlertDescription>{{ t('settings.backgroundFailed') }}</AlertDescription>
+        </Alert>
         <div class="divide-y rounded border bg-card text-card-foreground">
-          <SettingRow :title="t('settings.notifications')" :hint="t(`settings.notificationHints.${notificationObstacle ?? 'available'}`)" v-slot="{ hintIdentifier }">
+          <SettingRow
+            v-slot="{ hintIdentifier }"
+            :title="t('settings.notifications')"
+            :hint="t(`settings.notificationHints.${notificationObstacle ?? 'available'}`)"
+          >
             <Switch
               :model-value="notificationsEnabled"
               :disabled="notificationObstacle !== null"
@@ -117,7 +203,12 @@ function chooseZoom(size: number | null | undefined): void {
               @update:model-value="setNotificationsEnabled"
             />
           </SettingRow>
-          <SettingRow v-if="background" :title="t('settings.background')" :hint="t('settings.backgroundHint')" v-slot="{ hintIdentifier }">
+          <SettingRow
+            v-if="background"
+            v-slot="{ hintIdentifier }"
+            :title="t('settings.background')"
+            :hint="t('settings.backgroundHint')"
+          >
             <Switch
               :model-value="background.keepRunning"
               :aria-label="t('settings.background')"
@@ -125,9 +216,25 @@ function chooseZoom(size: number | null | undefined): void {
               @update:model-value="setKeepRunning"
             />
           </SettingRow>
-          <SettingRow v-if="background" :title="t('settings.loginStart')" :hint="t(`settings.loginStartHints.${background.loginStart}`)" v-slot="{ hintIdentifier }">
-            <ToggleGroup type="single" :model-value="background.loginStart" :aria-label="t('settings.loginStart')" :aria-describedby="hintIdentifier" @update:model-value="chooseLoginStart">
-              <ToggleGroupItem v-for="choice in LOGIN_STARTS" :key="choice" :value="choice" :disabled="choice === 'background' && !background.keepRunning">
+          <SettingRow
+            v-if="background"
+            v-slot="{ hintIdentifier }"
+            :title="t('settings.loginStart')"
+            :hint="t(`settings.loginStartHints.${background.loginStart}`)"
+          >
+            <ToggleGroup
+              type="single"
+              :model-value="background.loginStart"
+              :aria-label="t('settings.loginStart')"
+              :aria-describedby="hintIdentifier"
+              @update:model-value="chooseLoginStart"
+            >
+              <ToggleGroupItem
+                v-for="choice in LOGIN_STARTS"
+                :key="choice"
+                :value="choice"
+                :disabled="choice === 'background' && !background.keepRunning"
+              >
                 {{ t(`settings.loginStarts.${choice}`) }}
               </ToggleGroupItem>
             </ToggleGroup>

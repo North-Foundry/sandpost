@@ -1,6 +1,11 @@
 <template>
   <RouterView />
-  <WelcomeDialog v-if="greeted" v-model:open="welcoming" :background="greeted" :save="welcome" />
+  <WelcomeDialog
+    v-if="greeted"
+    v-model:open="welcoming"
+    :background="greeted"
+    :save="welcome"
+  />
 </template>
 
 <script setup lang="ts">

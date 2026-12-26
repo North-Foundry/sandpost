@@ -27,7 +27,7 @@ export const TONE_DOTS: Record<LinkTone, string> = {
   success: 'bg-success',
   destructive: 'bg-destructive',
   warning: 'bg-warning',
-  muted: 'bg-muted-foreground/40',
+  muted: 'bg-muted-foreground/40'
 }
 
 /**
@@ -41,12 +41,12 @@ export function displayUrl(url: string): string {
  * Text and color of one link's stored result, ready for a popover or list row.
  */
 export interface LinkResultDescription {
-  tone: LinkTone
-  title: string
-  status: string
-  explanation: string
-  destination: string | null
-  checked: string
+  tone: LinkTone,
+  title: string,
+  status: string,
+  explanation: string,
+  destination: string | null,
+  checked: string,
   checkedAbsolute: string
 }
 
@@ -67,7 +67,8 @@ export function normalizeLinkHref(href: string | null | undefined): string | nul
   let url: URL
   try {
     url = new URL(value)
-  } catch {
+  }
+  catch {
     return null
   }
   if ((url.protocol !== 'http:' && url.protocol !== 'https:') || !url.hostname) return null
@@ -112,13 +113,13 @@ export function sortByConcern(links: readonly LinkCheckResult[]): LinkCheckResul
  *
  * The order mirrors how people read the summary: healthy first, then each kind of problem.
  */
-export function summaryParts(report: LinkCheckReport): { outcome: LinkOutcome; count: number }[] {
+export function summaryParts(report: LinkCheckReport): { outcome: LinkOutcome, count: number }[] {
   const counts: Record<LinkOutcome, number> = {
     healthy: report.summary.healthy,
     broken: report.summary.broken,
     server_error: report.summary.serverError,
     failed: report.summary.failed,
-    inconclusive: report.summary.inconclusive,
+    inconclusive: report.summary.inconclusive
   }
   return (['healthy', 'broken', 'server_error', 'failed', 'inconclusive'] as const)
     .filter((outcome) => counts[outcome] > 0)
@@ -174,14 +175,14 @@ export function destination(result: LinkCheckResult, t: Translate): string | nul
   if (!result.finalUrl || result.redirects === 0) return null
   return t(result.redirects === 1 ? 'mail.links.redirected_one' : 'mail.links.redirected_other', {
     count: result.redirects,
-    url: result.finalUrl,
+    url: result.finalUrl
   })
 }
 
 /**
  * Pick the largest unit that keeps a relative time readable.
  */
-export function relativeTimeParts(seconds: number, now: number): { value: number; unit: Intl.RelativeTimeFormatUnit } {
+export function relativeTimeParts(seconds: number, now: number): { value: number, unit: Intl.RelativeTimeFormatUnit } {
   const elapsed = Math.round(seconds - now / 1000)
   const magnitude = Math.abs(elapsed)
   if (magnitude < 45) return { value: 0, unit: 'second' }
@@ -208,7 +209,7 @@ export function describeLinkResult(
   t: Translate,
   now: number,
   locale: string,
-  formatAbsolute: (timestamp: number) => string,
+  formatAbsolute: (timestamp: number) => string
 ): LinkResultDescription {
   return {
     tone: outcomeTone(result.outcome),
@@ -217,6 +218,6 @@ export function describeLinkResult(
     explanation: explanation(result, t),
     destination: destination(result, t),
     checked: t('mail.links.checkedAt', { time: formatRelativeTime(result.checkedAt, now, locale) }),
-    checkedAbsolute: formatAbsolute(result.checkedAt * 1000),
+    checkedAbsolute: formatAbsolute(result.checkedAt * 1000)
   }
 }

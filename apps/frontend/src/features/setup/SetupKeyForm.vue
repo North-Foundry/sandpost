@@ -9,7 +9,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@north-foundry/web-ui
 import { Input } from '@north-foundry/web-ui/input'
 import { Spinner } from '@north-foundry/web-ui/spinner'
 
-defineProps<{ busy: boolean; error: string; keyError: string }>()
+defineProps<{ busy: boolean, error: string, keyError: string }>()
 const setupKey = defineModel<string>({ required: true })
 const { t } = useI18n()
 const emit = defineEmits<{
@@ -21,15 +21,29 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <Card as="form" size="lg" class="setup-key-form" :aria-busy="busy" @submit.prevent="emit('submit')">
+  <Card
+    as="form"
+    size="lg"
+    class="setup-key-form"
+    :aria-busy="busy"
+    @submit.prevent="emit('submit')"
+  >
     <CardHeader class="text-center">
       <CardTitle as="h1">{{ t('auth.setup.keyTitle') }}</CardTitle>
       <CardDescription>{{ t('auth.setup.keyDescription') }}</CardDescription>
     </CardHeader>
     <CardContent class="flex flex-col gap-5">
-      <Alert v-if="error" variant="destructive"><AlertDescription>{{ error }}</AlertDescription></Alert>
+      <Alert
+        v-if="error"
+        variant="destructive"
+      >
+        <AlertDescription>{{ error }}</AlertDescription>
+      </Alert>
       <FieldGroup>
-        <Field :data-invalid="Boolean(keyError)" :data-disabled="busy">
+        <Field
+          :data-invalid="Boolean(keyError)"
+          :data-disabled="busy"
+        >
           <FieldLabel for="setup-key">{{ t('auth.setup.keyLabel') }}</FieldLabel>
           <Input
             id="setup-key"
@@ -44,20 +58,41 @@ const emit = defineEmits<{
             :aria-describedby="keyError ? 'setup-key-error' : undefined"
             required
           />
-          <FieldError v-if="keyError" id="setup-key-error">{{ keyError }}</FieldError>
+          <FieldError
+            v-if="keyError"
+            id="setup-key-error"
+          >
+            {{ keyError }}
+          </FieldError>
         </Field>
       </FieldGroup>
     </CardContent>
     <CardFooter class="flex-col gap-4">
-      <Button class="w-full" size="lg" type="submit" :disabled="busy">
-        <Spinner v-if="busy" aria-hidden="true" />
+      <Button
+        class="w-full"
+        size="lg"
+        type="submit"
+        :disabled="busy"
+      >
+        <Spinner
+          v-if="busy"
+          aria-hidden="true"
+        />
         {{ busy ? t('auth.common.checking') : t('auth.common.continue') }}
       </Button>
       <Collapsible>
         <CollapsibleTrigger as-child>
-          <Button class="group w-full" variant="ghost" size="sm" type="button">
+          <Button
+            class="group w-full"
+            variant="ghost"
+            size="sm"
+            type="button"
+          >
             {{ t('auth.setup.keyHelp') }}
-            <ChevronDownIcon class="transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+            <ChevronDownIcon
+              class="transition-transform group-data-[state=open]:rotate-180"
+              aria-hidden="true"
+            />
           </Button>
         </CollapsibleTrigger>
         <CollapsibleContent class="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">

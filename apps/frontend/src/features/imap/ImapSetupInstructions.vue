@@ -8,12 +8,12 @@ import { imapSecurityLabel } from './security'
 /**
  * Step-by-step account setup for the most common desktop mail clients.
  */
-const props = defineProps<{ server: ImapServer; username: string }>()
+const props = defineProps<{ server: ImapServer, username: string }>()
 const { t, locale } = useI18n()
 
 const host = computed(() => props.server.host ?? '127.0.0.1')
 const port = computed(() => props.server.port === null ? '—' : String(props.server.port))
-const security = computed(() => { locale.value; return imapSecurityLabel(props.server.security) })
+const security = computed(() => { void locale.value; return imapSecurityLabel(props.server.security) })
 </script>
 
 <template>

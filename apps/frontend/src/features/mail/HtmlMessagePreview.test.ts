@@ -7,7 +7,7 @@ import type { SandpostEmailPreviewBridge } from '@/api/desktop'
 import { i18n } from '@/i18n'
 
 const theme = vi.hoisted(() => ({ isDark: null as import('vue').Ref<boolean> | null }))
-const hoverCards = vi.hoisted(() => [] as { description: unknown; anchor: unknown }[])
+const hoverCards = vi.hoisted(() => [] as { description: unknown, anchor: unknown }[])
 
 vi.mock('./LinkCheckHoverCard.vue', async () => {
   const { defineComponent, h } = await vi.importActual<typeof import('vue')>('vue')
@@ -21,8 +21,8 @@ vi.mock('./LinkCheckHoverCard.vue', async () => {
       setup: (props) => {
         hoverCards.push(props)
         return () => h('aside')
-      },
-    }),
+      }
+    })
   }
 })
 
@@ -39,23 +39,23 @@ vi.mock('@/composables/useTheme', async () => {
 })
 
 interface HostNode {
-  type: string
-  props: Record<string, unknown>
-  children: HostNode[]
-  parent: HostNode | null
-  text?: string
-  style?: Record<string, string>
-  clientHeight: number
+  type: string,
+  props: Record<string, unknown>,
+  children: HostNode[],
+  parent: HostNode | null,
+  text?: string,
+  style?: Record<string, string>,
+  clientHeight: number,
 
   /**
    * Provide the scrolling operation expected by the preview without a browser layout engine.
    */
-  scrollIntoView: () => void
+  scrollIntoView: () => void,
 
   /**
    * Return the geometry supplied by the host-node stub for preview layout calculations.
    */
-  getBoundingClientRect: () => DOMRect
+  getBoundingClientRect: () => DOMRect,
 
   /**
    * Return the client rectangles supplied by the host-node stub for visibility checks.
@@ -68,13 +68,13 @@ vi.mock('@north-foundry/web-ui/button', () => ({
     /**
      * Create the component stand-in render function used by the custom Vue test renderer.
      */
-    setup: (_, { attrs, slots }) => () => h('button', attrs, slots.default?.()),
-  }),
+    setup: (_, { attrs, slots }) => () => h('button', attrs, slots.default?.())
+  })
 }))
 vi.mock('@lucide/vue', () => ({
   CodeXmlIcon: defineComponent(() => () => h('span')),
   GripHorizontalIcon: defineComponent(() => () => h('span')),
-  Loader2Icon: defineComponent(() => () => h('span')),
+  Loader2Icon: defineComponent(() => () => h('span'))
 }))
 vi.mock('@north-foundry/web-ui/spinner', () => ({
   Spinner: defineComponent({
@@ -82,7 +82,7 @@ vi.mock('@north-foundry/web-ui/spinner', () => ({
      * Create the component stand-in render function used by the custom Vue test renderer.
      */
     setup: (_, { attrs }) => () => h('span', attrs)
-  }),
+  })
 }))
 vi.mock('@north-foundry/web-ui/skeleton', () => ({
   Skeleton: defineComponent({
@@ -90,7 +90,7 @@ vi.mock('@north-foundry/web-ui/skeleton', () => ({
      * Create the component stand-in render function used by the custom Vue test renderer.
      */
     setup: (_, { attrs }) => () => h('span', attrs)
-  }),
+  })
 }))
 
 const renderer = createRenderer<HostNode, HostNode>({
@@ -116,12 +116,12 @@ const renderer = createRenderer<HostNode, HostNode>({
        * Provide the JSON serialization stub required by the test rectangle.
        */
       toJSON: () => ({})
-    }) as DOMRect,
+    }),
 
     /**
      * Return the client rectangles supplied by the host-node stub for visibility checks.
      */
-    getClientRects: () => [{} as DOMRect],
+    getClientRects: () => [{} as DOMRect]
   }),
 
   /**
@@ -239,7 +239,7 @@ const renderer = createRenderer<HostNode, HostNode>({
     else parent.children.splice(index, 0, node)
     node.parent = parent
     return [node, node]
-  },
+  }
 })
 
 const componentSource = await import('./HtmlMessagePreview.vue?raw')
@@ -247,19 +247,19 @@ const descriptor = parse(componentSource.default, { filename: 'HtmlMessagePrevie
 const bindings = compileScript(descriptor, { id: 'html-message-preview-test' }).bindings
 const compiledTemplate = compileTemplate({
   id: 'html-message-preview-test', filename: 'HtmlMessagePreview.vue', source: descriptor.template!.content,
-  compilerOptions: { bindingMetadata: bindings },
+  compilerOptions: { bindingMetadata: bindings }
 })
 const render = new Function('VueRuntime', compiledTemplate.code
   .replace(/^import \{([\s\S]*?)\} from "vue"\s*;?\s*/m, (_line, names: string) =>
     `const {${names.replace(/\s+as\s+/g, ': ')}} = VueRuntime;`)
   .replace('export function render', 'return function render'))(VueRuntime) as (this: unknown) => unknown
 const { default: HtmlMessagePreview } = await import('./HtmlMessagePreview.vue')
-  ; (HtmlMessagePreview as typeof HtmlMessagePreview & { render: typeof render }).render = render
+  ; (HtmlMessagePreview).render = render
 
 let root: HostNode
 let frames: Map<number, FrameRequestCallback>
 let cancelledFrames: number[]
-let observer: { observe: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> }
+let observer: { observe: ReturnType<typeof vi.fn>, disconnect: ReturnType<typeof vi.fn> }
 let bridge: SandpostEmailPreviewBridge
 
 /**
@@ -320,7 +320,7 @@ beforeEach(() => {
   }
   bridge = {
     show: vi.fn(async () => undefined), layout: vi.fn(async () => undefined), inspect: vi.fn(async () => undefined), release: vi.fn(async () => undefined),
-    subscribe: vi.fn(() => vi.fn()),
+    subscribe: vi.fn(() => vi.fn())
   }
   installEnvironment()
 })
@@ -330,7 +330,7 @@ afterEach(() => vi.unstubAllGlobals())
 /**
  * Mount the preview with the shared English i18n plugin.
  */
-function mountPreview(props: { document: string; messageIdentifier: string; linkResults?: Map<string, LinkCheckResult>; now?: number }) {
+function mountPreview(props: { document: string, messageIdentifier: string, linkResults?: Map<string, LinkCheckResult>, now?: number }) {
   i18n.global.locale.value = 'en'
   const app = renderer.createApp(HtmlMessagePreview, props)
   app.use(i18n)
@@ -356,22 +356,22 @@ describe('HtmlMessagePreview', () => {
     await flush()
     expect(bridge.show).toHaveBeenCalledWith(expect.objectContaining({ id: expect.stringContaining('message-1'), html: '<p>actual email</p>' }))
 
-    const inspect = findNodes(root, 'button')[0]!
-      ; (findNodes(root, 'button')[0]!.props.onClick as () => void)()
+    const inspect = findNodes(root, 'button')[0]
+      ; (findNodes(root, 'button')[0].props.onClick as () => void)()
     await flush()
     expect(bridge.inspect).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }))
     expect(findNodes(root, 'div').some((node) => node.props['aria-label'] === 'Native email DevTools')).toBe(true)
 
-      ; (inspect.props.onClick as () => void)()
+    ; (inspect.props.onClick as () => void)()
     await flush()
     expect(bridge.inspect).toHaveBeenLastCalledWith(expect.objectContaining({ open: false }))
 
-    const listener = vi.mocked(bridge.subscribe).mock.calls[0]![0]
-    listener({ id: vi.mocked(bridge.show).mock.calls[0]![0].id, open: true })
-    listener({ id: vi.mocked(bridge.show).mock.calls[0]![0].id, open: false })
+    const listener = vi.mocked(bridge.subscribe).mock.calls[0][0]
+    listener({ id: vi.mocked(bridge.show).mock.calls[0][0].id, open: true })
+    listener({ id: vi.mocked(bridge.show).mock.calls[0][0].id, open: false })
     expect(findNodes(root, 'div').some((node) => node.props['aria-label'] === 'Native email DevTools')).toBe(false)
     app.unmount()
-    expect(bridge.release).toHaveBeenCalledWith(vi.mocked(bridge.show).mock.calls[0]![0].id)
+    expect(bridge.release).toHaveBeenCalledWith(vi.mocked(bridge.show).mock.calls[0][0].id)
     expect(observer.disconnect).toHaveBeenCalled()
     expect(cancelledFrames.length).toBeGreaterThan(0)
   })
@@ -381,9 +381,9 @@ describe('HtmlMessagePreview', () => {
     const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'loading' })
     await flush()
 
-    const identifier = vi.mocked(bridge.show).mock.calls[0]![0].id
-    const listener = vi.mocked(bridge.subscribe).mock.calls[0]![0]
-      ; (findNodes(root, 'button')[0]!.props.onClick as () => void)()
+    const identifier = vi.mocked(bridge.show).mock.calls[0][0].id
+    const listener = vi.mocked(bridge.subscribe).mock.calls[0][0]
+      ; (findNodes(root, 'button')[0].props.onClick as () => void)()
     await nextTick()
 
     /**
@@ -406,7 +406,7 @@ describe('HtmlMessagePreview', () => {
 
     listener({ id: identifier, open: true, ready: true })
     await flush()
-      ;[...frames.values()].at(-1)?.(0)
+    ;[...frames.values()].at(-1)?.(0)
     await flush()
     expect(loader()).toBeUndefined()
     expect(inspector()?.props['aria-busy']).toBe(false)
@@ -414,13 +414,13 @@ describe('HtmlMessagePreview', () => {
 
     const preview = findNodes(root, 'div').find((node) => String(node.props.class).includes('relative min-h-0'))!
     preview.getClientRects = () => []
-      ;[...frames.values()].at(-1)?.(0)
+    ;[...frames.values()].at(-1)?.(0)
     await flush()
     expect(findNodes(root, 'p').some((node) => node.text?.includes('Scroll the preview fully into view'))).toBe(true)
 
     listener({ id: identifier, open: false, ready: true })
     await flush()
-      ; (findNodes(root, 'button')[0]!.props.onClick as () => void)()
+    ; (findNodes(root, 'button')[0].props.onClick as () => void)()
     await nextTick()
     expect(loader()).toBeDefined()
     expect(inspector()?.props['aria-busy']).toBe(true)
@@ -433,23 +433,23 @@ describe('HtmlMessagePreview', () => {
     const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'theme' })
     await flush()
 
-      ;[...frames.values()].at(-1)?.(0)
+    ;[...frames.values()].at(-1)?.(0)
     await flush()
     expect(bridge.layout).toHaveBeenLastCalledWith(expect.objectContaining({ theme: initialDark ? 'dark' : 'light' }))
 
-      ; (findNodes(root, 'button')[0]!.props.onClick as () => void)()
+    ; (findNodes(root, 'button')[0].props.onClick as () => void)()
     await flush()
     expect(bridge.inspect).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }))
     const inspectCallsWhileOpen = vi.mocked(bridge.inspect).mock.calls.length
-    const target = vi.mocked(bridge.show).mock.calls[0]![0]
+    const target = vi.mocked(bridge.show).mock.calls[0][0]
 
     theme.isDark!.value = !initialDark
     await flush()
-      ;[...frames.values()].at(-1)?.(0)
+    ;[...frames.values()].at(-1)?.(0)
     await flush()
     expect(bridge.layout).toHaveBeenLastCalledWith(expect.objectContaining({ theme: initialDark ? 'light' : 'dark' }))
     expect(bridge.show).toHaveBeenCalledTimes(1)
-    expect(vi.mocked(bridge.show).mock.calls[0]![0].id).toBe(target.id)
+    expect(vi.mocked(bridge.show).mock.calls[0][0].id).toBe(target.id)
     expect(bridge.inspect).toHaveBeenCalledTimes(inspectCallsWhileOpen)
 
     const updatedLayoutCalls = vi.mocked(bridge.layout).mock.calls.length
@@ -471,7 +471,7 @@ describe('HtmlMessagePreview', () => {
      * Run the next layout frame and return the bounds given to the native preview.
      */
     const nextBounds = async () => {
-      ;[...frames.values()].at(-1)?.(0)
+      [...frames.values()].at(-1)?.(0)
       await flush()
       return vi.mocked(bridge.layout).mock.lastCall![0].preview
     }
@@ -498,16 +498,16 @@ describe('HtmlMessagePreview', () => {
     await flush()
     resolveOld()
     await flush()
-    expect(findNodes(root, 'button')[0]!.props.disabled).toBeFalsy()
+    expect(findNodes(root, 'button')[0].props.disabled).toBeFalsy()
     expect(vi.mocked(bridge.show).mock.calls.map(([input]) => input.html)).toEqual(['<p>first</p>', '<p>second</p>', '<p>second</p>'])
 
     vi.mocked(bridge.layout).mockRejectedValueOnce(new Error('native view failed'))
-    const frame = findNodes(root, 'iframe')[0]!
+    const frame = findNodes(root, 'iframe')[0]
     const runFrame = [...frames.values()][0]
     runFrame?.(0)
     await flush()
     expect(frame.props.style).toMatchObject({ visibility: 'visible' })
-    expect(findNodes(root, 'button')[0]!.props.disabled).toBe(true)
+    expect(findNodes(root, 'button')[0].props.disabled).toBe(true)
     expect(findNodes(root, 'p').some((node) => node.props.role === 'status')).toBe(true)
     app.unmount()
   })
@@ -516,14 +516,14 @@ describe('HtmlMessagePreview', () => {
     installEnvironment(true)
     const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'drag' })
     await flush()
-      ; (findNodes(root, 'button')[0]!.props.onClick as () => void)()
+    ; (findNodes(root, 'button')[0].props.onClick as () => void)()
     await flush()
     const divider = findNodes(root, 'div').find((node) => node.props.role === 'separator')!
     const capture = vi.fn()
       ; (divider.props.onPointerdown as (event: unknown) => void)({ button: 0, pointerId: 1, currentTarget: { setPointerCapture: capture }, preventDefault: vi.fn() })
     await flush()
     expect(capture).toHaveBeenCalledWith(1)
-    expect(findNodes(root, 'iframe')[0]!.props.style).toMatchObject({ pointerEvents: 'none' })
+    expect(findNodes(root, 'iframe')[0].props.style).toMatchObject({ pointerEvents: 'none' })
     expect(bridge.layout).toHaveBeenLastCalledWith(expect.objectContaining({ preview: null, devtools: null }))
     const listeners = vi.mocked(window.addEventListener).mock.calls
     const move = listeners.find(([name]) => name === 'pointermove')![1] as (event: unknown) => void
@@ -533,8 +533,8 @@ describe('HtmlMessagePreview', () => {
     expect(divider.props['aria-valuenow']).toBe(220)
     up()
     await flush()
-    expect(findNodes(root, 'iframe')[0]!.props.style).toMatchObject({ pointerEvents: undefined })
-      ;[...frames.values()][0]?.(0)
+    expect(findNodes(root, 'iframe')[0].props.style).toMatchObject({ pointerEvents: undefined })
+    ;[...frames.values()][0]?.(0)
     await flush()
     expect(bridge.layout).toHaveBeenLastCalledWith(expect.objectContaining({ preview: expect.objectContaining({ width: 500 }) }))
     app.unmount()
@@ -545,7 +545,7 @@ describe('HtmlMessagePreview', () => {
     installEnvironment(true)
     const app = mountPreview({ document: '<p>email</p>', messageIdentifier: 'toggle' })
     await flush()
-    const click = findNodes(root, 'button')[0]!.props.onClick as () => void
+    const click = findNodes(root, 'button')[0].props.onClick as () => void
     click()
     await flush()
     expect(bridge.inspect).toHaveBeenLastCalledWith(expect.objectContaining({ open: true }))
@@ -553,8 +553,8 @@ describe('HtmlMessagePreview', () => {
     vi.mocked(bridge.layout).mockImplementationOnce(() => new Promise<void>((resolve) => { finishLayout = resolve }))
     click()
     await flush()
-    const identifier = vi.mocked(bridge.show).mock.calls[0]![0].id
-    vi.mocked(bridge.subscribe).mock.calls[0]![0]({ id: identifier, open: true })
+    const identifier = vi.mocked(bridge.show).mock.calls[0][0].id
+    vi.mocked(bridge.subscribe).mock.calls[0][0]({ id: identifier, open: true })
     finishLayout()
     await flush()
     expect(bridge.inspect).toHaveBeenLastCalledWith({ id: identifier, open: false })
@@ -567,7 +567,7 @@ describe('HtmlMessagePreview', () => {
     await flush()
     let finishLayout!: () => void
     vi.mocked(bridge.layout).mockImplementationOnce(() => new Promise<void>((resolve) => { finishLayout = resolve }))
-    const click = findNodes(root, 'button')[0]!.props.onClick as () => void
+    const click = findNodes(root, 'button')[0].props.onClick as () => void
     click()
     await flush()
     click()
@@ -584,14 +584,14 @@ describe('HtmlMessagePreview', () => {
     hoverCards.length = 0
     const broken: LinkCheckResult = {
       url: 'https://example.test/missing', outcome: 'broken', statusCode: 404, statusText: 'Not Found', finalUrl: null,
-      redirects: 0, errorKind: null, errorMessage: null, checkedAt: 1_700_000_000,
+      redirects: 0, errorKind: null, errorMessage: null, checkedAt: 1_700_000_000
     }
     const app = mountPreview({
       document: '<a href="https://example.test/missing#top">Missing</a>', messageIdentifier: 'links',
-      linkResults: new Map([[broken.url, broken]]), now: 1_700_000_120_000,
+      linkResults: new Map([[broken.url, broken]]), now: 1_700_000_120_000
     })
     await flush()
-    const iframe = findNodes(root, 'iframe')[0]!
+    const iframe = findNodes(root, 'iframe')[0]
     expect(iframe.props.sandbox).toBe('allow-same-origin')
 
     /**
@@ -601,7 +601,7 @@ describe('HtmlMessagePreview', () => {
       const element: Record<string, unknown> = {
         getAttribute: () => href,
         matches: () => true,
-        getBoundingClientRect: () => ({ x: 10, y: 20, width: 50, height: 12 }),
+        getBoundingClientRect: () => ({ x: 10, y: 20, width: 50, height: 12 })
       }
       element.closest = () => element
       return element
@@ -611,7 +611,7 @@ describe('HtmlMessagePreview', () => {
     Object.assign(iframe, {
       clientLeft: 1, clientTop: 1,
       contentDocument: { querySelectorAll: () => hovered, get activeElement() { return active } },
-      getBoundingClientRect: () => ({ x: 100, y: 200, width: 500, height: 420, bottom: 620 }),
+      getBoundingClientRect: () => ({ x: 100, y: 200, width: 500, height: 420, bottom: 620 })
     })
     await vi.advanceTimersByTimeAsync(100)
     expect(hoverCards.at(-1)!.description).toBeNull()
@@ -638,16 +638,16 @@ describe('HtmlMessagePreview', () => {
     bridge.linkPopover = vi.fn(async () => undefined)
     const healthy: LinkCheckResult = {
       url: 'https://example.test/', outcome: 'healthy', statusCode: 200, statusText: 'OK', finalUrl: 'https://www.example.test/',
-      redirects: 1, errorKind: null, errorMessage: null, checkedAt: 1_700_000_000,
+      redirects: 1, errorKind: null, errorMessage: null, checkedAt: 1_700_000_000
     }
     const app = mountPreview({ document: '<a href="https://example.test">Home</a>', messageIdentifier: 'native-links', linkResults: new Map([[healthy.url, healthy]]), now: 1_700_000_000_000 })
     await flush()
-    const id = vi.mocked(bridge.show).mock.calls[0]![0].id
-    const listener = vi.mocked(bridge.subscribeLinks!).mock.calls[0]![0]
+    const id = vi.mocked(bridge.show).mock.calls[0][0].id
+    const listener = vi.mocked(bridge.subscribeLinks).mock.calls[0][0]
     listener({ id, url: 'https://EXAMPLE.test#hero' })
     expect(bridge.linkPopover).toHaveBeenLastCalledWith({
       id,
-      popover: expect.objectContaining({ tone: 'success', title: 'Healthy link', status: 'HTTP 200 — OK', destination: 'Redirected once to https://www.example.test/' }),
+      popover: expect.objectContaining({ tone: 'success', title: 'Healthy link', status: 'HTTP 200 — OK', destination: 'Redirected once to https://www.example.test/' })
     })
     listener({ id, url: 'https://unchecked.example.test/' })
     expect(bridge.linkPopover).toHaveBeenLastCalledWith({ id, popover: null })
