@@ -134,7 +134,7 @@ defineExpose({ load })
             </ItemContent>
             <ItemActions>
               <Badge v-if="delivery.attemptCount > 1" variant="outline" class="tabular-nums max-sm:hidden">{{ t('outbound.deliveries.attemptCount', { count: delivery.attemptCount }) }}</Badge>
-              <time class="text-xs text-muted-foreground" :title="formatFullDate(delivery.createdAt)">{{ formatListDate(delivery.createdAt) }}</time>
+              <time class="text-xs text-muted-foreground group-hover/item:text-accent-foreground" :title="formatFullDate(delivery.createdAt)">{{ formatListDate(delivery.createdAt) }}</time>
             </ItemActions>
           </Item>
         </div>
