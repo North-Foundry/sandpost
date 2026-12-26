@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useZoom, ZOOM_LEVELS } from './useZoom'
+import { useZoom, ZOOM_RANGE } from './useZoom'
 
 const storage = vi.hoisted(() => new Map<string, import('vue').Ref<unknown>>())
 
@@ -38,23 +38,19 @@ describe('interface size', () => {
     expect(setProperty).toHaveBeenCalledWith('--interface-zoom', '1')
   })
 
-  it('steps through every size, stops at both ends and is remembered', async () => {
+  it('applies and remembers a size', async () => {
     const zoom = useZoom()
-    for (let step = 0; step < ZOOM_LEVELS.length; step += 1) zoom.zoomIn()
-    expect(zoom.level.value).toBe(150)
-    expect(zoom.larger.value).toBeUndefined()
-    for (let step = 0; step < ZOOM_LEVELS.length; step += 1) zoom.zoomOut()
-    expect(zoom.level.value).toBe(75)
-    expect(zoom.smaller.value).toBeUndefined()
+    zoom.level.value = 130
     await zoom.ready()
-    expect(setZoom).toHaveBeenLastCalledWith(0.75)
-    expect(useZoom().level.value).toBe(75)
+    expect(setZoom).toHaveBeenLastCalledWith(1.3)
+    expect(setProperty).toHaveBeenLastCalledWith('--interface-zoom', '1.3')
+    expect(useZoom().level.value).toBe(130)
   })
 
-  it('ignores a saved size that is not on the list', () => {
-    useZoom().zoomIn()
-    storage.get('sandpost.zoom')!.value = 1000
-    expect(useZoom().level.value).toBe(100)
+  it.each([[1000, ZOOM_RANGE.max], [1, ZOOM_RANGE.min], [125, 130], [Number.NaN, 100], ['big', 100]])('turns a saved %s into a size on offer', (saved, size) => {
+    useZoom()
+    storage.get('sandpost.zoom')!.value = saved
+    expect(useZoom().level.value).toBe(size)
   })
 
   it('does not block the app when the size cannot change', async () => {

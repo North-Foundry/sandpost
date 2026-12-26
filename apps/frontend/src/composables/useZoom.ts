@@ -2,19 +2,27 @@ import { computed, watch } from 'vue'
 import { createSharedComposable, useStorage } from '@vueuse/core'
 
 /**
- * The sizes browsers step through, in percent; below 75% text is too small to
- * read, above 150% too little fits in the window.
+ * The sizes on offer, in percent: below the smallest text is too small to read, above the largest
+ * too little fits in the window.
  */
-export const ZOOM_LEVELS = [75, 80, 90, 100, 110, 125, 150] as const
-export type ZoomLevel = typeof ZOOM_LEVELS[number]
+export const ZOOM_RANGE = { min: 70, max: 150, step: 10 } as const
 
-const NORMAL_ZOOM: ZoomLevel = 100
+const NORMAL_ZOOM = 100
+
+/**
+ * The size on offer closest to a number, or the normal one when it is not a number.
+ */
+function closestSize(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return NORMAL_ZOOM
+  const { min, max, step } = ZOOM_RANGE
+  return Math.min(max, Math.max(min, Math.round(value / step) * step))
+}
 
 /**
  * Size the window's contents, and tell the stylesheet, which keeps room for the window controls: the
  * system draws those at their own size.
  */
-async function applyZoom(level: ZoomLevel): Promise<void> {
+async function applyZoom(level: number): Promise<void> {
   const factor = level / 100
   try {
     await window.sandpost?.window?.setZoom(factor)
@@ -28,25 +36,16 @@ async function applyZoom(level: ZoomLevel): Promise<void> {
  */
 export const useZoom = createSharedComposable(() => {
   const stored = useStorage<number>('sandpost.zoom', NORMAL_ZOOM)
-  const level = computed<ZoomLevel>(() => ZOOM_LEVELS.find((candidate) => candidate === stored.value) ?? NORMAL_ZOOM)
-  const smaller = computed(() => ZOOM_LEVELS[ZOOM_LEVELS.indexOf(level.value) - 1])
-  const larger = computed(() => ZOOM_LEVELS[ZOOM_LEVELS.indexOf(level.value) + 1])
+  const level = computed({
+    get: () => closestSize(stored.value),
+    set: (value) => { stored.value = closestSize(value) },
+  })
 
   let applied = Promise.resolve()
   watch(level, (next) => { applied = applied.then(() => applyZoom(next)) }, { immediate: true, flush: 'sync' })
 
   return {
-    level, smaller, larger,
-
-    /**
-     * Take the next smaller size, if any.
-     */
-    zoomOut: () => { stored.value = smaller.value ?? level.value },
-
-    /**
-     * Take the next larger size, if any.
-     */
-    zoomIn: () => { stored.value = larger.value ?? level.value },
+    level,
 
     /**
      * Wait for the size in progress, so the first paint already has it.

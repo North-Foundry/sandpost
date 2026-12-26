@@ -1,22 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { MinusIcon, MonitorIcon, MoonIcon, PlusIcon, SunIcon } from '@lucide/vue'
+import { MonitorIcon, MoonIcon, SunIcon } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useStorage } from '@vueuse/core'
 import { themes } from '@north-foundry/web-ui/themes'
 import LanguageSelector from '@/components/LanguageSelector.vue'
 import SelectField from '@/components/SelectField.vue'
-import { Button } from '@north-foundry/web-ui/button'
-import { ButtonGroup, ButtonGroupText } from '@north-foundry/web-ui/button-group'
+import { NumberField, NumberFieldContent, NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput } from '@north-foundry/web-ui/number-field'
 import { Switch } from '@north-foundry/web-ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@north-foundry/web-ui/toggle-group'
 import { COLOR_MODES, useTheme } from '@/composables/useTheme'
-import { useZoom } from '@/composables/useZoom'
+import { useZoom, ZOOM_RANGE } from '@/composables/useZoom'
 import { useNotificationSetting } from '@/runtime/notifications'
 import { SPLASH_STORAGE_KEY } from '@/features/splash/playSplash'
 import SettingRow from './SettingRow.vue'
 
-const { t } = useI18n()
+const { locale, t } = useI18n()
 const { accent, chooseAccent, chooseTheme, mode, theme } = useTheme()
 
 /**
@@ -31,6 +30,13 @@ const { enabled: notificationsEnabled, obstacle: notificationObstacle, setEnable
 const modeIcons = { auto: MonitorIcon, light: SunIcon, dark: MoonIcon }
 const themeOptions = themes.map(({ value, name }) => ({ value, label: name }))
 const accentOptions = computed(() => (theme.value.accents ?? []).map(({ value, name }) => ({ value, label: name })))
+
+/**
+ * Take the size picked.
+ */
+function chooseZoom(size: number | null | undefined): void {
+  if (zoom && size) zoom.level.value = size
+}
 
 /**
  * Apply a mode; pressing the active one again clears the toggle group, which keeps the mode.
@@ -83,20 +89,17 @@ function chooseMode(value: unknown): void {
             </SelectField>
           </SettingRow>
           <SettingRow v-if="zoom" :title="t('settings.zoom')" :hint="t('settings.zoomHint')" v-slot="{ hintIdentifier }">
-            <!--
-              At either end the button stays focusable, so the keyboard does not lose its place.
-            -->
-            <ButtonGroup :aria-label="t('settings.zoom')" :aria-describedby="hintIdentifier">
-              <Button
-                variant="outline" size="icon" :aria-label="t('settings.zoomOut')"
-                :aria-disabled="!zoom.smaller.value" :class="!zoom.smaller.value && 'opacity-50'" @click="zoom.zoomOut"
-              ><MinusIcon /></Button>
-              <ButtonGroupText role="status" class="w-16 justify-center tabular-nums">{{ zoom.level.value }}%</ButtonGroupText>
-              <Button
-                variant="outline" size="icon" :aria-label="t('settings.zoomIn')"
-                :aria-disabled="!zoom.larger.value" :class="!zoom.larger.value && 'opacity-50'" @click="zoom.zoomIn"
-              ><PlusIcon /></Button>
-            </ButtonGroup>
+            <NumberField
+              v-bind="ZOOM_RANGE" :model-value="zoom.level.value" variant="joined" steps-only class="w-36"
+              :format-options="{ style: 'unit', unit: 'percent' }" :locale="locale"
+              disable-wheel-change @update:model-value="chooseZoom"
+            >
+              <NumberFieldContent>
+                <NumberFieldDecrement :aria-label="t('settings.zoomOut')" />
+                <NumberFieldInput :aria-label="t('settings.zoom')" :aria-describedby="hintIdentifier" />
+                <NumberFieldIncrement :aria-label="t('settings.zoomIn')" />
+              </NumberFieldContent>
+            </NumberField>
           </SettingRow>
           <SettingRow v-if="isDesktop" :title="t('settings.splash')" :hint="t('settings.splashHint')" v-slot="{ hintIdentifier }">
             <Switch v-model="splash" :aria-label="t('settings.splash')" :aria-describedby="hintIdentifier" />

@@ -28,8 +28,8 @@ Components come from the shared library `@north-foundry/web-ui`, imported by com
   Settings page (`/settings`, in the user menu; `⌘,` or `Ctrl+,` from the desktop app's native menu) changes it at
   once: mode, then theme, then its accent only when the theme has any.
 - `composables/useZoom.ts` owns the size of the interface, saved on the device and offered only by the
-  desktop app, since browsers have their own zoom. The settings step through the sizes browsers use,
-  75% to 150%, with − and +. `sandpost:window:zoom` applies it and centres the macOS window controls;
+  desktop app, since browsers have their own zoom. The settings offer 70% to 150% in steps of
+  10 with the library's `NumberField`, joined. `sandpost:window:zoom` applies it and centres the macOS window controls;
   `--interface-zoom` lets the stylesheet keep room for them, since the system does not scale them.
 - Themes may fill the accent with a solid colour, so pair `bg-accent` with `on-accent`, and use
   `bg-muted` for tints. A menu trigger in the sidebar keeps its own `data-slot`, otherwise themes draw
