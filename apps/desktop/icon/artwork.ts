@@ -31,7 +31,7 @@ const BLUES = ['#c9e4ff', '#8cc8ff', '#5b8fd6', '#2f6bc4', '#1b4a92'] as const
 /**
  * The sands, from the lit crest to the shaded side.
  */
-const SANDS = ['#f3d9ae', '#e8bf82', '#d9a35c', '#bd8440'] as const
+const SANDS = ['#fadb8a', '#f2bf54', '#e0a336', '#b57d21'] as const
 
 /**
  * The grains in the air as column, row and sand. Those that the envelope or the dune covers are not
@@ -164,8 +164,9 @@ function drawGrains(envelope: Cells, dune: Cells): Cells {
 
 /**
  * Write a layer as an SVG document with one path for each colour, joining neighbouring cells of a row.
+ * `frame` is the part of the canvas the document shows.
  */
-function toSvg(cells: Cells): string {
+function toSvg(cells: Cells, frame = { x: 0, y: 0, width: 1024, height: 1024 }): string {
   const colors = new Set([...cells.values()].map(({ color }) => color))
   const paths = [...colors].map((color) => {
     const sorted = [...cells.values()].filter((cell) => cell.color === color).sort((first, second) => first.row - second.row || first.column - second.column)
@@ -179,7 +180,7 @@ function toSvg(cells: Cells): string {
     }
     return `    <path fill="${color}" d="${shape}"/>\n`
   })
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">\n${paths.join('')}</svg>\n`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${frame.width}" height="${frame.height}" viewBox="${frame.x} ${frame.y} ${frame.width} ${frame.height}">\n${paths.join('')}</svg>\n`
 }
 
 /**
@@ -201,7 +202,7 @@ export function appIconFiles(): Record<string, string> {
   const envelope = drawEnvelope()
   const dune = drawDune()
   const description = {
-    fill: { 'linear-gradient': ['srgb:0.16,0.29,0.50,1', 'srgb:0.035,0.06,0.11,1'] },
+    fill: { 'linear-gradient': ['srgb:0.114,0.310,0.659,1', 'srgb:0.055,0.106,0.216,1'] },
     groups: [
       layerGroup('Envelope', 0.5, [{ name: 'envelope', glass: true }]),
       layerGroup('Sand', 0.4, [{ name: 'grains', glass: false }, { name: 'dune', glass: true }]),
@@ -214,4 +215,14 @@ export function appIconFiles(): Record<string, string> {
     'Assets/dune.svg': toSvg(dune),
     'icon.json': JSON.stringify(description, null, 2),
   }
+}
+
+/**
+ * Return the logo that stands beside the name: the envelope of the icon and its grains, without the
+ * dune, on a transparent ground of 24 by 16 cells.
+ */
+export function logoSvg(): string {
+  const envelope = drawEnvelope()
+  const cells: Cells = new Map([...envelope, ...drawGrains(envelope, new Map())])
+  return toSvg(cells, { ...ORIGIN, width: 24 * CELL_SIZE, height: 16 * CELL_SIZE })
 }

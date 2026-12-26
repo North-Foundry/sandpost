@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { appIconFiles } from '../icon/artwork.ts'
+import { appIconFiles, logoSvg } from '../icon/artwork.ts'
 
 const run = promisify(execFile)
 const brandDirectory = path.resolve(import.meta.dirname, '../../../assets/brand')
@@ -37,6 +37,7 @@ async function renderFlatIcon(): Promise<void> {
 }
 
 await writeIconDocument()
+await writeFile(path.join(brandDirectory, 'sandpost-logo.svg'), logoSvg())
 if (process.platform === 'darwin') await renderFlatIcon()
 else console.warn('sandpost-icon-1024.png was not rendered: Icon Composer runs only on macOS.')
 console.log(`App icon written to ${brandDirectory}`)
