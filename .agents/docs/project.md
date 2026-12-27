@@ -162,6 +162,9 @@ frontend or desktop code imports it, the Dockerfile does not build it and releas
 - **Product tour**: plays a recording of the real application with sample data, `tour-wide.mp4` and `tour-narrow.mp4`
   in `src/assets`. The chapter times in `src/data/tour.ts` belong to those recordings and change with them.
   It plays only on screen, can be paused, and under reduced motion shows one still moment per chapter.
+- **Overscroll**: pulling the page past its ends shows the root's background, cobalt above and gold below.
+  `src/overscroll` names the nearer end in `data-overscroll`, changing halfway down where the page covers it, and
+  `site.css` picks the theme colour.
 - **Leaving the page**: VitePress changes page without reloading, so scenes, pictures, tour and header each take an
   `AbortSignal` and stop when the reader leaves.
 - **Downloads**: the buttons lead to the files of one release, because GitHub's "latest" address skips pre-releases.

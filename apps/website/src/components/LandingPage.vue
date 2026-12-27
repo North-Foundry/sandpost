@@ -5,6 +5,7 @@ import { Button } from '@north-foundry/web-ui/button'
 import { Separator } from '@north-foundry/web-ui/separator'
 import { commandLineDownloads, containerCommand, desktopDownloads, version } from '../data/downloads'
 import { links } from '../data/links'
+import { useOverscroll } from '../overscroll/useOverscroll'
 import { mountScenes } from '../scenes/mountScenes'
 import ConnectionExample from './ConnectionExample.vue'
 import DitheredScene from './DitheredScene.vue'
@@ -26,6 +27,7 @@ const titleClasses = 'font-redaction text-headline font-bold tracking-tight desk
 /** The words under a title. */
 const leadClasses = 'mt-7 max-w-[24em] text-intro'
 
+useOverscroll()
 onMounted(() => mountScenes(leaving.signal))
 onBeforeUnmount(() => leaving.abort())
 </script>

@@ -30,3 +30,15 @@
     scroll-padding-top: 5rem;
   }
 }
+
+/*
+ * The root shows only when the page is pulled past its ends, since the body covers the rest: the blue
+ * of the first picture above, the gold of the footer below. `useOverscroll` says which end is nearer.
+ */
+html:has([data-surface='cobalt']) {
+  background-color: var(--primary);
+
+  &[data-overscroll='bottom'] {
+    background-color: var(--background);
+  }
+}
