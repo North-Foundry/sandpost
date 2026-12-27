@@ -32,7 +32,7 @@ const app = createApp(App, { uncovered })
   .use(i18n)
   .provide(sandpostClientKey, client)
   .use(createAppRouter(client))
-if (window.sandpost?.logs) reportErrors(app, window.sandpost.logs.report)
+if (client.reportError) reportErrors(app, client.reportError)
 
 /*
  * The desktop app has the size of its interface among its settings.

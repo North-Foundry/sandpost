@@ -2,6 +2,7 @@ import { accessTokenWire, normalizeAccessToken, normalizeIssuedAccessToken } fro
 import type {
   SandpostDesktopBridge,
   SandpostDesktopDeliveryBridge,
+  SandpostDesktopLogBridge,
   SandpostDesktopOutboundBridge,
   SandpostDesktopSpamBridge,
   SandpostDesktopPersonaBridge,
@@ -55,6 +56,7 @@ import {
   smtpOutboundTestWire,
   smtpOutboundWire
 } from '@/api/outbound'
+import { logQueryWire } from '@/api/logs'
 import { normalizeSpamEngine, spamEngineSettingsWire } from '@/api/spamEngines'
 import {
   normalizePersona,
@@ -132,6 +134,48 @@ const OUTBOUND_UNAVAILABLE = 'SMTP Outbound delivery is not available in this ve
 function requireSection<T>(section: T | undefined): T {
   if (!section) throw new Error(OUTBOUND_UNAVAILABLE)
   return section
+}
+
+/**
+ * Adapt the native log bridge to the shared client contract.
+ */
+function logClient(bridge: SandpostDesktopLogBridge | undefined): SandpostAdminClient['logs'] {
+  return {
+    /**
+     * List the logs; a preload that predates them has none.
+     */
+    overview: async () => bridge ? nativeCall(() => bridge.overview()) : { enabled: false, files: [], crashes: [] },
+
+    /**
+     * Read a page of an hour's entries.
+     */
+    entries: (query) => nativeCall(() => requireSection(bridge).entries(logQueryWire(query))),
+
+    /**
+     * Read an hour's log as it is on disk.
+     */
+    file: ({ date, hour, source }) => nativeCall(() => requireSection(bridge).file({ date, hour, source })),
+
+    /**
+     * Show a report without personal data.
+     */
+    report: ({ date, hour }) => nativeCall(() => requireSection(bridge).report({ date, hour })),
+
+    /**
+     * Read the same report as a zip archive.
+     */
+    reportArchive: ({ date, hour }) => nativeCall(() => requireSection(bridge).reportArchive({ date, hour })),
+
+    /**
+     * Forget the last crash of a source.
+     */
+    dismissCrash: (source) => nativeCall(() => requireSection(bridge).dismissCrash(source)),
+
+    /**
+     * Open an issue in the system's browser.
+     */
+    openIssue: ({ title, body }) => nativeCall(() => requireSection(bridge).openIssue({ title, body }))
+  }
 }
 
 /**
@@ -294,6 +338,11 @@ export function createElectronClient(
   bridge: SandpostDesktopBridge
 ): SandpostClient {
   return {
+    /**
+     * Write an error of the interface in the app's log.
+     */
+    reportError: bridge.logs && ((message, stack) => bridge.logs!.report(message, stack)),
+
     /**
      * Read whether initial setup is complete and whether a setup key is required.
      */
@@ -758,6 +807,7 @@ export function createElectronClient(
         delete: (id) => nativeCall(() => bridge.admin.smtp.delete(id))
       },
       spam: spamClient(bridge.admin.spam),
+      logs: logClient(bridge.admin.logs),
       outbound: outboundClient(bridge.admin.outbound),
       routing: routingClient(bridge.admin.routing),
       deliveries: deliveriesClient(bridge.admin.deliveries),

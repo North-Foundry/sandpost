@@ -524,7 +524,7 @@ else {
     }, async (folder) => {
       const problem = await shell.openPath(folder)
       if (problem) throw new Error(problem)
-    })
+    }, (address) => shell.openExternal(address))
     registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)
     eventLoop = forwardEvents(running)
     void Promise.race([eventLoop, running.wait()]).then(() => {

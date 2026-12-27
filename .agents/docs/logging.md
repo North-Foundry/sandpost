@@ -91,3 +91,32 @@ known wait in memory; when the runtime does not start they go to the default dir
   They are never uploaded, may hold pieces of messages, and are deleted after 14 days.
 - **Help › Show Logs** opens the directory. A failed start offers the same button, with a reminder that the
   files are not redacted.
+
+## Reading the logs
+
+**Administration › Logs**, for Owners only, in the browser and the desktop app. It shows an hour's entries,
+newest first, both logs merged by time, with filters for source and level and a text search. `reader.rs`
+reads them; `sandpost-application/src/logs.rs` checks the role for the API and the desktop bridge alike. A
+caller chooses a date, an hour and a source, never a path.
+
+| Route under `/api/v1/logs` | Result |
+| --- | --- |
+| `GET /` | Files, and crashes not dismissed |
+| `GET /entries` | A page: `date`, `hour`, optional `source`, `levels`, `text`, `before`, `limit` |
+| `GET /files/{date}/{hour}/{source}` | The hour's log as written, **not redacted** |
+| `GET /report`, `GET /report/archive` | The redacted report, to look at or as a zip |
+| `DELETE /crashes/{source}` | Dismiss a crash |
+| `POST /interface-errors` | An unexpected error of the interface in a browser, from any signed-in user, at most twenty a minute |
+
+## Problem reports
+
+A report holds the version, the system and the logs of an hour and the one before, redacted. Owners see a
+notice after a crash, until one dismisses it, and can prepare a report from it or from the page at any time.
+They see the text, download the zip and attach it by hand: the GitHub issue that opens carries only version
+and system. The desktop bridge accepts the text of an issue, never its address.
+
+`redaction/rules.rs` lists the rules in `RULES`, applied in that order. Each is a type of its own that
+implements `RedactionRule`: its name, its pattern, and what replaces a match. To remove something else, write
+a rule, add it to the list and test it alone. The same value always gets the same alias, such as `<user-1>`,
+throughout a report. Rules cannot recognise every name in free text, so the interface asks to look first.
+Dumps of native crashes are never included.

@@ -50,6 +50,7 @@ import type {
   WireWebFolder
 } from './wire'
 import type { ActiveSpamEngine, SpamRulesValidation } from './contracts'
+import type { LogHour, LogOverview, LogPage, LogReport, LogSource } from './logs'
 import type { WireSpamEngineDetails, WireSpamEngineSettings } from './spamEngines'
 
 /**
@@ -65,7 +66,7 @@ export type WireDesktopEvent =
 export type DesktopMenuCommand =
   | 'settings' | 'search'
   | 'new-smart-folder' | 'new-address-inbox' | 'new-folder' | 'new-persona'
-  | 'go-inbox' | 'go-trash' | 'go-imap' | 'go-access-tokens' | 'go-users' | 'go-scopes' | 'go-smtp-access' | 'go-smtp-outbound' | 'go-spam'
+  | 'go-inbox' | 'go-trash' | 'go-imap' | 'go-access-tokens' | 'go-users' | 'go-scopes' | 'go-smtp-access' | 'go-smtp-outbound' | 'go-spam' | 'go-logs'
   | 'message-mark-seen' | 'message-mark-unseen' | 'message-flag' | 'message-unflag'
   | 'message-check-links' | 'message-download' | 'message-move-inbox' | 'message-trash' | 'message-delete'
 
@@ -763,6 +764,11 @@ export interface SandpostDesktopAdminBridge {
   spam?: SandpostDesktopSpamBridge,
 
   /**
+   * Log files; absent in preloads that predate them.
+   */
+  logs?: SandpostDesktopLogBridge,
+
+  /**
    * SMTP Outbound administration; absent in preloads that predate outbound delivery.
    */
   outbound?: SandpostDesktopOutboundBridge,
@@ -781,6 +787,46 @@ export interface SandpostDesktopAdminBridge {
    * Validate a query and return any compiler diagnostic.
    */
   validateQuery(query: string): Promise<WireQueryValidation>
+}
+
+/**
+ * Log file operations, each on its own `sandpost:admin:logs:*` IPC channel.
+ */
+export interface SandpostDesktopLogBridge {
+  /**
+   * List the logs and the crashes nobody has dismissed (`admin:logs:overview`).
+   */
+  overview(): Promise<LogOverview>,
+
+  /**
+   * Read a page of an hour's entries (`admin:logs:entries`).
+   */
+  entries(query: Record<string, string | number | undefined>): Promise<LogPage>,
+
+  /**
+   * Read an hour's log as it is on disk (`admin:logs:file`).
+   */
+  file(file: LogHour & { source: LogSource }): Promise<Uint8Array>,
+
+  /**
+   * Show a report without personal data (`admin:logs:report`).
+   */
+  report(hour: LogHour): Promise<LogReport>,
+
+  /**
+   * Read the same report as a zip archive (`admin:logs:report-archive`).
+   */
+  reportArchive(hour: LogHour): Promise<Uint8Array>,
+
+  /**
+   * Forget the last crash of a source (`admin:logs:dismiss-crash`).
+   */
+  dismissCrash(source: LogSource): Promise<void>,
+
+  /**
+   * Open an issue of the project in the system's browser (`admin:logs:open-issue`).
+   */
+  openIssue(issue: { title: string, body: string }): Promise<void>
 }
 
 /**

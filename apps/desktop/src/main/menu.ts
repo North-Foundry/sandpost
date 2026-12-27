@@ -22,6 +22,7 @@ const commandsWithoutWindow: Record<DesktopMenuCommand, boolean> = {
   'go-smtp-access': true,
   'go-smtp-outbound': true,
   'go-spam': true,
+  'go-logs': true,
   'message-mark-seen': false,
   'message-mark-unseen': false,
   'message-flag': false,
@@ -292,6 +293,7 @@ export class ApplicationMenu {
           this.command('go-spam', 'Spam'),
           this.command('go-imap', 'IMAP'),
           this.command('go-access-tokens', 'MCP'),
+          this.command('go-logs', labels.logs),
         ],
       },
       {

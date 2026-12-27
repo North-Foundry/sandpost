@@ -17,7 +17,7 @@ test('errors of components and of the page are reported once each', () => {
   expect(send.mock.calls).toEqual([
     ['Vue render function: TypeError: broken', failure.stack],
     ['Uncaught error: TypeError: broken', failure.stack],
-    ['Unhandled rejection: refused', undefined],
+    ['Unhandled rejection: refused', undefined]
   ])
   expect(printed).toHaveBeenCalledWith(failure)
   printed.mockRestore()

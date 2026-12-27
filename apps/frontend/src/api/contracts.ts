@@ -1,3 +1,5 @@
+import type { LogHour, LogOverview, LogPage, LogQuery, LogReport, LogSource } from './logs'
+
 export interface MessageSummary {
   id: string,
   sequence: number,
@@ -1405,6 +1407,46 @@ export interface SandpostAdminClient {
   },
 
   /**
+   * Log files of the computer that runs Sandpost; only owners may use these.
+   */
+  logs: {
+    /**
+     * List the logs and the crashes nobody has dismissed.
+     */
+    overview(): Promise<LogOverview>,
+
+    /**
+     * Read a page of an hour's entries, newest first.
+     */
+    entries(query: LogQuery): Promise<LogPage>,
+
+    /**
+     * Read the end of an hour's log as it is on disk, personal data included.
+     */
+    file(file: LogHour & { source: LogSource }): Promise<Uint8Array>,
+
+    /**
+     * Show what a report of an hour and the one before would contain, without personal data.
+     */
+    report(hour: LogHour): Promise<LogReport>,
+
+    /**
+     * Read the same report as a zip archive.
+     */
+    reportArchive(hour: LogHour): Promise<Uint8Array>,
+
+    /**
+     * Forget the last crash of a source.
+     */
+    dismissCrash(source: LogSource): Promise<void>,
+
+    /**
+     * Open an issue in the system's browser; only the desktop app needs help for it.
+     */
+    openIssue?(issue: { title: string, body: string }): Promise<void>
+  },
+
+  /**
    * SMTP Outbound connections to external servers; only owners may use these.
    */
   outbound: {
@@ -1829,6 +1871,11 @@ export interface SandpostShareClient {
 }
 
 export interface SandpostClient {
+  /**
+   * Write an unexpected error of the interface in the logs; absent where there are none.
+   */
+  reportError?(message: string, stack?: string): Promise<void>,
+
   /**
    * Read whether initial setup is complete and whether a setup key is required.
    */

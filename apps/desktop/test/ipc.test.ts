@@ -52,6 +52,7 @@ function setup(answers: Record<string, unknown> = {}) {
       welcomed: () => { welcomed += 1 },
     },
     async (folder: string) => { shown.push(folder) },
+    async (address: string) => { shown.push(address) },
   )
 
   /**
@@ -112,6 +113,15 @@ test('the answers of the first start are saved together, or not at all', async (
   assert.equal(answers(), 1)
 })
 
+test('an issue opens only on the form of the project', async () => {
+  const { shown, invoke } = setup()
+  await invoke('admin:logs:open-issue', [{ title: 'Problem', body: 'a&b' }])
+  assert.deepEqual(shown, ['https://github.com/North-Foundry/sandpost/issues/new?title=Problem&body=a%26b'])
+  for (const input of [undefined, {}, { title: 'a', body: 'b'.repeat(2000) }]) {
+    await assert.rejects(invoke('admin:logs:open-issue', [input]), /Invalid issue/)
+  }
+})
+
 test('channels report a runtime that is not ready', async () => {
   const handlers = new Map<string, Handler>()
   registerDesktopIpc(
@@ -146,6 +156,8 @@ test('inputs reach the runtime unchanged, because the runtime validates them', a
     ['admin:users:update', 'userUpdate', [id, input]],
     ['admin:smtp:accesses:update', 'smtpAccessUpdate', [id, input]],
     ['admin:outbound:test-draft', 'outboundTestDraft', [input, null]],
+    ['admin:logs:entries', 'logsEntries', [input]],
+    ['admin:logs:report-archive', 'logsReportArchive', [input]],
     ['admin:spam:update', 'spamEngineUpdate', [id, input]],
     ['admin:routing:create', 'routingCreate', [id, input]],
   ]

@@ -7,6 +7,8 @@ import { useMenuCommands } from '@/runtime/menuCommands'
 import { createMailNotifier } from '@/runtime/notifications'
 import { SidebarInset, SidebarProvider } from '@north-foundry/web-ui/sidebar'
 import { adminContextKey, createAdminContext } from '@/features/admin/context'
+import CrashNotice from '@/features/logs/CrashNotice.vue'
+import { crashesKey, createCrashes } from '@/features/logs/crashes'
 import SearchBar from '@/features/mail/SearchBar.vue'
 import AppSidebar from '@/features/shell/AppSidebar.vue'
 import ShellHeader from '@/features/shell/ShellHeader.vue'
@@ -25,6 +27,7 @@ const { workspace, start, stop } = createWorkspace(client, {
 
 provide(workspaceKey, workspace)
 provide(adminContextKey, createAdminContext(workspace.user))
+provide(crashesKey, createCrashes(client.admin.logs, workspace.canAdminister))
 
 const search = ref('')
 
@@ -101,7 +104,8 @@ useMenuCommands(() => {
     'go-scopes': owner && (() => open('admin-scopes')),
     'go-smtp-access': owner && (() => open('admin-smtp-access')),
     'go-smtp-outbound': owner && (() => open('admin-smtp-outbound')),
-    'go-spam': owner && (() => open('admin-spam'))
+    'go-spam': owner && (() => open('admin-spam')),
+    'go-logs': owner && (() => open('admin-logs'))
   } : {}
 })
 
@@ -132,7 +136,8 @@ onBeforeUnmount(() => { notifier.stop(); stop() })
     <div class="flex min-h-0 flex-1">
       <AppSidebar />
       <SidebarInset class="min-h-0 min-w-0 overflow-hidden">
-        <RouterView />
+        <CrashNotice />
+        <div class="min-h-0 flex-1"><RouterView /></div>
       </SidebarInset>
     </div>
   </SidebarProvider>

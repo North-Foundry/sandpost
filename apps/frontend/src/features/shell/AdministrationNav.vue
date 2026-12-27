@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { BotIcon, KeyRoundIcon, LayersIcon, MailboxIcon, SendIcon, ServerIcon, ShieldIcon, UsersIcon } from '@lucide/vue'
+import { BotIcon, FileTextIcon, KeyRoundIcon, LayersIcon, MailboxIcon, SendIcon, ServerIcon, ShieldIcon, UsersIcon } from '@lucide/vue'
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu } from '@north-foundry/web-ui/sidebar'
 import SidebarNavGroup from './SidebarNavGroup.vue'
 import SidebarNavItem from './SidebarNavItem.vue'
@@ -96,6 +96,13 @@ function isCurrent(routes: string[]): boolean {
           :active="isCurrent(section.routes)"
           :badge="hasProblem(section.services) ? '!' : undefined"
           :badge-label="t('common.listener.notRunning')"
+        />
+        <SidebarNavItem
+          v-if="workspace.canAdminister.value"
+          :to="{ name: 'admin-logs' }"
+          :icon="FileTextIcon"
+          :label="t('logs.nav')"
+          :active="isCurrent(['admin-logs'])"
         />
       </SidebarMenu>
     </SidebarGroupContent>

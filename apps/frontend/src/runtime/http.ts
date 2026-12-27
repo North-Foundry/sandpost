@@ -84,6 +84,7 @@ import {
   smtpOutboundTestWire,
   smtpOutboundWire
 } from '@/api/outbound'
+import { logQueryWire } from '@/api/logs'
 import { normalizeSpamEngine, spamEngineSettingsWire, type WireSpamEngineDetails } from '@/api/spamEngines'
 import {
   normalizePersona,
@@ -184,6 +185,13 @@ export function createHttpClient(): SandpostClient {
   const segment = encodeURIComponent
 
   /**
+   * Encode the values that are present as a query string.
+   */
+  const searchParameters = (values: Record<string, string | number | undefined>): string => new URLSearchParams(
+    Object.entries(values).flatMap(([name, value]) => value === undefined ? [] : [[name, String(value)]])
+  ).toString()
+
+  /**
    * Fetch message summaries and convert each wire row to the frontend contract.
    */
   const listMessages = async (path: string): Promise<MessageSummary[]> => {
@@ -220,6 +228,11 @@ export function createHttpClient(): SandpostClient {
   }
 
   return {
+    /**
+     * Write an error of the interface in the server's log; without a session it is refused.
+     */
+    reportError: (message, stack) => sendEmpty('POST', '/api/v1/logs/interface-errors', { message, stack }),
+
     /**
      * Read whether initial setup is complete and whether a setup key is required.
      */
@@ -1061,6 +1074,41 @@ export function createHttpClient(): SandpostClient {
          * Let a downloaded version check the rules it would use now.
          */
         validateRules: (id, version) => sendJson('POST', `/api/v1/spam/engines/${segment(id)}/versions/${segment(version)}/rules/validate`)
+      },
+      logs: {
+        /**
+         * List the logs and the crashes nobody has dismissed.
+         */
+        overview: () => sendJson('GET', '/api/v1/logs'),
+
+        /**
+         * Read a page of an hour's entries.
+         */
+        entries: (query) => sendJson('GET', `/api/v1/logs/entries?${searchParameters(logQueryWire(query))}`),
+
+        /**
+         * Read an hour's log as it is on disk.
+         */
+        async file({ date, hour, source }) {
+          return new Uint8Array(await (await request(`/api/v1/logs/files/${segment(date)}/${hour}/${source}`)).arrayBuffer())
+        },
+
+        /**
+         * Show a report without personal data.
+         */
+        report: ({ date, hour }) => sendJson('GET', `/api/v1/logs/report?${searchParameters({ date, hour })}`),
+
+        /**
+         * Read the same report as a zip archive.
+         */
+        async reportArchive({ date, hour }) {
+          return new Uint8Array(await (await request(`/api/v1/logs/report/archive?${searchParameters({ date, hour })}`)).arrayBuffer())
+        },
+
+        /**
+         * Forget the last crash of a source.
+         */
+        dismissCrash: (source) => sendEmpty('DELETE', `/api/v1/logs/crashes/${source}`)
       },
       outbound: {
         /**

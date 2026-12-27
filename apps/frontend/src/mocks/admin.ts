@@ -3,6 +3,7 @@ import type {
   SmtpServer, UserAccount
 } from '@/api/contracts'
 import { SCOPE_PREVIEW_LIMIT } from '@/api/admin'
+import { createMockLogs } from './logs'
 import { createMockOutbound } from './outbound'
 import { createMockSpamEngines } from './spamEngines'
 
@@ -162,6 +163,7 @@ export function createMockAdmin(activeUser: () => SessionUser | null, summaries:
 
   return {
     ...createMockSpamEngines(requireGlobalAdmin),
+    ...createMockLogs(requireGlobalAdmin),
     ...createMockOutbound(requireGlobalAdmin, (scopeId) => scopes.some((scope) => scope.id === scopeId)),
     smtp: {
 

@@ -36,6 +36,7 @@ export function registerDesktopIpc(
   zoomWindow: (factor: number) => void,
   background: BackgroundControl,
   openFolder: (path: string) => Promise<void>,
+  openPage: (address: string) => Promise<void>,
 ): void {
   const register = trustedChannels(ipcMain, getRuntime, isTrusted)
   registerSessionChannels(register, subscribers)
@@ -49,7 +50,7 @@ export function registerDesktopIpc(
   registerOutboundChannels(register)
   registerSpamEngineChannels(register, openFolder)
   registerClipboardChannels(register, writeClipboard)
-  registerLogChannels(register)
+  registerLogChannels(register, openPage)
   registerMenuChannels(register, updateMenu)
   registerWindowChannels(register, showWindow, zoomWindow)
   registerBackgroundChannels(register, background)

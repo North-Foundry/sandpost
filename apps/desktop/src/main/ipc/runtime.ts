@@ -112,6 +112,13 @@ export interface DesktopRuntime {
   spamEngineRemoveVersion: (id: string, version: string) => Promise<unknown>
   spamEngineValidateRules: (id: string, version: string) => Promise<unknown>
 
+  logsOverview: () => Promise<unknown>
+  logsEntries: (input: unknown) => Promise<unknown>
+  logsFile: (input: unknown) => Promise<Uint8Array>
+  logsReport: (input: unknown) => Promise<unknown>
+  logsReportArchive: (input: unknown) => Promise<Uint8Array>
+  logsDismissCrash: (source: unknown) => Promise<void>
+
   outboundPolicy: () => Promise<unknown>
   outboundList: () => Promise<unknown>
   outboundGet: (id: string) => Promise<unknown>
