@@ -138,7 +138,7 @@ Both modes accept `--host`, `--port`, `--username`, and `--password-env`. AUTH L
 `apps/marketing` (`@sandpost/marketing`) holds the scripts that draw the promotional images. It is a private tool: it
 is never built, published or imported by another workspace. Each file in `images/` is one image and draws it when run,
 for example `node apps/marketing/images/1-hero.ts`; `yarn run marketing:images` draws all of them, and
-`yarn run marketing:images 7- 8-` only those whose name starts that way. The PNGs go to `apps/marketing/output`, which
+`yarn run marketing:images 5- 6-` only those whose name starts that way. The PNGs go to `apps/marketing/output`, which
 Git ignores: keep the scripts, not the images.
 
 - **Style**: `src/design.ts` holds the size, colors, fonts and pieces of a card (`title`, `paragraph`, `framedScreen`,
@@ -148,6 +148,9 @@ Git ignores: keep the scripts, not the images.
 - **Screens**: `src/studio.ts` captures the real application, in any theme, with the installed Google Chrome. It starts
   the latest build in `target` (or `SANDPOST_BINARY`) on free ports with temporary data, which it deletes at the end;
   a running Sandpost is not touched. Build first, so that the pictures show the current interface.
+- **Spam**: `5-spam.ts` shows the real verdict of SpamAssassin, which the temporary Sandpost installs from its
+  compiled catalog, downloading about 8 MB each time. `SANDPOST_SPAM_CHECK_CATALOG` names a local catalog instead,
+  such as `dist/catalog.json` of `sandpost-spam-engine`. The user's own rules are never read.
 - **Sample data**: `src/sampleData.ts` holds every message, user, scope and Persona on screen. Keep them invented.
 - **Drafts**: `drafts/` is ignored by Git and holds texts set aside, such as the X thread for 1.0. Leave it alone
   unless asked.

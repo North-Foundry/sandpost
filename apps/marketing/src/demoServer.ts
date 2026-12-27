@@ -17,7 +17,32 @@ import { MESSAGES, messageHtml, OWNER, PERSONAS, SCOPES, SMART_FOLDERS, USERS } 
 export interface DemoServer {
   url: string
   credentials: { email: string; password: string }
+  /**
+   * Install the spam engine at the first call; later calls wait for the same installation.
+   */
+  installSpamEngine: () => Promise<void>
   stop: () => Promise<void>
+}
+
+/**
+ * Call the HTTP API and return the decoded response, or fail with its body.
+ */
+type ApiCall = (method: string, path: string, body?: unknown) => Promise<unknown>
+
+/**
+ * Build the function that calls the HTTP API at `url`, as the user of `token` once there is one.
+ */
+function createApiCall(url: string, token?: string): ApiCall {
+  return async (method, path, body) => {
+    const response = await fetch(`${url}/api/v1/${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) })
+    })
+    const text = await response.text()
+    if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${text}`)
+    return text ? JSON.parse(text) : undefined
+  }
 }
 
 /**
@@ -36,9 +61,13 @@ function findExecutable(): string {
 /**
  * Poll until `read` returns a value, or fail after `seconds`.
  */
-async function waitFor<Value>(description: string, seconds: number, read: () => Value | undefined): Promise<Value> {
+async function waitFor<Value>(
+  description: string,
+  seconds: number,
+  read: () => Value | undefined | Promise<Value | undefined>
+): Promise<Value> {
   for (const deadline = Date.now() + seconds * 1000; Date.now() < deadline; await sleep(100)) {
-    const value = read()
+    const value = await read()
     if (value !== undefined) return value
   }
   throw new Error(`Timed out waiting for ${description}`)
@@ -78,28 +107,54 @@ async function startSampleSite(): Promise<Server> {
 }
 
 /**
- * Create the owner and all sample objects, then send the sample messages.
+ * Create the owner with the key printed at startup and return the API as that user.
  */
-async function fill(url: string, smtpPort: number, siteUrl: string, setupKey: string, password: string): Promise<void> {
-  let token: string | undefined
-  /**
-   * Call the HTTP API and return the decoded response, or fail with its body.
-   */
-  async function call(method: string, path: string, body?: unknown): Promise<unknown> {
-    const response = await fetch(`${url}/api/v1/${path}`, {
-      method,
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) })
-    })
-    const text = await response.text()
-    if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${text}`)
-    return text ? JSON.parse(text) : undefined
-  }
-
+async function signUpOwner(url: string, setupKey: string, password: string): Promise<ApiCall> {
+  const call = createApiCall(url)
   const { authorization } = (await call('POST', 'setup/authorize', { setupKey })) as { authorization: string }
   await call('POST', 'setup', { bootstrapSecret: authorization, ...OWNER, password })
-  token = ((await call('POST', 'login', { email: OWNER.email, password })) as { token: string }).token
+  const { token } = (await call('POST', 'login', { email: OWNER.email, password })) as { token: string }
+  return createApiCall(url, token)
+}
 
+/**
+ * Install and turn on the version of SpamAssassin that the catalog lists first, as an Owner would
+ * from Administration → Spam.
+ */
+async function installSpamEngine(call: ApiCall): Promise<void> {
+  /**
+   * Read the current state of the engine.
+   */
+  async function readEngine(): Promise<SpamEngineState> {
+    const engines = (await call('GET', 'spam/engines')) as SpamEngineState[]
+    const engine = engines.find(({ id }) => id === 'spamassassin')
+    if (!engine?.versions[0]) throw new Error('The catalog of Sandpost does not list SpamAssassin')
+    return engine
+  }
+  const { version } = (await readEngine()).versions[0]!
+  await call('POST', `spam/engines/spamassassin/versions/${version}`)
+  await waitFor('the spam engine to install', 180, async () => {
+    const engine = await readEngine()
+    const installation = engine.versions.find((candidate) => candidate.version === version)?.installation
+    if (installation?.stage === 'failed') throw new Error(`The spam engine was not installed: ${installation.reason}`)
+    return (engine.enabled && engine.version === version) || undefined
+  })
+}
+
+/**
+ * The part of an engine's state that its installation needs.
+ */
+interface SpamEngineState {
+  id: string
+  enabled: boolean
+  version: string | null
+  versions: { version: string; installation: { stage: string; reason?: string } | null }[]
+}
+
+/**
+ * Create all sample objects, then send the sample messages.
+ */
+async function fill(call: ApiCall, smtpPort: number, siteUrl: string): Promise<void> {
   const userIdentifiers = new Map<string, string>()
   for (const user of USERS) {
     const created = await call('POST', 'users', { ...user, password: randomBytes(18).toString('base64url') })
@@ -164,6 +219,8 @@ export async function startDemoServer(): Promise<DemoServer> {
     const [httpPort, smtpPort] = await findFreePorts()
     const configuration = join(directory, 'config.toml')
     writeFileSync(configuration, '')
+    // Without a local catalog Sandpost downloads the engine from its public releases.
+    const spamCatalog = process.env.SANDPOST_SPAM_CHECK_CATALOG
     const inherited = Object.entries(process.env).filter(([name]) => !name.startsWith('SANDPOST_') && name !== 'RUST_LOG')
     sandpost = spawn(findExecutable(), {
       cwd: directory,
@@ -175,7 +232,11 @@ export async function startDemoServer(): Promise<DemoServer> {
         SANDPOST_HTTP_PORT: String(httpPort),
         SANDPOST_SMTP_PORT: String(smtpPort),
         SANDPOST_IMAP_PORT: '0',
-        SANDPOST_PERSONAS_ALLOW_INTERNAL_ADDRESSES: 'true'
+        SANDPOST_PERSONAS_ALLOW_INTERNAL_ADDRESSES: 'true',
+        // The user's own spam rules, in their home folder, must not change the pictures.
+        SANDPOST_SPAM_CHECK_RULES_DIRECTORY: join(directory, 'rules'),
+        SANDPOST_SPAM_CHECK_CATALOG_UPDATES: 'false',
+        ...(spamCatalog ? { SANDPOST_SPAM_CHECK_CATALOG: spamCatalog } : {})
       }
     })
     let log = ''
@@ -190,14 +251,21 @@ export async function startDemoServer(): Promise<DemoServer> {
       return log.includes('Ready to receive') ? /Bootstrap secret:\s+(\S+)/.exec(log)?.[1] : undefined
     })
     const url = `http://127.0.0.1:${httpPort}`
-    await fill(url, smtpPort, siteUrl, setupKey, password)
+    const call = await signUpOwner(url, setupKey, password)
+    await fill(call, smtpPort, siteUrl)
 
     const personaMessages = MESSAGES.filter(({ to }) => PERSONAS.some(({ address }) => address === to)).length
     await waitFor('the Personas to finish', 60, () => {
       if (failure) throw failure
       return log.split('persona execution completed').length > personaMessages || undefined
     })
-    return { url, credentials: { email: OWNER.email, password }, stop }
+    let spamEngine: Promise<void> | undefined
+    return {
+      url,
+      credentials: { email: OWNER.email, password },
+      installSpamEngine: () => (spamEngine ??= installSpamEngine(call)),
+      stop
+    }
   } catch (error) {
     await stop()
     throw error

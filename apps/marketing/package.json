@@ -11,8 +11,7 @@
     "@north-foundry/web-ui": "^0.8.4",
     "@sandpost/typescript-config": "workspace:*",
     "@types/node": "^24.19.5",
-    "@types/nodemailer": "^8.0.2",
-    "nodemailer": "^8.0.0",
+    "nodemailer": "^11.3.0",
     "playwright-core": "^1.60.0",
     "typescript": "^6.0.3"
   }

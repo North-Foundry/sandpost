@@ -14,6 +14,9 @@ export interface ScreenOptions {
   scale?: number
 }
 
+/**
+ * The message opened when a capture names no other.
+ */
 const FEATURED_MESSAGE = 'Thanks for your order'
 
 /**
@@ -40,11 +43,11 @@ export class Studio {
   }
 
   /**
-   * Capture the inbox with one message open.
+   * Capture the inbox with one message open, found by its subject.
    */
-  async inbox(options: ScreenOptions = {}): Promise<Buffer> {
+  async inbox({ subject, ...options }: ScreenOptions & { subject?: string } = {}): Promise<Buffer> {
     return this.capture('/mail', options, async (page) => {
-      await openFeaturedMessage(page)
+      await openMessage(page, subject)
       return page.screenshot()
     })
   }
@@ -54,11 +57,27 @@ export class Studio {
    */
   async compatibility(options: ScreenOptions = {}): Promise<Buffer> {
     return this.capture('/mail', options, async (page) => {
-      await openFeaturedMessage(page)
+      await openMessage(page)
       await page.getByRole('tab', { name: 'Compatibility' }).click()
       await page.getByText(/Works in \d+ of \d+/).waitFor()
       await settle(page)
       return page.screenshot()
+    })
+  }
+
+  /**
+   * Capture only what SpamAssassin says about a message: verdict, score and the rules that matched.
+   */
+  async spamResult(subject: string, options: ScreenOptions = {}): Promise<Buffer> {
+    const { installSpamEngine } = await this.#startServer()
+    await installSpamEngine()
+    return this.capture('/mail', { height: 1200, scale: 3, ...options }, async (page) => {
+      await openMessage(page, subject)
+      await page.getByRole('tab', { name: 'Spam' }).click()
+      const result = page.getByRole('region', { name: 'Result of SpamAssassin' })
+      await result.getByText(/^Spam threshold/).waitFor()
+      await settle(page)
+      return result.screenshot()
     })
   }
 
@@ -109,7 +128,7 @@ export class Studio {
   async capture(path: string, options: ScreenOptions, take: (page: Page) => Promise<Buffer>): Promise<Buffer> {
     const { theme = 'sandpost', appearance = 'light', width = 1440, height = 810, scale = 2 } = options
     const browser = await this.#startBrowser()
-    const { url, credentials } = await (this.#server ??= startDemoServer())
+    const { url, credentials } = await this.#startServer()
     const context = await browser.newContext({
       viewport: { width, height },
       deviceScaleFactor: scale,
@@ -167,6 +186,13 @@ export class Studio {
   }
 
   /**
+   * Start Sandpost with the sample data once.
+   */
+  #startServer(): Promise<DemoServer> {
+    return (this.#server ??= startDemoServer())
+  }
+
+  /**
    * Start the installed Google Chrome once, without a window.
    */
   #startBrowser(): Promise<Browser> {
@@ -175,10 +201,10 @@ export class Studio {
 }
 
 /**
- * Open the message shown in the pictures and wait for its content.
+ * Open a message by its subject and wait for its content.
  */
-async function openFeaturedMessage(page: Page): Promise<void> {
-  await page.getByText(FEATURED_MESSAGE).first().click()
+async function openMessage(page: Page, subject = FEATURED_MESSAGE): Promise<void> {
+  await page.getByText(subject).first().click()
   await settle(page)
 }
 

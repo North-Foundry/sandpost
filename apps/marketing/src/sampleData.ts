@@ -123,6 +123,15 @@ const TEAM = 'Acme App <team@app.acme.test>'
  * The messages in sending order: the last one is the first in the inbox.
  */
 export const MESSAGES: SampleMessage[] = [
+  // Written to go just over the threshold of SpamAssassin: "Dear friend" alone counts for half of it.
+  {
+    ...NEWS,
+    to: 'lena@customer.test',
+    subject: 'LAST CHANCE: 90% OFF EVERYTHING!!!',
+    heading: 'Act now! Offer expires today',
+    body: '<p>Dear friend, buy now and save big money. 100% satisfaction guaranteed, money back guarantee. No credit card required!</p>',
+    link: 'Click here'
+  },
   {
     ...NEWS,
     to: 'carl@personas.test',

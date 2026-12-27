@@ -1247,8 +1247,7 @@ __metadata:
     "@north-foundry/web-ui": "npm:^0.8.4"
     "@sandpost/typescript-config": "workspace:*"
     "@types/node": "npm:^24.19.5"
-    "@types/nodemailer": "npm:^8.0.2"
-    nodemailer: "npm:^8.0.0"
+    nodemailer: "npm:^11.3.0"
     playwright-core: "npm:^1.60.0"
     typescript: "npm:^6.0.3"
   languageName: unknown
@@ -1696,15 +1695,6 @@ __metadata:
   dependencies:
     undici-types: "npm:>=7.24.0 <7.24.7"
   checksum: 10c0/3f58465bcb7d413f0d1677a1d32b42a786e4649d02f0aeea185ba99b7cdfa881c1f491121ed05c57df1372249a26428a55d0f647fe60d6faacb394b659ce969a
-  languageName: node
-  linkType: hard
-
-"@types/nodemailer@npm:^8.0.2":
-  version: 8.0.2
-  resolution: "@types/nodemailer@npm:8.0.2"
-  dependencies:
-    "@types/node": "npm:*"
-  checksum: 10c0/1ad3f83ac130cf9af65ce9eb7985b08b27b4723316c2be621522effc31c63d7d2d76880815490499fbe8b1aff3da889d24b54b3db892526d1166b12702404ff0
   languageName: node
   linkType: hard
 
@@ -4900,10 +4890,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"nodemailer@npm:^8.0.0":
-  version: 8.0.11
-  resolution: "nodemailer@npm:8.0.11"
-  checksum: 10c0/19229216c63a32eae59d7b39f3dffeba20be317f2335d08d86fb70bd01845a1bf108fecd019c0e90ef186e3d9177cf478192b333cf38620ad0f8c7a6e1e5ae05
+"nodemailer@npm:^11.3.0":
+  version: 11.3.0
+  resolution: "nodemailer@npm:11.3.0"
+  checksum: 10c0/f4b55a8a6dc25e5551e9d2f51ab0b40938166760726564b4d9eb5f9b44a025613085f21850a6532c666f2f9ce546c4e2bef93181683eee1a54319a8cf9c36e55
   languageName: node
   linkType: hard
 
