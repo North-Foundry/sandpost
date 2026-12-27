@@ -22,6 +22,7 @@ import type {
   WireIssuedSmtpCredentials,
   WireBulkLinkCheckResult,
   WireCompatibilityReport,
+  WireSpamCheck,
   WireLinkCheckReport,
   WireMessageDetail,
   WireMessageShare,
@@ -39,6 +40,7 @@ import type {
 import {
   normalizeBulkLinkCheck,
   normalizeCompatibilityReport,
+  normalizeSpamCheck,
   normalizeDetail,
   normalizeLinkCheckReport,
   normalizeSummary,
@@ -82,6 +84,7 @@ import {
   smtpOutboundTestWire,
   smtpOutboundWire
 } from '@/api/outbound'
+import { normalizeSpamEngine, spamEngineSettingsWire, type WireSpamEngineDetails } from '@/api/spamEngines'
 import {
   normalizePersona,
   normalizePersonaExecution,
@@ -505,6 +508,18 @@ export function createHttpClient(): SandpostClient {
           await request(`/api/v1/messages/${encodeURIComponent(id)}/html-check`)
         ).json() as WireCompatibilityReport
         return normalizeCompatibilityReport(report)
+      },
+
+      /**
+       * List the spam engines that would check the message, without starting them.
+       */
+      spamEngines: (id) => sendJson('GET', `/api/v1/messages/${segment(id)}/spam-check`),
+
+      /**
+       * Check the message with one of those engines.
+       */
+      async spamCheck(id, engineId) {
+        return normalizeSpamCheck(await sendJson<WireSpamCheck>('GET', `/api/v1/messages/${segment(id)}/spam-check/${segment(engineId)}`))
       },
 
       /**
@@ -1003,6 +1018,42 @@ export function createHttpClient(): SandpostClient {
          */
         delete: (id) =>
           sendEmpty('DELETE', `/api/v1/smtp/accesses/${segment(id)}`)
+      },
+      spam: {
+        /**
+         * List the engines that can be installed and their state.
+         */
+        async list() {
+          return (await sendJson<WireSpamEngineDetails[]>('GET', '/api/v1/spam/engines')).map(normalizeSpamEngine)
+        },
+
+        /**
+         * Turn an installed engine on or off and choose its rules.
+         */
+        async update(id, settings) {
+          return normalizeSpamEngine(await sendJson<WireSpamEngineDetails>(
+            'PUT', `/api/v1/spam/engines/${segment(id)}`, spamEngineSettingsWire(settings)
+          ))
+        },
+
+        /**
+         * Start downloading an engine or its update.
+         */
+        async install(id) {
+          return normalizeSpamEngine(await sendJson<WireSpamEngineDetails>('POST', `/api/v1/spam/engines/${segment(id)}/install`))
+        },
+
+        /**
+         * Delete an engine's package, keeping the user's rules.
+         */
+        async remove(id) {
+          return normalizeSpamEngine(await sendJson<WireSpamEngineDetails>('DELETE', `/api/v1/spam/engines/${segment(id)}/install`))
+        },
+
+        /**
+         * Let the engine check the rules it would use now.
+         */
+        validateRules: (id) => sendJson('POST', `/api/v1/spam/engines/${segment(id)}/rules/validate`)
       },
       outbound: {
         /**

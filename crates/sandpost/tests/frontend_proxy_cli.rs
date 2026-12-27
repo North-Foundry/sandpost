@@ -47,6 +47,7 @@ impl TestInstallation {
         let mut child = isolated_command()
             .env("SANDPOST_CONFIG", self.directory.join("config.toml"))
             .env("SANDPOST_DATA_DIRECTORY", &self.directory)
+            .env("SANDPOST_SPAM_CHECK_CATALOG_UPDATES", "false")
             .env("SANDPOST_HTTP_BIND_ADDRESS", "127.0.0.1")
             .env("SANDPOST_HTTP_PORT", "0")
             .env("SANDPOST_SMTP_BIND_ADDRESS", "127.0.0.1")
@@ -308,6 +309,7 @@ fn run_rejected_command(
             installation.directory.join("config.toml"),
         )
         .env("SANDPOST_DATA_DIRECTORY", &installation.directory)
+        .env("SANDPOST_SPAM_CHECK_CATALOG_UPDATES", "false")
         .args(arguments)
         .output()
         .unwrap()

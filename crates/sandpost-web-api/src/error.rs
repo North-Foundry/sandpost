@@ -5,7 +5,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use sandpost_application::{ApplicationError, InstanceError};
+use sandpost_application::{ApplicationError, InstanceError, SpamCheckError};
 use serde::Serialize;
 
 /// Return a stable JSON authentication or setup error.
@@ -92,6 +92,13 @@ pub(super) fn map_application_error(error: ApplicationError) -> HttpError {
             tracing::error!(%error, "search operation failed");
             HttpError(StatusCode::SERVICE_UNAVAILABLE, "search unavailable".into())
         }
+        ApplicationError::SpamCheck(error @ SpamCheckError::MessageTooLarge { .. }) => {
+            HttpError(StatusCode::BAD_REQUEST, error.to_string())
+        }
+        ApplicationError::SpamCheck(_) => HttpError(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "spam check unavailable".into(),
+        ),
         ApplicationError::Io(error) => {
             tracing::error!(%error, "application I/O operation failed");
             HttpError(StatusCode::INTERNAL_SERVER_ERROR, "operation failed".into())

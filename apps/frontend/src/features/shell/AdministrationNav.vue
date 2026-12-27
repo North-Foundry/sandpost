@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { BotIcon, KeyRoundIcon, LayersIcon, MailboxIcon, SendIcon, ServerIcon, UsersIcon } from '@lucide/vue'
+import { BotIcon, KeyRoundIcon, LayersIcon, MailboxIcon, SendIcon, ServerIcon, ShieldIcon, UsersIcon } from '@lucide/vue'
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu } from '@north-foundry/web-ui/sidebar'
 import SidebarNavGroup from './SidebarNavGroup.vue'
 import SidebarNavItem from './SidebarNavItem.vue'
@@ -79,6 +79,13 @@ function isCurrent(routes: string[]): boolean {
           :icon="ServerIcon"
           :items="smtpSections"
           :badge-label="t('common.listener.notRunning')"
+        />
+        <SidebarNavItem
+          v-if="workspace.canAdminister.value"
+          :to="{ name: 'admin-spam' }"
+          :icon="ShieldIcon"
+          :label="t('spam.nav')"
+          :active="isCurrent(['admin-spam', 'admin-spam-engine'])"
         />
         <SidebarNavItem
           v-for="section in personalSections"

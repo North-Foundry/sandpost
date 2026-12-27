@@ -1,0 +1,43 @@
+//! HTTP administration of spam engines.
+use super::smtp::{exchange, member_router};
+use super::*;
+use sandpost_application::SpamCheckSettings;
+
+/**
+ * Owners see the catalog and cannot change an engine that is not installed; others see nothing.
+ */
+#[tokio::test]
+async fn only_owners_manage_spam_engines() {
+    let (events, _) = tokio::sync::broadcast::channel(16);
+    let (state, token) = initialized_state(memory_storage().await, events).await;
+    let folder = std::env::temp_dir().join(MessageIdentifier::new().to_string());
+    let state = state.with_spam_check_settings(Some(SpamCheckSettings::new(
+        folder.join("packages"),
+        folder.join("state"),
+    )));
+    let owner = with_test_auth(router(state.clone()), token.clone());
+    let (status, _, engines) = exchange(&owner, "GET", "/api/v1/spam/engines", None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(engines[0]["id"], "spamassassin");
+    assert_eq!(engines[0]["enabled"], false);
+    assert!(engines[0]["installed"].is_null());
+    let settings = serde_json::json!({ "enabled": true, "default_rules": true });
+    let engine = "/api/v1/spam/engines/spamassassin";
+    let (status, _, _) = exchange(&owner, "PUT", engine, Some(settings.clone())).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let unknown = "/api/v1/spam/engines/unknown/install";
+    let (status, _, _) = exchange(&owner, "POST", unknown, None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let member = member_router(&state, &token, "spam@example.test", GlobalRole::Member).await;
+    for (method, uri, body) in [
+        ("GET", "/api/v1/spam/engines".to_owned(), None),
+        ("PUT", engine.to_owned(), Some(settings)),
+        ("POST", format!("{engine}/install"), None),
+        ("DELETE", format!("{engine}/install"), None),
+        ("POST", format!("{engine}/rules/validate"), None),
+    ] {
+        let (status, _, _) = exchange(&member, method, &uri, body).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{method} {uri}");
+    }
+}

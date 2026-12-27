@@ -2,7 +2,7 @@
 //!
 //! A third-party backend runs this suite against one dyn Storage implementation to prove it
 //! satisfies the behaviour the application relies on. The suite is self-contained: it creates
-//! its own users, access tokens, SMTP accesses, IMAP accounts, scopes, views, messages, message shares, link checks, Personas, SMTP Outbounds and routing actions with fresh identifiers and depends only
+//! its own users, access tokens, SMTP accesses, IMAP accounts, scopes, views, messages, message shares, link checks, Personas, SMTP Outbounds, routing actions and spam engines with fresh identifiers and depends only
 //! on the storage contract, the shared domain types, the canonical query AST, and Tokio.
 //!
 //! The storage under test must have no users when run_all starts, because the first check proves
@@ -17,6 +17,7 @@ mod personas;
 mod scopes;
 mod search;
 mod smtp_server;
+mod spam_engines;
 mod support;
 mod users;
 mod views;
@@ -42,6 +43,7 @@ pub use personas::{
 pub use scopes::{scope_crud, scope_memberships};
 pub use search::search_outbox;
 pub use smtp_server::{smtp_access_authentication_rules, smtp_access_credentials};
+pub use spam_engines::spam_engines;
 pub use users::{bootstrap, duplicate_user_email, global_roles, last_owner_invariant, user_crud};
 pub use views::view_crud;
 
@@ -106,6 +108,7 @@ pub async fn run_all(storage: &dyn Storage) -> Result<(), ConformanceFailure> {
     user_message_deletions(storage).await?;
     message_deletion(storage).await?;
     message_shares(storage).await?;
+    spam_engines(storage).await?;
     link_check_results(storage).await?;
     index_messages_revisions(storage).await?;
     search_outbox(storage).await?;

@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "engines": [
+    {
+      "id": "spamassassin",
+      "name": "SpamAssassin",
+      "homepage": "https://spamassassin.apache.org/",
+      "license": "Apache-2.0",
+      "releases": [
+        {
+          "version": "4.0.3",
+          "revision": 2,
+          "protocol": 1,
+          "archives": [
+            {
+              "platform": "macos-arm64",
+              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.1.1/spamassassin-4.0.3-2-macos-arm64.tar.zst",
+              "sha256": "654c887f6c69c8250130f16fc3be03810bb83ffa8fc51fc96374d0e2547767b6",
+              "size": 7713883
+            },
+            {
+              "platform": "windows-x86_64",
+              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.1.1/spamassassin-4.0.3-2-windows-x86_64.tar.zst",
+              "sha256": "6e9ff8a29b8a5dfa4f1e75286be8c02f7180128bb4470559dcfe734dafcb8526",
+              "size": 8326226
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

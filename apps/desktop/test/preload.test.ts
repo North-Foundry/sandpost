@@ -91,6 +91,8 @@ test('preload exposes narrow immutable APIs and orders ready after subscribe ack
   await api.messages.search('term', 9, 3)
   assert.deepEqual([...await api.messages.getRaw('id')], [7, 8])
   assert.deepEqual(await api.messages.htmlCheck('id'), [])
+  await api.messages.spamEngines('id')
+  await api.messages.spamCheck('id', 'engine')
   await api.messages.linkCheck('id')
   await api.messages.linkCheckStart('id')
   await api.messages.checkLinks({ identifiers: ['message-id'] })
@@ -133,7 +135,7 @@ test('preload exposes narrow immutable APIs and orders ready after subscribe ack
     'sandpost:inboxes:list', 'sandpost:inboxes:create', 'sandpost:views:list', 'sandpost:views:save', 'sandpost:views:delete',
     'sandpost:folders:list', 'sandpost:folders:create', 'sandpost:folders:update', 'sandpost:folders:messages', 'sandpost:folders:delete',
     'sandpost:messages:list',
-    'sandpost:messages:search', 'sandpost:messages:raw', 'sandpost:messages:html-check',
+    'sandpost:messages:search', 'sandpost:messages:raw', 'sandpost:messages:html-check', 'sandpost:messages:spam-engines', 'sandpost:messages:spam-check',
     'sandpost:messages:link-check', 'sandpost:messages:link-check:start', 'sandpost:messages:check-links', 'sandpost:messages:attachment',
     'sandpost:messages:delete', 'sandpost:messages:move', 'sandpost:messages:copy', 'sandpost:messages:trash', 'sandpost:messages:seen', 'sandpost:messages:flags', 'sandpost:trash:messages', 'sandpost:trash:empty',
     'sandpost:admin:scopes:assign', 'sandpost:admin:query:validate',
@@ -232,6 +234,24 @@ test('preload forwards SMTP Outbound, routing and delivery operations to their d
     ['sandpost:admin:routing:create', 'scope-id', { action_type: 'relay' }],
     ['sandpost:admin:deliveries:list', { limit: 5 }],
     ['sandpost:admin:deliveries:message', 'message-id'],
+  ])
+})
+
+test('preload forwards spam engine operations to their dedicated channels', async () => {
+  const { api, invoked } = await loadPreload()
+  await api.admin.spam.list()
+  await api.admin.spam.update('engine', { enabled: true, default_rules: false })
+  await api.admin.spam.install('engine')
+  await api.admin.spam.remove('engine')
+  await api.admin.spam.validateRules('engine')
+  await api.admin.spam.openRules('engine')
+  assert.deepEqual(invoked.slice(-6), [
+    ['sandpost:admin:spam:list'],
+    ['sandpost:admin:spam:update', 'engine', { enabled: true, default_rules: false }],
+    ['sandpost:admin:spam:install', 'engine'],
+    ['sandpost:admin:spam:remove', 'engine'],
+    ['sandpost:admin:spam:validate-rules', 'engine'],
+    ['sandpost:admin:spam:open-rules', 'engine'],
   ])
 })
 

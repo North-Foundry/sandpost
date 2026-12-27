@@ -343,6 +343,149 @@ export interface CompatibilitySummary {
 }
 
 /**
+ * A spam engine and how to read its score, which only has meaning on the engine's own scale.
+ */
+export interface SpamEngine {
+  id: string,
+  name: string,
+  version: string,
+  score: {
+    kind: 'points' | 'probability' | 'none',
+
+    /**
+     * Which end of the scale means spam.
+     */
+    spamDirection: 'higher' | 'lower',
+    decimals: number
+  },
+
+  /**
+   * Whether the user's own rules took part.
+   */
+  customRules: boolean,
+
+  /**
+   * Whether the rules that come with the engine took part.
+   */
+  defaultRules: boolean
+}
+
+/**
+ * A packaged version of a spam engine.
+ */
+export interface SpamEnginePackage {
+  version: string,
+
+  /**
+   * Increases when the same version is packaged again.
+   */
+  revision: number,
+
+  /**
+   * Bytes to download, known only for a package that is not installed yet.
+   */
+  size: number | null
+}
+
+/**
+ * Where an installation is, or why the last one failed.
+ */
+export type SpamEngineInstallation
+  = { stage: 'downloading', received: number, total: number }
+    | { stage: 'extracting' }
+    | { stage: 'starting' }
+    | { stage: 'failed', reason: 'download' | 'integrity' | 'package' | 'write' | 'start' }
+
+/**
+ * A spam engine that can be installed and its state here.
+ */
+export interface SpamEngineDetails {
+  id: string,
+  name: string,
+  homepage: string,
+  license: string,
+
+  /**
+   * The package to download for this system, or null when there is none or nothing newer than the installed one.
+   */
+  available: SpamEnginePackage | null,
+  installed: SpamEnginePackage | null,
+  enabled: boolean,
+
+  /**
+   * Whether the rules that come with the engine count, and whether they can be left out.
+   */
+  defaultRules: boolean,
+  defaultRulesOptional: boolean,
+
+  /**
+   * The user's own rules, for an installed engine that accepts them.
+   */
+  rules: { directory: string, files: string[] } | null,
+  installation: SpamEngineInstallation | null
+}
+
+/**
+ * What an owner chooses about an installed spam engine.
+ */
+export interface SpamEngineSettings {
+  enabled: boolean,
+  defaultRules: boolean
+}
+
+/**
+ * What a spam engine says about the rules it would use.
+ */
+export interface SpamRulesValidation {
+  valid: boolean,
+  problems: string[]
+}
+
+/**
+ * A number on an engine's scale; the engine calls a message spam from the threshold on.
+ */
+export interface SpamScore {
+  value: number,
+  threshold: number | null,
+  minimum: number | null,
+  maximum: number | null
+}
+
+/**
+ * One reason behind a spam result, such as a rule that matched.
+ */
+export interface SpamFinding {
+  name: string,
+  score: number | null,
+  description: string | null
+}
+
+/**
+ * What a spam engine says about a message, in its own terms.
+ */
+export interface SpamReport {
+  score: SpamScore | null,
+  engineVerdict: { isSpam: boolean, label: string | null } | null,
+  findings: SpamFinding[]
+}
+
+/**
+ * A spam engine that is turned on, named before it has checked anything.
+ */
+export interface ActiveSpamEngine {
+  id: string,
+  name: string
+}
+
+/**
+ * Result of one engine's check.
+ */
+export interface SpamCheck {
+  engine: SpamEngine,
+  report: SpamReport
+}
+
+/**
  * Email client compatibility of a message's original HTML, based on caniemail.com data.
  */
 export interface HtmlCompatibilityReport {
@@ -1180,6 +1323,42 @@ export interface SandpostAdminClient {
      */
     delete(id: string): Promise<void>
   },
+
+  /**
+   * Spam engines; only owners may use these.
+   */
+  spam: {
+    /**
+     * List the engines that can be installed and their state.
+     */
+    list(): Promise<SpamEngineDetails[]>,
+
+    /**
+     * Turn an installed engine on or off and choose its rules.
+     */
+    update(id: string, settings: SpamEngineSettings): Promise<SpamEngineDetails>,
+
+    /**
+     * Start downloading an engine or its update; the list tells how it goes.
+     */
+    install(id: string): Promise<SpamEngineDetails>,
+
+    /**
+     * Delete an engine's package, keeping the user's rules.
+     */
+    remove(id: string): Promise<SpamEngineDetails>,
+
+    /**
+     * Let the engine check the rules it would use now.
+     */
+    validateRules(id: string): Promise<SpamRulesValidation>,
+
+    /**
+     * Open the folder of the user's rules; only the desktop app is on the same computer.
+     */
+    openRules?(id: string): Promise<void>
+  },
+
   /**
    * SMTP Outbound connections to external servers; only owners may use these.
    */
@@ -1756,6 +1935,16 @@ export interface SandpostClient {
      * Check the message's original HTML against email client support data.
      */
     htmlCheck(id: string): Promise<HtmlCompatibilityReport>,
+
+    /**
+     * List the spam engines that would check the message, without starting them.
+     */
+    spamEngines(id: string): Promise<ActiveSpamEngine[]>,
+
+    /**
+     * Check the message with one of those engines.
+     */
+    spamCheck(id: string, engineId: string): Promise<SpamCheck>,
 
     /**
      * Read the message's stored link check without starting one.

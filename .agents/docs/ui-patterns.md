@@ -165,6 +165,10 @@ Group settings by concern so each screen shows as few fields as possible.
 - Placeholders are the library's `Skeleton`, sized like what will stand there. `src/style.css` shows
   them only after `--loading-delay` (200 ms), so a page that loads quickly does not flash; do not add
   a timer of your own.
+- A task with steps, such as installing a spam engine, stays in the frame it was started from: the
+  action keeps its place, the steps open below in a `Collapsible` with one bar for all of them, each
+  step stays on screen long enough to be read (`useInstallationSteps.ts`), and the result remains.
+  A status line that changes in place uses `FadeSwap.vue`; do not insert and remove alerts for it.
 - A button disabled only until its page has loaded takes the class `loading-disabled`, which dims it
   after the same delay.
 
@@ -239,6 +243,7 @@ across several rows copies no labels. The HTML preview is a document of its own 
 | Users | conforms: row click edits; `⋯` menu; dialog with Account and Mail access tabs |
 | SMTP Inbound | conforms: Accesses/Server page tabs; one create/edit dialog; row click edits |
 | SMTP Outbound | conforms: Outbounds/Deliveries page tabs; dialog with Connection, Authentication, Sender and recipients, Advanced tabs |
+| Spam engines | conforms: list with an in-place switch; row click opens a page with Package/Rules tabs, whose changes apply immediately; `⋯` menu with Remove |
 | IMAP accounts | conforms: row click edits; `⋯` menu; dialog with General/Connection/Mailboxes tabs, opened by the address `/imap/:id`; Independent Smart Folders are edited inside the Mailboxes tab |
 | Access tokens | conforms: tokens cannot be edited, so rows have no primary action; `⋯` menu with Delete; create dialog, then the secret shown once with the client command |
 | Personas | conforms: dialog with General and Script tabs; activity stays a sheet |

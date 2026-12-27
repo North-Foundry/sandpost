@@ -659,6 +659,7 @@ fn check_port_zero(configuration: &ServerConfiguration) -> Result<()> {
     let mut command = configuration.command();
     command
         .env("SANDPOST_DATA_DIRECTORY", &directory)
+        .env("SANDPOST_SPAM_CHECK_CATALOG_UPDATES", "false")
         .env("SANDPOST_DATABASE_PATH", &database)
         .env("SANDPOST_HTTP_PORT", "0")
         .env("SANDPOST_SMTP_PORT", "0")

@@ -11,7 +11,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use sandpost_application::{
-    CompatibilityReport, MessageDetail, MessageSummary, QueryOptions, SessionUser,
+    ActiveSpamEngine, CompatibilityReport, MessageDetail, MessageSummary, QueryOptions,
+    SessionUser, SpamCheck,
 };
 use sandpost_core::{InboxIdentifier, MessageIdentifier, MessageSequence, ViewIdentifier};
 use serde::{Deserialize, Serialize};
@@ -216,6 +217,40 @@ pub(super) async fn html_check(
         state
             .authorized(&user)
             .check_message_html(identifier)
+            .await
+            .map_err(map_application_error)?,
+    ))
+}
+
+/**
+ * List the spam engines that would check the requested message, without starting them.
+ */
+pub(super) async fn spam_engines(
+    State(state): State<ApplicationState>,
+    Extension(user): Extension<SessionUser>,
+    Path(identifier): Path<MessageIdentifier>,
+) -> Result<Json<Vec<ActiveSpamEngine>>, HttpError> {
+    Ok(Json(
+        state
+            .authorized(&user)
+            .message_spam_engines(identifier)
+            .await
+            .map_err(map_application_error)?,
+    ))
+}
+
+/**
+ * Return what one enabled spam engine says about the requested message.
+ */
+pub(super) async fn spam_check(
+    State(state): State<ApplicationState>,
+    Extension(user): Extension<SessionUser>,
+    Path((identifier, engine)): Path<(MessageIdentifier, String)>,
+) -> Result<Json<SpamCheck>, HttpError> {
+    Ok(Json(
+        state
+            .authorized(&user)
+            .check_message_spam(identifier, &engine)
             .await
             .map_err(map_application_error)?,
     ))

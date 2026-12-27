@@ -4,6 +4,7 @@ import type {
 } from '@/api/contracts'
 import { SCOPE_PREVIEW_LIMIT } from '@/api/admin'
 import { createMockOutbound } from './outbound'
+import { createMockSpamEngines } from './spamEngines'
 
 /**
  * Ports the mock pretends another process already holds, to exercise failed listeners.
@@ -160,6 +161,7 @@ export function createMockAdmin(activeUser: () => SessionUser | null, summaries:
   }
 
   return {
+    ...createMockSpamEngines(requireGlobalAdmin),
     ...createMockOutbound(requireGlobalAdmin, (scopeId) => scopes.some((scope) => scope.id === scopeId)),
     smtp: {
 

@@ -23,6 +23,7 @@ import type {
   WireIssuedSmtpCredentials,
   WireBulkLinkCheckResult,
   WireCompatibilityReport,
+  WireSpamCheck,
   WireLinkCheckReport,
   WireListenerProblem,
   WireMessageDetail,
@@ -48,6 +49,8 @@ import type {
   WireView,
   WireWebFolder
 } from './wire'
+import type { ActiveSpamEngine, SpamRulesValidation } from './contracts'
+import type { WireSpamEngineDetails, WireSpamEngineSettings } from './spamEngines'
 
 /**
  * Events delivered by the isolated Electron preload bridge.
@@ -62,7 +65,7 @@ export type WireDesktopEvent =
 export type DesktopMenuCommand =
   | 'settings' | 'search'
   | 'new-smart-folder' | 'new-address-inbox' | 'new-folder' | 'new-persona'
-  | 'go-inbox' | 'go-trash' | 'go-imap' | 'go-access-tokens' | 'go-users' | 'go-scopes' | 'go-smtp-access' | 'go-smtp-outbound'
+  | 'go-inbox' | 'go-trash' | 'go-imap' | 'go-access-tokens' | 'go-users' | 'go-scopes' | 'go-smtp-access' | 'go-smtp-outbound' | 'go-spam'
   | 'message-mark-seen' | 'message-mark-unseen' | 'message-flag' | 'message-unflag'
   | 'message-check-links' | 'message-download' | 'message-move-inbox' | 'message-trash' | 'message-delete'
 
@@ -311,6 +314,16 @@ export interface SandpostDesktopBridge {
      * Check the message's original HTML against email client support data.
      */
     htmlCheck(id: string): Promise<WireCompatibilityReport>,
+
+    /**
+     * List the spam engines that would check the message (`messages:spam-engines`).
+     */
+    spamEngines(id: string): Promise<ActiveSpamEngine[]>,
+
+    /**
+     * Check the message with one of those engines (`messages:spam-check`).
+     */
+    spamCheck(id: string, engineId: string): Promise<WireSpamCheck>,
 
     /**
      * Read the message's stored link check without starting one.
@@ -739,6 +752,11 @@ export interface SandpostDesktopAdminBridge {
   },
 
   /**
+   * Spam engine administration; absent in preloads that predate it.
+   */
+  spam?: SandpostDesktopSpamBridge,
+
+  /**
    * SMTP Outbound administration; absent in preloads that predate outbound delivery.
    */
   outbound?: SandpostDesktopOutboundBridge,
@@ -757,6 +775,41 @@ export interface SandpostDesktopAdminBridge {
    * Validate a query and return any compiler diagnostic.
    */
   validateQuery(query: string): Promise<WireQueryValidation>
+}
+
+/**
+ * Spam engine operations, each on its own `sandpost:admin:spam:*` IPC channel.
+ */
+export interface SandpostDesktopSpamBridge {
+  /**
+   * List the engines that can be installed and their state (`admin:spam:list`).
+   */
+  list(): Promise<WireSpamEngineDetails[]>,
+
+  /**
+   * Turn an installed engine on or off and choose its rules (`admin:spam:update`).
+   */
+  update(id: string, input: WireSpamEngineSettings): Promise<WireSpamEngineDetails>,
+
+  /**
+   * Start downloading an engine or its update (`admin:spam:install`).
+   */
+  install(id: string): Promise<WireSpamEngineDetails>,
+
+  /**
+   * Delete an engine's package, keeping the user's rules (`admin:spam:remove`).
+   */
+  remove(id: string): Promise<WireSpamEngineDetails>,
+
+  /**
+   * Let the engine check the rules it would use now (`admin:spam:validate-rules`).
+   */
+  validateRules(id: string): Promise<SpamRulesValidation>,
+
+  /**
+   * Open the folder of the user's rules in the file manager (`admin:spam:open-rules`).
+   */
+  openRules(id: string): Promise<void>
 }
 
 /**
@@ -891,6 +944,8 @@ export function isSandpostDesktopBridge(
     typeof bridge.messages.get === 'function' &&
     typeof bridge.messages.getRaw === 'function' &&
     typeof bridge.messages.htmlCheck === 'function' &&
+    typeof bridge.messages.spamEngines === 'function' &&
+    typeof bridge.messages.spamCheck === 'function' &&
     typeof bridge.messages.linkCheck === 'function' &&
     typeof bridge.messages.linkCheckStart === 'function' &&
     typeof bridge.messages.checkLinks === 'function' &&

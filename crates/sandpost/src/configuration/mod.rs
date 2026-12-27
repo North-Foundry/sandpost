@@ -1,5 +1,6 @@
 //! Load shared file settings and environment overrides with platform data defaults.
 
+use sandpost_application::SpamCheckSettings;
 use std::{
     net::{IpAddr, Ipv4Addr, SocketAddr},
     path::PathBuf,
@@ -132,6 +133,15 @@ pub struct Configuration {
     pub maximum_scope_depth: Option<usize>,
     /// Let link checks contact loopback, private and other non-public addresses; off by default.
     pub link_check_allow_internal_addresses: bool,
+    /// Catalog of spam engines used instead of the built-in one, from `spam_check.catalog` or
+    /// `SANDPOST_SPAM_CHECK_CATALOG`. It decides which programs Owners can install.
+    pub spam_catalog: Option<PathBuf>,
+    /// Download the newest published catalog at startup; on by default, from
+    /// `spam_check.catalog_updates` or `SANDPOST_SPAM_CHECK_CATALOG_UPDATES`.
+    pub spam_catalog_updates: bool,
+    /// Folder with the user's spam rules, one folder per engine, from `spam_check.rules_directory`
+    /// or `SANDPOST_SPAM_CHECK_RULES_DIRECTORY`; `~/Sandpost` by default.
+    pub spam_rules_directory: Option<PathBuf>,
     /// Persona execution limits and network policy from `[personas]` and `SANDPOST_PERSONAS_*`.
     pub personas: PersonaConfiguration,
     /// SMTP Outbound delivery limits, network policy and key file from `[outbound]` and
@@ -632,6 +642,26 @@ impl Configuration {
                     .unwrap_or_else(|| "outbound-secret.key".into()),
             ),
         };
+        let spam_check_path = |setting_name, configured: &Option<PathBuf>| {
+            path_value(setting_name)
+                .or_else(|| {
+                    configured
+                        .clone()
+                        .filter(|path| !path.as_os_str().is_empty())
+                })
+                .map(|path| data_directory.join(path))
+        };
+        let spam_catalog = spam_check_path("SANDPOST_SPAM_CHECK_CATALOG", &file.spam_check.catalog);
+        let spam_catalog_updates = environment_setting(
+            environment_value,
+            "SANDPOST_SPAM_CHECK_CATALOG_UPDATES",
+            file.spam_check.catalog_updates.unwrap_or(true),
+            "true or false",
+        )?;
+        let spam_rules_directory = spam_check_path(
+            "SANDPOST_SPAM_CHECK_RULES_DIRECTORY",
+            &file.spam_check.rules_directory,
+        );
         let web_listen_address = listener_address(
             environment_value,
             "SANDPOST_HTTP_BIND_ADDRESS",
@@ -680,6 +710,9 @@ impl Configuration {
             maximum_scope_depth,
             mcp_enabled,
             link_check_allow_internal_addresses,
+            spam_catalog,
+            spam_catalog_updates,
+            spam_rules_directory,
             personas,
             outbound,
             log_level: environment_value("SANDPOST_LOG_LEVEL")
@@ -873,6 +906,26 @@ fn default_data_directory() -> PathBuf {
     dirs::data_dir()
         .map(|directory| directory.join(application_directory))
         .unwrap_or_else(|| PathBuf::from("data"))
+}
+
+impl Configuration {
+    /**
+     * Place spam engines in the data directory and the user's rules in the home unless set otherwise.
+     */
+    pub(crate) fn spam_check_settings(&self) -> SpamCheckSettings {
+        SpamCheckSettings {
+            rules_root: self
+                .spam_rules_directory
+                .clone()
+                .or_else(|| dirs::home_dir().map(|home| home.join("Sandpost"))),
+            catalog: self.spam_catalog.clone(),
+            catalog_updates: self.spam_catalog_updates,
+            ..SpamCheckSettings::new(
+                self.data_directory.join("spam-engines"),
+                self.data_directory.join("spam-engine-state"),
+            )
+        }
+    }
 }
 
 /// Default maximum of concurrent IMAP sessions.

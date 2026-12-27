@@ -1,4 +1,5 @@
-import type { WireCompatibilityReport, WireInbox, WireMessageDetail, WireMessageSummary } from '../../../../frontend/src/api/wire'
+import type { ActiveSpamEngine } from '../../../../frontend/src/api/contracts'
+import type { WireCompatibilityReport, WireInbox, WireMessageDetail, WireMessageSummary, WireSpamCheck } from '../../../../frontend/src/api/wire'
 
 /**
  * Paging and filtering a message or execution listing accepts.
@@ -28,6 +29,8 @@ export interface DesktopRuntime {
   messageGet: (id: string) => Promise<WireMessageDetail>
   messageRaw: (id: string) => Promise<Uint8Array>
   messageHtmlCheck: (id: string) => Promise<WireCompatibilityReport>
+  messageSpamEngines: (id: string) => Promise<ActiveSpamEngine[]>
+  messageSpamCheck: (id: string, engineId: string) => Promise<WireSpamCheck>
   messageLinkCheck: (id: string) => Promise<unknown>
   messageLinkCheckStart: (id: string) => Promise<unknown>
   messagesLinkCheck: (input: unknown) => Promise<unknown>
@@ -101,6 +104,12 @@ export interface DesktopRuntime {
   smtpAccessRegenerate: (id: string) => Promise<unknown>
   smtpAccessUpdate: (id: string, input: unknown) => Promise<unknown>
   smtpAccessDelete: (id: string) => Promise<void>
+
+  spamEnginesList: () => Promise<unknown>
+  spamEngineUpdate: (id: string, input: unknown) => Promise<unknown>
+  spamEngineInstall: (id: string) => Promise<unknown>
+  spamEngineRemove: (id: string) => Promise<unknown>
+  spamEngineValidateRules: (id: string) => Promise<unknown>
 
   outboundPolicy: () => Promise<unknown>
   outboundList: () => Promise<unknown>

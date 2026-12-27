@@ -106,6 +106,7 @@ impl SandpostRuntime {
             allow_internal_addresses: configuration.link_check_allow_internal_addresses,
             ..LinkCheckSettings::default()
         })
+        .with_spam_check_settings(Some(configuration.spam_check_settings()))
         .with_persona_settings(configuration.personas.settings())
         .with_outbound_settings(configuration.outbound.settings(Some(outbound_secret_key)));
         let mail_authentication_required = authentication_policy(
@@ -254,6 +255,7 @@ impl SandpostRuntime {
             }
             Ok::<(), std::io::Error>(())
         });
+        application.refresh_spam_catalog();
         let indexing_task =
             tokio::spawn(indexing_worker(search.clone(), shutdown_receiver.clone()));
         let link_check_application = application.clone();

@@ -7,8 +7,8 @@ pub use capabilities::{
     AccessTokenStorage, LinkCheckStorage, MessageShareStorage, MessageStorage,
     OUTBOUND_ATTEMPT_RETENTION, OUTBOUND_DELIVERY_RETENTION, OutboundStorage,
     PERSONA_EXECUTION_RETENTION, PERSONA_PENDING_EXECUTION_LIMIT, PersonaStorage, ScopeStorage,
-    SearchSynchronizationStorage, SmtpServerStorage, Storage, StorageHealth, UserStorage,
-    ViewStorage,
+    SearchSynchronizationStorage, SmtpServerStorage, SpamEngineStorage, Storage, StorageHealth,
+    UserStorage, ViewStorage,
 };
 pub use error::StorageError;
 pub use imap::{
@@ -24,7 +24,7 @@ pub use types::{
     OutboundDeliveryQuery, OutboundDeliveryReader, OutboundRecipientUpdate, PersonaExecutionEntry,
     PersonaUpdate, RoutingActionUpdate, SearchOperation, SearchSynchronization,
     SmtpAccessCredential, SmtpOutboundCredential, SmtpOutboundPassword, SmtpOutboundSettings,
-    UpdateUser,
+    SpamEngineConfiguration, UpdateUser,
 };
 
 pub use sandpost_core::{

@@ -100,6 +100,7 @@ const environment: NodeJS.ProcessEnv = {
   SANDPOST_DESKTOP_ELECTRON_SMOKE: '1',
   SANDPOST_DESKTOP_PREVIEW_SMOKE: process.argv.includes('--preview') ? '1' : '0',
   SANDPOST_DATA_DIRECTORY: dataDirectory,
+  SANDPOST_SPAM_CHECK_CATALOG_UPDATES: 'false',
   SANDPOST_DATABASE_PATH: path.join(dataDirectory, 'sandpost.sqlite3'),
   SANDPOST_DESKTOP_SMOKE_DATA_DIR: userDataDirectory,
   SANDPOST_HTTP_BIND_ADDRESS: '127.0.0.1',

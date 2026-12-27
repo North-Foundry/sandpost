@@ -254,6 +254,7 @@ async fn smtp_listener_uses_resolved_configuration() {
     let configured = Configuration::from_environment_values(|name| match name {
         "SANDPOST_CONFIG" => Some(configuration_path.to_string_lossy().into_owned()),
         "SANDPOST_DATA_DIRECTORY" => Some(directory.0.to_string_lossy().into_owned()),
+        "SANDPOST_SPAM_CHECK_CATALOG_UPDATES" => Some("false".into()),
         "SANDPOST_HTTP_PORT" => Some("0".into()),
         "SANDPOST_SMTP_PORT" => Some("0".into()),
         _ => None,

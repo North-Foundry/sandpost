@@ -10,6 +10,7 @@ mod personas;
 mod scopes;
 mod search;
 mod smtp_server;
+mod spam_engines;
 mod storage;
 mod users;
 mod views;
@@ -24,6 +25,7 @@ pub use personas::{PERSONA_EXECUTION_RETENTION, PERSONA_PENDING_EXECUTION_LIMIT,
 pub use scopes::ScopeStorage;
 pub use search::SearchSynchronizationStorage;
 pub use smtp_server::SmtpServerStorage;
+pub use spam_engines::SpamEngineStorage;
 pub use storage::Storage;
 pub use users::UserStorage;
 pub use views::ViewStorage;

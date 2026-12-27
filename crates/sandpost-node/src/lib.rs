@@ -27,6 +27,7 @@ mod messages;
 mod outbound;
 mod personas;
 mod runtime;
+mod spam_engines;
 
 #[cfg(test)]
 mod tests;

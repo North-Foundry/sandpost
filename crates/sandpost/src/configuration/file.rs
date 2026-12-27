@@ -23,6 +23,7 @@ pub(super) struct FileConfiguration {
     pub mcp: McpFileConfiguration,
     pub frontend: FrontendConfiguration,
     pub link_check: LinkCheckConfiguration,
+    pub spam_check: SpamCheckConfiguration,
     pub personas: PersonaFileConfiguration,
     pub outbound: OutboundFileConfiguration,
 }
@@ -62,6 +63,15 @@ pub(super) struct OutboundFileConfiguration {
 #[serde(default, deny_unknown_fields)]
 pub(super) struct LinkCheckConfiguration {
     pub allow_internal_addresses: Option<bool>,
+}
+
+/// Folder of the user's spam rules and an alternative engine catalog.
+#[derive(Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub(super) struct SpamCheckConfiguration {
+    pub catalog: Option<PathBuf>,
+    pub catalog_updates: Option<bool>,
+    pub rules_directory: Option<PathBuf>,
 }
 
 /// Optional external frontend origin; omission retains embedded frontend serving.

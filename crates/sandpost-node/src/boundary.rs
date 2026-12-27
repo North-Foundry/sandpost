@@ -236,6 +236,9 @@ pub(super) fn application_error(error: ApplicationError) -> Error {
         ApplicationError::Search(_) => {
             Error::new(Status::GenericFailure, "search operation failed")
         }
+        ApplicationError::SpamCheck(_) => {
+            Error::new(Status::GenericFailure, "spam check unavailable")
+        }
         ApplicationError::Io(_) => Error::new(Status::GenericFailure, "operation failed"),
         ApplicationError::Instance(error) => instance_error(error),
         ApplicationError::InvalidPage => {

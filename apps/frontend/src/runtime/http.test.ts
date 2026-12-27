@@ -320,6 +320,34 @@ describe('HTTP adapter', () => {
     expect(fetchMock).toHaveBeenNthCalledWith(4, '/api/v1/messages/mail%2Fid/html-check', expect.objectContaining({ credentials: 'same-origin' }))
   })
 
+  it('translates the state and the choices of a spam engine', async () => {
+    const details = {
+      id: 'engine', name: 'Engine', homepage: 'https://example.test', license: 'MIT', available: null,
+      installed: { version: '1', revision: 2, size: null }, enabled: true, rules: null, installation: { stage: 'starting' }
+    }
+    const fetchMock = vi.fn(async () => Response.json({ ...details, default_rules: false, default_rules_optional: true }))
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await createHttpClient().admin.spam.update('engine', { enabled: true, defaultRules: false }))
+      .toEqual({ ...details, defaultRules: false, defaultRulesOptional: true })
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/spam/engines/engine', expect.objectContaining({
+      method: 'PUT', body: JSON.stringify({ enabled: true, default_rules: false })
+    }))
+  })
+
+  it('keeps the score of a spam check as the engine gave it', async () => {
+    const score = { value: 1002.294, threshold: 5, minimum: null, maximum: null }
+    const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      engine: { id: 'engine', name: 'Engine', version: '1', score: { kind: 'points', spam_direction: 'lower', decimals: 2 }, custom_rules: true, default_rules: false },
+      report: { score, engine_verdict: { is_spam: true, label: null }, findings: [] }
+    })))
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await createHttpClient().messages.spamCheck('mail/id', 'engine')).toEqual({
+      engine: { id: 'engine', name: 'Engine', version: '1', score: { kind: 'points', spamDirection: 'lower', decimals: 2 }, customRules: true, defaultRules: false },
+      report: { score, engineVerdict: { isSpam: true, label: null }, findings: [] }
+    })
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/messages/mail%2Fid/spam-check/engine', expect.objectContaining({ credentials: 'same-origin' }))
+  })
+
   it('reads, starts and bulk-starts shared link checks with snake-case wire fields', async () => {
     const report = {
       message_id: 'mail/id', running: true, started_at: 1_700_000_100, checked_at: 1_700_000_000, urls: ['https://example.test/', 'http://localhost:3000/'], omitted_links: 2,

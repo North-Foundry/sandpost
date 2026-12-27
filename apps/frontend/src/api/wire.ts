@@ -197,6 +197,25 @@ export interface WireCompatibilityReport {
 }
 
 /**
+ * Rust result of a spam check.
+ */
+export interface WireSpamCheck {
+  engine: {
+    id: string,
+    name: string,
+    version: string,
+    score: { kind: 'points' | 'probability' | 'none', spam_direction: 'higher' | 'lower', decimals: number },
+    custom_rules: boolean,
+    default_rules: boolean
+  },
+  report: {
+    score: { value: number, threshold: number | null, minimum: number | null, maximum: number | null } | null,
+    engine_verdict: { is_spam: boolean, label: string | null } | null,
+    findings: { name: string, score: number | null, description: string | null }[]
+  }
+}
+
+/**
  * Rust runtime status of the global SMTP listener.
  */
 export interface WireListenerStatus {

@@ -18,6 +18,7 @@ mod public_origin;
 mod read_status;
 mod routing;
 mod smtp;
+mod spam_engines;
 
 pub use authentication::allowed_origin;
 pub use embedded::EMBEDDED_FRONTEND;

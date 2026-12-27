@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import { AppWindowIcon, ArrowLeftIcon, CheckIcon, ChevronDownIcon, CodeXmlIcon, CopyIcon, DownloadIcon, FileTextIcon, LinkIcon, MailIcon, MailOpenIcon, MonitorSmartphoneIcon, PanelBottomIcon, PaperclipIcon, RotateCwIcon, Rows3Icon, SendIcon, Share2Icon, ShieldCheckIcon, Trash2Icon } from '@lucide/vue'
+import { AppWindowIcon, ArrowLeftIcon, CheckIcon, ChevronDownIcon, CodeXmlIcon, CopyIcon, DownloadIcon, FileTextIcon, LinkIcon, MailIcon, MailOpenIcon, MonitorSmartphoneIcon, PanelBottomIcon, PaperclipIcon, RotateCwIcon, Rows3Icon, SendIcon, ShieldIcon, Share2Icon, ShieldCheckIcon, Trash2Icon } from '@lucide/vue'
 import type { MessageDetail, MessageFlags, MessageFlagOperation } from '@/api/contracts'
 import { formatBytes, formatFullDate, mailboxName, senderInitial } from '@/utils/format'
 import { cn } from '@/lib/utils'
@@ -20,6 +20,7 @@ import HtmlMessagePreview from './HtmlMessagePreview.vue'
 import HtmlCompatibility from './HtmlCompatibility.vue'
 import LinkCheckStatus from './LinkCheckStatus.vue'
 import LinkCheckTab from './LinkCheckTab.vue'
+import SpamCheckTab from './SpamCheckTab.vue'
 import { MINIMUM_INSPECTOR_HEIGHT, MINIMUM_MESSAGE_HEIGHT, useInspectorPlacement } from './useInspectorPlacement'
 import { useEmailPreviewDocument } from './useEmailPreviewDocument'
 import { useLinkCheck } from './useLinkCheck'
@@ -151,7 +152,7 @@ useMenuCommands(() => ({
 const messageDeliveries = useMessageDeliveries(useSandpostClient(), computed(() => props.message?.id ?? null), computed(() => props.showDeliveries))
 const deliveryStatus = computed(() => overallDeliveryStatus(messageDeliveries.deliveries.value))
 
-const activeTab = ref<'html' | 'text' | 'headers' | 'links' | 'attachments' | 'compatibility' | 'deliveries'>('html')
+const activeTab = ref<'html' | 'text' | 'headers' | 'links' | 'attachments' | 'compatibility' | 'spam' | 'deliveries'>('html')
 const inspectable = ref(nativePreviewAvailable)
 
 /**
@@ -536,6 +537,7 @@ async function copyAllHeaders(): Promise<void> {
                     >
                       <MonitorSmartphoneIcon aria-hidden="true" />{{ t('mail.compatibility.tab') }}
                     </TabsTrigger>
+                    <TabsTrigger value="spam"><ShieldIcon aria-hidden="true" />{{ t('mail.spam.tab') }}</TabsTrigger>
                     <TabsTrigger
                       v-if="deliveryStatus"
                       value="deliveries"
@@ -746,6 +748,10 @@ async function copyAllHeaders(): Promise<void> {
                   value="compatibility"
                 >
                   <HtmlCompatibility :message-id="renderedMessage.id" />
+                </TabsContent>
+
+                <TabsContent value="spam">
+                  <SpamCheckTab :message-id="renderedMessage.id" />
                 </TabsContent>
 
                 <TabsContent

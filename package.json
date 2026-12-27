@@ -19,6 +19,7 @@
     "sandpost-cli:dev": "turbo run dev --filter=@sandpost/sandpost...",
     "syncpack:list": "syncpack lint --dependency-types prod,dev,peer",
     "syncpack:fix": "syncpack fix --dependency-types prod,dev,peer",
-    "caniemail:update": "node scripts/update-caniemail.mts"
+    "caniemail:update": "node scripts/update-caniemail.mts",
+    "spam-engines:update": "node scripts/update-spam-engines.mts"
   }
 }

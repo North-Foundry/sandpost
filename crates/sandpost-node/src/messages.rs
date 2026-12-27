@@ -357,6 +357,36 @@ impl NativeRuntime {
     }
 
     /**
+     * List the spam engines that would check a message, without starting them.
+     */
+    #[napi]
+    pub async fn message_spam_engines(&self, identifier: String) -> Result<Value> {
+        let user = self.ensure_authenticated().await?;
+        serialize(
+            self.application
+                .authorized(&user)
+                .message_spam_engines(parse_message_identifier(&identifier)?)
+                .await
+                .map_err(application_error)?,
+        )
+    }
+
+    /**
+     * Check a message with one enabled spam engine.
+     */
+    #[napi]
+    pub async fn message_spam_check(&self, identifier: String, engine: String) -> Result<Value> {
+        let user = self.ensure_authenticated().await?;
+        serialize(
+            self.application
+                .authorized(&user)
+                .check_message_spam(parse_message_identifier(&identifier)?, &engine)
+                .await
+                .map_err(application_error)?,
+        )
+    }
+
+    /**
      * Read a message's stored and running link check state without starting a check.
      */
     #[napi]

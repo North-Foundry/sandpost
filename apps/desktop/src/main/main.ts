@@ -448,6 +448,9 @@ else {
       setKeepRunning,
       setLoginStart: (choice) => { if (backgroundSupported) setLoginStart(loginItem, preferences, choice) },
       welcomed: () => preferences.update({ welcomed: true }),
+    }, async (folder) => {
+      const problem = await shell.openPath(folder)
+      if (problem) throw new Error(problem)
     })
     registerEmailPreviewIpc(ipcMain, () => emailPreview, trustedFrame)
     eventLoop = forwardEvents(running)

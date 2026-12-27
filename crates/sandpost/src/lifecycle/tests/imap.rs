@@ -11,6 +11,7 @@ fn configuration(
     Configuration::from_environment_values(|name| match name {
         "SANDPOST_CONFIG" => Some(configuration_path.to_string_lossy().into_owned()),
         "SANDPOST_DATA_DIRECTORY" => Some(directory.to_string_lossy().into_owned()),
+        "SANDPOST_SPAM_CHECK_CATALOG_UPDATES" => Some("false".into()),
         "SANDPOST_HTTP_PORT" => Some("0".into()),
         "SANDPOST_SMTP_PORT" => Some("0".into()),
         "SANDPOST_IMAP_ENABLED" => imap_enabled.map(|enabled| enabled.to_string()),
@@ -202,6 +203,7 @@ async fn runtime_listeners_bind_ipv6_loopback() {
     );
     let configuration = Configuration::from_values(|name| match name {
         "SANDPOST_DATA_DIRECTORY" => Some(directory.0.to_string_lossy().into_owned()),
+        "SANDPOST_SPAM_CHECK_CATALOG_UPDATES" => Some("false".into()),
         "SANDPOST_HTTP_BIND_ADDRESS" | "SANDPOST_SMTP_BIND_ADDRESS" => Some("::1".into()),
         "SANDPOST_HTTP_PORT" | "SANDPOST_SMTP_PORT" => Some("0".into()),
         "SANDPOST_IMAP_BIND_ADDRESS" => Some("::1".into()),

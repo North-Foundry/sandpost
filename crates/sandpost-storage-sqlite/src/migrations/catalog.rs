@@ -4,7 +4,7 @@
 pub(crate) type MigrationScript = (&'static str, &'static str);
 
 /// Apply each script once, in order; append new scripts to evolve released databases.
-pub(crate) const MIGRATIONS: [MigrationScript; 61] = [
+pub(crate) const MIGRATIONS: [MigrationScript; 62] = [
     (
         "0001_create_migrations_table.sql",
         include_str!("../../migrations/0001_create_migrations_table.sql"),
@@ -248,5 +248,9 @@ pub(crate) const MIGRATIONS: [MigrationScript; 61] = [
     (
         "0061_create_message_shares_table.sql",
         include_str!("../../migrations/0061_create_message_shares_table.sql"),
+    ),
+    (
+        "0062_create_spam_engines_table.sql",
+        include_str!("../../migrations/0062_create_spam_engines_table.sql"),
     ),
 ];

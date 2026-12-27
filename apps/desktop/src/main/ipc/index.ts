@@ -13,6 +13,7 @@ import { registerPersonaChannels } from './personas'
 import type { DesktopRuntime } from './runtime'
 import { registerSessionChannels } from './session'
 import { registerSmtpChannels } from './smtp'
+import { registerSpamEngineChannels } from './spam-engines'
 import { registerWindowChannels } from './window'
 
 export type { DesktopRuntime } from './runtime'
@@ -33,6 +34,7 @@ export function registerDesktopIpc(
   showWindow: () => Promise<void>,
   zoomWindow: (factor: number) => void,
   background: BackgroundControl,
+  openFolder: (path: string) => Promise<void>,
 ): void {
   const register = trustedChannels(ipcMain, getRuntime, isTrusted)
   registerSessionChannels(register, subscribers)
@@ -44,6 +46,7 @@ export function registerDesktopIpc(
   registerAdministrationChannels(register)
   registerSmtpChannels(register)
   registerOutboundChannels(register)
+  registerSpamEngineChannels(register, openFolder)
   registerClipboardChannels(register, writeClipboard)
   registerMenuChannels(register, updateMenu)
   registerWindowChannels(register, showWindow, zoomWindow)

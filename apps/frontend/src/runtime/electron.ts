@@ -3,6 +3,7 @@ import type {
   SandpostDesktopBridge,
   SandpostDesktopDeliveryBridge,
   SandpostDesktopOutboundBridge,
+  SandpostDesktopSpamBridge,
   SandpostDesktopPersonaBridge,
   SandpostDesktopRoutingBridge,
   WireDesktopEvent
@@ -11,6 +12,7 @@ import type { SandpostAdminClient, SandpostClient, SandpostEvent, SandpostPerson
 import {
   normalizeBulkLinkCheck,
   normalizeCompatibilityReport,
+  normalizeSpamCheck,
   normalizeDetail,
   normalizeLinkCheckReport,
   normalizeSummary,
@@ -53,6 +55,7 @@ import {
   smtpOutboundTestWire,
   smtpOutboundWire
 } from '@/api/outbound'
+import { normalizeSpamEngine, spamEngineSettingsWire } from '@/api/spamEngines'
 import {
   normalizePersona,
   normalizePersonaExecution,
@@ -129,6 +132,43 @@ const OUTBOUND_UNAVAILABLE = 'SMTP Outbound delivery is not available in this ve
 function requireSection<T>(section: T | undefined): T {
   if (!section) throw new Error(OUTBOUND_UNAVAILABLE)
   return section
+}
+
+/**
+ * Adapt the native spam engine bridge to the shared client contract.
+ */
+function spamClient(bridge: SandpostDesktopSpamBridge | undefined): SandpostAdminClient['spam'] {
+  return {
+    /**
+     * List the engines that can be installed; a preload that predates them has none.
+     */
+    list: async () => bridge ? (await nativeCall(() => bridge.list())).map(normalizeSpamEngine) : [],
+
+    /**
+     * Turn an installed engine on or off and choose its rules.
+     */
+    update: async (id, settings) => normalizeSpamEngine(await nativeCall(() => requireSection(bridge).update(id, spamEngineSettingsWire(settings)))),
+
+    /**
+     * Start downloading an engine or its update.
+     */
+    install: async (id) => normalizeSpamEngine(await nativeCall(() => requireSection(bridge).install(id))),
+
+    /**
+     * Delete an engine's package, keeping the user's rules.
+     */
+    remove: async (id) => normalizeSpamEngine(await nativeCall(() => requireSection(bridge).remove(id))),
+
+    /**
+     * Let the engine check the rules it would use now.
+     */
+    validateRules: (id) => nativeCall(() => requireSection(bridge).validateRules(id)),
+
+    /**
+     * Open the folder of the user's rules in the file manager.
+     */
+    openRules: (id) => nativeCall(() => requireSection(bridge).openRules(id))
+  }
 }
 
 /**
@@ -443,6 +483,18 @@ export function createElectronClient(
       },
 
       /**
+       * List the spam engines that would check the message, without starting them.
+       */
+      spamEngines: (id) => bridge.messages.spamEngines(id),
+
+      /**
+       * Check the message with one of those engines.
+       */
+      async spamCheck(id, engineId) {
+        return normalizeSpamCheck(await bridge.messages.spamCheck(id, engineId))
+      },
+
+      /**
        * Read the message's stored link check without starting one.
        */
       async linkCheck(id) {
@@ -700,6 +752,7 @@ export function createElectronClient(
          */
         delete: (id) => nativeCall(() => bridge.admin.smtp.delete(id))
       },
+      spam: spamClient(bridge.admin.spam),
       outbound: outboundClient(bridge.admin.outbound),
       routing: routingClient(bridge.admin.routing),
       deliveries: deliveriesClient(bridge.admin.deliveries),

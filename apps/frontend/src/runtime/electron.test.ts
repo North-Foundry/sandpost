@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { SandpostDesktopBridge, WireDesktopEvent } from '@/api/desktop'
+import type { WireSpamCheck } from '@/api/wire'
 import { createElectronClient } from './electron'
 
 const wireImapFolder = {
@@ -67,6 +68,8 @@ function makeBridge(): SandpostDesktopBridge {
       copy: vi.fn(async () => ({ copied: 2 })),
       setFlags: vi.fn(async () => ({ changed: 1 })),
       getRaw: vi.fn(async () => new Uint8Array([0, 255, 42])),
+      spamEngines: vi.fn(async () => [{ id: 'engine', name: 'Engine' }]),
+      spamCheck: vi.fn(async (): Promise<WireSpamCheck> => ({ engine: { id: 'engine', name: 'Engine', version: '1', score: { kind: 'none', spam_direction: 'higher', decimals: 0 }, custom_rules: false, default_rules: true }, report: { score: null, engine_verdict: { is_spam: false, label: null }, findings: [] } })),
       htmlCheck: vi.fn(async () => ({
         html_present: true, external_stylesheets: 1, element_count: 4,
         data: { source: 'caniemail.com', url: 'https://www.caniemail.com', updated: '2026-09-16', license: 'MIT' },
@@ -227,6 +230,9 @@ describe('Electron bridge adapter', () => {
       }]
     })
     expect(bridge.messages.htmlCheck).toHaveBeenCalledWith('mail-id')
+    expect(await client.messages.spamEngines('mail-id')).toEqual([{ id: 'engine', name: 'Engine' }])
+    expect(await client.messages.spamCheck('mail-id', 'engine')).toEqual({ engine: { id: 'engine', name: 'Engine', version: '1', score: { kind: 'none', spamDirection: 'higher', decimals: 0 }, customRules: false, defaultRules: true }, report: { score: null, engineVerdict: { isSpam: false, label: null }, findings: [] } })
+    expect(bridge.messages.spamCheck).toHaveBeenCalledWith('mail-id', 'engine')
     expect(await client.messages.linkCheck('mail-id')).toEqual({
       messageId: 'mail-id', running: false, startedAt: null, checkedAt: 1_700_000_000, urls: ['https://example.test/missing'], omittedLinks: 0,
       summary: { total: 1, healthy: 0, broken: 1, serverError: 0, failed: 0, inconclusive: 0 },

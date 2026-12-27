@@ -1,6 +1,7 @@
 import type {
   BulkLinkCheckResult,
   HtmlCompatibilityReport,
+  SpamCheck,
   LinkCheckErrorKind,
   LinkCheckReport,
   LinkOutcome,
@@ -13,6 +14,7 @@ import type {
 import type {
   WireBulkLinkCheckResult,
   WireCompatibilityReport,
+  WireSpamCheck,
   WireLinkCheckReport,
   WireMailbox,
   WireMessageDetail,
@@ -141,6 +143,27 @@ export function normalizeWebFolder(representation: WireWebFolder): WebFolder {
  */
 function addresses(value: WireMailbox[]): string[] {
   return value.map((mailbox) => mailbox.address)
+}
+
+/**
+ * Convert the Rust spam check to the camel-case frontend contract.
+ */
+export function normalizeSpamCheck({ engine, report }: WireSpamCheck): SpamCheck {
+  return {
+    engine: {
+      id: engine.id,
+      name: engine.name,
+      version: engine.version,
+      score: { kind: engine.score.kind, spamDirection: engine.score.spam_direction, decimals: engine.score.decimals },
+      customRules: engine.custom_rules,
+      defaultRules: engine.default_rules
+    },
+    report: {
+      score: report.score,
+      engineVerdict: report.engine_verdict && { isSpam: report.engine_verdict.is_spam, label: report.engine_verdict.label },
+      findings: report.findings
+    }
+  }
 }
 
 /**

@@ -13,6 +13,7 @@ mod outbound;
 mod personas;
 mod search;
 mod smtp;
+mod spam_engines;
 mod users;
 
 pub use access_tokens::{AccessTokenCredential, NewAccessToken};
@@ -26,4 +27,5 @@ pub use outbound::{
 pub use personas::{NewPersona, PersonaExecutionEntry, PersonaUpdate};
 pub use search::{IndexedMessage, SearchOperation, SearchSynchronization};
 pub use smtp::{NewSmtpAccess, SmtpAccessCredential};
+pub use spam_engines::SpamEngineConfiguration;
 pub use users::{NewUser, UpdateUser};

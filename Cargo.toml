@@ -23,6 +23,7 @@ sandpost-mcp = { path = "crates/sandpost-mcp" }
 sandpost-application = { path = "crates/sandpost-application" }
 sandpost-search = { path = "crates/sandpost-search" }
 sandpost-html-check = { path = "crates/sandpost-html-check" }
+sandpost-spam-check = { path = "crates/sandpost-spam-check" }
 sandpost-link-check = { path = "crates/sandpost-link-check" }
 sandpost-persona-script = { path = "crates/sandpost-persona-script" }
 sandpost-smtp-outbound = { path = "crates/sandpost-smtp-outbound" }
@@ -58,6 +59,8 @@ indexmap = { version = "2", features = ["serde"] }
 url = "2"
 lettre = { version = "0.11", default-features = false, features = ["smtp-transport", "tokio1", "tokio1-rustls", "rustls-native-certs", "aws-lc-rs"] }
 ring = "0.17"
+tar = { version = "0.4", default-features = false }
+zstd = { version = "0.14", default-features = false }
 
 # Slower to build, but the binaries are about a fifth smaller than with thin LTO.
 [profile.release]

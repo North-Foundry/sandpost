@@ -51,6 +51,7 @@ function setup(answers: Record<string, unknown> = {}) {
       setLoginStart: (choice: string) => { loginStart = choice },
       welcomed: () => { welcomed += 1 },
     },
+    async (folder: string) => { shown.push(folder) },
   )
 
   /**
@@ -78,6 +79,13 @@ test('the interface can bring its window forward', async () => {
   const { shown, invoke } = setup()
   await invoke('window:show')
   assert.deepEqual(shown, ['window'])
+})
+
+test('the rules folder that opens is the one the server names', async () => {
+  const { shown, invoke } = setup({ spamEnginesList: [{ id: 'engine', rules: { directory: '/rules', files: [] } }] })
+  await invoke('admin:spam:open-rules', ['engine'])
+  await assert.rejects(invoke('admin:spam:open-rules', ['/etc']), /no rules folder/)
+  assert.deepEqual(shown, ['/rules'])
 })
 
 test('the choice to run in the background is saved and reported', async () => {
@@ -135,6 +143,7 @@ test('inputs reach the runtime unchanged, because the runtime validates them', a
     ['admin:users:update', 'userUpdate', [id, input]],
     ['admin:smtp:accesses:update', 'smtpAccessUpdate', [id, input]],
     ['admin:outbound:test-draft', 'outboundTestDraft', [input, null]],
+    ['admin:spam:update', 'spamEngineUpdate', [id, input]],
     ['admin:routing:create', 'routingCreate', [id, input]],
   ]
   for (const [channel, , values] of channels) await invoke(channel, [...values, 'never forwarded'])

@@ -110,6 +110,8 @@ const desktop: SandpostDesktopBridge = deepFreeze({
     get: (id) => ipcRenderer.invoke('sandpost:messages:get', id),
     getRaw: async (id) => new Uint8Array(await ipcRenderer.invoke('sandpost:messages:raw', id)),
     htmlCheck: (id) => ipcRenderer.invoke('sandpost:messages:html-check', id),
+    spamEngines: (id) => ipcRenderer.invoke('sandpost:messages:spam-engines', id),
+    spamCheck: (id, engineId) => ipcRenderer.invoke('sandpost:messages:spam-check', id, engineId),
     linkCheck: (id) => ipcRenderer.invoke('sandpost:messages:link-check', id),
     linkCheckStart: (id) => ipcRenderer.invoke('sandpost:messages:link-check:start', id),
     checkLinks: (input) => ipcRenderer.invoke('sandpost:messages:check-links', input),
@@ -178,6 +180,14 @@ const desktop: SandpostDesktopBridge = deepFreeze({
       regenerate: (id) => ipcRenderer.invoke('sandpost:admin:smtp:accesses:regenerate', id),
       update: (id, input) => ipcRenderer.invoke('sandpost:admin:smtp:accesses:update', id, input),
       delete: (id) => ipcRenderer.invoke('sandpost:admin:smtp:accesses:delete', id),
+    },
+    spam: {
+      list: () => ipcRenderer.invoke('sandpost:admin:spam:list'),
+      update: (id, input) => ipcRenderer.invoke('sandpost:admin:spam:update', id, input),
+      install: (id) => ipcRenderer.invoke('sandpost:admin:spam:install', id),
+      remove: (id) => ipcRenderer.invoke('sandpost:admin:spam:remove', id),
+      validateRules: (id) => ipcRenderer.invoke('sandpost:admin:spam:validate-rules', id),
+      openRules: (id) => ipcRenderer.invoke('sandpost:admin:spam:open-rules', id),
     },
     outbound: {
       policy: () => ipcRenderer.invoke('sandpost:admin:outbound:policy'),

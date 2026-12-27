@@ -14,6 +14,7 @@ mod schema;
 mod scopes;
 mod search_sync;
 mod smtp_server;
+mod spam_engines;
 mod users;
 mod views;
 

@@ -100,7 +100,8 @@ useMenuCommands(() => {
     'go-users': owner && (() => open('admin-users')),
     'go-scopes': owner && (() => open('admin-scopes')),
     'go-smtp-access': owner && (() => open('admin-smtp-access')),
-    'go-smtp-outbound': owner && (() => open('admin-smtp-outbound'))
+    'go-smtp-outbound': owner && (() => open('admin-smtp-outbound')),
+    'go-spam': owner && (() => open('admin-spam'))
   } : {}
 })
 

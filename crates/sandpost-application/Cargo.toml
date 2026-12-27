@@ -16,6 +16,7 @@ tracing.workspace = true
 sandpost-mime.workspace = true
 sandpost-html-check.workspace = true
 sandpost-link-check.workspace = true
+sandpost-spam-check.workspace = true
 sandpost-persona-script.workspace = true
 sandpost-smtp-outbound.workspace = true
 ring.workspace = true
@@ -30,6 +31,8 @@ subtle = "2"
 sha2.workspace = true
 
 [dev-dependencies]
+tar.workspace = true
+zstd.workspace = true
 sandpost-storage-sqlite.workspace = true
 sandpost-smtp.workspace = true
 rcgen.workspace = true

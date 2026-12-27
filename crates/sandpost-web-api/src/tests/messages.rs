@@ -30,7 +30,7 @@ async fn unassigned_members_cannot_list_read_or_delete_captured_messages() {
     let (state, owner_token) = initialized_state(storage.clone(), events).await;
     let owner = state.instance().session(&owner_token).await.unwrap();
     let owner_application = with_test_auth(router(state.clone()), owner_token);
-    for suffix in ["", "/raw", "/attachments/0", "/html-check"] {
+    for suffix in ["", "/raw", "/attachments/0", "/html-check", "/spam-check"] {
         let response = owner_application
             .clone()
             .oneshot(
@@ -102,6 +102,8 @@ async fn unassigned_members_cannot_list_read_or_delete_captured_messages() {
         ("GET", "/raw"),
         ("GET", "/attachments/0"),
         ("GET", "/html-check"),
+        ("GET", "/spam-check"),
+        ("GET", "/spam-check/spamassassin"),
         ("GET", "/link-check"),
         ("DELETE", ""),
     ] {

@@ -21,6 +21,7 @@ fn test_configuration() -> (Configuration, TestDirectory) {
     );
     let configuration = Configuration::from_values(|name| match name {
         "SANDPOST_DATA_DIRECTORY" => Some(directory.0.to_string_lossy().into_owned()),
+        "SANDPOST_SPAM_CHECK_CATALOG_UPDATES" => Some("false".into()),
         "SANDPOST_HTTP_BIND_ADDRESS"
         | "SANDPOST_SMTP_BIND_ADDRESS"
         | "SANDPOST_IMAP_BIND_ADDRESS" => Some("127.0.0.1".into()),

@@ -9,7 +9,7 @@ const MAIL_ROUTES = new Set<RouteRecordNameGeneric>(['mail', 'mail-message'])
 /**
  * Routes inside the administration area, whose layout verifies the session itself.
  */
-const ADMIN_ROUTES = new Set<RouteRecordNameGeneric>(['admin-scopes', 'admin-smtp-access', 'admin-smtp-outbound', 'admin-users'])
+const ADMIN_ROUTES = new Set<RouteRecordNameGeneric>(['admin-scopes', 'admin-smtp-access', 'admin-smtp-outbound', 'admin-spam', 'admin-spam-engine', 'admin-users'])
 
 /**
  * The signed-in user's IMAP account pages, which handle session errors themselves.
@@ -172,6 +172,24 @@ export function createAppRouter(client: SandpostClient, history: RouterHistory =
                  * Load administration of SMTP Outbound connections and recent deliveries.
                  */
                 component: () => import('@/features/admin/SmtpOutboundPage.vue')
+              },
+              {
+                path: 'spam',
+                name: 'admin-spam',
+
+                /**
+                 * Load the list of spam engines.
+                 */
+                component: () => import('@/features/admin/SpamEnginesPage.vue')
+              },
+              {
+                path: 'spam/:engine',
+                name: 'admin-spam-engine',
+
+                /**
+                 * Load installation and rules of one spam engine.
+                 */
+                component: () => import('@/features/admin/SpamEnginePage.vue')
               },
               {
                 path: 'users',

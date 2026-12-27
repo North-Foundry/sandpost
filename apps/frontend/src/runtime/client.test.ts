@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { isSandpostDesktopBridge } from '@/api/desktop'
+import type { WireSpamCheck } from '@/api/wire'
 import { createSandpostClient, selectSandpostMode } from './client'
 
 const bridge = {
@@ -25,6 +26,8 @@ const bridge = {
       }, attachments: []
     })),
     getRaw: vi.fn(async () => new Uint8Array()),
+    spamEngines: vi.fn(async () => [{ id: 'engine', name: 'Engine' }]),
+    spamCheck: vi.fn(async (): Promise<WireSpamCheck> => ({ engine: { id: 'engine', name: 'Engine', version: '1', score: { kind: 'none', spam_direction: 'higher', decimals: 0 }, custom_rules: false, default_rules: true }, report: { score: null, engine_verdict: { is_spam: false, label: null }, findings: [] } })),
     htmlCheck: vi.fn(async () => ({
       html_present: false, external_stylesheets: 0, element_count: 0, weighted: { supported: 0, partial: 0, unsupported: 0 }, data: { source: '', url: '', updated: '', license: '' },
       clients: [], summary: { clients: 0, identical: 0, with_differences: 0, with_problems: 0, untested: 0 }, features: []

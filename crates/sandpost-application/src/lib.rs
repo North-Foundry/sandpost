@@ -17,6 +17,7 @@ mod outbound;
 mod personas;
 mod read_status;
 mod smtp_access;
+mod spam_check;
 pub use access_tokens::{
     AccessTokenPrincipal, IssuedAccessToken, MAXIMUM_ACCESS_TOKENS_PER_USER, McpServerDetails,
     NewAccessTokenRequest,
@@ -71,6 +72,11 @@ use serde::Serialize;
 pub use smtp_access::{
     IssuedSmtpCredentials, NewSmtpAccessRequest, SmtpAccessUpdate, SmtpAuthentication,
     SmtpAuthenticator, SmtpPrincipal, SmtpServerDetails,
+};
+pub use spam_check::{
+    ActiveSpamEngine, SpamCheck, SpamCheckError, SpamCheckSettings, SpamEngine, SpamEngineDetails,
+    SpamEngineInstallation, SpamEnginePackage, SpamEngineRequest, SpamEngineRules,
+    SpamEngineRulesValidation,
 };
 use std::{collections::BTreeMap, sync::Arc};
 use thiserror::Error;
@@ -170,6 +176,9 @@ pub enum ApplicationError {
     Storage(#[from] StorageError),
     #[error("search operation failed: {0}")]
     Search(#[from] sandpost_search::SearchError),
+    /// The engine's diagnostics may name local paths, so the message leaves them to the source.
+    #[error("spam check unavailable")]
+    SpamCheck(#[from] SpamCheckError),
     #[error("filesystem operation failed: {0}")]
     Io(#[from] std::io::Error),
     #[error("instance operation failed: {0}")]
@@ -198,6 +207,8 @@ pub struct Application {
     listener_problems: Arc<std::sync::RwLock<BTreeMap<ListenerService, ListenerProblem>>>,
     /// Background link checks shared by every transport.
     link_checks: Arc<link_check::LinkCheckCoordinator>,
+    /// Spam engines, where the runtime can install them.
+    spam_checks: Option<Arc<spam_check::SpamCheckRuntime>>,
     /// Background Persona executions shared by every transport.
     personas: Arc<personas::PersonaRuntime>,
     /// Background outbound routing and delivery shared by every transport.
@@ -249,6 +260,7 @@ impl Application {
             link_checks: Arc::new(link_check::LinkCheckCoordinator::new(
                 LinkCheckSettings::default(),
             )),
+            spam_checks: None,
             personas: Arc::new(personas::PersonaRuntime::new(PersonaSettings::default())),
             outbound: Arc::new(outbound::OutboundRuntime::new(OutboundSettings::default())),
         }

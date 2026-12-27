@@ -17,7 +17,7 @@ boundary, and nothing in the contract depends on a backend.
 
 `sandpost-storage` defines the capability traits `UserStorage`,
 `SmtpServerStorage`, `ImapStorage`, `ScopeStorage`, `ViewStorage`, `MessageStorage`,
-`LinkCheckStorage`, `AccessTokenStorage`, `MessageShareStorage`, `OutboundStorage`, `SearchSynchronizationStorage`, and `StorageHealth`, and composes them into the
+`LinkCheckStorage`, `AccessTokenStorage`, `MessageShareStorage`, `OutboundStorage`, `SpamEngineStorage`, `SearchSynchronizationStorage`, and `StorageHealth`, and composes them into the
 object-safe `Storage` trait through a blanket implementation for any type that
 implements every capability. No database driver type, SQL text, connection, transaction object, or
 backend-specific error appears here.
@@ -110,6 +110,9 @@ ordered sequence of migration scripts.
   tombstones, and returns the subject from the same snapshot. Executions cascade from their Persona
   and from physical message deletion; deleting a Persona never deletes mail. Reads are not
   user-scoped. See [personas.md](personas.md).
+- **Spam engines.** `SpamEngineConfiguration { identifier, enabled, default_rules, release }` keeps an
+  Owner's choices per engine; `release` names the installed package and is empty without one. Saving
+  replaces the row. Packages and rules are files outside the database.
 - **SMTP Outbounds and routing.** `SmtpOutbound` holds connection settings, a recipient allowlist
   (JSON array) and `password_configured`; the password crosses the contract only encrypted
   (`SmtpOutboundCredential` is the only read returning it). Names are unique ignoring ASCII case
@@ -180,7 +183,7 @@ Full behavior, protocol decisions, subscriptions, and notifications: [imap.md](i
 
 ## SQLite backend, startup, and migrations
 
-`sandpost-storage-sqlite` keeps one ordered sequence of 61 SQL scripts (0001–0061, without gaps),
+`sandpost-storage-sqlite` keeps one ordered sequence of 62 SQL scripts (0001–0062, without gaps),
 with table/index definitions and trigger groups in separate files. The `migrations` table records
 applied script names and a positive integer `batch`. Every execution with pending scripts records
 all of them in the same batch, one greater than the largest applied batch; fresh databases use batch
@@ -230,6 +233,8 @@ Migration 0060 creates `access_tokens` (unique secret digest, constrained permis
 invalidates the token even if its row survived. Its down script drops the table and every token.
 Migration 0061 creates `message_shares` (unique token, unique message/owner pair, cascading from
 `mail` and `users`). Its down script drops the table, so every public link stops working.
+Migration 0062 creates `spam_engines` (keyed by engine identifier). Its down script drops the choices,
+not the downloaded packages.
 
 The application has not shipped. Its pre-release baseline was consolidated: historical ALTERs,
 data backfills, trigger replacements, and fingerprint invalidation scripts were removed. Scripts

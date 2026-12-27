@@ -4,7 +4,7 @@ use crate::{
     ApplicationState, access_tokens, authentication,
     error::{HttpError, map_application_error},
     events, imap, inboxes, link_checks, mailbox, management, message_shares, messages, outbound,
-    personas, read_status, smtp,
+    personas, read_status, smtp, spam_engines,
 };
 use axum::{
     Json, Router,
@@ -143,6 +143,20 @@ fn api_router() -> Router<ApplicationState> {
         .route(
             "/api/v1/smtp/accesses/{identifier}/password",
             axum::routing::post(smtp::regenerate_smtp_access_password),
+        )
+        .route("/api/v1/spam/engines", get(spam_engines::list_spam_engines))
+        .route(
+            "/api/v1/spam/engines/{identifier}",
+            axum::routing::put(spam_engines::update_spam_engine),
+        )
+        .route(
+            "/api/v1/spam/engines/{identifier}/install",
+            axum::routing::post(spam_engines::install_spam_engine)
+                .delete(spam_engines::remove_spam_engine),
+        )
+        .route(
+            "/api/v1/spam/engines/{identifier}/rules/validate",
+            axum::routing::post(spam_engines::validate_spam_engine_rules),
         )
         .route("/api/v1/outbound/policy", get(outbound::outbound_policy))
         .route(
@@ -305,6 +319,14 @@ fn api_router() -> Router<ApplicationState> {
         .route(
             "/api/v1/messages/{identifier}/html-check",
             get(messages::html_check),
+        )
+        .route(
+            "/api/v1/messages/{identifier}/spam-check",
+            get(messages::spam_engines),
+        )
+        .route(
+            "/api/v1/messages/{identifier}/spam-check/{engine}",
+            get(messages::spam_check),
         )
         .route(
             "/api/v1/messages/{identifier}/link-check",

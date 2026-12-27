@@ -98,7 +98,7 @@ async fn a_fresh_database_ignores_arbitrary_user_version() {
 
     let mut connection = open_connection(&path).await;
     let actual = migration_history(&mut connection).await;
-    assert_eq!(expected.len(), 61);
+    assert_eq!(expected.len(), 62);
     assert_eq!(actual, expected);
     let legacy_smtp_server_table: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = 'smtp_server'",
@@ -131,7 +131,7 @@ async fn admin_role_upgrade_preserves_related_rows_and_guards_future_values() {
         .filter(|path| path.extension().is_some_and(|extension| extension == "sql"))
         .collect();
     scripts.sort();
-    assert_eq!(scripts.len(), 61);
+    assert_eq!(scripts.len(), 62);
     let admin_identifier = uuid::Uuid::new_v4().to_string();
     let scoped_admin_identifier = uuid::Uuid::new_v4().to_string();
     let member_identifier = uuid::Uuid::new_v4().to_string();
@@ -212,7 +212,7 @@ async fn admin_role_upgrade_preserves_related_rows_and_guards_future_values() {
         .fetch_one(&mut connection)
         .await
         .unwrap();
-    assert_eq!(applied, 61);
+    assert_eq!(applied, 62);
     let message: (String, Vec<u8>) =
         sqlx::query_as("SELECT subject,raw_message FROM mail WHERE identifier='legacy-message'")
             .fetch_one(&mut connection)
@@ -235,7 +235,7 @@ async fn a_baseline_prefix_upgrade_preserves_imap_state_and_uses_final_table_sha
         .filter(|path| path.extension().is_some_and(|extension| extension == "sql"))
         .collect();
     scripts.sort();
-    assert_eq!(scripts.len(), 61);
+    assert_eq!(scripts.len(), 62);
 
     let owner = uuid::Uuid::new_v4().to_string();
     let account = uuid::Uuid::new_v4().to_string();
@@ -772,6 +772,7 @@ async fn link_check_upgrade_rolls_back_cleanly() {
             .map(|record| record.migration.as_str())
             .collect::<Vec<_>>(),
         [
+            "0062_create_spam_engines_table.sql",
             "0061_create_message_shares_table.sql",
             "0060_create_access_tokens_table.sql",
             "0059_create_outbound_delivery_attempts_table.sql",
@@ -899,6 +900,7 @@ async fn persona_upgrade_rolls_back_cleanly() {
             .map(|record| record.migration.as_str())
             .collect::<Vec<_>>(),
         [
+            "0062_create_spam_engines_table.sql",
             "0061_create_message_shares_table.sql",
             "0060_create_access_tokens_table.sql",
             "0059_create_outbound_delivery_attempts_table.sql",
@@ -1049,6 +1051,7 @@ async fn outbound_upgrade_rolls_back_cleanly() {
             .map(|record| record.migration.as_str())
             .collect::<Vec<_>>(),
         [
+            "0062_create_spam_engines_table.sql",
             "0061_create_message_shares_table.sql",
             "0060_create_access_tokens_table.sql",
             "0059_create_outbound_delivery_attempts_table.sql",

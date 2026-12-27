@@ -18,6 +18,8 @@ export function registerMessageChannels(register: RegisterChannel): void {
   ))
 
   register('messages:html-check', ({ runtime }, id: string) => runtime.messageHtmlCheck(id))
+  register('messages:spam-engines', ({ runtime }, id: string) => runtime.messageSpamEngines(id))
+  register('messages:spam-check', ({ runtime }, id: string, engineId: string) => runtime.messageSpamCheck(id, engineId))
   register('messages:link-check', ({ runtime }, id: string) => runtime.messageLinkCheck(id))
   register('messages:link-check:start', ({ runtime }, id: string) => runtime.messageLinkCheckStart(id))
   register('messages:check-links', ({ runtime }, input: unknown) => runtime.messagesLinkCheck(input))

@@ -1,5 +1,6 @@
 import type { Inbox, MessageFlags, SandpostClient, SavedView, SessionUser, SetupInput, WebFolder, WebFolderInput } from '@/api/contracts'
 import { mockCompatibilityReport } from './compatibility'
+import { MOCK_SPAM_CHECK } from './spam'
 import { createMockLinkChecks } from './linkChecks'
 import { mockAttachments, mockDetail, mockSummaries } from './messages'
 import { createMockAdmin, matches } from './admin'
@@ -352,6 +353,22 @@ export function createMockClient(): SandpostClient {
         const detail = getMessage(id)
         if (!detail) throw new Error(`Mock message not found: ${id}`)
         return mockCompatibilityReport(Boolean(detail.html.trim()))
+      },
+
+      /**
+       * List the engine behind the synthetic spam result.
+       */
+      async spamEngines(id) {
+        if (!getMessage(id)) throw new Error(`Mock message not found: ${id}`)
+        return [{ id: MOCK_SPAM_CHECK.engine.id, name: MOCK_SPAM_CHECK.engine.name }]
+      },
+
+      /**
+       * Return the same synthetic spam result for every message.
+       */
+      async spamCheck(id) {
+        if (!getMessage(id)) throw new Error(`Mock message not found: ${id}`)
+        return MOCK_SPAM_CHECK
       },
 
       /**

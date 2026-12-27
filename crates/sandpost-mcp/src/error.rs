@@ -36,6 +36,7 @@ impl From<ApplicationError> for ToolError {
             error @ (ApplicationError::Unavailable(_)
             | ApplicationError::Storage(_)
             | ApplicationError::Search(_)
+            | ApplicationError::SpamCheck(_)
             | ApplicationError::Io(_)
             | ApplicationError::Instance(_)
             | ApplicationError::Worker(_)) => {

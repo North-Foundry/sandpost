@@ -1701,6 +1701,29 @@ fn mcp_can_be_disabled_from_toml_and_environment() {
     assert!(listener_sources("[mcp]\nport = 1", &[]).is_err());
 }
 
+/// Spam engines live in the data directory; rules are in the home unless a setting moves them.
+#[test]
+fn spam_check_paths_come_from_the_file_or_the_environment() {
+    let data = ("SANDPOST_DATA_DIRECTORY", "/data");
+    let data_directory = std::path::Path::new("/data");
+    let settings = listener_sources("", &[data]).unwrap().spam_check_settings();
+    assert!(settings.packages.starts_with(data_directory));
+    assert!(settings.state.starts_with(data_directory));
+    assert!(settings.catalog.is_none() && settings.catalog_updates);
+    assert!(settings.rules_root.unwrap().ends_with("Sandpost"));
+    let file = "[spam_check]\ncatalog = \"catalog.json\"\ncatalog_updates = false\nrules_directory = \"rules\"";
+    let settings = listener_sources(
+        file,
+        &[data, ("SANDPOST_SPAM_CHECK_RULES_DIRECTORY", "/rules")],
+    )
+    .unwrap()
+    .spam_check_settings();
+    assert_eq!(settings.catalog, Some(data_directory.join("catalog.json")));
+    assert!(!settings.catalog_updates);
+    assert_eq!(settings.rules_root, Some("/rules".into()));
+    assert!(listener_sources("[spam_check]\nunknown = 1", &[]).is_err());
+}
+
 /// Link checks refuse internal destinations unless TOML or the environment explicitly allows them.
 #[test]
 fn link_check_internal_addresses_require_an_explicit_opt_in() {
