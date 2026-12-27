@@ -8,6 +8,7 @@ import { links } from '../data/links'
 import { useOverscroll } from '../overscroll/useOverscroll'
 import { mountScenes } from '../scenes/mountScenes'
 import ConnectionExample from './ConnectionExample.vue'
+import CopyCommand from './CopyCommand.vue'
 import DitheredScene from './DitheredScene.vue'
 import DownloadList from './DownloadList.vue'
 import FeatureCabinet from './FeatureCabinet.vue'
@@ -126,12 +127,7 @@ onBeforeUnmount(() => leaving.abort())
             <DownloadList title="Desktop app" :downloads="downloads.desktop" variant="secondary" />
             <DownloadList title="Command line" :downloads="downloads.commandLine" variant="default" />
             <h3 class="mt-8 w-fit bg-background text-control font-semibold">Container</h3>
-            <pre
-              class="mt-3 bg-code px-4 py-3.5 text-caption wrap-anywhere whitespace-pre-wrap text-code-foreground"
-              tabindex="0"
-              role="region"
-              aria-label="Container command"
-            ><code>{{ downloads.containerCommand }}</code></pre>
+            <CopyCommand label="Container command" :command="downloads.containerCommand" />
           </div>
           <Button as-child variant="link" class="mt-8 h-auto bg-background p-0 underline">
             <a :href="links.releases">All releases and checksums</a>
