@@ -25,7 +25,7 @@ vi.mock('@vueuse/core', async () => {
 vi.mock('@north-foundry/web-ui/themes', async (importOriginal) => {
   const themes = [
     { value: 'plain', name: 'Plain' },
-    { value: 'sandpost', name: 'Sandpost', load },
+    { value: 'sandpost', name: 'Sandpost', accents: [{ value: 'default', name: 'Default' }, { value: 'bold', name: 'Bold' }], load },
     { value: 'metal', name: 'Metal', accents: [{ value: 'silver', name: 'Silver' }, { value: 'black', name: 'Black', scheme: 'dark' }], schemes: false, load }
   ]
   return {
@@ -55,6 +55,13 @@ describe('useTheme', () => {
 
   it('offers Sandpost first and the others in the order of the library', () => {
     expect(availableThemes.map(({ value }) => value)).toEqual(['sandpost', 'plain', 'metal'])
+  })
+
+  it('leaves out the accent of Sandpost that is only for the website', async () => {
+    storage.set('sandpost.themeAccents', (await import('vue')).ref({ sandpost: 'bold' }))
+    expect(availableThemes[0].accents).toBeUndefined()
+    await start()
+    expect(document.documentElement.dataset.accent).toBeUndefined()
   })
 
   it('shows Sandpost when the saved theme is gone from the library', async () => {

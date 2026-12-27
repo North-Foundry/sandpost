@@ -8,10 +8,15 @@ export const COLOR_MODES = ['light', 'dark', 'auto'] as const
 export type ColorMode = typeof COLOR_MODES[number]
 
 /**
+ * Sandpost without its `bold` accent, which the library keeps for the website.
+ */
+const applicationTheme: Theme = { ...sandpostTheme, accents: undefined }
+
+/**
  * The library's themes with Sandpost's own first. The first one is what a device shows until its user
  * picks another.
  */
-export const { themes: availableThemes, themeFor } = defineThemes([sandpostTheme, ...themes])
+export const { themes: availableThemes, themeFor } = defineThemes([applicationTheme, ...themes])
 
 /**
  * Wait for the list a theme was picked from to close. Themes animate it differently, and one that
