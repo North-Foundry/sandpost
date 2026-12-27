@@ -10,7 +10,7 @@ function decimal(value: number): string {
 /**
  * How many units a square of the storm behind the grains measures along each side.
  */
-const STORM_SQUARE = 3
+const STORM_SQUARE = 1.5
 
 const SCENERY_VERTEX = `#version 300 es
 void main() {
@@ -75,10 +75,12 @@ void main() {
   /* The wind dies down behind the mark and rises again to carry the gold away. */
   float gust = max(0.0, time - ${decimal(TIMELINE.scatter[0] + 100)});
   float wind = 320.0 * (1.0 - exp(-min(time, 2600.0) / 1000.0)) + gust * gust * 0.00013;
-  vec2 cell = floor((vec2(gl_FragCoord.x, resolution.y - gl_FragCoord.y) / size - vec2(wind, 0.0)) / ${decimal(STORM_SQUARE)});
-  vec2 point = ((cell + 0.5) * ${decimal(STORM_SQUARE)} + vec2(wind, 0.0)) * size / resolution;
+  /* Whole screen pixels keep every square of the same size. */
+  float square = floor(${decimal(STORM_SQUARE)} * size + 0.5) / size;
+  vec2 cell = floor((vec2(gl_FragCoord.x, resolution.y - gl_FragCoord.y) / size - vec2(wind, 0.0)) / square);
+  vec2 point = ((cell + 0.5) * square + vec2(wind, 0.0)) * size / resolution;
   float threshold = dither(cell);
-  float cloud = clamp((clouds(cell * ${decimal(STORM_SQUARE)} * vec2(0.0085, 0.014)) - 0.24) * 1.9, 0.0, 1.0);
+  float cloud = clamp((clouds(cell * square * vec2(0.0085, 0.014)) - 0.24) * 1.9, 0.0, 1.0);
 
   float wipe = smoothstep(${decimal(TIMELINE.reveal[0])}, ${decimal(TIMELINE.reveal[1])}, time) * 1.75 - 0.05;
   if (wipe - point.x - cloud * 0.42 > 0.02 + threshold * 0.2) {
