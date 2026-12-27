@@ -4,7 +4,7 @@ use crate::NativeRuntime;
 use crate::boundary::{application_error, instance_error, native_error, serialize};
 use napi::{Error, Result, Status};
 use napi_derive::napi;
-use sandpost::{Configuration, Logging, SandpostRuntime, StartupSummary};
+use sandpost::{Configuration, Logging, SandpostRuntime, StartupSummary, sandpost_level};
 use serde_json::Value;
 use std::{io::Write, path::PathBuf};
 use tokio::sync::{Mutex, watch};
@@ -50,6 +50,13 @@ impl NativeRuntime {
         self.log_directory.clone()
     }
 
+    /// Report the most detailed level to write, in capitals, so that the app's log follows the same
+    /// setting; none when nothing is.
+    #[napi(getter)]
+    pub fn log_level(&self) -> Option<String> {
+        self.log_level.clone()
+    }
+
     /// List the services that are not running because their address is taken, as far as the
     /// session user may know.
     #[napi]
@@ -90,10 +97,13 @@ impl NativeRuntime {
      * Start the listeners and keep them running until a stop is requested.
      */
     async fn start_with(configuration: Configuration, logging: Logging) -> Result<Self> {
-        let log_directory = configuration
-            .logging_settings(false)
-            .files
+        let log_files = configuration.logging_settings(false).files;
+        let log_directory = log_files
+            .as_ref()
             .map(|files| files.directory.to_string_lossy().into_owned());
+        let log_level = log_files
+            .and_then(|files| sandpost_level(&files.filter))
+            .map(|level| format!("{level:?}").to_uppercase());
         let mut running = SandpostRuntime::start_with_available_listeners(configuration.clone())
             .await
             .map_err(native_error)?;
@@ -146,6 +156,7 @@ impl NativeRuntime {
             smtp_address,
             http_address,
             log_directory,
+            log_level,
         })
     }
 

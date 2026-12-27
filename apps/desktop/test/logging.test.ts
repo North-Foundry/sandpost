@@ -86,6 +86,20 @@ test('a full queue drops entries and says how many', async () => {
   assert.match(readFileSync(path.join(directory, `${hourPath(new Date())}.log`), 'utf8'), /3 log entries were dropped/)
 })
 
+test('only the levels the runtime keeps are written, before and after they are known', async () => {
+  const directory = temporaryDirectory()
+  const log = new AppLog()
+  log.debug('main', 'early detail')
+  log.info('main', 'early event')
+  log.open(directory, 'INFO')
+  log.debug('main', 'late detail')
+  log.warn('main', 'late problem')
+  await log.close()
+  const text = readFileSync(path.join(directory, `${hourPath(new Date())}.log`), 'utf8')
+  assert.match(text, /early event[^]*late problem/)
+  assert.doesNotMatch(text, /detail/)
+})
+
 test('logs turned off write nothing, even for a fatal error', async () => {
   quietConsole()
   const directory = temporaryDirectory()

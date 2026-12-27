@@ -501,7 +501,7 @@ else {
     }
     startingRuntime = startRuntime()
     const running = await startingRuntime
-    log.open(running.logDirectory)
+    log.open(running.logDirectory, running.logLevel)
     log.info('main', 'runtime connected', { http: running.httpAddress, smtp: running.smtpAddress, separate: server !== undefined })
     runtime = persistentRuntime(running)
     if (!smoke) {

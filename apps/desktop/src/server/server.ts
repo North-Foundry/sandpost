@@ -43,7 +43,7 @@ let failure: string | null = null
 try {
   const addon = createRequire(import.meta.url)(addonPath) as NativeAddon
   runtime = await addon.NativeRuntime.start(frontendDirectory || undefined)
-  log.open(runtime.logDirectory)
+  log.open(runtime.logDirectory, runtime.logLevel)
   host.start(runtime)
 } catch (error) {
   log.error('server', 'The runtime did not start', error)

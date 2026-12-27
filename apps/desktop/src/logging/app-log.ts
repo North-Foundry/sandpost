@@ -6,12 +6,14 @@ import { formatEntry, type LogLevel, type LogValues } from './entry'
 const WRITE_INTERVAL = 200
 const MOST_WAITING = 5000
 const LARGEST_FILE = 20 * 1024 * 1024
+const LEVELS: readonly LogLevel[] = ['ERROR', 'WARN', 'INFO', 'DEBUG']
 
 /**
  * An entry waiting for the disk, with the hour that decides its file.
  */
 interface Waiting {
   hour: string
+  level: LogLevel
   text: string
 }
 
@@ -33,6 +35,9 @@ export class AppLog {
   private waiting: Waiting[] = []
   private dropped = 0
   private directory: string | null | undefined
+
+  /** How many of the levels are written; all until the setting is known. */
+  private kept = LEVELS.length
   private timer: NodeJS.Timeout | undefined
   private writing: Promise<void> | undefined
 
@@ -44,10 +49,13 @@ export class AppLog {
   }
 
   /**
-   * Start writing in a directory, beginning with what was logged so far.
+   * Start writing in a directory, beginning with what was logged so far. The level is the runtime's, so
+   * that one setting decides for both logs: null writes nothing, `TRACE` everything.
    */
-  open(directory: string | null): void {
+  open(directory: string | null, level: string | null = 'DEBUG'): void {
     this.directory = directory
+    this.kept = level === 'TRACE' ? LEVELS.length : LEVELS.indexOf(level as LogLevel) + 1
+    this.waiting = this.waiting.filter((entry) => this.keeps(entry.level))
     if (directory === null) this.waiting = []
     else this.schedule()
   }
@@ -104,16 +112,21 @@ export class AppLog {
   }
 
   /**
+   * Report whether the setting wants a level.
+   */
+  private keeps(level: LogLevel): boolean { return LEVELS.indexOf(level) < this.kept }
+
+  /**
    * Queue an entry; a full queue drops it and counts it.
    */
   private add(level: LogLevel, target: string, message: string, values: LogValues, error?: unknown): void {
-    if (this.directory === null) return
+    if (this.directory === null || !this.keeps(level)) return
     if (this.waiting.length >= MOST_WAITING) {
       this.dropped += 1
       return
     }
     const now = new Date()
-    this.waiting.push({ hour: hourPath(now), text: formatEntry(now, level, target, message, { ...values, process: process.pid }, error) })
+    this.waiting.push({ hour: hourPath(now), level, text: formatEntry(now, level, target, message, { ...values, process: process.pid }, error) })
     this.schedule()
   }
 
@@ -142,7 +155,7 @@ export class AppLog {
     const entries = this.waiting.splice(0)
     if (this.dropped) {
       const now = new Date()
-      entries.push({ hour: hourPath(now), text: formatEntry(now, 'WARN', 'log', `${this.dropped} log entries were dropped: too many at once`, {}) })
+      entries.push({ hour: hourPath(now), level: 'WARN', text: formatEntry(now, 'WARN', 'log', `${this.dropped} log entries were dropped: too many at once`, {}) })
       this.dropped = 0
     }
     try {

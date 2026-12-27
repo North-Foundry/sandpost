@@ -212,6 +212,7 @@ function remoteRuntime(socket: Socket, frames: Frames, greeting: Extract<Greetin
     smtpAddress: greeting.smtpAddress,
     httpAddress: greeting.httpAddress,
     logDirectory: greeting.logDirectory,
+    logLevel: greeting.logLevel,
 
     /**
      * Wait for the next event; null once events are cancelled or the server is gone.

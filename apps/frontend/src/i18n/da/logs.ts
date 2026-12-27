@@ -17,6 +17,7 @@ export default {
   'logs.search': 'Søg i denne time',
   'logs.refresh': 'Opdater',
   'logs.download': 'Hent logfilen, som den er',
+  'logs.copy': 'Kopiér post',
   'logs.details': 'Detaljer',
   'logs.older': 'Indlæs ældre poster',
   'logs.empty': 'Ingen poster',

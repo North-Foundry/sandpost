@@ -18,6 +18,11 @@ export interface NativeRuntime extends DesktopRuntime {
    * Where log files are; null when the configuration wants none.
    */
   readonly logDirectory: string | null
+
+  /**
+   * The most detailed level to write, such as `INFO`; null when nothing is.
+   */
+  readonly logLevel: string | null
 }
 
 /**

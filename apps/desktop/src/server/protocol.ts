@@ -20,6 +20,7 @@ export type Greeting = {
   smtpAddress: string | null
   httpAddress: string
   logDirectory: string | null
+  logLevel: string | null
 } | {
   state: 'failed'
   message: string

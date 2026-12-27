@@ -87,7 +87,7 @@ export class RuntimeHost {
     this.greetAll({
       state: 'ready', build: this.build, process: process.pid, methods,
       smtpAddress: runtime.smtpAddress, httpAddress: runtime.httpAddress,
-      logDirectory: runtime.logDirectory,
+      logDirectory: runtime.logDirectory, logLevel: runtime.logLevel,
     })
     if (!this.apps.size) this.abandoned = setTimeout(() => this.stop(), ABANDONED_AFTER)
     void Promise.race([this.forwardEvents(runtime), runtime.wait()]).then(

@@ -15,6 +15,7 @@ pub struct NativeRuntime {
     smtp_address: String,
     http_address: String,
     log_directory: Option<String>,
+    log_level: Option<String>,
 }
 
 // napi-rs must parse the exported class before expanding its factory in a child module.

@@ -17,6 +17,7 @@ export default {
   'logs.search': 'Diese Stunde durchsuchen',
   'logs.refresh': 'Aktualisieren',
   'logs.download': 'Protokoll unverändert herunterladen',
+  'logs.copy': 'Eintrag kopieren',
   'logs.details': 'Details',
   'logs.older': 'Ältere Einträge laden',
   'logs.empty': 'Keine Einträge',

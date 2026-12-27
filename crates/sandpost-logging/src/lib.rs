@@ -17,7 +17,9 @@ mod session;
 mod writer;
 
 pub use crash::{CrashKind, CrashRecord};
-pub use installation::{LogFileSettings, Logging, LoggingError, LoggingSettings};
+pub use installation::{
+    LogFileSettings, Logging, LoggingError, LoggingSettings, file_filter, sandpost_level,
+};
 pub use location::{LogFile, LogHour, LogSource};
 pub use reader::{LogEntry, LogLevel, LogPage, LogQuery, read_page, read_text};
 pub use redaction::Redactor;

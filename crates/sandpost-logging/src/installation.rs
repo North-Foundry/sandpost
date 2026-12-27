@@ -4,13 +4,18 @@ use crate::{
     event_layer::EventLayer,
     panic_report::{self, WRITER_THREAD},
     queue::Queue,
+    reader::LogLevel,
     retention::RetentionPolicy,
     session::Session,
     writer,
 };
 use std::{path::PathBuf, sync::Arc, time::Duration};
+use tracing::Level;
 use tracing_subscriber::{
-    EnvFilter, Layer, filter::ParseError, layer::SubscriberExt, util::SubscriberInitExt,
+    EnvFilter, Layer,
+    filter::{ParseError, Targets},
+    layer::SubscriberExt,
+    util::SubscriberInitExt,
 };
 
 /// How long closing waits for the last entries.
@@ -122,6 +127,38 @@ impl Logging {
 }
 
 /**
+ * Complete the level chosen for the files. `debug` and `trace` alone concern Sandpost: its libraries would
+ * fill the disk. A filter with targets is kept as it is.
+ */
+pub fn file_filter(level: &str) -> String {
+    let level = level.trim();
+    match level.to_ascii_lowercase().as_str() {
+        detail @ ("debug" | "trace") => format!("info,sandpost={detail}"),
+        _ => level.to_owned(),
+    }
+}
+
+/**
+ * Report the most detailed level a filter keeps of Sandpost itself, for the hosts that write a log of
+ * their own; `None` keeps nothing. A filter that also looks at spans counts as `info`.
+ */
+pub fn sandpost_level(filter: &str) -> Option<LogLevel> {
+    let Ok(targets) = filter.parse::<Targets>() else {
+        return Some(LogLevel::Info);
+    };
+    [
+        (Level::TRACE, LogLevel::Trace),
+        (Level::DEBUG, LogLevel::Debug),
+        (Level::INFO, LogLevel::Info),
+        (Level::WARN, LogLevel::Warn),
+        (Level::ERROR, LogLevel::Error),
+    ]
+    .into_iter()
+    .find(|(level, _)| targets.would_enable("sandpost", level))
+    .map(|(_, level)| level)
+}
+
+/**
  * Read a tracing filter, naming it when it is wrong.
  */
 fn parse_filter(filter: &str) -> Result<EnvFilter, LoggingError> {
@@ -129,4 +166,31 @@ fn parse_filter(filter: &str) -> Result<EnvFilter, LoggingError> {
         filter: filter.to_owned(),
         source,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /**
+     * A level alone details Sandpost only, and hosts learn the level a filter keeps.
+     */
+    #[test]
+    fn levels_of_the_files() {
+        for (written, filter, level) in [
+            ("info", "info", Some(LogLevel::Info)),
+            (" Debug ", "info,sandpost=debug", Some(LogLevel::Debug)),
+            ("trace", "info,sandpost=trace", Some(LogLevel::Trace)),
+            ("warn", "warn", Some(LogLevel::Warn)),
+            (
+                "warn,sandpost_smtp=debug",
+                "warn,sandpost_smtp=debug",
+                Some(LogLevel::Warn),
+            ),
+            ("off", "off", None),
+        ] {
+            assert_eq!(file_filter(written), filter);
+            assert_eq!(sandpost_level(filter), level, "{filter}");
+        }
+    }
 }

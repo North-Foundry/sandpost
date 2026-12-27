@@ -17,6 +17,7 @@ export default {
   'logs.search': 'Rechercher dans cette heure',
   'logs.refresh': 'Actualiser',
   'logs.download': 'Télécharger le journal tel quel',
+  'logs.copy': 'Copier l’entrée',
   'logs.details': 'Détails',
   'logs.older': 'Charger les entrées précédentes',
   'logs.empty': 'Aucune entrée',

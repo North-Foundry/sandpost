@@ -2018,6 +2018,11 @@ fn logging_settings_and_overrides() {
     assert_eq!(configuration.logging.retention_days, 30);
     let files = configuration.logging_settings(false).files.unwrap();
     assert_eq!(files.retention.maximum_bytes, 60 * 1024 * 1024);
+    let detailed = listener_sources(contents, &[("SANDPOST_LOG_FILE_LEVEL", "debug")]).unwrap();
+    assert_eq!(
+        detailed.logging_settings(false).files.unwrap().filter,
+        "info,sandpost=debug"
+    );
     let disabled = listener_sources(contents, &[("SANDPOST_LOG_FILE_LEVEL", "off")]).unwrap();
     assert!(disabled.logging_settings(false).files.is_none());
     for (name, value) in [

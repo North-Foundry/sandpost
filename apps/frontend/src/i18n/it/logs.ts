@@ -17,6 +17,7 @@ export default {
   'logs.search': 'Cerca in quest’ora',
   'logs.refresh': 'Aggiorna',
   'logs.download': 'Scarica il log così com’è',
+  'logs.copy': 'Copia voce',
   'logs.details': 'Dettagli',
   'logs.older': 'Carica voci precedenti',
   'logs.empty': 'Nessuna voce',

@@ -62,11 +62,17 @@ until the total fits. It never deletes the newest file, the hours of the last cr
 
 | Environment variable | `[logging]` field | Default | Meaning |
 | --- | --- | --- | --- |
-| `SANDPOST_LOG_FILE_LEVEL` | `file_level` | `info,sandpost=debug` | Tracing filter for the files; `off` writes none and disables crash detection |
+| `SANDPOST_LOG_FILE_LEVEL` | `file_level` | `info`; `debug` in development builds | `error`, `warn`, `info`, `debug`, `trace`, or a tracing filter; `off` writes none and disables crash detection |
 | `SANDPOST_LOG_RETENTION_DAYS` | `retention_days` | `14` | Days kept, today included; 1 to 3650 |
 | `SANDPOST_LOG_MAXIMUM_MEGABYTES` | `maximum_megabytes` | `200` | Space for all files; 50 to 100000 |
 
+`debug` and `trace` alone concern Sandpost: its libraries stay at `info`, and a filter such as
+`info,tantivy=debug` includes them. The desktop app's log follows the same setting, which the runtime reports
+when it starts; the installed app reads it from `~/.sandpost/config.toml`. A change needs a restart.
 `SANDPOST_LOG_LEVEL` concerns standard error only.
+
+Log at `INFO` what an owner needs to follow what happened, once for each message, delivery or start, and at
+`DEBUG` single sessions, commands and calls: production does not write them.
 
 ## Crashes
 

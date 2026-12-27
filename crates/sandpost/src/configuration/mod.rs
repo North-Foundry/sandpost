@@ -159,7 +159,7 @@ pub struct Configuration {
 /// What is written to the log files, and for how long it stays.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoggingConfiguration {
-    /// Tracing filter for the files; `off` writes none.
+    /// Level of the files, or a tracing filter; `off` writes none.
     pub file_level: String,
     /// Days kept, today included; defaults to 14.
     pub retention_days: u32,
@@ -169,11 +169,16 @@ pub struct LoggingConfiguration {
 
 impl Default for LoggingConfiguration {
     /**
-     * Return the documented defaults: details of Sandpost itself, less of its libraries.
+     * Return the documented defaults: what happens, and its details only in development builds.
      */
     fn default() -> Self {
         Self {
-            file_level: "info,sandpost=debug".into(),
+            file_level: if cfg!(debug_assertions) {
+                "debug"
+            } else {
+                "info"
+            }
+            .into(),
             retention_days: 14,
             maximum_megabytes: 200,
         }
@@ -985,7 +990,7 @@ impl Configuration {
     pub fn logging_settings(&self, console_colors: bool) -> LoggingSettings {
         let files = (self.logging.file_level.trim() != "off").then(|| LogFileSettings {
             directory: self.log_directory(),
-            filter: self.logging.file_level.clone(),
+            filter: sandpost_logging::file_filter(&self.logging.file_level),
             retention: RetentionPolicy {
                 days: self.logging.retention_days,
                 maximum_bytes: self.logging.maximum_megabytes * 1024 * 1024,

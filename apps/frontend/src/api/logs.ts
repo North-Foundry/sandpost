@@ -127,6 +127,13 @@ export function logQueryWire({ levels, ...query }: LogQuery): Record<string, str
 }
 
 /**
+ * Write an entry as it is in the file, to paste it elsewhere.
+ */
+export function logEntryText({ time, level, target, message, details }: LogEntry): string {
+  return [`${time} ${level.toUpperCase()} [${target}] ${message}`, ...details ? details.split('\n').map((line) => `    ${line}`) : []].join('\n')
+}
+
+/**
  * Name the file saved when an hour's log is downloaded.
  */
 export function logFileName({ date, hour, source }: Omit<LogFile, 'bytes'>): string {

@@ -74,6 +74,7 @@ async fn authenticated_test_host() -> (
         smtp_address: String::new(),
         http_address: String::new(),
         log_directory: None,
+        log_level: None,
     });
     (runtime, application, storage, completion_sender, directory)
 }
@@ -167,6 +168,7 @@ async fn native_setup_uses_host_bootstrap_secret_and_reports_trusted_status() {
         smtp_address: String::new(),
         http_address: String::new(),
         log_directory: None,
+        log_level: None,
     };
 
     assert_eq!(

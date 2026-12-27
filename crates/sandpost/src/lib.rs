@@ -19,7 +19,7 @@ pub use configuration::{
 };
 pub use lifecycle::{RunningSandpost, RuntimeError, SandpostRuntime};
 pub use maintenance::{MaintenanceCommand, MigrationOperation};
-pub use sandpost_logging::Logging;
+pub use sandpost_logging::{Logging, sandpost_level};
 pub use startup::StartupSummary;
 
 #[cfg(test)]
