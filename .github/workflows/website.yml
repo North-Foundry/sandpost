@@ -49,7 +49,10 @@ jobs:
         run: yarn workspace @sandpost/website check
       - name: Test motion, tour and downloads
         run: yarn workspace @sandpost/website test
+      # It offers the release that GitHub lists as the newest; the token only raises the limit of requests.
       - name: Build static website
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: yarn run website:build
       - name: Check internal links
         run: yarn workspace @sandpost/website links

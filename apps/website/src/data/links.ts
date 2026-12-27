@@ -1,6 +1,5 @@
 /**
- * The external addresses the page links to. Downloads point at the list of releases rather than at
- * one version, so the page stays right when a release is published.
+ * The external addresses the page links to, except the downloads, which come from the newest release.
  */
 export const links = {
   repository: 'https://github.com/North-Foundry/sandpost',

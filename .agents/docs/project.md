@@ -170,8 +170,10 @@ frontend or desktop code imports it, the Dockerfile does not build it and releas
   `site.css` picks the theme colour.
 - **Leaving the page**: VitePress changes page without reloading, so scenes, pictures, tour and header each take an
   `AbortSignal` and stop when the reader leaves.
-- **Downloads**: the buttons lead to the files of one release, because GitHub's "latest" address skips pre-releases.
-  After publishing a release, change `version` in `src/data/downloads.ts`.
+- **Downloads**: `src/data/release.data.ts` asks GitHub for the releases while the site is built, so visitors never contact
+  GitHub. The page offers the newest stable release or, until there is one, the newest pre-release, which GitHub's
+  "latest" address skips; version, stage, buttons and container command follow it. A build without an answer or with a
+  missing file fails, and Turborepo never caches it. Build again after publishing a release; nothing is edited.
 
 Use `yarn run website:dev`, `yarn run website:build` (output in `apps/website/dist`) and `yarn run website:preview`.
 Canonical links and the sitemap use <https://sandpost.northfoundry.eu>; `WEBSITE_URL` and `WEBSITE_BASE` change the

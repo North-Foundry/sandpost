@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import { useData } from 'vitepress'
 import { Button } from '@north-foundry/web-ui/button'
 import { Separator } from '@north-foundry/web-ui/separator'
-import { commandLineDownloads, containerCommand, desktopDownloads, version } from '../data/downloads'
+import { data as downloads } from '../data/release.data'
 import { links } from '../data/links'
 import { useOverscroll } from '../overscroll/useOverscroll'
 import { mountScenes } from '../scenes/mountScenes'
@@ -119,18 +119,19 @@ onBeforeUnmount(() => leaving.abort())
         <div class="frame pt-[clamp(5rem,9vw,8rem)] pb-120 desk:pb-80">
           <h2 id="release-title" :class="titleClasses">Get Sandpost.</h2>
           <p :class="leadClasses" class="w-fit bg-background">
-            Free, open source and in alpha. This is <span class="whitespace-nowrap">version {{ version }}</span>.
+            Free{{ downloads.stage ? `, open source and in ${downloads.stage}` : ' and open source' }}. This is
+            <span class="whitespace-nowrap">version {{ downloads.version }}</span>.
           </p>
           <div class="max-w-160">
-            <DownloadList title="Desktop app" :downloads="desktopDownloads" variant="secondary" />
-            <DownloadList title="Command line" :downloads="commandLineDownloads" variant="default" />
+            <DownloadList title="Desktop app" :downloads="downloads.desktop" variant="secondary" />
+            <DownloadList title="Command line" :downloads="downloads.commandLine" variant="default" />
             <h3 class="mt-8 w-fit bg-background text-control font-semibold">Container</h3>
             <pre
               class="mt-3 bg-code px-4 py-3.5 text-caption wrap-anywhere whitespace-pre-wrap text-code-foreground"
               tabindex="0"
               role="region"
               aria-label="Container command"
-            ><code>{{ containerCommand }}</code></pre>
+            ><code>{{ downloads.containerCommand }}</code></pre>
           </div>
           <Button as-child variant="link" class="mt-8 h-auto bg-background p-0 underline">
             <a :href="links.releases">All releases and checksums</a>
