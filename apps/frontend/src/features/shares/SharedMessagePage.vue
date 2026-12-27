@@ -212,7 +212,7 @@ onMounted(load)
             variant="border"
           >
             <TabsList
-              class="max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
+              overflow="scroll"
               :aria-label="t('mail.detail.inspection')"
             >
               <TabsTrigger

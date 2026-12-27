@@ -124,6 +124,8 @@ Group settings by concern so each screen shows as few fields as possible.
   Dialogs and forms with two or three fields stay untabbed.
 - At most five tabs, short noun labels, each with an icon. Tabs holding a
   collection show its count as a badge.
+- The library moves tabs that do not fit to another row. Above a message, in Mail and on the public
+  page of a link, `overflow="scroll"` on the `TabsList` keeps them on one row that scrolls sideways.
 - The **first tab is enough to create** the entity; other tabs have sensible
   defaults. Collection tabs that need a saved entity are disabled, with a hint,
   until it exists.

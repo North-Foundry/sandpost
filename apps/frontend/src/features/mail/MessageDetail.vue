@@ -494,7 +494,8 @@ async function copyAllHeaders(): Promise<void> {
               >
                 <div class="flex items-center gap-1">
                   <TabsList
-                    class="min-w-0 flex-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
+                    class="min-w-0 flex-1"
+                    overflow="scroll"
                     :aria-label="t('mail.detail.inspection')"
                   >
                     <TabsTrigger
@@ -548,7 +549,7 @@ async function copyAllHeaders(): Promise<void> {
                     </TabsTrigger>
                   </TabsList>
                   <template v-if="hasHtml && nativePreviewAvailable">
-                    <!-- Always here, or opening the inspector could move the tabs to two rows. -->
+                    <!-- Always here, or opening the inspector would move the tabs. -->
                     <Button
                       variant="ghost"
                       size="icon-sm"
