@@ -23,9 +23,9 @@ const { description } = useData()
 const leaving = new AbortController()
 
 /** The large titles in Redaction, set tight. */
-const titleClasses = 'font-redaction text-headline font-bold tracking-tight desk:text-display'
+const titleClasses = 'font-redaction text-display font-bold tracking-tight'
 /** The words under a title. */
-const leadClasses = 'mt-7 max-w-[24em] text-intro'
+const leadClasses = 'mt-7 max-w-[24em] text-control desk:text-heading'
 
 useOverscroll()
 onMounted(() => mountScenes(leaving.signal))
@@ -78,20 +78,19 @@ onBeforeUnmount(() => leaving.abort())
 
       <section
         class="
-          frame grid items-start gap-x-[clamp(2rem,5vw,5rem)] gap-y-10
+          frame grid items-start gap-x-[clamp(2rem,5vw,5rem)] gap-y-8
           pt-[clamp(2.5rem,5vw,4.5rem)] pb-[clamp(4rem,8vw,7rem)]
-          desk:grid-cols-2
+          shelf:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]
         "
         aria-labelledby="connect-title"
       >
-        <div>
-          <h2 id="connect-title" :class="titleClasses">They all land here.</h2>
-          <p :class="leadClasses">
+        <h2 id="connect-title" class="shelf:col-span-2" :class="titleClasses">They all land here.</h2>
+        <ConnectionExample>
+          <p class="max-w-[24em] text-control desk:text-heading">
             Use Sandpost instead of a real mail server. Every email your application sends shows up in
             an inbox your whole team can open.
           </p>
-        </div>
-        <ConnectionExample />
+        </ConnectionExample>
       </section>
 
       <div class="frame"><Separator class="mb-10" /></div>
@@ -125,7 +124,7 @@ onBeforeUnmount(() => leaving.abort())
           <div class="max-w-160">
             <DownloadList title="Desktop app" :downloads="desktopDownloads" variant="secondary" />
             <DownloadList title="Command line" :downloads="commandLineDownloads" variant="default" />
-            <h3 class="mt-8 w-fit bg-background text-heading font-semibold tracking-snug">Container</h3>
+            <h3 class="mt-8 w-fit bg-background text-control font-semibold">Container</h3>
             <pre
               class="mt-3 bg-code px-4 py-3.5 text-caption wrap-anywhere whitespace-pre-wrap text-code-foreground"
               tabindex="0"

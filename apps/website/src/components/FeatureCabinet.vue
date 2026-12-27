@@ -49,11 +49,15 @@ onBeforeUnmount(() => leaving.abort())
           as="li"
           class="gap-0 py-0 max-desk:grid max-desk:grid-cols-[7rem_minmax(0,1fr)]"
         >
-          <!-- A taller compartment shows more of the dark above the picture, which is never cut. -->
+          <!--
+            A taller compartment shows more of the dark above the picture. Beside the words, the front of the
+            board under the envelope goes below the edge: it has the colour of the furniture, and the
+            picture would seem to end before its card.
+          -->
           <canvas
             class="
               block w-full bg-code [image-rendering:pixelated]
-              max-desk:h-full max-desk:min-h-20 max-desk:object-contain max-desk:object-bottom
+              max-desk:h-full max-desk:min-h-20 max-desk:object-contain max-desk:object-[left_50%_bottom_-0.375rem]
               desk:aspect-[56/40]
             "
             :data-envelope="feature.scene"
@@ -63,7 +67,7 @@ onBeforeUnmount(() => leaving.abort())
           />
           <CardHeader class="px-3 py-2.5 max-desk:content-center max-desk:gap-y-0 desk:pt-3.5 desk:pb-5 shelf:px-4">
             <CardTitle as="h4" class="max-shelf:text-control">{{ feature.title }}</CardTitle>
-            <CardDescription as="p" class="max-desk:text-caption">
+            <CardDescription as="p" class="text-card-foreground max-desk:text-caption">
               {{ feature.description }}
             </CardDescription>
           </CardHeader>

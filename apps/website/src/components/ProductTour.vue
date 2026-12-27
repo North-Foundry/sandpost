@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { Pause, Play } from '@lucide/vue'
 import { Button } from '@north-foundry/web-ui/button'
 import narrowPicture from '../assets/tour-narrow-1000.webp'
@@ -25,6 +25,21 @@ const { available, ready, playing, current, choose, toggle } = useTour(root, vid
   wide: wideVideo,
   narrow: narrowVideo,
 })
+
+const row = ref<HTMLElement | null>(null)
+
+/**
+ * Keep the current chapter in the middle of the row, which scrolls sideways where it does not fit. Only
+ * the row moves, never the page.
+ */
+watch(current, (index) => {
+  const chapter = row.value?.children[index]
+  if (!row.value || !(chapter instanceof HTMLElement)) return
+  row.value.scrollTo({
+    left: chapter.offsetLeft - (row.value.clientWidth - chapter.offsetWidth) / 2,
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  })
+}, { flush: 'post' })
 </script>
 
 <template>
@@ -64,25 +79,27 @@ const { available, ready, playing, current, choose, toggle } = useTour(root, vid
     <!-- At the foot of the window, and in reach while that is still below the screen. -->
     <div
       v-show="available"
-      class="sticky bottom-0 flex flex-wrap items-center bg-background pt-0.75"
+      class="sticky bottom-0 flex items-center bg-background pt-0.75"
       role="group"
       aria-label="Product tour"
     >
-      <Button
-        v-for="({ label }, index) in chapters"
-        :key="label"
-        variant="ghost"
-        size="sm"
-        class="rounded-none max-desk:px-1.5 max-desk:text-micro desk:px-4"
-        :aria-current="index === current ? 'true' : undefined"
-        @click="choose(index)"
-      >
-        {{ label }}
-      </Button>
+      <div ref="row" class="relative flex min-w-0 flex-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
+        <Button
+          v-for="({ label }, index) in chapters"
+          :key="label"
+          variant="ghost"
+          size="sm"
+          class="rounded-none px-4"
+          :aria-current="index === current ? 'true' : undefined"
+          @click="choose(index)"
+        >
+          {{ label }}
+        </Button>
+      </div>
       <Button
         variant="ghost"
         size="icon-sm"
-        class="ml-auto rounded-none max-desk:w-9"
+        class="rounded-none max-desk:border-l-2 max-desk:border-l-border"
         :aria-label="playing ? 'Pause the tour' : 'Play the tour'"
         @click="toggle"
       >

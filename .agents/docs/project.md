@@ -142,9 +142,10 @@ frontend or desktop code imports it, the Dockerfile does not build it and releas
 - **Folders**: `.vitepress` holds only what VitePress looks for there, `config.mts` and the entry point
   `theme/index.ts`. Pages and public files are in `pages`; components, data, assets, scenes, envelopes and the page's
   stylesheet are in `src`.
-- **Look**: web-ui's Sandpost theme in its `bold` accent and paper scheme, with the library's components: buttons, tabs,
+- **Look**: web-ui's Sandpost theme in its `bold` accent and paper scheme, with the library's components: buttons,
   cards, separator and the North Foundry mark. The accent is reserved for this site and never used in the application:
-  it keeps Sandpost's fonts and proportions and enlarges text and controls by one factor. `src/styles/site.css` only
+  it keeps Sandpost's fonts and proportions and enlarges text and controls by one factor; only the
+  page's large titles have sizes of their own, also set there. `src/styles/site.css` only
   lays out the page, and text takes the steps of the library's scale without sizes or line heights of its own. A
   missing look goes into the accent, not here. The accent needs a web-ui newer than 0.9.0: until one is published, set `SANDPOST_UI_LIBRARY` in
   `apps/website/.env.local` to the folder of a `web-ui` checkout, which then serves development and builds.
