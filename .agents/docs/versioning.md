@@ -102,9 +102,20 @@ published tag. Fix a published release by making a new version and tag.
 The release lockfile must match the committed workspace manifests. Keep desktop
 files out of the Docker build context. Keep immutable installation enabled in CI and Docker.
 
-The [release workflow](../../.github/workflows/release.yml) runs three builds in parallel: [CLI](../../.github/workflows/build-cli.yml), [macOS](../../.github/workflows/build-macos.yml) and [Windows](../../.github/workflows/build-windows.yml). A `v*` tag push builds the checked-out tag and, only when every build succeeds, creates one GitHub draft release with all the files and a single `SHA256SUMS`; a missing or unexpected file stops it. A manual `workflow_dispatch` run builds the selected branch and uploads artifacts without creating a release. Each build workflow can also be run alone, which never creates a release. Python validation checks the Cargo workspace version format, that the desktop manifest has the same version and, for tag runs, that the tag is `v` plus that version. Cargo's `--locked` build checks that `Cargo.lock` is current.
+### Publish
 
-When one build of a tag run fails for a temporary reason, use "Re-run failed jobs" in that run: files of the successful builds are kept and the draft is created once the build passes. Running a build workflow alone does not complete the release. A re-run uses the tagged commit, so a failure that needs a code change needs a new version and tag. Before tagging, run the release workflow manually on `main` to find such failures.
+Only when the maintainer asks for it:
+
+1. Run `yarn spam-engines:update`: the container uses the catalog in the repository, the other builds take the latest.
+2. Set the version in the manifests and `Cargo.lock`, and write `release-notes/v<version>.md`.
+3. Commit and push to `main`. The new notes start a trial run that builds everything and publishes nothing.
+4. When it passes, tag that commit: `git tag -a v0.6.0-beta.2 -m v0.6.0-beta.2`, then `git push origin v0.6.0-beta.2`.
+
+The tag does the rest. The [release workflow](../../.github/workflows/release.yml) builds the [CLI](../../.github/workflows/build-cli.yml), [macOS](../../.github/workflows/build-macos.yml), [Windows](../../.github/workflows/build-windows.yml) and [container](../../.github/workflows/build-container.yml) again. Only when every build succeeds and no file is missing or unexpected, it uploads them with one `SHA256SUMS` to a draft, publishes the container image and then the release. **Nobody reviews it in between**: read the notes before tagging. Each build workflow can also be run alone, which never publishes.
+
+`release-notes/v<version>.md` says what changed for the people who use Sandpost, from the commits since the last version: one `- Added ….`, `- Changed ….` or `- Fixed ….` for each line, in plain English, without refactors, tests and documents. The workflow adds the title, the warning when a migration changes the database, the one on unsigned installers and the link to every change. `node scripts/release.mts check --tag v<version>` checks notes, manifests and order of versions before the tag, and prints the commits when the notes are missing; `node scripts/release.mts notes --output <file>` shows the final text. Cargo's `--locked` build checks that `Cargo.lock` is current.
+
+When one build of a tag run fails for a temporary reason, use "Re-run failed jobs" in that run: files of the successful builds are kept and the release is published once the build passes. A re-run uses the tagged commit, so a failure that needs a code change needs a new version and tag.
 
 The desktop builds check and test the workspace, build the installers with `--publish never` and exercise the result. macOS 26 ARM64 produces a disk image and a zip; the app is started from the mounted image and signs in. Windows Server 2025 x86_64 produces the installer, which is installed silently for the current user, started, signed in to and uninstalled; its addon includes the C runtime. Installers are not signed with a certificate or notarized.
 
@@ -112,7 +123,7 @@ Compiled dependencies are cached per build and target. Only runs on `main` save 
 
 For the CLI, enabled build targets are macOS 26 ARM64 and Ubuntu 26.04 GNU x86_64. macOS on Intel is not supported: neither the CLI nor the app is built for it. Windows Server 2025 MSVC x86_64 is temporarily disabled because the real-process frontend proxy tests fail during child startup; restore its matrix entry and expected ZIP archive together. Each target runs `yarn workspace @sandpost/frontend build` before the Rust release binary build with `--locked`, then runs `cargo run --locked -p sandpost-test-runner -- smoke-test --binary "$BINARY_PATH" --frontend apps/frontend/dist` against that explicit release executable. The runner is verification tooling and is not included in release archives. On Windows, smoke cleanup force-terminates the server, so it does not verify graceful shutdown or drain behavior.
 
-The CLI artifacts contain the executable and `LICENSE`, named with version, platform and architecture. Unix archives use `.tar.gz`, Windows uses `.zip`, and `SHA256SUMS` lists the downloadable artifacts. For a release, update manifests and lockfile, verify and commit the changes, push the commit, then create and push its annotated version tag (for example, `git tag -a v0.1.0-alpha.1 -m v0.1.0-alpha.1` followed by `git push origin v0.1.0-alpha.1`). Prerelease versions are marked prerelease. Review and publish the draft manually. The workflow does not create tags or publish releases automatically; publishing the draft starts the container workflow. The existing CI workflow remains manually dispatched and unchanged.
+The CLI artifacts contain the executable and `LICENSE`, named with version, platform and architecture. Unix archives use `.tar.gz`, Windows uses `.zip`, and `SHA256SUMS` lists the downloadable artifacts. Prerelease versions are marked prerelease. The existing CI workflow remains manually dispatched and unchanged.
 
 Platform support is validated by successful release workflow builds and smoke tests; configuring a target alone does not establish compatibility. See [project build and release limits](project.md#build-and-run) for platform compatibility and signing status.
 
@@ -121,7 +132,7 @@ Each CLI matrix job restores `Swatinem/rust-cache` with a key derived from its R
 ## Container publication
 
 The root `Dockerfile` and `.dockerignore` are the container build entry points.
-The [container release workflow](../../.github/workflows/release-container.yml)
+The [container workflow](../../.github/workflows/build-container.yml)
 builds Linux `amd64` and `arm64` musl images on native Ubuntu 26.04 runners.
 Each architecture first builds the `verification` target, which runs the existing
 real-binary smoke suite with embedded frontend verification, then starts and
@@ -136,18 +147,13 @@ set the GHCR package visibility to public if users should be able to pull withou
 authentication. If the package already exists, ensure this repository has Actions
 access to it.
 
-A manual `workflow_dispatch` run builds and verifies both architectures without
-logging into GHCR or publishing. Publishing a GitHub release triggers
-verification of its checked-out version tag, builds and tests both architectures,
-then publishes a multi-platform image tagged with the exact manifest version
-without `v`, such as `ghcr.io/north-foundry/sandpost:0.1.0-alpha.1`. Only stable
-versions also update `latest`. Draft releases and tag pushes alone do not publish images.
-Each architecture is uploaded by digest after its checks; the public version tag
-is assembled only after both builds pass. Container publication failure does not
-unpublish an already published GitHub release.
+Each architecture is uploaded by digest after its checks, which nobody can pull by
+name. When every build of the release has passed, the release workflow assembles the
+multi-platform image and tags it with the exact manifest version without `v`, such as
+`ghcr.io/north-foundry/sandpost:0.1.0-alpha.1`. Only stable versions also update
+`latest`. Trial runs and the workflow run alone do not log into GHCR.
 
-After publication, the workflow attaches the verified image of each architecture
-to the release as `sandpost-container-VERSION-linux-ARCHITECTURE.tar.gz`, for
-`docker load`, and adds both files to `SHA256SUMS`. They therefore appear some
-minutes after the release. Earlier releases received theirs by hand from the
+The verified image of each architecture is also a file of the release,
+`sandpost-container-VERSION-linux-ARCHITECTURE.tar.gz`, for `docker load`. Up to
+`0.6.0-beta.1` these files were added some minutes later, or by hand from the
 images published on GHCR.

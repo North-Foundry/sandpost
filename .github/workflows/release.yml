@@ -1,11 +1,13 @@
 name: Release
 
-# A version tag builds everything and drafts the release; a manual run only builds.
+# A version tag builds everything and publishes the release, with its container image. The push that adds the
+# notes of a version, and a manual run, only build: they find what would fail while the tag can still wait.
 on:
   workflow_dispatch:
   push:
-    tags:
-      - "v*"
+    branches: [main]
+    paths: ["release-notes/**"]
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -20,61 +22,63 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
+      build: ${{ github.event_name != 'push' || github.ref_type == 'tag' || steps.version.outputs.tagged == 'false' }}
     steps:
+      # Every tag and commit, to compare with the version before.
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-node@v7
         with:
-          python-version: "3.13"
-      - name: Validate release versions
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Check that the tag is on main
+        if: github.ref_type == 'tag'
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::Tag a commit of main"; exit 1; }
+      - name: Check the version
         id: version
-        shell: python
-        run: |
-          import json
-          import os
-          from pathlib import Path
-          import re
-          import tomllib
-
-          version = tomllib.loads(Path('Cargo.toml').read_text(encoding='utf-8'))['workspace']['package']['version']
-          number = r'(?:0|[1-9][0-9]*)'
-          if not re.fullmatch(rf'{number}\.{number}\.{number}(?:-(?:alpha|beta|rc)\.[1-9][0-9]*)?', version):
-              raise SystemExit(f'Unsupported release version: {version}')
-          desktop = json.loads(Path('apps/desktop/package.json').read_text(encoding='utf-8'))['version']
-          if desktop != version:
-              raise SystemExit(f'The desktop version is {desktop}, not {version}')
-          if os.environ['GITHUB_REF_TYPE'] == 'tag' and os.environ['GITHUB_REF_NAME'] != f'v{version}':
-              raise SystemExit(f'Tag must be v{version}')
-          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
-              output.write(f'version={version}\nprerelease={str("-" in version).lower()}\n')
+        run: node scripts/release.mts check
+      # A push that only corrects the notes of a version with a tag prepares nothing.
+      - name: Check the rules on releases
+        if: github.event_name == 'push' && (github.ref_type == 'tag' || steps.version.outputs.tagged == 'false')
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', steps.version.outputs.version) }}
+        run: node scripts/release.mts check --tag "$RELEASE_TAG"
 
   cli:
     needs: version
+    if: needs.version.outputs.build == 'true'
     uses: ./.github/workflows/build-cli.yml
 
   macos:
     needs: version
+    if: needs.version.outputs.build == 'true'
     uses: ./.github/workflows/build-macos.yml
 
   windows:
     needs: version
+    if: needs.version.outputs.build == 'true'
     uses: ./.github/workflows/build-windows.yml
 
-  release:
-    # Any failed build stops here: a release has every file or does not exist.
-    needs: [version, cli, macos, windows]
-    runs-on: ubuntu-26.04
+  container:
+    needs: version
+    if: needs.version.outputs.build == 'true'
     permissions:
-      contents: write
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build-container.yml
+    with:
+      upload: ${{ github.ref_type == 'tag' }}
+
+  files:
+    name: Verify the files
+    # Any failed build stops here: a release has every file or does not exist.
+    needs: [version, cli, macos, windows, container]
+    runs-on: ubuntu-26.04
     env:
       RELEASE_VERSION: ${{ needs.version.outputs.version }}
-      RELEASE_TAG: v${{ needs.version.outputs.version }}
-      RELEASE_PRERELEASE: ${{ needs.version.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -99,6 +103,8 @@ jobs:
               f'sandpost-desktop-{version}-macos-arm64.dmg',
               f'sandpost-desktop-{version}-macos-arm64.zip',
               f'sandpost-desktop-{version}-windows-x64-setup.exe',
+              f'sandpost-container-{version}-linux-amd64.tar.gz',
+              f'sandpost-container-{version}-linux-arm64.tar.gz',
           }
           archives = sorted(destination.iterdir())
           names = {archive.name for archive in archives}
@@ -116,25 +122,80 @@ jobs:
           if-no-files-found: error
           overwrite: true
           compression-level: 0
-      - name: Create or update draft release
-        if: github.event_name == 'push' && github.ref_type == 'tag'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+
+  publish:
+    name: Publish
+    if: github.ref_type == 'tag'
+    needs: [version, container, files]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+      RELEASE_TAG: ${{ github.ref_name }}
+      RELEASE_PRERELEASE: ${{ needs.version.outputs.prerelease }}
+    steps:
+      # Every tag, for the link to what changed since the version before.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: sandpost-release-${{ needs.version.outputs.version }}
+          path: ${{ runner.temp }}/files
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: container-digest-*
+          path: ${{ runner.temp }}/digests
+          merge-multiple: true
+      - name: Write the text of the release
+        run: node scripts/release.mts notes --output "$RUNNER_TEMP/notes.md" && cat "$RUNNER_TEMP/notes.md"
+      # Nobody sees the draft: the release appears at the end, when every file and the image are in place.
+      - name: Create or update the draft
         shell: bash
         run: |
           if gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft > "$RUNNER_TEMP/release-is-draft"; then
             if [[ "$(cat "$RUNNER_TEMP/release-is-draft")" != 'true' ]]; then
-              echo 'Refusing to replace assets of a published release' >&2
+              echo 'Refusing to replace the files of a published release' >&2
               exit 1
             fi
-            gh release upload "$RELEASE_TAG" dist/* --clobber
-            gh release edit "$RELEASE_TAG" --draft=true --prerelease="$RELEASE_PRERELEASE"
+            gh release upload "$RELEASE_TAG" "$RUNNER_TEMP"/files/* --clobber
+            gh release edit "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/notes.md" --prerelease="$RELEASE_PRERELEASE"
           else
-            release_flags=()
-            if [[ "$RELEASE_PRERELEASE" == 'true' ]]; then
-              release_flags+=(--prerelease)
-            fi
-            gh release create "$RELEASE_TAG" dist/* --verify-tag --draft \
-              --title "Sandpost $RELEASE_VERSION" --generate-notes "${release_flags[@]}"
+            gh release create "$RELEASE_TAG" "$RUNNER_TEMP"/files/* --verify-tag --draft \
+              --title "Sandpost $RELEASE_VERSION" --notes-file "$RUNNER_TEMP/notes.md" --prerelease="$RELEASE_PRERELEASE"
           fi
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the container image
+        env:
+          CONTAINER_IMAGE: ${{ needs.container.outputs.image }}
+        working-directory: ${{ runner.temp }}/digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          tags=(--tag "$CONTAINER_IMAGE:$RELEASE_VERSION")
+          if [[ "$RELEASE_PRERELEASE" == 'false' ]]; then
+            tags+=(--tag "$CONTAINER_IMAGE:latest")
+          fi
+          images=()
+          for digest in *; do
+            images+=("$CONTAINER_IMAGE@sha256:$digest")
+          done
+          test "${#images[@]}" -eq 2
+          docker buildx imagetools create "${tags[@]}" "${images[@]}"
+          docker buildx imagetools inspect "$CONTAINER_IMAGE:$RELEASE_VERSION"
+      - name: Publish the release
+        run: gh release edit "$RELEASE_TAG" --draft=false
