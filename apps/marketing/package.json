@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "images": "node src/allImages.ts",
+    "tour": "node videos/tour.ts",
     "check": "tsc -p tsconfig.json",
     "test": "node --test test/*.test.ts"
   },

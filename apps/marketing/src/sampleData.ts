@@ -233,6 +233,19 @@ export const MESSAGES: SampleMessage[] = [
   }
 ]
 
+/**
+ * The message that arrives for Careful Carl during the tour.
+ */
+export const ARRIVING_MESSAGE: SampleMessage = {
+  ...APP,
+  from: TEAM,
+  to: 'carl@personas.test',
+  subject: 'Verify your new address',
+  heading: 'Confirm your new address',
+  body: '<p>You changed the email of your Acme account. Confirm it to keep signing in.</p>',
+  link: 'Verify email'
+}
+
 const RECEIPT_LINES = [
   ['Trail backpack 28L', '$89.00'],
   ['Steel bottle', '$24.00'],

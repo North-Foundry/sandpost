@@ -202,6 +202,11 @@ Git ignores: keep the scripts, not the images.
   compiled catalog, downloading about 8 MB each time. `SANDPOST_SPAM_CHECK_CATALOG` names a local catalog instead,
   such as `dist/catalog.json` of `sandpost-spam-engine`. The user's own rules are never read.
 - **Sample data**: `src/sampleData.ts` holds every message, user, scope and Persona on screen. Keep them invented.
+- **Tour**: `yarn workspace @sandpost/marketing tour` records the product tour of the site, in its wide and phone cuts,
+  with one chapter each for Inspect, Personas, Spam, Users, MCP and Themes. `videos/tour.ts` holds what happens on
+  screen and `src/recorder.ts` records and encodes it; it needs macOS with its command line tools. `output/tour` then
+  holds the videos, one picture per chapter and the chapter times. Copy both videos to `apps/website/src/assets`,
+  make the posters there from the `inspect` pictures and write the times in `apps/website/src/data/tour.ts`.
 - **Drafts**: `drafts/` is ignored by Git and holds texts set aside, such as the X thread for 1.0. Leave it alone
   unless asked.
 

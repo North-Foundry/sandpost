@@ -7,9 +7,18 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { createTransport } from 'nodemailer'
+import { createTransport, type Transporter } from 'nodemailer'
 import { repositoryRoot } from './files.ts'
-import { MESSAGES, messageHtml, OWNER, PERSONAS, SCOPES, SMART_FOLDERS, USERS } from './sampleData.ts'
+import {
+  MESSAGES,
+  messageHtml,
+  OWNER,
+  PERSONAS,
+  SCOPES,
+  SMART_FOLDERS,
+  USERS,
+  type SampleMessage
+} from './sampleData.ts'
 
 /**
  * A running Sandpost filled with the sample data. Stopping it deletes everything it stored.
@@ -21,6 +30,10 @@ export interface DemoServer {
    * Install the spam engine at the first call; later calls wait for the same installation.
    */
   installSpamEngine: () => Promise<void>
+  /**
+   * Send one more message, as the sample application would while someone is looking.
+   */
+  send: (message: SampleMessage) => Promise<void>
   stop: () => Promise<void>
 }
 
@@ -152,9 +165,24 @@ interface SpamEngineState {
 }
 
 /**
+ * Send a sample message by SMTP, with its links on `siteUrl`.
+ */
+async function sendMessage(transport: Transporter, message: SampleMessage, siteUrl: string): Promise<void> {
+  const html = messageHtml(message, siteUrl)
+  await transport.sendMail({
+    from: message.from,
+    to: message.to,
+    subject: message.subject,
+    html,
+    text: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+    attachments: message.receipt ? [{ filename: 'receipt.pdf', content: '%PDF-1.4\n%demo\n' }] : []
+  })
+}
+
+/**
  * Create all sample objects, then send the sample messages.
  */
-async function fill(call: ApiCall, smtpPort: number, siteUrl: string): Promise<void> {
+async function fill(call: ApiCall, transport: Transporter, siteUrl: string): Promise<void> {
   const userIdentifiers = new Map<string, string>()
   for (const user of USERS) {
     const created = await call('POST', 'users', { ...user, password: randomBytes(18).toString('base64url') })
@@ -174,21 +202,11 @@ async function fill(call: ApiCall, smtpPort: number, siteUrl: string): Promise<v
   }
   for (const persona of PERSONAS) await call('POST', 'personas', { ...persona, enabled: true })
 
-  const transport = createTransport({ host: '127.0.0.1', port: smtpPort, ignoreTLS: true })
   for (const message of MESSAGES) {
-    const html = messageHtml(message, siteUrl)
-    await transport.sendMail({
-      from: message.from,
-      to: message.to,
-      subject: message.subject,
-      html,
-      text: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
-      attachments: message.receipt ? [{ filename: 'receipt.pdf', content: '%PDF-1.4\n%demo\n' }] : []
-    })
+    await sendMessage(transport, message, siteUrl)
     // Messages received at the same instant would have no certain order in the inbox.
     await sleep(300)
   }
-  transport.close()
 }
 
 /**
@@ -252,7 +270,8 @@ export async function startDemoServer(): Promise<DemoServer> {
     })
     const url = `http://127.0.0.1:${httpPort}`
     const call = await signUpOwner(url, setupKey, password)
-    await fill(call, smtpPort, siteUrl)
+    const transport = createTransport({ host: '127.0.0.1', port: smtpPort, ignoreTLS: true })
+    await fill(call, transport, siteUrl)
 
     const personaMessages = MESSAGES.filter(({ to }) => PERSONAS.some(({ address }) => address === to)).length
     await waitFor('the Personas to finish', 60, () => {
@@ -264,6 +283,7 @@ export async function startDemoServer(): Promise<DemoServer> {
       url,
       credentials: { email: OWNER.email, password },
       installSpamEngine: () => (spamEngine ??= installSpamEngine(call)),
+      send: (message) => sendMessage(transport, message, siteUrl),
       stop
     }
   } catch (error) {

@@ -6,5 +6,5 @@
     "types": ["node"],
     "lib": ["ESNext", "DOM", "DOM.Iterable"]
   },
-  "include": ["images", "src", "test"]
+  "include": ["images", "src", "test", "videos"]
 }

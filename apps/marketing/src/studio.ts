@@ -128,7 +128,7 @@ export class Studio {
   async capture(path: string, options: ScreenOptions, take: (page: Page) => Promise<Buffer>): Promise<Buffer> {
     const { theme = 'sandpost', appearance = 'light', width = 1440, height = 810, scale = 2 } = options
     const browser = await this.#startBrowser()
-    const { url, credentials } = await this.#startServer()
+    const server = await this.#startServer()
     const context = await browser.newContext({
       viewport: { width, height },
       deviceScaleFactor: scale,
@@ -145,13 +145,8 @@ export class Studio {
         [theme, appearance]
       )
       const page = await context.newPage()
-      await page.goto(`${url}/login`)
-      const status = await page.evaluate(async (body) => {
-        const headers = { 'Content-Type': 'application/json' }
-        return (await fetch('/api/v1/login', { method: 'POST', headers, body })).status
-      }, JSON.stringify(credentials))
-      if (status !== 200) throw new Error(`Sandpost refused the sample owner: ${status}`)
-      await page.goto(url + path)
+      await signIn(page, server)
+      await page.goto(server.url + path)
       return await take(page)
     } finally {
       await context.close()
@@ -198,6 +193,18 @@ export class Studio {
   #startBrowser(): Promise<Browser> {
     return (this.#browser ??= chromium.launch({ channel: 'chrome' }))
   }
+}
+
+/**
+ * Sign the page in as the sample owner, without going through the form.
+ */
+export async function signIn(page: Page, { url, credentials }: DemoServer): Promise<void> {
+  await page.goto(`${url}/login`)
+  const status = await page.evaluate(async (body) => {
+    const headers = { 'Content-Type': 'application/json' }
+    return (await fetch('/api/v1/login', { method: 'POST', headers, body })).status
+  }, JSON.stringify(credentials))
+  if (status !== 200) throw new Error(`Sandpost refused the sample owner: ${status}`)
 }
 
 /**
