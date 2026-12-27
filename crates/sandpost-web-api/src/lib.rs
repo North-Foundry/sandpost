@@ -8,6 +8,7 @@ mod events;
 mod imap;
 mod inboxes;
 mod link_checks;
+mod logs;
 mod mailbox;
 mod management;
 mod message_shares;

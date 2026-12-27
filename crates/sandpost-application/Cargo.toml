@@ -8,10 +8,12 @@ repository.workspace = true
 
 [dependencies]
 sandpost-core.workspace = true
+sandpost-logging.workspace = true
 sandpost-storage.workspace = true
 sandpost-query.workspace = true
 sandpost-search.workspace = true
 async-trait.workspace = true
+chrono.workspace = true
 tracing.workspace = true
 sandpost-mime.workspace = true
 sandpost-html-check.workspace = true

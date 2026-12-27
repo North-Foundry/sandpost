@@ -115,6 +115,7 @@ mod authentication;
 mod events;
 mod imap;
 mod link_checks;
+mod logs;
 mod mailbox;
 mod management;
 mod message_shares;

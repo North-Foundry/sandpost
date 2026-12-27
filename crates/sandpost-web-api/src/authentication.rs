@@ -89,6 +89,7 @@ fn is_protected_api_route(path: &str) -> bool {
         | "/api/v1/smtp/server"
         | "/api/v1/smtp/accesses"
         | "/api/v1/smtp/outbounds"
+        | "/api/v1/logs"
         | "/api/v1/spam/engines"
         | "/api/v1/outbound/policy"
         | "/api/v1/outbound/deliveries"
@@ -106,6 +107,7 @@ fn is_protected_api_route(path: &str) -> bool {
                 || path.starts_with("/api/v1/users/")
                 || path.starts_with("/api/v1/smtp/accesses/")
                 || path.starts_with("/api/v1/smtp/outbounds/")
+                || path.starts_with("/api/v1/logs/")
                 || path.starts_with("/api/v1/spam/engines/")
                 || path.starts_with("/api/v1/routing-actions/")
                 || path.starts_with("/api/v1/outbound/deliveries/")

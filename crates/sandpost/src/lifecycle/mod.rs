@@ -108,6 +108,12 @@ impl SandpostRuntime {
             allow_internal_addresses: configuration.link_check_allow_internal_addresses,
             ..LinkCheckSettings::default()
         })
+        .with_log_directory(
+            configuration
+                .logging_settings(false)
+                .files
+                .map(|files| files.directory),
+        )
         .with_spam_check_settings(Some(configuration.spam_check_settings()))
         .with_persona_settings(configuration.personas.settings())
         .with_outbound_settings(configuration.outbound.settings(Some(outbound_secret_key)));

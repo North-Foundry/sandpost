@@ -10,6 +10,7 @@ mod indexing;
 mod instance;
 mod link_check;
 mod listeners;
+mod logs;
 mod mailbox;
 mod management;
 mod message_shares;
@@ -23,6 +24,8 @@ pub use access_tokens::{
     NewAccessTokenRequest,
 };
 pub use changes::ApplicationChange;
+/// A day in the name of a log.
+pub use chrono::NaiveDate as LogDate;
 pub use html_check::{CompatibilityReport, SupportLevel};
 pub use imap::{
     ImapAccessError, ImapAccountDetails, ImapAccountSession, ImapAccountUpdate, ImapChangeWatch,
@@ -42,6 +45,9 @@ pub use link_check::{
 pub use listeners::{
     ListenerProblem, ListenerProblemReason, ListenerService, MailListenerControl,
     MailListenerEncryption, MailListenerSource, MailListenerState, MailListenerStatus,
+};
+pub use logs::{
+    CrashSummary, InterfaceErrorRequest, LogEntriesRequest, LogFileSummary, LogOverview,
 };
 pub use mailbox::WebFolderRequest;
 pub use management::{
@@ -63,6 +69,7 @@ pub use read_status::WebMessageFlagsRequest;
 use sandpost_core::{
     GlobalRole, MessageFacts, MessageIdentifier, MessageSequence, UserIdentifier, ViewIdentifier,
 };
+pub use sandpost_logging::{LogEntry, LogLevel, LogPage, LogSource};
 use sandpost_query::{Expression, Field, Operator, Predicate, Value};
 pub use sandpost_storage::{
     ImapFlagChange, ImapFlagOperation, MessageShareSummary, MessageSummary, SearchSynchronization,
@@ -209,6 +216,8 @@ pub struct Application {
     link_checks: Arc<link_check::LinkCheckCoordinator>,
     /// Spam engines, where the runtime can install them.
     spam_checks: Option<Arc<spam_check::SpamCheckRuntime>>,
+    /// Log files Owners can read, where the runtime writes any.
+    logs: Arc<logs::LogAccess>,
     /// Background Persona executions shared by every transport.
     personas: Arc<personas::PersonaRuntime>,
     /// Background outbound routing and delivery shared by every transport.
@@ -261,6 +270,7 @@ impl Application {
                 LinkCheckSettings::default(),
             )),
             spam_checks: None,
+            logs: Arc::default(),
             personas: Arc::new(personas::PersonaRuntime::new(PersonaSettings::default())),
             outbound: Arc::new(outbound::OutboundRuntime::new(OutboundSettings::default())),
         }

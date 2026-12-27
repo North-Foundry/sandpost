@@ -3,8 +3,8 @@
 use crate::{
     ApplicationState, access_tokens, authentication,
     error::{HttpError, map_application_error},
-    events, imap, inboxes, link_checks, mailbox, management, message_shares, messages, outbound,
-    personas, read_status, smtp, spam_engines,
+    events, imap, inboxes, link_checks, logs, mailbox, management, message_shares, messages,
+    outbound, personas, read_status, smtp, spam_engines,
 };
 use axum::{
     Json, Router,
@@ -143,6 +143,20 @@ fn api_router() -> Router<ApplicationState> {
         .route(
             "/api/v1/smtp/accesses/{identifier}/password",
             axum::routing::post(smtp::regenerate_smtp_access_password),
+        )
+        .route("/api/v1/logs", get(logs::log_overview))
+        .route("/api/v1/logs/entries", get(logs::log_entries))
+        .route(
+            "/api/v1/logs/files/{date}/{hour}/{source}",
+            get(logs::log_file),
+        )
+        .route(
+            "/api/v1/logs/crashes/{source}",
+            axum::routing::delete(logs::dismiss_crash),
+        )
+        .route(
+            "/api/v1/logs/interface-errors",
+            axum::routing::post(logs::report_interface_error),
         )
         .route("/api/v1/spam/engines", get(spam_engines::list_spam_engines))
         .route(

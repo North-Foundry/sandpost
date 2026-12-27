@@ -23,6 +23,7 @@ mod authentication;
 mod boundary;
 mod events;
 mod imap;
+mod logs;
 mod management;
 mod messages;
 mod outbound;
