@@ -447,8 +447,9 @@ else {
   app.on('activate', () => { void openWindow().catch(fail) })
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
   app.on('before-quit', (event) => {
-    if (quitting) return
+    // Asked again while shutting down, as when the last window closes: only `app.exit` ends the process.
     event.preventDefault()
+    if (quitting) return
     quitting = true
     void shutdown().catch((error: unknown) => { exitCode = 1; log.error('main', 'Sandpost shutdown failed', error) })
       .then(() => {
