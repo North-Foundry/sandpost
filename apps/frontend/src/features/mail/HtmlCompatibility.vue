@@ -227,7 +227,7 @@ function platformLabel(group: PlatformGroup): string {
         class="flex flex-col gap-3 rounded border p-4"
         :aria-label="t('mail.compatibility.summaryLabel')"
       >
-        <p class="text-base font-semibold tabular-nums">
+        <p class="text-heading font-semibold tabular-nums">
           {{ t('mail.compatibility.worksIn', { works: summary.identical + summary.withDifferences, clients: summary.clients }) }}
         </p>
         <div
@@ -244,7 +244,7 @@ function platformLabel(group: PlatformGroup): string {
         </div>
         <ul
           v-if="summary.clients"
-          class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums"
+          class="flex flex-wrap gap-x-4 gap-y-1 text-micro text-muted-foreground tabular-nums"
         >
           <li class="flex items-center gap-1.5">
             <span
@@ -276,7 +276,7 @@ function platformLabel(group: PlatformGroup): string {
         </ul>
         <p
           v-if="summary.clients && weighted"
-          class="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums"
+          class="flex items-center gap-1.5 text-micro text-muted-foreground tabular-nums"
         >
           <span class="font-medium text-foreground/80">{{ t('mail.compatibility.weightedLabel') }}</span>
           {{ t('mail.compatibility.weightedValues', { supported: percent(weighted.supported), partial: percent(weighted.partial), unsupported: percent(weighted.unsupported) }) }}
@@ -319,7 +319,7 @@ function platformLabel(group: PlatformGroup): string {
               {{ platformLabel(group) }}
             </ToggleGroupItem>
           </ToggleGroup>
-          <label class="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+          <label class="ml-auto flex items-center gap-2 text-micro text-muted-foreground">
             <Checkbox
               :model-value="filter.olderVersions"
               @update:model-value="filter = { ...filter, olderVersions: $event === true }"
@@ -339,7 +339,7 @@ function platformLabel(group: PlatformGroup): string {
         class="flex flex-col gap-2"
         :aria-label="t('mail.compatibility.problemFeatures')"
       >
-        <h3 class="text-xs font-medium text-muted-foreground">{{ t('mail.compatibility.problemFeatures') }}</h3>
+        <h3 class="text-micro font-medium text-muted-foreground">{{ t('mail.compatibility.problemFeatures') }}</h3>
         <p
           v-if="!problemFeatures.length"
           class="rounded border border-dashed px-3 py-4 text-center text-muted-foreground"
@@ -358,8 +358,8 @@ function platformLabel(group: PlatformGroup): string {
         class="flex flex-col gap-2"
         :aria-label="t('mail.compatibility.differenceFeatures')"
       >
-        <h3 class="text-xs font-medium text-muted-foreground">{{ t('mail.compatibility.differenceFeatures') }}</h3>
-        <p class="text-xs text-muted-foreground">{{ t('mail.compatibility.differenceHelp') }}</p>
+        <h3 class="text-micro font-medium text-muted-foreground">{{ t('mail.compatibility.differenceFeatures') }}</h3>
+        <p class="text-micro text-muted-foreground">{{ t('mail.compatibility.differenceHelp') }}</p>
         <HtmlCompatibilityFeature
           v-for="entry in differenceFeatures"
           :key="entry.feature.slug"
@@ -373,7 +373,7 @@ function platformLabel(group: PlatformGroup): string {
           {{ t('mail.compatibility.unscoredFeatures', { count: unscoredFeatures.length }) }}
         </CollapsibleTrigger>
         <CollapsibleContent class="flex flex-col gap-2">
-          <p class="text-xs text-muted-foreground">{{ t('mail.compatibility.unscoredHelp') }}</p>
+          <p class="text-micro text-muted-foreground">{{ t('mail.compatibility.unscoredHelp') }}</p>
           <HtmlCompatibilityFeature
             v-for="entry in unscoredFeatures"
             :key="entry.feature.slug"
@@ -396,7 +396,7 @@ function platformLabel(group: PlatformGroup): string {
                 :href="feature.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs hover:bg-muted/40"
+                class="flex items-center gap-1.5 rounded border px-2 py-0.5 text-micro hover:bg-muted/40"
               >
                 <span
                   class="size-1.5 rounded-full bg-success"
@@ -408,7 +408,7 @@ function platformLabel(group: PlatformGroup): string {
         </CollapsibleContent>
       </Collapsible>
 
-      <p class="text-xs text-muted-foreground/70">
+      <p class="text-micro text-muted-foreground/70">
         <a
           :href="report.data.url"
           target="_blank"

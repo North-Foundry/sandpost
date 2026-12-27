@@ -95,7 +95,7 @@ const emit = defineEmits<{
             />
           </Button>
         </CollapsibleTrigger>
-        <CollapsibleContent class="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
+        <CollapsibleContent class="flex flex-col gap-3 text-control leading-relaxed text-muted-foreground">
           <p>{{ t('auth.setup.keyHelpDescription') }}</p>
           <p><strong class="font-medium text-foreground">{{ t('auth.setup.docker') }}:</strong> {{ t('auth.setup.dockerHelp') }}</p>
           <p><strong class="font-medium text-foreground">{{ t('auth.setup.cli') }}:</strong> {{ t('auth.setup.cliHelp') }}</p>

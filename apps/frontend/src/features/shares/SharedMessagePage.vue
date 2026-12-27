@@ -113,7 +113,7 @@ onMounted(load)
           >
           <EmptyTitle
             as="h1"
-            class="font-redaction text-xl"
+            class="font-redaction text-heading"
           >
             {{ t('shares.public.unavailableTitle') }}
           </EmptyTitle>
@@ -179,10 +179,10 @@ onMounted(load)
           </EmptyContent>
         </Empty>
         <template v-else-if="message">
-          <h1 class="font-redaction text-xl/snug font-semibold tracking-tight break-words">{{ message.subject || t('mail.detail.noSubject') }}</h1>
+          <h1 class="font-redaction text-heading/snug font-semibold tracking-tight break-words">{{ message.subject || t('mail.detail.noSubject') }}</h1>
           <div class="flex items-start gap-3">
             <span
-              class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground"
+              class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-control font-medium text-muted-foreground"
               aria-hidden="true"
             >{{ senderInitial(message.from) }}</span>
             <div class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -190,12 +190,12 @@ onMounted(load)
                 <span class="font-medium break-all">{{ senderName }}</span>
                 <span
                   v-if="senderAddress !== senderName"
-                  class="text-xs text-muted-foreground break-all"
+                  class="text-micro text-muted-foreground break-all"
                 >{{ senderAddress }}</span>
               </div>
-              <p class="text-xs text-muted-foreground break-all">{{ t('mail.detail.to') }} {{ message.to.join(', ') || '—' }}<template v-if="message.cc.length"> · {{ t('mail.detail.cc') }} {{ message.cc.join(', ') }}</template></p>
+              <p class="text-micro text-muted-foreground break-all">{{ t('mail.detail.to') }} {{ message.to.join(', ') || '—' }}<template v-if="message.cc.length"> · {{ t('mail.detail.cc') }} {{ message.cc.join(', ') }}</template></p>
               <time
-                class="text-xs text-muted-foreground"
+                class="text-micro text-muted-foreground"
                 :datetime="new Date(message.receivedAt).toISOString()"
               >{{ formatFullDate(message.receivedAt) }}</time>
             </div>
@@ -248,7 +248,7 @@ onMounted(load)
               </div>
             </TabsContent>
             <TabsContent value="text">
-              <pre class="min-h-90 rounded border bg-muted/30 p-4 font-mono text-[0.8125rem]/relaxed whitespace-pre-wrap break-words">{{ message.text || t('mail.detail.noBody') }}</pre>
+              <pre class="min-h-90 rounded border bg-muted/30 p-4 font-mono text-caption/relaxed whitespace-pre-wrap break-words">{{ message.text || t('mail.detail.noBody') }}</pre>
             </TabsContent>
             <TabsContent value="headers">
               <dl
@@ -260,8 +260,8 @@ onMounted(load)
                   :key="name"
                   class="grid gap-1 px-3 py-2 sm:grid-cols-[minmax(8rem,25%)_minmax(0,1fr)] sm:gap-4"
                 >
-                  <dt class="text-xs font-medium text-muted-foreground break-all">{{ name }}</dt>
-                  <dd class="font-mono text-xs/relaxed whitespace-pre-wrap break-all">{{ values.join(', ') }}</dd>
+                  <dt class="text-micro font-medium text-muted-foreground break-all">{{ name }}</dt>
+                  <dd class="font-mono text-micro/relaxed whitespace-pre-wrap break-all">{{ values.join(', ') }}</dd>
                 </div>
               </dl>
               <p
@@ -308,7 +308,7 @@ onMounted(load)
         </template>
       </main>
       <footer class="border-t">
-        <p class="mx-auto flex w-full max-w-5xl items-start gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
+        <p class="mx-auto flex w-full max-w-5xl items-start gap-2 px-4 py-4 text-micro text-muted-foreground sm:px-6">
           <ShieldCheckIcon
             class="size-3.5 shrink-0 translate-y-px text-success"
             aria-hidden="true"

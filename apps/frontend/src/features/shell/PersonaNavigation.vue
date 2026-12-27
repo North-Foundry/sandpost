@@ -191,7 +191,7 @@ function openMessage(persona: Persona | null, id: string): void {
       </SidebarMenu>
       <p
         v-if="copyError || toggleError"
-        class="px-2 pt-1 text-xs text-destructive"
+        class="px-2 pt-1 text-micro text-destructive"
         role="status"
       >
         {{ copyError || toggleError }}

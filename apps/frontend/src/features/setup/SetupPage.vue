@@ -206,7 +206,7 @@ onUnmounted(() => {
   <AuthLayout :label="t('auth.setup.ariaLabel')">
     <div
       v-if="screen === 'loading' || screen === 'leaving'"
-      class="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground"
+      class="flex items-center justify-center gap-2 py-12 text-control text-muted-foreground"
       role="status"
       aria-live="polite"
     >

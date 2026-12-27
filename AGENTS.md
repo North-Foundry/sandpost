@@ -46,6 +46,14 @@ Apply these conventions rather than introducing competing ones. Query, scope
 visibility and persistence changes must keep implementation, tests and the
 corresponding documentation consistent. Distinguish implemented from planned behavior.
 
+## Font sizes come from the theme
+
+In the app and the site's documentation, never write a font size by hand (`text-[11px]`, `font-size: 13px`)
+nor use Tailwind's own `text-xs` to `text-9xl`: use the steps of the shared library's scale, such as
+`text-control`, and its `Typeset` for text to read. Exceptions should be none. The rules are in
+`.agents/docs/ui-patterns.md` and in the library's own `docs/typography.md`. The home
+page of the site has its own design and is not covered.
+
 ## Accessibility first
 
 Accessibility comes before appearance, in every interface: the browser, the desktop app and the website.

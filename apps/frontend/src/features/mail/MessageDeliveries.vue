@@ -61,7 +61,7 @@ function errorText(failure: OutboundError): string {
 
 <template>
   <div class="flex flex-col gap-3">
-    <p class="text-xs text-muted-foreground">{{ t('outbound.message.description') }}</p>
+    <p class="text-micro text-muted-foreground">{{ t('outbound.message.description') }}</p>
     <Alert
       v-if="retryError"
       variant="destructive"
@@ -83,7 +83,7 @@ function errorText(failure: OutboundError): string {
             />{{ t(`outbound.status.${delivery.status}`) }}
           </Badge>
           <Badge variant="secondary">{{ t(`outbound.action.${delivery.actionType}`) }}</Badge>
-          <span class="min-w-0 truncate text-sm">{{ t('outbound.delivery.via', { name: delivery.smtpOutboundName }) }}</span>
+          <span class="min-w-0 truncate text-control">{{ t('outbound.delivery.via', { name: delivery.smtpOutboundName }) }}</span>
           <span class="ml-auto flex shrink-0 gap-1">
             <Button
               variant="ghost"
@@ -104,7 +104,7 @@ function errorText(failure: OutboundError): string {
             </Button>
           </span>
         </div>
-        <p class="text-xs text-muted-foreground">
+        <p class="text-micro text-muted-foreground">
           {{ t('outbound.message.attempts', { count: delivery.attemptCount }, delivery.attemptCount) }}
           <template v-if="delivery.nextAttemptAt && isDeliveryUnfinished(delivery.status)">
             · <time :title="formatFullDate(delivery.nextAttemptAt)">{{ t('outbound.message.nextAttempt', { time: formatStamp(delivery.nextAttemptAt) }) }}</time>
@@ -115,7 +115,7 @@ function errorText(failure: OutboundError): string {
         </p>
         <p
           v-if="delivery.lastError && delivery.status !== 'delivered'"
-          class="text-xs break-words text-destructive"
+          class="text-micro break-words text-destructive"
         >
           {{ errorText(delivery.lastError) }}
         </p>
@@ -123,7 +123,7 @@ function errorText(failure: OutboundError): string {
           <li
             v-for="recipient in delivery.recipients"
             :key="recipient.address"
-            class="flex min-w-0 items-start gap-2 text-xs"
+            class="flex min-w-0 items-start gap-2 text-micro"
           >
             <span
               :class="cn('mt-1 size-1.5 shrink-0 rounded-full', TONE_DOT[recipientTone(recipient.status)])"

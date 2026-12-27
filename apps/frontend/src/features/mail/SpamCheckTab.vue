@@ -72,7 +72,7 @@ watch(() => props.messageId, load, { immediate: true })
         :message-id="messageId"
         :engine="engine"
       />
-      <p class="text-xs text-muted-foreground">{{ t('mail.spam.environmentNote') }}</p>
+      <p class="text-micro text-muted-foreground">{{ t('mail.spam.environmentNote') }}</p>
     </template>
     <Empty
       v-else

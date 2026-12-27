@@ -586,7 +586,7 @@ watch(() => props.folder?.id, resetCopy)
           aria-hidden="true"
         />
         <h1
-          class="min-w-0 truncate font-redaction text-sm/6 font-semibold"
+          class="min-w-0 truncate font-redaction text-control/6 font-semibold"
           :title="title"
         >
           {{ title }}
@@ -628,7 +628,7 @@ watch(() => props.folder?.id, resetCopy)
       <!--
         What this list contains, close under its name and on a line of its own: an address or a query needs the whole width.
       -->
-      <div class="-mt-1 flex min-h-5 min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+      <div class="-mt-1 flex min-h-5 min-w-0 items-center gap-1.5 text-micro text-muted-foreground">
         <template v-if="props.search">
           <code
             class="min-w-0 truncate rounded bg-muted px-1.5 py-px font-mono text-foreground"
@@ -674,7 +674,7 @@ watch(() => props.folder?.id, resetCopy)
           <template v-if="props.folder.persona">
             <span
               v-if="!props.folder.persona.enabled"
-              class="shrink-0 rounded-sm border px-1.5 py-px text-[11px] leading-4"
+              class="shrink-0 rounded-sm border px-1.5 py-px text-micro leading-4"
             >{{ t('personas.list.disabled') }}</span>
             <span
               v-if="props.folder.persona.addressAccess !== 'confirmed'"
@@ -722,7 +722,7 @@ watch(() => props.folder?.id, resetCopy)
       -->
       <div
         v-if="props.selection.size"
-        class="mt-1 flex min-h-control-sm min-w-0 flex-wrap items-center gap-0.5 text-xs"
+        class="mt-1 flex min-h-control-sm min-w-0 flex-wrap items-center gap-0.5 text-micro"
         role="toolbar"
         :aria-label="t('mail.list.selected')"
       >
@@ -802,7 +802,7 @@ watch(() => props.folder?.id, resetCopy)
       >
         <span
           v-if="!props.loading"
-          class="min-w-0 truncate text-xs font-medium text-muted-foreground tabular-nums"
+          class="min-w-0 truncate text-micro font-medium text-muted-foreground tabular-nums"
         >{{ countLabel }}</span>
         <ToggleGroup
           class="ml-auto shrink-0"
@@ -823,7 +823,7 @@ watch(() => props.folder?.id, resetCopy)
       </div>
       <p
         v-if="copyError"
-        class="text-xs text-destructive"
+        class="text-micro text-destructive"
         role="status"
       >
         {{ copyError }}
@@ -971,7 +971,7 @@ watch(() => props.folder?.id, resetCopy)
         >
           <button
             type="button"
-            class="flex h-full min-w-[5.25rem] flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-destructive-foreground outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-inset"
+            class="flex h-full min-w-[5.25rem] flex-1 flex-col items-center justify-center gap-0.5 text-micro font-medium text-destructive-foreground outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-inset"
             :tabindex="swipe.offset >= SWIPE_REVEAL_WIDTH ? 0 : -1"
             :aria-label="inTrash ? `${t('mail.list.deletePermanently')}: ${row.subject}` : `${t('mail.list.moveToTrash')}: ${row.subject}`"
             @click.stop="deleteSwipedRow(row.id)"
@@ -1001,14 +1001,14 @@ watch(() => props.folder?.id, resetCopy)
             :aria-label="row.unread ? t('mail.list.unreadLabel') : undefined"
           />
           <span
-            :class="cn('truncate', row.unread ? 'font-semibold' : 'font-medium text-foreground/85')"
+            :class="cn('truncate text-control', row.unread ? 'font-semibold' : 'font-medium text-foreground/85')"
             :title="row.senderTitle"
           >{{ row.sender }}</span>
           <time
-            class="text-xs text-muted-foreground tabular-nums"
+            class="text-micro text-muted-foreground tabular-nums"
             :title="row.dateTitle"
           >{{ row.date }}</time>
-          <span class="col-start-2 truncate text-[0.8125rem]">
+          <span class="col-start-2 truncate text-caption">
             <span :class="cn(row.unread ? 'font-medium text-foreground' : 'text-foreground/85')">{{ row.subject }}</span>
             <span class="text-muted-foreground"> — {{ row.preview }}</span>
           </span>
@@ -1037,7 +1037,7 @@ watch(() => props.folder?.id, resetCopy)
           </Button>
         </AlertAction>
       </Alert>
-      <div class="flex h-10 items-center justify-center text-xs text-muted-foreground">
+      <div class="flex h-10 items-center justify-center text-micro text-muted-foreground">
         <span
           v-if="props.loadingOlder"
           class="flex items-center gap-2"

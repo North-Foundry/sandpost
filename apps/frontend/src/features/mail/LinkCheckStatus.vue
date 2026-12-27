@@ -175,7 +175,7 @@ function countLabel(outcome: LinkOutcome, count: number): string {
       >
         <div class="flex flex-col">
           <p class="font-medium">{{ t('mail.links.title') }}</p>
-          <p class="text-xs text-muted-foreground">
+          <p class="text-micro text-muted-foreground">
             <time
               :datetime="new Date(props.report.checkedAt! * 1000).toISOString()"
               :title="checkedAbsolute"
@@ -184,7 +184,7 @@ function countLabel(outcome: LinkOutcome, count: number): string {
         </div>
         <p
           v-if="props.error"
-          class="text-xs text-destructive"
+          class="text-micro text-destructive"
           role="alert"
         >
           {{ props.error }}
@@ -204,10 +204,10 @@ function countLabel(outcome: LinkOutcome, count: number): string {
               aria-hidden="true"
             />
             <span
-              class="min-w-0 flex-1 truncate text-xs"
+              class="min-w-0 flex-1 truncate text-micro"
               :title="row.link.url"
             >{{ displayUrl(row.link.url) }}</span>
-            <span class="shrink-0 text-xs text-muted-foreground tabular-nums">
+            <span class="shrink-0 text-micro text-muted-foreground tabular-nums">
               <span class="sr-only">{{ t(`mail.links.outcome.${row.link.outcome}`) }}: </span>{{ row.status }}
             </span>
           </li>

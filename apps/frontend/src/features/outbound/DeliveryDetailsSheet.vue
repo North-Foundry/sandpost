@@ -173,7 +173,7 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
                 />{{ t(`outbound.status.${detail.status}`) }}
               </Badge>
               <Badge variant="secondary">{{ t(`outbound.action.${detail.actionType}`) }}</Badge>
-              <span class="truncate text-sm text-muted-foreground">{{ t('outbound.delivery.via', { name: detail.smtpOutboundName }) }}</span>
+              <span class="truncate text-control text-muted-foreground">{{ t('outbound.delivery.via', { name: detail.smtpOutboundName }) }}</span>
               <Button
                 v-if="canRetryDelivery(detail)"
                 variant="outline"
@@ -188,7 +188,7 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
                 /><RotateCwIcon v-else />{{ t('outbound.delivery.retry') }}
               </Button>
             </div>
-            <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
+            <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-micro">
               <dt class="text-muted-foreground">{{ t('outbound.delivery.created') }}</dt>
               <dd>{{ formatFullDate(detail.createdAt) }}</dd>
               <template v-if="detail.envelopeFrom">
@@ -208,7 +208,7 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
             </dl>
             <p
               v-if="detail.lastError"
-              class="text-xs break-words text-destructive"
+              class="text-micro break-words text-destructive"
             >
               {{ errorText(detail.lastError) }}
             </p>
@@ -225,12 +225,12 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
             class="flex flex-col gap-2"
             :aria-label="t('outbound.delivery.recipients')"
           >
-            <h3 class="text-xs font-medium text-muted-foreground">{{ t('outbound.delivery.recipients') }}</h3>
+            <h3 class="text-micro font-medium text-muted-foreground">{{ t('outbound.delivery.recipients') }}</h3>
             <ul class="flex flex-col">
               <li
                 v-for="recipient in detail.recipients"
                 :key="recipient.address"
-                class="flex min-w-0 items-start gap-2 border-b border-border/60 py-2 text-xs last:border-b-0"
+                class="flex min-w-0 items-start gap-2 border-b border-border/60 py-2 text-micro last:border-b-0"
               >
                 <span
                   :class="cn('mt-1 size-1.5 shrink-0 rounded-full', TONE_DOT[recipientTone(recipient.status)])"
@@ -259,10 +259,10 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
             class="flex flex-col gap-2"
             :aria-label="t('outbound.delivery.history')"
           >
-            <h3 class="text-xs font-medium text-muted-foreground">{{ t('outbound.delivery.history') }}</h3>
+            <h3 class="text-micro font-medium text-muted-foreground">{{ t('outbound.delivery.history') }}</h3>
             <p
               v-if="!detail.attempts.length"
-              class="text-xs text-muted-foreground"
+              class="text-micro text-muted-foreground"
             >
               {{ t('outbound.delivery.noAttempts') }}
             </p>
@@ -270,7 +270,7 @@ onBeforeUnmount(() => { generation += 1; stopRefresh() })
               <li
                 v-for="attempt in detail.attempts"
                 :key="attempt.number"
-                class="flex min-w-0 items-start gap-2 border-b border-border/60 py-2 text-xs last:border-b-0"
+                class="flex min-w-0 items-start gap-2 border-b border-border/60 py-2 text-micro last:border-b-0"
               >
                 <span
                   :class="cn('mt-1 size-1.5 shrink-0 rounded-full', TONE_DOT[attemptTone(attempt.outcome)])"

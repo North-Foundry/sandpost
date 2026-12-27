@@ -166,7 +166,7 @@ function navigated(): void {
                 <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
                 <span
                   v-if="item.badge"
-                  class="text-xs font-medium"
+                  class="text-micro font-medium"
                 ><span aria-hidden="true">{{ item.badge }}</span><span class="sr-only">, {{ props.badgeLabel }}</span></span>
               </RouterLink>
             </SidebarMenuSubButton>

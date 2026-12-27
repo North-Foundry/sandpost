@@ -302,7 +302,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
                       </ItemDescription>
                       <p
                         v-if="execution.error"
-                        class="truncate text-xs text-destructive group-hover/item:text-accent-foreground"
+                        class="truncate text-micro text-destructive group-hover/item:text-accent-foreground"
                         :title="execution.error"
                       >
                         {{ execution.error }}
@@ -368,17 +368,17 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
                 </div>
                 <div class="flex min-w-0 flex-col gap-1">
                   <span
-                    class="truncate text-sm font-medium"
+                    class="truncate text-control font-medium"
                     :title="details.subject"
                   >{{ details.subject || t('personas.activity.noSubject') }}</span>
-                  <span class="text-xs text-muted-foreground">
+                  <span class="text-micro text-muted-foreground">
                     <time :title="formatFullDate(details.scheduledAt * 1000)">{{ t('personas.activity.scheduled', { time: stamp(details.scheduledAt) }) }}</time>
                     <template v-if="details.completedAt"> · {{ t('personas.activity.finished', { time: stamp(details.completedAt) }) }}</template>
                   </span>
                 </div>
                 <p
                   v-if="details.error"
-                  class="text-xs break-words text-destructive"
+                  class="text-micro break-words text-destructive"
                 >
                   {{ details.error }}
                 </p>
@@ -389,7 +389,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
               >
                 <p
                   v-if="!details.actions.length"
-                  class="text-xs text-muted-foreground"
+                  class="text-micro text-muted-foreground"
                 >
                   {{ t('personas.activity.noSteps') }}
                 </p>
@@ -404,7 +404,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
                       class="mt-0.5 size-4 shrink-0 text-muted-foreground"
                       aria-hidden="true"
                     />
-                    <div class="flex min-w-0 flex-1 flex-col gap-1 text-xs">
+                    <div class="flex min-w-0 flex-1 flex-col gap-1 text-micro">
                       <div class="flex min-w-0 items-center gap-2">
                         <span class="min-w-0 truncate font-medium text-foreground">{{ stepTitle(action) }}</span>
                         <Badge
@@ -517,7 +517,7 @@ const ACTION_ICONS = { branch: GitBranchIcon, open: MailOpenIcon, wait: TimerIco
         <span
           v-else
           role="status"
-          class="mr-auto flex items-center gap-2 text-xs text-muted-foreground"
+          class="mr-auto flex items-center gap-2 text-micro text-muted-foreground"
         ><RefreshCwIcon
           class="size-3.5 animate-spin"
           aria-hidden="true"

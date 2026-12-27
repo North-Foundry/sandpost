@@ -82,11 +82,11 @@ onMounted(load)
       <div class="flex flex-col gap-1">
         <h1
           id="shares-title"
-          class="font-redaction text-lg font-semibold tracking-tight"
+          class="font-redaction text-heading font-semibold tracking-tight"
         >
           {{ t('shares.title') }}
         </h1>
-        <p class="text-sm text-muted-foreground">{{ t('shares.description') }}</p>
+        <p class="text-control text-muted-foreground">{{ t('shares.description') }}</p>
       </div>
 
       <Alert
@@ -164,7 +164,7 @@ onMounted(load)
                   {{ t('shares.deleted') }}
                 </Badge>
               </div>
-              <span class="block truncate text-xs font-normal text-muted-foreground">{{ sendersLabel(share.from) }}</span>
+              <span class="block truncate text-micro font-normal text-muted-foreground">{{ sendersLabel(share.from) }}</span>
             </TableRowHeader>
             <TableCell
               v-if="showsOwner"

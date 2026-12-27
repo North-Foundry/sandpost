@@ -198,7 +198,7 @@ defineExpose({ load })
                 {{ t('outbound.deliveries.attemptCount', { count: delivery.attemptCount }) }}
               </Badge>
               <time
-                class="text-xs text-muted-foreground group-hover/item:text-accent-foreground"
+                class="text-micro text-muted-foreground group-hover/item:text-accent-foreground"
                 :title="formatFullDate(delivery.createdAt)"
               >{{ formatListDate(delivery.createdAt) }}</time>
             </ItemActions>

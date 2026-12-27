@@ -136,15 +136,15 @@ onUnmounted(() => { request += 1 })
       <div class="flex flex-col gap-1 px-4 py-3">
         <h2
           id="spam-own-rules"
-          class="text-sm font-medium"
+          class="text-control font-medium"
         >
           {{ t('spam.rules.own') }}
         </h2>
-        <p class="max-w-prose text-sm text-muted-foreground">{{ t('spam.rules.ownDescription') }}</p>
+        <p class="max-w-prose text-control text-muted-foreground">{{ t('spam.rules.ownDescription') }}</p>
         <p
           v-if="openError"
           role="alert"
-          class="text-sm text-destructive"
+          class="text-control text-destructive"
         >
           {{ openError }}
         </p>
@@ -155,7 +155,7 @@ onUnmounted(() => { request += 1 })
           :key="folder.version ?? ''"
           class="flex items-start justify-between gap-3 px-4 py-3 max-sm:flex-col"
         >
-          <div class="flex min-w-0 flex-col gap-1 text-sm">
+          <div class="flex min-w-0 flex-col gap-1 text-control">
             <h3 class="flex flex-wrap items-center gap-2 font-medium">
               {{ title(folder) }}
               <span
@@ -163,7 +163,7 @@ onUnmounted(() => { request += 1 })
                 class="font-normal text-muted-foreground"
               >{{ t('spam.rules.notUsed') }}</span>
             </h3>
-            <code class="text-xs text-muted-foreground wrap-anywhere select-text">{{ folder.directory }}</code>
+            <code class="text-micro text-muted-foreground wrap-anywhere select-text">{{ folder.directory }}</code>
             <ul
               v-if="folder.files.length"
               class="flex flex-wrap gap-x-4 gap-y-1"
@@ -203,7 +203,7 @@ onUnmounted(() => { request += 1 })
       <div class="flex items-center justify-between gap-3 border-t px-4 py-2">
         <div
           role="status"
-          class="min-w-0 text-sm"
+          class="min-w-0 text-control"
         >
           <FadeSwap>
             <span
@@ -241,7 +241,7 @@ onUnmounted(() => { request += 1 })
       </div>
       <Collapsible :open="problemsOpen">
         <CollapsibleContent>
-          <ul class="flex flex-col gap-1 px-4 pb-3 font-mono text-xs wrap-anywhere select-text">
+          <ul class="flex flex-col gap-1 px-4 pb-3 font-mono text-micro wrap-anywhere select-text">
             <li
               v-for="(problem, index) in problems"
               :key="index"

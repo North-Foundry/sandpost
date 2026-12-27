@@ -41,10 +41,10 @@ const rows = computed(() => {
         <template v-if="props.result.error.code !== null"> · {{ t('outbound.test.code', { code: props.result.error.code }) }}</template>
         <span
           v-if="props.result.error.message"
-          class="block font-mono text-xs"
+          class="block font-mono text-micro"
         >{{ props.result.error.message }}</span>
       </p>
-      <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs">
+      <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-micro">
         <template
           v-for="row in rows"
           :key="row.label"

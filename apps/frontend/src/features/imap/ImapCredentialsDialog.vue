@@ -147,7 +147,7 @@ watch(() => props.credentials, () => {
 
         <Separator />
         <div class="flex flex-col gap-3">
-          <h3 class="text-sm font-medium">{{ t('imap.credentials.setupClient') }}</h3>
+          <h3 class="text-control font-medium">{{ t('imap.credentials.setupClient') }}</h3>
           <ImapSetupInstructions
             v-if="credentials"
             :server="credentials.server"

@@ -47,6 +47,16 @@ Components come from the shared library `@north-foundry/web-ui`, imported by com
   theme. A mark of the current item reads `var(--current-mark, var(--primary))`: gold there, the
   primary colour in the others. Text on a `bg-destructive` ground, such as the swipe action
   of a message, is `text-destructive-foreground`, never white: some themes have a pale red at night.
+- Text sizes follow the library's typography rules, `docs/typography.md` in `@north-foundry/web-ui`. The app
+  uses five steps only: `text-micro` for notes and counts, `text-caption` for dense text, `text-control` for the
+  interface and whenever in doubt, `text-heading` for the titles of pages, dialogs and messages, and
+  `text-title` for the welcome and the spam score. Exceptions should be none: never a size by hand
+  (`text-[11px]`, `font-size: 13px`), nor Tailwind's own `text-xs` to `text-9xl`, nor the steps for websites. Use
+  the closest step, or change the weight or the colour; if nothing fits, change the scale in the library.
+  `src/fontSizes.test.ts` checks it; the emails of the mocks are content and stay out.
+- Text to read made of plain HTML, such as instructions or rendered Markdown, goes in the library's
+  `Typeset`, `compact` inside the interface: its elements then need no size or spacing of their own.
+  Never around the preview of an email, which is shown as it was sent.
 - Use `font-mono`, `font-sans` and `rounded`, which follow the theme, and prefer `shadow-float` and the
   `h-control*` / `size-control*` scale to fixed values. For smaller buttons use the library's sizes,
   such as `xs` and `icon-xs`.

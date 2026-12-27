@@ -50,7 +50,7 @@ const guide = computed(() => {
   <div class="flex flex-col gap-3 px-4 pb-4">
     <p
       v-if="level"
-      class="flex items-center gap-2 text-sm font-medium"
+      class="flex items-center gap-2 text-control font-medium"
       :class="level.text"
     >
       <component
@@ -70,10 +70,10 @@ const guide = computed(() => {
       v-if="score"
       class="flex flex-wrap items-baseline gap-x-3"
     >
-      <span class="text-2xl font-semibold tabular-nums">{{ format(score.value) }}</span>
+      <span class="text-title font-semibold tabular-nums">{{ format(score.value) }}</span>
       <span
         v-if="score.threshold !== null"
-        class="text-sm text-muted-foreground tabular-nums"
+        class="text-control text-muted-foreground tabular-nums"
       >{{ t('mail.spam.spamThreshold', { threshold: format(score.threshold) }) }}</span>
     </p>
     <div
@@ -99,7 +99,7 @@ const guide = computed(() => {
           :style="{ left: `${gauge.threshold}%` }"
         />
       </div>
-      <div class="relative flex justify-between text-xs text-muted-foreground tabular-nums">
+      <div class="relative flex justify-between text-micro text-muted-foreground tabular-nums">
         <span>{{ format(gauge.minimum) }}</span>
         <span
           v-if="gauge.threshold !== null && gauge.threshold > 15 && gauge.threshold < 85"
@@ -111,7 +111,7 @@ const guide = computed(() => {
     </div>
     <p
       v-if="guide"
-      class="text-sm text-muted-foreground"
+      class="text-control text-muted-foreground"
     >
       {{ guide }}
     </p>
@@ -122,16 +122,16 @@ const guide = computed(() => {
     class="border-t"
     :aria-label="t('mail.spam.findings')"
   >
-    <h4 class="px-4 pt-3 pb-1 text-sm font-medium">{{ t('mail.spam.findings') }}</h4>
+    <h4 class="px-4 pt-3 pb-1 text-control font-medium">{{ t('mail.spam.findings') }}</h4>
     <ul class="divide-y">
       <li
         v-for="(finding, index) in findings"
         :key="index"
-        class="flex items-baseline gap-3 px-4 py-2 text-sm"
+        class="flex items-baseline gap-3 px-4 py-2 text-control"
       >
         <span :class="cn('w-14 shrink-0 text-right tabular-nums', EFFECTS[findingEffect(finding, direction) ?? 'none'])">{{ finding.score === null ? '' : formatFindingScore(finding.score, locale) }}</span>
         <span class="flex min-w-0 flex-col gap-0.5">
-          <span class="font-mono text-xs wrap-anywhere">{{ finding.name }}</span>
+          <span class="font-mono text-micro wrap-anywhere">{{ finding.name }}</span>
           <span
             v-if="finding.description"
             class="text-muted-foreground wrap-anywhere"

@@ -249,7 +249,7 @@ watch(() => [loading.value, actions.value.length] as const, ([busy, count]) => {
     <template v-else-if="!error">
       <p
         v-if="!outbounds.length"
-        class="text-sm text-muted-foreground"
+        class="text-control text-muted-foreground"
       >
         {{ t('outbound.routing.noOutbounds') }}
         <RouterLink
@@ -259,7 +259,7 @@ watch(() => [loading.value, actions.value.length] as const, ([busy, count]) => {
       </p>
       <p
         v-else-if="!actions.length"
-        class="text-sm text-muted-foreground"
+        class="text-control text-muted-foreground"
       >
         {{ t('outbound.routing.none') }}
       </p>
@@ -309,7 +309,7 @@ watch(() => [loading.value, actions.value.length] as const, ([busy, count]) => {
             <ItemDescription v-else>{{ t('outbound.routing.relayHint') }}</ItemDescription>
             <p
               v-if="allowlistCoverage(outboundsById.get(action.smtpOutboundId)?.allowedRecipients ?? []) === 'nobody'"
-              class="flex items-center gap-1 text-xs text-warning"
+              class="flex items-center gap-1 text-micro text-warning"
             >
               <TriangleAlertIcon
                 class="size-3.5 shrink-0"

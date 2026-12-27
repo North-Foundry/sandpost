@@ -47,8 +47,8 @@ function chooseZoom(size: number | null | undefined): void {
   <div class="min-h-0 flex-1 overflow-y-auto">
     <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
       <div class="flex flex-col gap-1">
-        <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('settings.title') }}</h1>
-        <p class="text-sm text-muted-foreground">{{ t('settings.description') }}</p>
+        <h1 class="font-redaction text-heading font-semibold tracking-tight">{{ t('settings.title') }}</h1>
+        <p class="text-control text-muted-foreground">{{ t('settings.description') }}</p>
       </div>
 
       <section
@@ -57,7 +57,7 @@ function chooseZoom(size: number | null | undefined): void {
       >
         <h2
           id="settings-appearance"
-          class="text-sm font-medium text-muted-foreground"
+          class="text-control font-medium text-muted-foreground"
         >
           {{ t('settings.appearance') }}
         </h2>
@@ -99,7 +99,7 @@ function chooseZoom(size: number | null | undefined): void {
                 <span class="flex items-center gap-2">
                   <span
                     :data-theme-sample="option.value"
-                    class="grid h-5 w-6 shrink-0 place-items-center rounded-sm border bg-(--sample-ground) text-[11px] leading-none font-semibold text-(--sample-ink)"
+                    class="grid h-5 w-6 shrink-0 place-items-center rounded-sm border bg-(--sample-ground) text-micro leading-none font-semibold text-(--sample-ink)"
                     aria-hidden="true"
                   >Aa</span>
                   {{ option.label }}
@@ -179,7 +179,7 @@ function chooseZoom(size: number | null | undefined): void {
       >
         <h2
           id="settings-general"
-          class="text-sm font-medium text-muted-foreground"
+          class="text-control font-medium text-muted-foreground"
         >
           {{ t('settings.general') }}
         </h2>

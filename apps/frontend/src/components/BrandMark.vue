@@ -20,6 +20,6 @@ defineProps<{ compact?: boolean }>()
       alt=""
       draggable="false"
     >
-    <span :class="cn('font-redaction', compact ? 'text-sm' : 'text-lg')">Sandpost</span>
+    <span :class="cn('font-redaction', compact ? 'text-control' : 'text-heading')">Sandpost</span>
   </span>
 </template>

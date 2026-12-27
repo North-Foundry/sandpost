@@ -156,11 +156,11 @@ onMounted(load)
         <div class="flex flex-col gap-1">
           <h1
             id="imap-accounts-title"
-            class="font-redaction text-lg font-semibold tracking-tight"
+            class="font-redaction text-heading font-semibold tracking-tight"
           >
             {{ t('imap.accounts.title') }}
           </h1>
-          <p class="text-sm text-muted-foreground">
+          <p class="text-control text-muted-foreground">
             {{ t('imap.accounts.description') }}
           </p>
         </div>
@@ -207,7 +207,7 @@ onMounted(load)
         <ImapServerNotice :server="server" />
         <p
           v-if="server.enabled"
-          class="text-sm text-muted-foreground"
+          class="text-control text-muted-foreground"
         >
           {{ t('imap.accounts.serverConnection', { address: `${server.host}:${server.port}`, security: imapSecurityLabel(server.security) }) }}
         </p>
@@ -300,9 +300,9 @@ onMounted(load)
                   class="block truncate rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                   @click.stop
                 >{{ account.name }}</RouterLink>
-                <span class="block truncate text-xs font-normal text-muted-foreground">{{ account.mode === 'mirror' ? t('imap.account.mirrorMode') : t('imap.account.independentMode') }}</span>
+                <span class="block truncate text-micro font-normal text-muted-foreground">{{ account.mode === 'mirror' ? t('imap.account.mirrorMode') : t('imap.account.independentMode') }}</span>
               </TableRowHeader>
-              <TableCell class="max-w-56 max-sm:hidden"><span class="block truncate font-mono text-xs">{{ account.username }}</span></TableCell>
+              <TableCell class="max-w-56 max-sm:hidden"><span class="block truncate font-mono text-micro">{{ account.username }}</span></TableCell>
               <TableCell>
                 <Badge :variant="account.enabled ? 'secondary' : 'outline'">{{ account.enabled ? t('imap.accounts.active') : t('imap.accounts.disabled') }}</Badge>
               </TableCell>

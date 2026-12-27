@@ -108,11 +108,11 @@ onMounted(load)
         <div class="flex flex-col gap-1">
           <h1
             id="access-tokens-title"
-            class="font-redaction text-lg font-semibold tracking-tight"
+            class="font-redaction text-heading font-semibold tracking-tight"
           >
             {{ t('accessTokens.title') }}
           </h1>
-          <p class="text-sm text-muted-foreground">{{ t('accessTokens.description') }}</p>
+          <p class="text-control text-muted-foreground">{{ t('accessTokens.description') }}</p>
         </div>
         <Button
           class="loading-disabled"
@@ -153,7 +153,7 @@ onMounted(load)
       <template v-else-if="server">
         <p
           v-if="server.url"
-          class="text-sm text-muted-foreground"
+          class="text-control text-muted-foreground"
         >
           {{ t('accessTokens.address') }} <span class="break-all font-mono text-foreground select-text">{{ server.url }}</span>
         </p>

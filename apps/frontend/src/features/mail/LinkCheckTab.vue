@@ -69,7 +69,7 @@ const rows = computed(() => {
 <template>
   <div class="flex flex-col gap-3">
     <div class="flex items-center justify-between gap-3">
-      <span class="text-xs text-muted-foreground">
+      <span class="text-micro text-muted-foreground">
         {{ t(props.report.urls.length === 1 ? 'mail.links.found_one' : 'mail.links.found_other', { count: props.report.urls.length }) }} ·
         <time
           v-if="checked"
@@ -116,15 +116,15 @@ const rows = computed(() => {
             :class="cn('mt-1.5 size-1.5 shrink-0 rounded-full', row.result ? TONE_DOTS[row.tone!] : TONE_DOTS.muted)"
             aria-hidden="true"
           />
-          <span class="min-w-0 flex-1 font-mono text-xs/relaxed break-all select-text">{{ row.url }}</span>
+          <span class="min-w-0 flex-1 font-mono text-micro/relaxed break-all select-text">{{ row.url }}</span>
           <span
             v-if="row.result"
-            class="shrink-0 text-xs font-medium tabular-nums"
+            class="shrink-0 text-micro font-medium tabular-nums"
           >{{ row.status }}</span>
         </div>
         <dl
           v-if="row.result"
-          class="ml-4 grid grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs"
+          class="ml-4 grid grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-micro"
         >
           <dt class="text-muted-foreground">{{ t('mail.links.field.result') }}</dt>
           <dd>{{ row.verdict }}</dd>
@@ -147,10 +147,10 @@ const rows = computed(() => {
     </ul>
     <p
       v-if="props.report.omittedLinks"
-      class="text-xs text-muted-foreground"
+      class="text-micro text-muted-foreground"
     >
       {{ t(props.report.omittedLinks === 1 ? 'mail.links.omitted_one' : 'mail.links.omitted_other', { count: props.report.omittedLinks }) }}
     </p>
-    <p class="text-xs text-muted-foreground">{{ t('mail.links.description') }}</p>
+    <p class="text-micro text-muted-foreground">{{ t('mail.links.description') }}</p>
   </div>
 </template>

@@ -302,7 +302,7 @@ defineExpose({ focus: focusSearch })
         v-if="interpretation.kind === 'empty' && !interpretation.pending"
         class="flex flex-col gap-2 px-3 py-3"
       >
-        <span class="text-xs font-medium text-muted-foreground">{{ t('mail.search.by') }}</span>
+        <span class="text-micro font-medium text-muted-foreground">{{ t('mail.search.by') }}</span>
         <div class="flex flex-wrap gap-1">
           <Button
             v-for="shortcut in SEARCH_SHORTCUTS"
@@ -317,20 +317,20 @@ defineExpose({ focus: focusSearch })
             <code>{{ shortcut.insert }}</code>
           </Button>
         </div>
-        <p class="text-xs text-muted-foreground">
+        <p class="text-micro text-muted-foreground">
           {{ t('mail.search.plainWords') }}
           <code class="font-mono"><QueryHighlight source="from.domain == &quot;example.com&quot; and size > 1024" /></code>
         </p>
       </div>
       <p
         v-else-if="interpretation.kind === 'empty'"
-        class="px-3 py-3 text-xs text-muted-foreground"
+        class="px-3 py-3 text-micro text-muted-foreground"
       >
         {{ t('mail.search.typeValue', { key: interpretation.pending }) }}
       </p>
       <p
         v-else-if="interpretation.kind === 'invalid'"
-        class="flex items-center gap-1.5 px-3 py-3 text-xs text-destructive"
+        class="flex items-center gap-1.5 px-3 py-3 text-micro text-destructive"
         role="alert"
       >
         <TriangleAlertIcon
@@ -343,7 +343,7 @@ defineExpose({ focus: focusSearch })
         <!--
           What the search means, as understood by the parser.
         -->
-        <div class="flex min-w-0 items-center gap-1.5 border-b px-3 py-1.5 text-xs text-muted-foreground">
+        <div class="flex min-w-0 items-center gap-1.5 border-b px-3 py-1.5 text-micro text-muted-foreground">
           <template v-if="interpretation.kind === 'shortcuts'">
             <Badge
               v-for="(term, index) in interpretation.terms"
@@ -374,16 +374,16 @@ defineExpose({ focus: focusSearch })
           class="flex flex-col gap-1.5 px-3 py-3"
           role="alert"
         >
-          <span class="flex items-center gap-1.5 text-xs text-destructive"><TriangleAlertIcon
+          <span class="flex items-center gap-1.5 text-micro text-destructive"><TriangleAlertIcon
             class="size-3.5 shrink-0"
             aria-hidden="true"
           />{{ asSentence(diagnostic.message) }}</span>
-          <code class="block overflow-x-auto font-mono text-xs whitespace-pre text-muted-foreground">{{ diagnosticCaret.before }}<span class="border-b-2 border-destructive text-foreground">{{ diagnosticCaret.after.slice(0, 1) || ' ' }}</span>{{ diagnosticCaret.after.slice(1) }}</code>
-          <span class="text-xs text-muted-foreground">{{ t('mail.search.quoteTip') }}</span>
+          <code class="block overflow-x-auto font-mono text-micro whitespace-pre text-muted-foreground">{{ diagnosticCaret.before }}<span class="border-b-2 border-destructive text-foreground">{{ diagnosticCaret.after.slice(0, 1) || ' ' }}</span>{{ diagnosticCaret.after.slice(1) }}</code>
+          <span class="text-micro text-muted-foreground">{{ t('mail.search.quoteTip') }}</span>
         </div>
         <p
           v-else-if="error"
-          class="px-3 py-4 text-center text-xs text-destructive"
+          class="px-3 py-4 text-center text-micro text-destructive"
           role="alert"
         >
           {{ error }}
@@ -397,14 +397,14 @@ defineExpose({ focus: focusSearch })
         >
           <p
             v-if="loading && !results.length"
-            class="px-2 py-3 text-center text-xs text-muted-foreground"
+            class="px-2 py-3 text-center text-micro text-muted-foreground"
             role="status"
           >
             {{ t('mail.search.searching') }}
           </p>
           <p
             v-else-if="!results.length"
-            class="px-2 py-3 text-center text-xs text-muted-foreground"
+            class="px-2 py-3 text-center text-micro text-muted-foreground"
           >
             {{ t('mail.search.noMatches') }}
           </p>
@@ -427,7 +427,7 @@ defineExpose({ focus: focusSearch })
                 class="text-muted-foreground"
               > — {{ message.preview }}</span>
             </span>
-            <span class="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+            <span class="flex items-center gap-1.5 text-micro text-muted-foreground tabular-nums">
               <PaperclipIcon
                 v-if="message.attachmentCount"
                 class="size-3"
@@ -443,7 +443,7 @@ defineExpose({ focus: focusSearch })
           type="button"
           role="option"
           :aria-selected="active === results.length"
-          :class="cn('flex w-full items-center justify-between gap-2 border-t px-3 py-2 text-left text-xs text-muted-foreground outline-none hover:bg-accent hover:on-accent', active === results.length && 'bg-accent on-accent')"
+          :class="cn('flex w-full items-center justify-between gap-2 border-t px-3 py-2 text-left text-micro text-muted-foreground outline-none hover:bg-accent hover:on-accent', active === results.length && 'bg-accent on-accent')"
           @pointermove="active = results.length"
           @click="submit"
         >

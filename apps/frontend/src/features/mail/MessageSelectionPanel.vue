@@ -149,7 +149,7 @@ const { t } = useI18n()
         </Button>
       </EmptyContent>
       <p
-        class="max-w-sm text-center text-xs text-muted-foreground"
+        class="max-w-sm text-center text-micro text-muted-foreground"
         role="status"
       >
         {{ props.linkCheckNotice }}

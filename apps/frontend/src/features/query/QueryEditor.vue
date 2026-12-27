@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
     <Collapsible>
       <CollapsibleTrigger>{{ t('query.reference.title') }}</CollapsibleTrigger>
       <CollapsibleContent class="@container">
-        <div class="flex flex-col gap-4 text-sm">
+        <div class="flex flex-col gap-4 text-control">
           <section
             class="flex flex-col gap-2"
             :aria-label="t('query.reference.fields.title')"

@@ -46,7 +46,7 @@ onUnmounted(() => { closed = true })
     :aria-label="t('mail.spam.resultLabel', { engine: engineLabel(engine) })"
     :aria-busy="state === 'checking'"
   >
-    <div class="relative flex min-h-12 flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 text-sm">
+    <div class="relative flex min-h-12 flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 text-control">
       <h3 class="font-medium">{{ engine.name }}</h3>
       <span class="text-muted-foreground tabular-nums">{{ engine.version }}</span>
       <Badge

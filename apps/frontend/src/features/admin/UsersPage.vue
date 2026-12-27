@@ -313,8 +313,8 @@ onMounted(load)
   <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
       <div class="flex flex-col gap-1">
-        <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('admin.users.title') }}</h1>
-        <p class="text-sm text-muted-foreground">{{ t('admin.users.description') }}</p>
+        <h1 class="font-redaction text-heading font-semibold tracking-tight">{{ t('admin.users.title') }}</h1>
+        <p class="text-control text-muted-foreground">{{ t('admin.users.description') }}</p>
       </div>
       <Button
         v-if="isGlobalAdmin"
@@ -393,7 +393,7 @@ onMounted(load)
                   v-if="account.id === user?.id"
                   class="font-normal text-muted-foreground"
                 >{{ ' ' + t('admin.users.you') }}</span></span>
-                <span class="truncate text-xs font-normal text-muted-foreground sm:hidden">{{ account.email }}</span>
+                <span class="truncate text-micro font-normal text-muted-foreground sm:hidden">{{ account.email }}</span>
               </button>
             </TableRowHeader>
             <TableCell class="text-muted-foreground max-sm:hidden">{{ account.email }}</TableCell>
@@ -551,13 +551,13 @@ onMounted(load)
                     <FieldLabel for="user-scopes">{{ t('admin.users.scopes') }}</FieldLabel>
                     <span
                       v-if="scopesLoaded && selectedScopes.length"
-                      class="text-xs text-muted-foreground"
+                      class="text-micro text-muted-foreground"
                       aria-live="polite"
                     >{{ t('admin.users.selectedScopes', { count: selectedScopes.length }) }}</span>
                   </div>
                   <p
                     v-if="loadingScopes"
-                    class="flex items-center gap-2 text-sm text-muted-foreground"
+                    class="flex items-center gap-2 text-control text-muted-foreground"
                     role="status"
                   >
                     <Spinner aria-hidden="true" />{{ t('admin.users.loadingScopes') }}
@@ -618,7 +618,7 @@ onMounted(load)
                           >{{ scope.name }}</span>
                           <span
                             v-if="hasChildren && !isExpanded"
-                            class="flex items-center gap-1.5 text-xs tabular-nums"
+                            class="flex items-center gap-1.5 text-micro tabular-nums"
                             aria-hidden="true"
                           >
                             <span
@@ -632,7 +632,7 @@ onMounted(load)
                       </TreeView>
                       <p
                         v-if="!filteredScopes.length"
-                        class="px-3 py-4 text-center text-sm text-muted-foreground"
+                        class="px-3 py-4 text-center text-control text-muted-foreground"
                         role="status"
                       >
                         {{ t(scopes.length ? 'admin.users.noMatchingScopes' : 'admin.users.noScopes') }}

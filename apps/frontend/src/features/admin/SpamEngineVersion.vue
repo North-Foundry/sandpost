@@ -153,7 +153,7 @@ function progressOf(name: typeof INSTALLATION_STEPS[number]): 'done' | 'current'
             :status="failure ? 'error' : 'normal'"
             :aria-label="t('spam.progress', { name: label })"
           />
-          <ol class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <ol class="flex flex-wrap gap-x-6 gap-y-2 text-control">
             <li
               v-for="stepName in INSTALLATION_STEPS"
               :key="stepName"
@@ -186,7 +186,7 @@ function progressOf(name: typeof INSTALLATION_STEPS[number]): 'done' | 'current'
           <p
             v-if="failure"
             role="alert"
-            class="text-sm text-destructive"
+            class="text-control text-destructive"
           >
             {{ t(`spam.failed.${failure}`) }}
           </p>
@@ -197,10 +197,10 @@ function progressOf(name: typeof INSTALLATION_STEPS[number]): 'done' | 'current'
       <CollapsibleContent>
         <div
           role="alert"
-          class="flex flex-col gap-2 border-t px-4 py-3 text-sm"
+          class="flex flex-col gap-2 border-t px-4 py-3 text-control"
         >
           <p class="text-destructive">{{ t('spam.refused', { version: version.version }) }}</p>
-          <ul class="flex flex-col gap-1 font-mono text-xs wrap-anywhere select-text">
+          <ul class="flex flex-col gap-1 font-mono text-micro wrap-anywhere select-text">
             <li
               v-for="(problem, index) in problems ?? []"
               :key="index"

@@ -363,7 +363,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
               <AlertDescription>{{ t('imap.account.disabledDescription') }}</AlertDescription>
             </Alert>
             <div class="flex flex-wrap items-start justify-between gap-3">
-              <p class="min-w-0 flex-1 text-sm text-muted-foreground">{{ server.enabled ? imapSecurityDescription(server.security) : t('imap.account.connectionDisabled') }}</p>
+              <p class="min-w-0 flex-1 text-control text-muted-foreground">{{ server.enabled ? imapSecurityDescription(server.security) : t('imap.account.connectionDisabled') }}</p>
               <Button
                 v-if="canMutate"
                 variant="outline"
@@ -473,7 +473,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
                 <FieldDescription>{{ t('imap.account.linkedFoldersDescription') }}</FieldDescription>
                 <p
                   v-if="!linkedMailboxes.length"
-                  class="text-sm text-muted-foreground"
+                  class="text-control text-muted-foreground"
                 >
                   {{ t('imap.account.noLinkedFolders') }}
                 </p>
@@ -521,7 +521,7 @@ onBeforeUnmount(() => unsubscribeEvents?.())
                 </div>
                 <p
                   v-if="!sortedFolders.length"
-                  class="text-sm text-muted-foreground"
+                  class="text-control text-muted-foreground"
                 >
                   {{ t('imap.account.noIndependentFolders') }}
                 </p>
@@ -600,10 +600,10 @@ onBeforeUnmount(() => unsubscribeEvents?.())
                   <li
                     v-for="mailbox in account.mailboxes"
                     :key="`${mailbox.source}:${mailbox.name}`"
-                    class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-3 py-2 text-sm"
+                    class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-3 py-2 text-control"
                   >
                     <span class="truncate font-mono">{{ mailbox.name }}</span>
-                    <span class="truncate text-xs text-muted-foreground">{{ mailboxSource(mailbox) }}</span>
+                    <span class="truncate text-micro text-muted-foreground">{{ mailboxSource(mailbox) }}</span>
                   </li>
                 </ul>
               </FieldSet>

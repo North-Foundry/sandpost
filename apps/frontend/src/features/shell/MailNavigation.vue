@@ -241,15 +241,15 @@ async function deleteFolder(): Promise<void> {
         <DropdownMenuGroup>
           <DropdownMenuItem @select="editSmartFolder(null)">
             <FolderSearchIcon />
-            <span class="flex flex-col"><span>{{ t('common.smartFolder') }}</span><span class="text-xs text-muted-foreground">{{ t('common.smartFolderHint') }}</span></span>
+            <span class="flex flex-col"><span>{{ t('common.smartFolder') }}</span><span class="text-micro text-muted-foreground">{{ t('common.smartFolderHint') }}</span></span>
           </DropdownMenuItem>
           <DropdownMenuItem @select="addressOpen = true">
             <AtSignIcon />
-            <span class="flex flex-col"><span>{{ t('common.addressInbox') }}</span><span class="text-xs text-muted-foreground">{{ t('common.addressInboxHint') }}</span></span>
+            <span class="flex flex-col"><span>{{ t('common.addressInbox') }}</span><span class="text-micro text-muted-foreground">{{ t('common.addressInboxHint') }}</span></span>
           </DropdownMenuItem>
           <DropdownMenuItem @select="editManualFolder(null)">
             <FolderIcon />
-            <span class="flex flex-col"><span>{{ t('common.folder') }}</span><span class="text-xs text-muted-foreground">{{ t('common.folderHint') }}</span></span>
+            <span class="flex flex-col"><span>{{ t('common.folder') }}</span><span class="text-micro text-muted-foreground">{{ t('common.folderHint') }}</span></span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
@@ -438,7 +438,7 @@ async function deleteFolder(): Promise<void> {
       </SidebarMenu>
       <div
         v-if="workspace.foldersError.value"
-        class="flex items-center gap-1 px-2 pt-1 text-xs text-destructive"
+        class="flex items-center gap-1 px-2 pt-1 text-micro text-destructive"
         role="status"
       >
         <span
@@ -456,7 +456,7 @@ async function deleteFolder(): Promise<void> {
       </div>
       <p
         v-if="copyError"
-        class="px-2 pt-1 text-xs text-destructive"
+        class="px-2 pt-1 text-micro text-destructive"
         role="status"
       >
         {{ copyError }}

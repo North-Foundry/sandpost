@@ -109,7 +109,7 @@ async function next(): Promise<void> {
               value="welcome"
               class="flex flex-col gap-2 text-center"
             >
-              <DialogTitle class="font-redaction font-semibold text-2xl">{{ t('welcome.title') }}</DialogTitle>
+              <DialogTitle class="font-redaction font-semibold text-title">{{ t('welcome.title') }}</DialogTitle>
               <DialogDescription class="text-balance">{{ t('welcome.description') }}</DialogDescription>
             </ViewStackItem>
             <ViewStackItem
@@ -117,7 +117,7 @@ async function next(): Promise<void> {
               class="flex flex-col gap-4"
             >
               <div class="flex flex-col gap-2 text-center">
-                <DialogTitle class="font-redaction font-semibold text-xl">{{ t('welcome.quit.title') }}</DialogTitle>
+                <DialogTitle class="font-redaction font-semibold text-heading">{{ t('welcome.quit.title') }}</DialogTitle>
                 <DialogDescription class="text-balance">{{ t('welcome.quit.description') }}</DialogDescription>
               </div>
               <RadioGroup
@@ -142,7 +142,7 @@ async function next(): Promise<void> {
               class="flex flex-col gap-4"
             >
               <div class="flex flex-col gap-2 text-center">
-                <DialogTitle class="font-redaction font-semibold text-xl">{{ t('welcome.login.title') }}</DialogTitle>
+                <DialogTitle class="font-redaction font-semibold text-heading">{{ t('welcome.login.title') }}</DialogTitle>
                 <DialogDescription class="text-balance">{{ t('welcome.login.description') }}</DialogDescription>
               </div>
               <RadioGroup

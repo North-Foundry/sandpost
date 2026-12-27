@@ -488,7 +488,7 @@ onBeforeUnmount(() => {
     <p
       v-if="previewError"
       role="status"
-      class="px-3 py-2 text-xs text-muted-foreground"
+      class="px-3 py-2 text-micro text-muted-foreground"
     >
       {{ t('mail.preview.unavailable', { error: previewError }) }}
     </p>

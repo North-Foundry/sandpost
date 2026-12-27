@@ -13,11 +13,11 @@ const hintIdentifier = useId()
   -->
   <div class="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
     <div class="flex min-w-0 flex-col gap-0.5">
-      <h3 class="text-sm font-medium">{{ title }}</h3>
+      <h3 class="text-control font-medium">{{ title }}</h3>
       <p
         v-if="hint"
         :id="hintIdentifier"
-        class="text-xs text-muted-foreground"
+        class="text-micro text-muted-foreground"
       >
         {{ hint }}
       </p>

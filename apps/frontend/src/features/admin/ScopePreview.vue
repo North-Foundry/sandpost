@@ -77,12 +77,12 @@ onBeforeUnmount(() => { request += 1; if (timer) clearTimeout(timer) })
       />
       <h3
         id="scope-preview-title"
-        class="text-sm font-medium"
+        class="text-control font-medium"
       >
         {{ t('admin.preview.title') }}
       </h3>
       <span
-        class="text-xs text-muted-foreground"
+        class="text-micro text-muted-foreground"
         aria-live="polite"
       >
         <template v-if="loading">{{ t('admin.preview.matching') }}</template>
@@ -108,7 +108,7 @@ onBeforeUnmount(() => { request += 1; if (timer) clearTimeout(timer) })
         <RefreshCwIcon />
       </Button>
     </div>
-    <p class="text-xs text-muted-foreground">{{ t('admin.preview.description') }}</p>
+    <p class="text-micro text-muted-foreground">{{ t('admin.preview.description') }}</p>
     <FieldError v-if="error">{{ error }}</FieldError>
     <div
       v-else-if="!matches && loading"
@@ -141,11 +141,11 @@ onBeforeUnmount(() => { request += 1; if (timer) clearTimeout(timer) })
         class="flex min-w-0 items-baseline gap-3 px-3 py-2"
       >
         <span class="flex min-w-0 flex-1 flex-col">
-          <span class="truncate text-sm">{{ message.subject || t('admin.preview.noSubject') }}</span>
-          <span class="truncate text-xs text-muted-foreground">{{ sendersLabel(message.from) }} → {{ (message.envelopeTo?.length ? message.envelopeTo : message.to).join(', ') }}</span>
+          <span class="truncate text-control">{{ message.subject || t('admin.preview.noSubject') }}</span>
+          <span class="truncate text-micro text-muted-foreground">{{ sendersLabel(message.from) }} → {{ (message.envelopeTo?.length ? message.envelopeTo : message.to).join(', ') }}</span>
         </span>
         <time
-          class="shrink-0 text-xs text-muted-foreground tabular-nums"
+          class="shrink-0 text-micro text-muted-foreground tabular-nums"
           :datetime="new Date(message.receivedAt).toISOString()"
         >{{ formatListDate(message.receivedAt) }}</time>
       </li>

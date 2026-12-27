@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ImapServer } from '@/api/contracts'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@north-foundry/web-ui/tabs'
+import { Typeset } from '@north-foundry/web-ui/typeset'
 import { imapSecurityLabel } from './security'
 
 /**
@@ -23,24 +24,34 @@ const security = computed(() => { void locale.value; return imapSecurityLabel(pr
       <TabsTrigger value="thunderbird">Thunderbird</TabsTrigger>
     </TabsList>
     <TabsContent value="apple-mail">
-      <ol class="flex list-decimal flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
-        <li>{{ t('imap.instructions.apple.choose') }}</li>
-        <li>{{ t('imap.instructions.apple.enter', { username }) }}</li>
-        <li>{{ t('imap.instructions.apple.incoming', { host }) }}</li>
-        <li>{{ t(security === t('imap.security.none') ? 'imap.instructions.apple.tlsOff' : 'imap.instructions.apple.tlsOn', { port }) }}</li>
-        <li>{{ t('imap.instructions.noOutgoing') }}</li>
-      </ol>
+      <Typeset
+        size="compact"
+        class="text-muted-foreground"
+      >
+        <ol>
+          <li>{{ t('imap.instructions.apple.choose') }}</li>
+          <li>{{ t('imap.instructions.apple.enter', { username }) }}</li>
+          <li>{{ t('imap.instructions.apple.incoming', { host }) }}</li>
+          <li>{{ t(security === t('imap.security.none') ? 'imap.instructions.apple.tlsOff' : 'imap.instructions.apple.tlsOn', { port }) }}</li>
+          <li>{{ t('imap.instructions.noOutgoing') }}</li>
+        </ol>
+      </Typeset>
     </TabsContent>
     <TabsContent value="thunderbird">
-      <ol class="flex list-decimal flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
-        <li>{{ t('imap.instructions.thunderbird.open') }}</li>
-        <li>{{ t('imap.instructions.thunderbird.incoming', { host, port, security }) }}</li>
-        <li>{{ t('imap.instructions.thunderbird.username', { username }) }}</li>
-        <li>{{ t('imap.instructions.noOutgoingThunderbird') }}</li>
-      </ol>
+      <Typeset
+        size="compact"
+        class="text-muted-foreground"
+      >
+        <ol>
+          <li>{{ t('imap.instructions.thunderbird.open') }}</li>
+          <li>{{ t('imap.instructions.thunderbird.incoming', { host, port, security }) }}</li>
+          <li>{{ t('imap.instructions.thunderbird.username', { username }) }}</li>
+          <li>{{ t('imap.instructions.noOutgoingThunderbird') }}</li>
+        </ol>
+      </Typeset>
     </TabsContent>
   </Tabs>
-  <p class="text-xs text-muted-foreground">
+  <p class="text-micro text-muted-foreground">
     {{ t('imap.instructions.expunging') }}
   </p>
 </template>

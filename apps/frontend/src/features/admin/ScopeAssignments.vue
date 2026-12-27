@@ -67,7 +67,7 @@ function matches(user: UserAccount, query: string): boolean {
 <template>
   <p
     v-if="!props.users.length"
-    class="text-sm text-muted-foreground"
+    class="text-control text-muted-foreground"
   >
     {{ t('admin.scopes.noUsers') }}
   </p>
@@ -106,18 +106,18 @@ function matches(user: UserAccount, query: string): boolean {
         />
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="truncate font-medium">{{ user.name }}</span>
-          <span class="truncate text-xs text-muted-foreground">{{ user.email }}</span>
+          <span class="truncate text-micro text-muted-foreground">{{ user.email }}</span>
         </span>
         <span
           v-if="user.mailAccess === 'all'"
-          class="shrink-0 text-xs text-muted-foreground"
+          class="shrink-0 text-micro text-muted-foreground"
         >{{ t('admin.scopes.readsAll') }}</span>
       </template>
     </Combobox>
 
     <p
       v-if="!members.length"
-      class="rounded border border-dashed px-3 py-6 text-center text-sm text-muted-foreground"
+      class="rounded border border-dashed px-3 py-6 text-center text-control text-muted-foreground"
     >
       {{ t('admin.scopes.noAssigned') }}
     </p>
@@ -139,7 +139,7 @@ function matches(user: UserAccount, query: string): boolean {
         <ItemActions>
           <span
             v-if="user.mailAccess === 'all'"
-            class="text-xs text-muted-foreground"
+            class="text-micro text-muted-foreground"
           >{{ t('admin.scopes.readsAll') }}</span>
           <Button
             variant="ghost"

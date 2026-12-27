@@ -222,13 +222,13 @@ onMounted(load)
     <template v-else>
       <div class="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
         <div class="flex flex-col gap-1">
-          <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ engine.name }}</h1>
-          <p class="text-sm text-muted-foreground">{{ t('spam.engineDescription', { name: engine.name }) }}</p>
+          <h1 class="font-redaction text-heading font-semibold tracking-tight">{{ engine.name }}</h1>
+          <p class="text-control text-muted-foreground">{{ t('spam.engineDescription', { name: engine.name }) }}</p>
         </div>
         <div class="flex items-center gap-3">
           <label
             for="spam-engine-enabled"
-            class="text-sm"
+            class="text-control"
           >{{ t('spam.active') }}</label>
           <Switch
             id="spam-engine-enabled"
@@ -290,7 +290,7 @@ onMounted(load)
 
         <TabsContent value="versions">
           <div class="flex flex-col gap-4">
-            <p class="text-sm text-muted-foreground">{{ t('spam.versions.description') }}</p>
+            <p class="text-control text-muted-foreground">{{ t('spam.versions.description') }}</p>
             <RadioGroup
               class="gap-0 divide-y rounded border"
               :model-value="choosing ?? engine.version"
@@ -312,7 +312,7 @@ onMounted(load)
                 @remove="confirmRemoval(version.version)"
               />
             </RadioGroup>
-            <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-4 text-sm">
+            <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-4 text-control">
               <template v-if="engine.license">
                 <dt class="text-muted-foreground">{{ t('spam.license') }}</dt>
                 <dd>{{ engine.license }}</dd>

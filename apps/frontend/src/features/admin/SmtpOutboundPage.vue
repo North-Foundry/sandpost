@@ -184,8 +184,8 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
   <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
       <div class="flex flex-col gap-1">
-        <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('outbound.page.title') }}</h1>
-        <p class="text-sm text-muted-foreground">{{ t('outbound.page.description') }}</p>
+        <h1 class="font-redaction text-heading font-semibold tracking-tight">{{ t('outbound.page.title') }}</h1>
+        <p class="text-control text-muted-foreground">{{ t('outbound.page.description') }}</p>
       </div>
       <Button
         v-if="isGlobalAdmin"
@@ -246,7 +246,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
         </Alert>
         <p
           v-if="policy"
-          class="text-sm text-muted-foreground"
+          class="text-control text-muted-foreground"
         >
           {{ t('outbound.policy.retries', { attempts: policy.maximumAttempts, seconds: policy.retryDelaySeconds }) }}
           <template v-if="!policy.allowInternalAddresses"> {{ t('outbound.policy.internalRefused') }}</template>
@@ -328,11 +328,11 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
                     >
                       {{ outbound.name }}
                     </button>
-                    <span class="block truncate font-mono text-xs font-normal text-muted-foreground md:hidden">{{ outbound.host }}:{{ outbound.port }}</span>
+                    <span class="block truncate font-mono text-micro font-normal text-muted-foreground md:hidden">{{ outbound.host }}:{{ outbound.port }}</span>
                   </TableRowHeader>
-                  <TableCell class="max-w-56 max-md:hidden"><span class="block truncate font-mono text-xs">{{ outbound.host }}:{{ outbound.port }}</span></TableCell>
+                  <TableCell class="max-w-56 max-md:hidden"><span class="block truncate font-mono text-micro">{{ outbound.host }}:{{ outbound.port }}</span></TableCell>
                   <TableCell class="max-lg:hidden">
-                    <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span class="inline-flex items-center gap-1.5 text-micro text-muted-foreground">
                       <ShieldAlertIcon
                         v-if="outbound.security === 'none' && outbound.authenticationType !== 'none'"
                         class="size-3.5 text-warning"
@@ -354,10 +354,10 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
                     </Badge>
                     <span
                       v-else
-                      class="text-xs text-muted-foreground"
+                      class="text-micro text-muted-foreground"
                     >{{ recipientsSummary(outbound) }}</span>
                   </TableCell>
-                  <TableCell class="text-xs text-muted-foreground tabular-nums max-lg:hidden">{{ outbound.routingActionCount }}</TableCell>
+                  <TableCell class="text-micro text-muted-foreground tabular-nums max-lg:hidden">{{ outbound.routingActionCount }}</TableCell>
                   <TableCell @click.stop>
                     <Switch
                       :model-value="outbound.enabled"
@@ -427,7 +427,7 @@ onMounted(() => { if (isGlobalAdmin.value) void load() })
     >
       <div
         v-if="testing"
-        class="flex items-center gap-2 text-sm text-muted-foreground"
+        class="flex items-center gap-2 text-control text-muted-foreground"
         role="status"
       >
         <Spinner aria-hidden="true" />{{ t('outbound.test.testing') }}

@@ -43,7 +43,7 @@ const { t } = useI18n()
     >
       <BrandMark />
       <div class="w-full"><slot /></div>
-      <p class="text-center text-xs text-muted-foreground">{{ t('auth.brand.tagline') }}</p>
+      <p class="text-center text-micro text-muted-foreground">{{ t('auth.brand.tagline') }}</p>
     </section>
   </main>
 </template>

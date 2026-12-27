@@ -312,7 +312,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
       <CardContent>
         <p
           v-if="!rows.length"
-          class="px-2 py-4 text-center text-xs text-muted-foreground"
+          class="px-2 py-4 text-center text-micro text-muted-foreground"
         >
           {{ t('admin.scopes.none') }}
         </p>
@@ -479,8 +479,8 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
                     v-if="inherited.length"
                     class="flex flex-col gap-2"
                   >
-                    <span class="text-sm font-medium">{{ t('admin.scopes.inheritedFilters') }}</span>
-                    <ol class="flex flex-col overflow-hidden rounded border bg-muted/30 text-xs">
+                    <span class="text-control font-medium">{{ t('admin.scopes.inheritedFilters') }}</span>
+                    <ol class="flex flex-col overflow-hidden rounded border bg-muted/30 text-micro">
                       <li
                         v-for="(ancestor, index) in inherited"
                         :key="ancestor.id"
@@ -553,7 +553,7 @@ watch(() => [props.scopes, route.query.scope] as const, ([scopes, requested]) =>
       <CardFooter v-if="onFormTab || dirty">
         <span
           v-if="!onFormTab"
-          class="text-xs text-muted-foreground"
+          class="text-micro text-muted-foreground"
         >{{ t('admin.scopes.unsavedElsewhere') }}</span>
         <div class="ml-auto flex gap-2">
           <Button

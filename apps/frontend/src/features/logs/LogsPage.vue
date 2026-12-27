@@ -64,7 +64,7 @@ onMounted(refresh)
   <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6 md:h-full">
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div class="flex min-w-0 flex-1 basis-80 flex-col gap-1">
-        <h1 class="font-redaction text-lede font-semibold tracking-tight">{{ t('logs.title') }}</h1>
+        <h1 class="font-redaction text-heading font-semibold tracking-tight">{{ t('logs.title') }}</h1>
         <p class="text-control text-muted-foreground">{{ t('logs.description') }}</p>
       </div>
       <Button

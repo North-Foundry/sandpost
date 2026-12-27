@@ -71,7 +71,7 @@ onMounted(() => form.value?.querySelector?.<HTMLInputElement>('input')?.focus())
     @submit.prevent="save"
   >
     <div class="flex flex-col gap-1">
-      <h3 class="text-sm font-medium">{{ folder ? t('imap.folder.editTitle') : t('imap.folder.newTitle') }}</h3>
+      <h3 class="text-control font-medium">{{ folder ? t('imap.folder.editTitle') : t('imap.folder.newTitle') }}</h3>
       <FieldDescription>{{ t('imap.folder.description') }}</FieldDescription>
     </div>
     <FieldGroup>

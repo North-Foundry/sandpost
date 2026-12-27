@@ -79,7 +79,7 @@ const { t } = useI18n()
             <span>{{ t('common.deleteMenu') }}</span>
             <span
               v-if="props.hasChildren"
-              class="text-xs text-muted-foreground"
+              class="text-micro text-muted-foreground"
             >{{ t('admin.scopes.deleteChildren') }}</span>
           </span>
         </DropdownMenuItem>

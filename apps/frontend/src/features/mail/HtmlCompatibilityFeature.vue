@@ -69,12 +69,12 @@ function percent(value: number): string {
       <span class="min-w-0 flex-1 truncate font-medium">{{ feature.title }}</span>
       <Badge variant="secondary">{{ categoryLabel(feature.category) }}</Badge>
       <span
-        class="w-10 shrink-0 text-right text-xs text-muted-foreground tabular-nums"
+        class="w-10 shrink-0 text-right text-micro text-muted-foreground tabular-nums"
         :title="t('mail.compatibility.occurrencesTitle', { count: feature.occurrences })"
       >{{ t('mail.compatibility.occurrences', { count: feature.occurrences }) }}</span>
       <span
         v-if="feature.scored"
-        class="w-9 shrink-0 text-right text-xs text-muted-foreground tabular-nums"
+        class="w-9 shrink-0 text-right text-micro text-muted-foreground tabular-nums"
         :title="t('mail.compatibility.impactTitle')"
       >{{ t('mail.compatibility.impact', { impact: percent(impact) }) }}</span>
       <span
@@ -90,7 +90,7 @@ function percent(value: number): string {
       </span>
       <span class="sr-only">{{ t('mail.compatibility.featureCounts', { unsupported: counts.no, partial: counts.partial }) }}</span>
     </CollapsibleTrigger>
-    <CollapsibleContent class="flex flex-col gap-3 border-t px-3 py-3 text-sm">
+    <CollapsibleContent class="flex flex-col gap-3 border-t px-3 py-3 text-control">
       <p
         v-if="feature.description"
         class="text-muted-foreground"
@@ -101,7 +101,7 @@ function percent(value: number): string {
         >
           <code
             v-if="segment.kind === 'code'"
-            class="rounded bg-muted px-1 font-mono text-xs"
+            class="rounded bg-muted px-1 font-mono text-micro"
           >{{ segment.text }}</code>
           <a
             v-else-if="segment.kind === 'link'"
@@ -117,24 +117,24 @@ function percent(value: number): string {
         v-if="feature.examples.length"
         class="flex flex-col gap-1"
       >
-        <span class="text-xs font-medium text-muted-foreground">{{ t('mail.compatibility.examples') }}</span>
+        <span class="text-micro font-medium text-muted-foreground">{{ t('mail.compatibility.examples') }}</span>
         <div class="flex flex-wrap gap-1.5">
           <code
             v-for="example in feature.examples"
             :key="example"
-            class="max-w-full truncate rounded bg-muted px-1.5 py-0.5 font-mono text-xs"
+            class="max-w-full truncate rounded bg-muted px-1.5 py-0.5 font-mono text-micro"
           >{{ example }}</code>
         </div>
       </div>
       <p
         v-if="feature.graceful && feature.scored"
-        class="text-xs text-muted-foreground"
+        class="text-micro text-muted-foreground"
       >
         {{ t('mail.compatibility.gracefulNote') }}
       </p>
       <p
         v-if="feature.selectorUnverified"
-        class="text-xs text-muted-foreground"
+        class="text-micro text-muted-foreground"
       >
         {{ t('mail.compatibility.selectorUnverified') }}
       </p>
@@ -144,12 +144,12 @@ function percent(value: number): string {
         class="flex flex-col gap-1"
       >
         <template v-if="results.some((result) => result.support === level)">
-          <span class="text-xs font-medium text-muted-foreground">{{ level === 'partial' ? t('mail.compatibility.partialClients') : feature.graceful ? t('mail.compatibility.ignoredClients') : t('mail.compatibility.unsupportedClients') }}</span>
+          <span class="text-micro font-medium text-muted-foreground">{{ level === 'partial' ? t('mail.compatibility.partialClients') : feature.graceful ? t('mail.compatibility.ignoredClients') : t('mail.compatibility.unsupportedClients') }}</span>
           <ul class="flex flex-wrap gap-1.5">
             <li
               v-for="result in results.filter((candidate) => candidate.support === level)"
               :key="result.client.id"
-              class="flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs"
+              class="flex items-center gap-1.5 rounded border px-2 py-0.5 text-micro"
             >
               <span
                 :class="cn('size-1.5 shrink-0 rounded-full', level === 'no' ? unsupportedColor() : 'bg-warning')"
@@ -166,7 +166,7 @@ function percent(value: number): string {
       </div>
       <ol
         v-if="Object.keys(feature.notes).length"
-        class="flex flex-col gap-1 text-xs text-muted-foreground"
+        class="flex flex-col gap-1 text-micro text-muted-foreground"
       >
         <li
           v-for="(note, number) in feature.notes"
@@ -199,7 +199,7 @@ function percent(value: number): string {
         :href="feature.url"
         target="_blank"
         rel="noopener noreferrer"
-        class="flex w-fit items-center gap-1 text-xs underline underline-offset-2"
+        class="flex w-fit items-center gap-1 text-micro underline underline-offset-2"
       >
         {{ t('mail.compatibility.reference') }}<ExternalLinkIcon
           class="size-3"

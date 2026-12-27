@@ -65,7 +65,7 @@ async function logout(): Promise<void> {
 <template>
   <div
     v-if="status"
-    class="flex items-center gap-2 px-2 pb-1 text-xs text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden"
+    class="flex items-center gap-2 px-2 pb-1 text-micro text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden"
     role="status"
     :title="status.detail"
   >
@@ -78,7 +78,7 @@ async function logout(): Promise<void> {
   </div>
   <p
     v-if="logoutError"
-    class="px-2 text-xs text-destructive"
+    class="px-2 text-micro text-destructive"
     role="alert"
   >
     {{ logoutError }}
@@ -103,7 +103,7 @@ async function logout(): Promise<void> {
             />
             <span class="grid min-w-0 flex-1">
               <span class="truncate">{{ workspace.user.value?.name ?? '…' }}</span>
-              <span class="truncate text-xs">{{ workspace.user.value?.email }}</span>
+              <span class="truncate text-micro">{{ workspace.user.value?.email }}</span>
             </span>
             <ChevronsUpDownIcon aria-hidden="true" />
           </SidebarMenuButton>

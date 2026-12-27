@@ -318,8 +318,8 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
   <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
       <div class="flex flex-col gap-1">
-        <h1 class="font-redaction text-lg font-semibold tracking-tight">{{ t('admin.smtp.title') }}</h1>
-        <p class="text-sm text-muted-foreground">{{ t('admin.smtp.description') }}</p>
+        <h1 class="font-redaction text-heading font-semibold tracking-tight">{{ t('admin.smtp.title') }}</h1>
+        <p class="text-control text-muted-foreground">{{ t('admin.smtp.description') }}</p>
       </div>
       <Button
         v-if="isGlobalAdmin"
@@ -459,9 +459,9 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
                     {{ access.name }}
                   </button>
                 </TableRowHeader>
-                <TableCell class="max-w-56"><span class="block truncate font-mono text-xs">{{ access.username }}</span></TableCell>
+                <TableCell class="max-w-56"><span class="block truncate font-mono text-micro">{{ access.username }}</span></TableCell>
                 <TableCell class="max-lg:hidden">
-                  <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span class="inline-flex items-center gap-1.5 text-micro text-muted-foreground">
                     <ShieldCheckIcon
                       v-if="access.requiresEncryption"
                       class="size-3.5 text-foreground"
@@ -548,8 +548,8 @@ watch(waitingForAddress, () => { if (isGlobalAdmin.value) void refreshServer() }
             </CardHeader>
             <CardContent class="flex flex-col gap-4">
               <dl class="flex flex-col gap-1 rounded border px-3 py-2">
-                <dt class="text-xs text-muted-foreground">{{ t('admin.smtp.configuredBindAddress') }}</dt>
-                <dd class="break-all font-mono text-sm">{{ configuredBindAddress ?? '—' }}</dd>
+                <dt class="text-micro text-muted-foreground">{{ t('admin.smtp.configuredBindAddress') }}</dt>
+                <dd class="break-all font-mono text-control">{{ configuredBindAddress ?? '—' }}</dd>
               </dl>
               <Alert v-if="listener?.state === 'listening'">
                 <component :is="listener.authenticationRequired ? LockIcon : CircleCheckIcon" />

@@ -141,7 +141,7 @@ onBeforeUnmount(() => {
     <Collapsible>
       <CollapsibleTrigger>{{ t('personas.reference.title') }}</CollapsibleTrigger>
       <CollapsibleContent class="flex flex-col gap-3">
-        <dl class="flex flex-col gap-2.5 text-sm">
+        <dl class="flex flex-col gap-2.5 text-control">
           <div
             v-for="[syntax, meaning] in REFERENCE"
             :key="syntax"
@@ -151,7 +151,7 @@ onBeforeUnmount(() => {
             <dd class="text-muted-foreground">{{ meaning }}</dd>
           </div>
         </dl>
-        <p class="text-xs text-muted-foreground">{{ t('personas.reference.limits') }}</p>
+        <p class="text-micro text-muted-foreground">{{ t('personas.reference.limits') }}</p>
       </CollapsibleContent>
     </Collapsible>
   </div>
