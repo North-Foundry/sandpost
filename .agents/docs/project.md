@@ -160,6 +160,8 @@ frontend or desktop code imports it, the Dockerfile does not build it and releas
   picture plays once when it comes on screen and again when it is pointed at or tapped. The envelopes use the blues of
   the app's icon in faces lit from the left, with a little low-contrast dithering and no sand. Under reduced motion a
   picture shows its closing pose, which must therefore explain the feature alone.
+  The cabinet (`furniture` in `site.css`) carries the names of the shelves on its beams. Its grain is the
+  `cabinet` scene: the same drifting dust on the same blue as the sky of `conveyor`, a little darker to show on narrow beams, still under reduced motion; without WebGL 2 the cabinet is plain.
 - **Product tour**: plays a recording of the real application with sample data, `tour-wide.mp4` and `tour-narrow.mp4`
   in `src/assets`. The chapter times in `src/data/tour.ts` belong to those recordings and change with them.
   It plays only on screen, can be paused, and under reduced motion shows one still moment per chapter.

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The features in one piece of furniture: three shelves of four compartments, in each an envelope that
- * acts the feature out. The names of the shelves stand beside it, or on its beams where there is no room.
+ * acts the feature out. The names of the shelves are painted on its beams.
  */
 import { onBeforeUnmount, onMounted } from 'vue'
 import { Card, CardDescription, CardHeader, CardTitle } from '@north-foundry/web-ui/card'
@@ -17,30 +17,34 @@ onBeforeUnmount(() => leaving.abort())
 <template>
   <div
     class="
-      relative -mx-2 mt-16 [--beam:clamp(6px,0.7vw,10px)] [--label:0rem] [--overhang:0.4rem]
+      furniture relative isolate -mx-2 mt-16 [--beam:clamp(6px,0.7vw,10px)] [--overhang:0.4rem]
       desk:mx-0 desk:[--overhang:0.75rem]
-      shelf:[--label:clamp(8.5rem,14vw,13rem)]
     "
   >
+    <!-- The dust of the sky at the top of the page; without WebGL 2 the furniture is plain. -->
     <div
-      v-for="shelf in featureShelves"
-      :key="shelf.title"
-      class="group/shelf shelf:grid shelf:grid-cols-[var(--label)_minmax(0,1fr)]"
+      class="
+        group/scene pointer-events-none absolute inset-0 -z-10 overflow-hidden text-(--furniture-dust) [--dither-size:2]
+        desk:[--dither-size:3]
+      "
+      data-scene="cabinet"
+      aria-hidden="true"
     >
+      <canvas class="absolute top-0 left-0 max-w-none [image-rendering:pixelated] group-data-fallback/scene:hidden" />
+    </div>
+    <div v-for="shelf in featureShelves" :key="shelf.title">
       <h3
         class="
-          font-redaction font-bold tracking-tight
-          max-shelf:bg-tone-signal-3 max-shelf:px-3 max-shelf:py-2 max-shelf:text-heading max-shelf:text-primary-foreground
-          shelf:pt-(--beam) shelf:pr-4 shelf:text-title
+          px-3 py-2 font-redaction text-heading font-bold tracking-tight text-(--furniture-name)
+          shelf:px-[calc(var(--beam)+1rem)] shelf:text-title
         "
       >
         {{ shelf.title }}
       </h3>
       <ul
         class="
-          grid grid-cols-1 gap-(--beam) bg-tone-signal-3 px-(--beam) pb-(--beam)
+          grid grid-cols-1 gap-(--beam) px-(--beam) pb-(--beam)
           desk:grid-cols-4
-          shelf:group-first/shelf:pt-(--beam)
         "
       >
         <Card
@@ -58,7 +62,7 @@ onBeforeUnmount(() => leaving.abort())
             class="
               block w-full bg-code [image-rendering:pixelated]
               max-desk:h-full max-desk:min-h-20 max-desk:object-contain max-desk:object-[left_50%_bottom_-0.375rem]
-              desk:aspect-[56/40]
+              desk:aspect-[56/37] desk:object-cover desk:object-top
             "
             :data-envelope="feature.scene"
             :width="SCENE_WIDTH"
@@ -77,10 +81,10 @@ onBeforeUnmount(() => leaving.abort())
     <!-- The top board, then the foot. -->
     <div
       class="
-        absolute -right-(--overhang) bottom-full left-[calc(var(--label)-var(--overhang))] h-5 border-b-3
-        border-foreground bg-linear-to-b from-tone-signal-2 from-45% to-tone-signal-3 to-45%
+        absolute -right-(--overhang) bottom-full -left-(--overhang) h-5 border-b-4
+        border-(--furniture-shade) bg-linear-to-b from-(--furniture-light) from-40% to-(--furniture) to-40%
       "
     />
-    <div class="absolute top-full -right-(--overhang) left-[calc(var(--label)-var(--overhang))] h-3 bg-tone-signal-5" />
+    <div class="absolute top-full -right-(--overhang) -left-(--overhang) h-3 bg-(--furniture-shade)" />
   </div>
 </template>

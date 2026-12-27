@@ -24,6 +24,21 @@
   padding-inline: clamp(1.25rem, 3.2vw, 3rem);
 }
 
+/*
+ * The cabinet of the features: the blue of the sky at the top of the page, under the same drifting dust,
+ * which the `cabinet` scene draws, with the names of its shelves in the light gold of the cards.
+ * Its dust is darker than the sky's: on narrow beams between bright cards the same blue would not be seen.
+ */
+@utility furniture {
+  --furniture: var(--primary);
+  --furniture-dust: color-mix(in srgb, var(--primary), var(--tone-signal-5) 66%);
+  --furniture-light: var(--tone-signal-3);
+  --furniture-shade: var(--foreground);
+  --furniture-name: var(--card);
+
+  background: var(--furniture);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

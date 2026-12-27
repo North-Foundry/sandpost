@@ -1,4 +1,5 @@
 import {
+  cabinetFragmentSource,
   fullScreenVertexSource,
   grainFragmentSource,
   grainVertexSource,
@@ -28,6 +29,10 @@ export interface Framing {
    * Values above one show more of the scene.
    */
   zoom: number
+  /**
+   * Red, green and blue of the cabinet's dust, from zero to one.
+   */
+  dust: readonly [number, number, number]
 }
 
 /**
@@ -79,7 +84,7 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, scene: SceneName)
   if (!context) return null
 
   const header = `#version 300 es\n#define ${scene.toUpperCase()}\n`
-  const sceneProgram = createProgram(context, fullScreenVertexSource, header + sceneFragmentSource)
+  const sceneProgram = createProgram(context, fullScreenVertexSource, header + (scene === 'cabinet' ? cabinetFragmentSource : sceneFragmentSource))
   const grainProgram = scene === 'conveyor'
     ? createProgram(context, header + grainVertexSource, header + grainFragmentSource)
     : null
@@ -101,6 +106,7 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, scene: SceneName)
     context!.uniform2f(context!.getUniformLocation(program, 'focus'), ...framing.focus)
     context!.uniform1f(context!.getUniformLocation(program, 'zoom'), framing.zoom)
     context!.uniform1f(context!.getUniformLocation(program, 'time'), time)
+    context!.uniform3f(context!.getUniformLocation(program, 'dust'), ...framing.dust)
   }
 
   return {

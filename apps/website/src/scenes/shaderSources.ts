@@ -7,7 +7,7 @@
 /**
  * The names of the available scenes.
  */
-export type SceneName = 'conveyor' | 'receiver'
+export type SceneName = 'conveyor' | 'receiver' | 'cabinet'
 
 export const fullScreenVertexSource = `#version 300 es
 in vec2 corner;
@@ -15,11 +15,53 @@ void main() { gl_Position = vec4(corner, 0.0, 1.0); }
 `
 
 /**
+ * Clouds of dust, dithered with the 8×8 Bayer matrix: the grain of the sky and of the cabinet.
+ */
+const dustSource = `
+precision highp float;
+
+float hash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+
+float bayer(ivec2 p) {
+  int value = 0;
+  for (int bit = 0; bit < 3; bit++) {
+    int x = (p.x >> bit) & 1;
+    int y = (p.y >> bit) & 1;
+    value |= ((x ^ y) << (5 - 2 * bit)) | (y << (4 - 2 * bit));
+  }
+  return (float(value) + 0.5) / 64.0;
+}
+
+float noise(vec2 p) {
+  vec2 cell = floor(p);
+  vec2 inside = fract(p);
+  inside = inside * inside * (3.0 - 2.0 * inside);
+  return mix(
+    mix(hash(cell), hash(cell + vec2(1.0, 0.0)), inside.x),
+    mix(hash(cell + vec2(0.0, 1.0)), hash(cell + 1.0), inside.x), inside.y);
+}
+float clouds(vec2 p) {
+  return noise(p) * 0.52 + noise(p * 2.1 + 17.0) * 0.27 + noise(p * 4.3 + 41.0) * 0.14 + noise(p * 8.9 + 73.0) * 0.07;
+}
+
+/* Whether a square is dust. The squares travel with the wind, one whole square at a time. */
+bool dustAt(vec2 square, float seconds) {
+  vec2 cell = square - vec2(floor(seconds * 5.0), 0.0);
+  float cloud = clamp((clouds(cell * vec2(0.008, 0.016)) - 0.34) * 2.1, 0.0, 1.0);
+  return cloud * 0.62 > bayer(ivec2(mod(cell, 8.0)));
+}
+`
+
+/**
  * Geometry shared by the traced envelope and the grains that fall from it. Both programs must agree
  * on the camera, the belt and the order in which the cells of the leading envelope dissolve.
  */
 const sharedSource = `
-precision highp float;
+${dustSource}
 uniform vec2 resolution;
 uniform vec2 focus;
 uniform float zoom;
@@ -39,12 +81,6 @@ const float FIRST_ANGLE = 0.2;
 const float ANGLE_STEP = 0.068;
 const vec2 ENVELOPE = vec2(1.02, 0.68);
 const vec2 CELLS = vec2(30.0, 20.0);
-
-float hash(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * 0.1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
 
 /* Height of the belt, climbing as it turns away. */
 float beltHeight(float angle) {
@@ -248,28 +284,6 @@ float occlusionAt(vec3 p, vec3 normal) {
   return clamp(1.0 - 1.7 * occluded, 0.0, 1.0);
 }
 
-float bayer(ivec2 p) {
-  int value = 0;
-  for (int bit = 0; bit < 3; bit++) {
-    int x = (p.x >> bit) & 1;
-    int y = (p.y >> bit) & 1;
-    value |= ((x ^ y) << (5 - 2 * bit)) | (y << (4 - 2 * bit));
-  }
-  return (float(value) + 0.5) / 64.0;
-}
-
-float noise(vec2 p) {
-  vec2 cell = floor(p);
-  vec2 inside = fract(p);
-  inside = inside * inside * (3.0 - 2.0 * inside);
-  return mix(
-    mix(hash(cell), hash(cell + vec2(1.0, 0.0)), inside.x),
-    mix(hash(cell + vec2(0.0, 1.0)), hash(cell + 1.0), inside.x), inside.y);
-}
-float clouds(vec2 p) {
-  return noise(p) * 0.52 + noise(p * 2.1 + 17.0) * 0.27 + noise(p * 4.3 + 41.0) * 0.14 + noise(p * 8.9 + 73.0) * 0.07;
-}
-
 vec3 blueTone(int index) {
   vec3 tones[7] = vec3[7](
     vec3(14.0, 27.0, 55.0), vec3(24.0, 54.0, 112.0), vec3(47.0, 107.0, 196.0), vec3(91.0, 143.0, 214.0),
@@ -326,9 +340,7 @@ void main() {
     color = vec4(0.0);
 #if defined(CONVEYOR)
     /* Dust clouds in the sky; their squares travel with the wind. */
-    vec2 cell = gl_FragCoord.xy - vec2(floor(time * 5.0), 0.0);
-    float cloud = clamp((clouds(cell * vec2(0.008, 0.016)) - 0.34) * 2.1, 0.0, 1.0);
-    if (cloud * 0.62 > bayer(ivec2(mod(cell, 8.0)))) color = vec4(27.0, 70.0, 150.0, 255.0) / 255.0;
+    if (dustAt(gl_FragCoord.xy, time)) color = vec4(27.0, 70.0, 150.0, 255.0) / 255.0;
 #elif defined(RECEIVER)
     if (hash(gl_FragCoord.xy + 3.0) > 0.9986) color = vec4(blueTone(hash(gl_FragCoord.yx) > 0.6 ? 4 : 2), 1.0);
 #endif
@@ -452,4 +464,16 @@ void main() {
   vec3 tone = shade < 0.3 ? vec3(224.0, 163.0, 54.0) : shade < 0.75 ? vec3(242.0, 191.0, 84.0) : vec3(255.0, 240.0, 196.0);
   color = vec4(tone / 255.0, 1.0);
 }
+`
+
+/**
+ * The grain of the cabinet: only the dust, in the colour the stylesheet gives it.
+ */
+export const cabinetFragmentSource = `
+${dustSource}
+uniform float time;
+uniform vec3 dust;
+out vec4 color;
+
+void main() { color = dustAt(gl_FragCoord.xy, time) ? vec4(dust, 1.0) : vec4(0.0); }
 `

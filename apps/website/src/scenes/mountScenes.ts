@@ -33,6 +33,19 @@ function readNumber(element: HTMLElement, property: string, fallback: number): n
 }
 
 /**
+ * Read the text colour of an element as red, green and blue from zero to one. A canvas converts it, since
+ * the browser may give a mixed colour in any notation.
+ */
+function readColor(element: HTMLElement): [number, number, number] {
+  const context = new OffscreenCanvas(1, 1).getContext('2d')
+  if (!context) return [0, 0, 0]
+  context.fillStyle = getComputedStyle(element).color
+  context.fillRect(0, 0, 1, 1)
+  const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data
+  return [red / 255, green / 255, blue / 255]
+}
+
+/**
  * Show the prerendered picture instead of the canvas.
  */
 function showFallback(root: HTMLElement): void {
@@ -53,6 +66,7 @@ function fit(scene: MountedScene): void {
   scene.framing = {
     focus: [readNumber(scene.root, '--focus-x', 0.5), readNumber(scene.root, '--focus-y', 0.5)],
     zoom: readNumber(scene.root, '--zoom', 1),
+    dust: readColor(scene.root),
   }
   scene.stale = true
 }
@@ -116,7 +130,7 @@ export function mountScenes(signal: AbortSignal): void {
       showFallback(root)
       continue
     }
-    const scene: MountedScene = { root, canvas, renderer, framing: { focus: [0.5, 0.5], zoom: 1 }, visible: false, stale: true, time: 0 }
+    const scene: MountedScene = { root, canvas, renderer, framing: { focus: [0.5, 0.5], zoom: 1, dust: [0, 0, 0] }, visible: false, stale: true, time: 0 }
     scenes.push(scene)
     canvas.addEventListener('webglcontextlost', () => showFallback(root), { signal })
     const size = new ResizeObserver(() => { fit(scene); schedule() })
