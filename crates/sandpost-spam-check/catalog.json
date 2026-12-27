@@ -9,20 +9,63 @@
       "releases": [
         {
           "version": "4.0.3",
+          "revision": 5,
+          "protocol": 1,
+          "archives": [
+            {
+              "platform": "linux-arm64",
+              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.2.0/spamassassin-4.0.3-5-linux-arm64.tar.zst",
+              "sha256": "f82bb5ac8ae4a828d0f4e7d856cbc991701ab59594c6ce3f96c38db8db108bcb",
+              "size": 11468742
+            },
+            {
+              "platform": "linux-x86_64",
+              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.2.0/spamassassin-4.0.3-5-linux-x86_64.tar.zst",
+              "sha256": "c8e9f2fe6fa45be0b8dfb1bf48ad25ea6720dec53acb92ab38250a9144001fe8",
+              "size": 11790915
+            },
+            {
+              "platform": "macos-arm64",
+              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.2.0/spamassassin-4.0.3-5-macos-arm64.tar.zst",
+              "sha256": "bac4b4b467505cfac0b73adf921e3941b795aff21ca439bab9ed5e52dcabb0ba",
+              "size": 7713560
+            },
+            {
+              "platform": "windows-x86_64",
+              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.2.0/spamassassin-4.0.3-5-windows-x86_64.tar.zst",
+              "sha256": "b765111484d642fff15d6458fc46df8b42ec3d94509675a4042eeb95cf58189c",
+              "size": 8326490
+            }
+          ]
+        },
+        {
+          "version": "4.0.2",
           "revision": 2,
           "protocol": 1,
           "archives": [
             {
+              "platform": "linux-arm64",
+              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.2.0/spamassassin-4.0.2-2-linux-arm64.tar.zst",
+              "sha256": "a6ab8b8092e64fd696524d75e7cd105031a5a1323b2fadef71000abb7449da1a",
+              "size": 11335284
+            },
+            {
+              "platform": "linux-x86_64",
+              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.2.0/spamassassin-4.0.2-2-linux-x86_64.tar.zst",
+              "sha256": "1979df29d5ebdb63938d5b7c5d30da9c96404959e97905203c82c7dda3d08b94",
+              "size": 11657448
+            },
+            {
               "platform": "macos-arm64",
-              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.1.1/spamassassin-4.0.3-2-macos-arm64.tar.zst",
-              "sha256": "654c887f6c69c8250130f16fc3be03810bb83ffa8fc51fc96374d0e2547767b6",
-              "size": 7713883
+              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.2.0/spamassassin-4.0.2-2-macos-arm64.tar.zst",
+              "sha256": "634d0e037955b7d41ba997ab0654cbe16fbd88d10dc77a5fe2d967bd1f5aebbe",
+              "size": 7580378
             },
             {
               "platform": "windows-x86_64",
-              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.1.1/spamassassin-4.0.3-2-windows-x86_64.tar.zst",
-              "sha256": "6e9ff8a29b8a5dfa4f1e75286be8c02f7180128bb4470559dcfe734dafcb8526",
-              "size": 8326226
+              "url": "https://github.com/North-Foundry/sandpost-spam-engine/releases/download/v0.2.0/spamassassin-4.0.2-2-windows-x86_64.tar.zst",
+              "sha256": "02edf689d8ae0208f81b0b25e8556b0898bfa4e8d67dce365c2ce672bf0913af",
+              "size": 8193092
             }
           ]
         }
