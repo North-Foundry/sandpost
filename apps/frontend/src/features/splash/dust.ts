@@ -13,15 +13,23 @@ export const TIMELINE = {
 } as const
 
 /**
- * How many grains one pixel of the mark is made of, along each side.
+ * How many units one pixel of the mark measures along each side. Places and sizes are counted in them.
  */
-export const GRAINS_PER_PIXEL = 10
+export const UNITS_PER_PIXEL = 10
+
+/**
+ * The squares that come together into one pixel of the mark, as their left, top and side. Together
+ * they cover the pixel without overlapping.
+ */
+export const PIXEL_SQUARES: readonly (readonly [number, number, number])[] = [
+  [0, 0, 5], [5, 0, 5], [0, 5, 5], [5, 5, 5]
+]
 
 /**
  * How many numbers describe a grain: its place from the middle of the paper, its colour, four random
- * numbers, whether it belongs to the mark and the piece of the mark it moves with.
+ * numbers, whether it belongs to the mark, the piece of the mark it moves with and its side.
  */
-export const GRAIN_STRIDE = 11
+export const GRAIN_STRIDE = 12
 
 /**
  * When the corner of the mark, which lands first, starts to crumble, in milliseconds.
@@ -31,15 +39,20 @@ const CRUMBLE_START = 850
 /**
  * Grains that travel with the mark without being part of it.
  */
-const LOOSE_GRAINS = 20_000
+const LOOSE_GRAINS = 2500
 
 /**
- * How far from the middle the loose grains reach, counted in grains.
+ * The smallest and the largest side of a loose grain.
+ */
+const LOOSE_SIDES = [2, 7] as const
+
+/**
+ * How far from the middle the loose grains reach, in units.
  */
 const LOOSE_REACH = 176
 
 /**
- * How many grains would span the window's shorter side, which leaves the paper about half of it.
+ * How many units span the window's shorter side, which leaves the paper about half of it.
  */
 const WINDOW_SPAN = 474
 
@@ -116,19 +129,17 @@ export function createGrains(): Float32Array {
   for (let index = 0; index < LOOSE_GRAINS; index++) {
     const angle = random() * Math.PI * 2
     const distance = Math.sqrt(random()) * LOOSE_REACH
-    values.push(Math.cos(angle) * distance, Math.sin(angle) * distance * 0.8, 0, 0, 0, random(), random(), random(), random(), 0, 0)
+    values.push(Math.cos(angle) * distance, Math.sin(angle) * distance * 0.8, 0, 0, 0, random(), random(), random(), random(), 0, 0, LOOSE_SIDES[0] + (LOOSE_SIDES[1] - LOOSE_SIDES[0]) * random() ** 2)
   }
   const breakUp = ({ column, row, color }: Cell, piece: number): void => {
     const [red, green, blue] = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16) / 255)
-    for (let y = 0; y < GRAINS_PER_PIXEL; y++) {
-      for (let x = 0; x < GRAINS_PER_PIXEL; x++) {
-        values.push(
-          (column - CENTER.x) * GRAINS_PER_PIXEL + x + 0.5,
-          (row - CENTER.y) * GRAINS_PER_PIXEL + y + 0.5,
-          red, green, blue,
-          random(), random(), random(), random(), 1, piece
-        )
-      }
+    for (const [left, top, side] of PIXEL_SQUARES) {
+      values.push(
+        (column - CENTER.x) * UNITS_PER_PIXEL + left + side / 2,
+        (row - CENTER.y) * UNITS_PER_PIXEL + top + side / 2,
+        red, green, blue,
+        random(), random(), random(), random(), 1, piece, side
+      )
     }
   }
   const loose = edge.map(({ cell }) => cell)
@@ -138,8 +149,8 @@ export function createGrains(): Float32Array {
 }
 
 /**
- * How many screen pixels a grain covers: the mark takes about half of the window's shorter side.
+ * How many screen pixels a unit covers: the mark takes about half of the window's shorter side.
  */
-export function grainSize(width: number, height: number): number {
+export function unitSize(width: number, height: number): number {
   return Math.max(1, Math.round(Math.min(width, height) / WINDOW_SPAN))
 }

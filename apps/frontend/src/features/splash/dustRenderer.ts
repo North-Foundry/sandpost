@@ -1,4 +1,4 @@
-import { createGrains, GRAIN_STRIDE, GRAINS_PER_PIXEL, grainSize, PIECE_COUNT, placePieces, TIMELINE } from './dust'
+import { createGrains, GRAIN_STRIDE, PIECE_COUNT, placePieces, TIMELINE, UNITS_PER_PIXEL, unitSize } from './dust'
 
 /**
  * Write a number the way shaders read decimals.
@@ -6,6 +6,11 @@ import { createGrains, GRAIN_STRIDE, GRAINS_PER_PIXEL, grainSize, PIECE_COUNT, p
 function decimal(value: number): string {
   return value.toFixed(1)
 }
+
+/**
+ * How many units a square of the storm behind the grains measures along each side.
+ */
+const STORM_SQUARE = 3
 
 const SCENERY_VERTEX = `#version 300 es
 void main() {
@@ -70,10 +75,10 @@ void main() {
   /* The wind dies down behind the mark and rises again to carry the gold away. */
   float gust = max(0.0, time - ${decimal(TIMELINE.scatter[0] + 100)});
   float wind = 320.0 * (1.0 - exp(-min(time, 2600.0) / 1000.0)) + gust * gust * 0.00013;
-  vec2 cell = floor(vec2(gl_FragCoord.x, resolution.y - gl_FragCoord.y) / size - vec2(wind, 0.0));
-  vec2 point = (cell + 0.5 + vec2(wind, 0.0)) * size / resolution;
+  vec2 cell = floor((vec2(gl_FragCoord.x, resolution.y - gl_FragCoord.y) / size - vec2(wind, 0.0)) / ${decimal(STORM_SQUARE)});
+  vec2 point = ((cell + 0.5) * ${decimal(STORM_SQUARE)} + vec2(wind, 0.0)) * size / resolution;
   float threshold = dither(cell);
-  float cloud = clamp((clouds(cell * vec2(0.0085, 0.014)) - 0.24) * 1.9, 0.0, 1.0);
+  float cloud = clamp((clouds(cell * ${decimal(STORM_SQUARE)} * vec2(0.0085, 0.014)) - 0.24) * 1.9, 0.0, 1.0);
 
   float wipe = smoothstep(${decimal(TIMELINE.reveal[0])}, ${decimal(TIMELINE.reveal[1])}, time) * 1.75 - 0.05;
   if (wipe - point.x - cloud * 0.42 > 0.02 + threshold * 0.2) {
@@ -96,8 +101,8 @@ void main() {
 }`
 
 /**
- * Every grain is a small square, drawn from where it was a moment ago to where it is. That trail is
- * what makes fast dust look like it flows instead of jumping between frames.
+ * Every grain is a plain square that never turns or stretches. It grows while it flies to its place in
+ * the mark and wears down to nothing once it leaves it, so it is its size that fades, not its colour.
  */
 const GRAIN_VERTEX = `#version 300 es
 layout(location = 0) in vec2 home;
@@ -105,6 +110,7 @@ layout(location = 1) in vec3 tint;
 layout(location = 2) in vec4 chance;
 layout(location = 3) in float isMark;
 layout(location = 4) in float piece;
+layout(location = 5) in float side;
 /* How far each piece of the mark fell, in its pixels, and how solid it is. */
 uniform vec3 pieces[${PIECE_COUNT}];
 uniform vec2 resolution;
@@ -114,9 +120,10 @@ out vec4 color;
 
 const float FORM = ${decimal(TIMELINE.form[0])};
 const float FORM_LENGTH = ${decimal(TIMELINE.form[1] - TIMELINE.form[0])};
+/* How much wider a square is while it flies than in its place in the mark, in units. */
+const float SWELL = 1.0;
 const float SCATTER = ${decimal(TIMELINE.scatter[0])};
 const float SCATTER_LENGTH = ${decimal(TIMELINE.scatter[1] - TIMELINE.scatter[0])};
-const float TRAIL = 14.0;
 
 /* The right side of the mark lands first. */
 float arrival(float moment) {
@@ -136,7 +143,7 @@ float departure(float moment) {
 }
 
 vec2 place(float moment) {
-  vec2 rest = (home + pieces[int(piece)].xy * ${decimal(GRAINS_PER_PIXEL)}) * size;
+  vec2 rest = (home + pieces[int(piece)].xy * ${decimal(UNITS_PER_PIXEL)}) * size;
   float away = 1.0 - arrival(moment);
   float pull = pow(away, 2.3);
   float flow = sin(home.y * 0.022 + moment * 0.0042 + chance.z * 1.4) + 0.5 * sin(home.x * 0.03 - moment * 0.0061 + chance.w * 2.0);
@@ -167,17 +174,18 @@ float shine(float start, float end) {
 void main() {
   float arrived = arrival(time);
   float left = departure(time);
-  vec2 now = place(time);
-  vec2 trail = now - place(time - TRAIL);
 
-  float moving = clamp(length(trail) / (size * 2.0), 0.0, 1.0);
-  float thickness = size * mix(1.0, 0.45 + 0.5 * chance.y, moving);
-  vec2 along = normalize(trail + vec2(size * 0.05, 0.0));
-  vec2 side = vec2(-along.y, along.x);
-  vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1) - 0.5;
-  vec2 point = now - trail * 0.5
-    + along * corner.x * (thickness + length(trail))
-    + side * corner.y * thickness;
+  /* Loose grains are there only while the storm blows: none of them stays around the finished mark. */
+  float loose = time < SCATTER ? 1.0 - smoothstep(0.45, 0.9, arrived) : smoothstep(0.03, 0.3, left);
+  float grown = mix(0.35, 1.0, arrived) * smoothstep(0.0, 0.08, arrived) * mix(loose, 1.0, isMark);
+  float worn = 1.0 - pow(left, 1.4 + 1.8 * chance.y);
+
+  /* Whole screen pixels keep the edges sharp, and the squares of the finished mark touching. A square
+     disappears before it gets so small that it looks like dust. */
+  float swell = SWELL * max(1.0 - smoothstep(0.85, 1.0, arrived), smoothstep(0.0, 0.05, left));
+  float width = floor((side + swell) * size * grown * worn + 0.5);
+  if (width < size) width = 0.0;
+  vec2 point = floor(place(time) - width * 0.5 + 0.5) + vec2(gl_VertexID & 1, gl_VertexID >> 1) * width;
 
   vec3 blue = shade(vec3(0.18, 0.42, 0.77), vec3(0.45, 0.70, 0.97), vec3(0.82, 0.92, 1.0));
   vec3 gold = shade(vec3(0.82, 0.57, 0.14), vec3(0.95, 0.74, 0.30), vec3(1.0, 0.92, 0.66));
@@ -186,11 +194,7 @@ void main() {
     0.85 * max(shine(${decimal(TIMELINE.shines[0][0])}, ${decimal(TIMELINE.shines[0][1])}), shine(${decimal(TIMELINE.shines[1][0])}, ${decimal(TIMELINE.shines[1][1])})));
   vec3 own = mix(blue, settled, smoothstep(0.7, 1.0, arrived) * isMark);
 
-  float loose = time < SCATTER ? 1.0 - smoothstep(0.45, 0.9, arrived) : smoothstep(0.03, 0.3, left);
-  float alpha = mix(loose, 1.0, isMark) * smoothstep(0.0, 0.08, arrived) * (1.0 - smoothstep(0.8, 1.0, left));
-  alpha *= pieces[int(piece)].z;
-  alpha *= mix(1.0, sqrt(thickness / (thickness + length(trail))), moving);
-
+  float alpha = pieces[int(piece)].z;
   color = vec4(mix(own, gold, gilded) * alpha, alpha);
   gl_Position = vec4(point / resolution * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
 }`
@@ -240,7 +244,7 @@ export function createDustRenderer(canvas: HTMLCanvasElement | OffscreenCanvas):
   context.bindBuffer(context.ARRAY_BUFFER, context.createBuffer())
   context.bufferData(context.ARRAY_BUFFER, grains, context.STATIC_DRAW)
   let offset = 0
-  for (const [location, length] of [[0, 2], [1, 3], [2, 4], [3, 1], [4, 1]] as const) {
+  for (const [location, length] of [[0, 2], [1, 3], [2, 4], [3, 1], [4, 1], [5, 1]] as const) {
     context.enableVertexAttribArray(location)
     context.vertexAttribPointer(location, length, context.FLOAT, false, GRAIN_STRIDE * 4, offset * 4)
     context.vertexAttribDivisor(location, 1)
@@ -251,7 +255,7 @@ export function createDustRenderer(canvas: HTMLCanvasElement | OffscreenCanvas):
   const times = Object.values(programs).map((program) => {
     context.useProgram(program)
     context.uniform2f(context.getUniformLocation(program, 'resolution'), width, height)
-    context.uniform1f(context.getUniformLocation(program, 'size'), grainSize(width, height))
+    context.uniform1f(context.getUniformLocation(program, 'size'), unitSize(width, height))
     return context.getUniformLocation(program, 'time')
   })
   const pieces = context.getUniformLocation(programs.grains, 'pieces')

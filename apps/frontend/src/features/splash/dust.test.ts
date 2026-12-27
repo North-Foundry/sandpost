@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGrains, GRAIN_STRIDE, GRAINS_PER_PIXEL, grainSize, PIECE_COUNT, placePieces, TIMELINE } from './dust'
+import { createGrains, GRAIN_STRIDE, PIECE_COUNT, PIXEL_SQUARES, placePieces, TIMELINE, UNITS_PER_PIXEL, unitSize } from './dust'
 import { ENVELOPE_ROWS } from './envelope'
 
 describe('TIMELINE', () => {
@@ -16,17 +16,29 @@ describe('TIMELINE', () => {
   })
 })
 
+describe('PIXEL_SQUARES', () => {
+  it('covers a pixel of the mark once, without gaps', () => {
+    const covered = PIXEL_SQUARES.flatMap(([left, top, side]) => (
+      Array.from({ length: side ** 2 }, (_, index) => `${left + index % side},${top + Math.floor(index / side)}`)
+    ))
+    const whole = Array.from({ length: UNITS_PER_PIXEL ** 2 }, (_, index) => (
+      `${index % UNITS_PER_PIXEL},${Math.floor(index / UNITS_PER_PIXEL)}`
+    ))
+    expect(covered.sort()).toEqual(whole.sort())
+  })
+})
+
 describe('createGrains', () => {
   it('fills every pixel of the mark and keeps the paper in the middle', () => {
     const grains = createGrains()
-    const horizontal: number[] = []
+    const leftEdges: number[] = []
     for (let index = 0; index < grains.length; index += GRAIN_STRIDE) {
-      if (grains[index + GRAIN_STRIDE - 2] === 1) horizontal.push(grains[index])
+      if (grains[index + GRAIN_STRIDE - 3] === 1) leftEdges.push(grains[index] - grains[index + GRAIN_STRIDE - 1] / 2)
     }
     const filled = ENVELOPE_ROWS.join('').replaceAll('.', '').length
     const falling = 54
-    expect(horizontal).toHaveLength((filled + falling) * GRAINS_PER_PIXEL ** 2)
-    expect(Math.min(...horizontal)).toBe(-10.5 * GRAINS_PER_PIXEL + 0.5)
+    expect(leftEdges).toHaveLength((filled + falling) * PIXEL_SQUARES.length)
+    expect(Math.min(...leftEdges)).toBe(-10.5 * UNITS_PER_PIXEL)
   })
 
   it('makes the same dust every time', () => {
@@ -55,9 +67,9 @@ describe('placePieces', () => {
   })
 })
 
-describe('grainSize', () => {
+describe('unitSize', () => {
   it('grows with the window and never disappears', () => {
-    expect(grainSize(2760, 1760)).toBe(4)
-    expect(grainSize(200, 120)).toBe(1)
+    expect(unitSize(2760, 1760)).toBe(4)
+    expect(unitSize(200, 120)).toBe(1)
   })
 })
