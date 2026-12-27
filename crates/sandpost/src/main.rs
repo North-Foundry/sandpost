@@ -1,8 +1,7 @@
 //! Configure tracing and host the shared runtime until a process termination signal.
 
-use sandpost::{Configuration, RuntimeError, SandpostRuntime, StartupSummary};
+use sandpost::{Configuration, Logging, RuntimeError, SandpostRuntime, StartupSummary};
 use std::io::{IsTerminal, Write};
-use tracing_subscriber::EnvFilter;
 
 mod command_line;
 
@@ -31,14 +30,27 @@ async fn main() -> Result<(), RuntimeError> {
     let frontend_proxy_url = command_line.frontend_proxy_url;
     let configuration =
         Configuration::from_environment_with_frontend_proxy_url(frontend_proxy_url.as_deref())?;
-    tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::try_new(&configuration.log_level)?)
-        .with_writer(std::io::stderr)
-        .with_ansi(std::io::stderr().is_terminal() && std::env::var_os("NO_COLOR").is_none())
-        .try_init()?;
+    let colors = std::io::stderr().is_terminal() && std::env::var_os("NO_COLOR").is_none();
+    let mut settings = configuration.logging_settings(colors);
     if let Some(command) = command_line.maintenance {
+        // A command may run beside the server, whose files are its own.
+        settings.files = None;
+        Logging::install(settings)?;
         return command.run(&configuration).await;
     }
+    let logging = Logging::install(settings)?;
+    let result = serve(configuration).await;
+    if let Err(error) = &result {
+        tracing::error!(%error, "Sandpost stopped after a failure");
+    }
+    logging.finish();
+    result
+}
+
+/**
+ * Run the catcher until a signal or a failure stops it.
+ */
+async fn serve(configuration: Configuration) -> Result<(), RuntimeError> {
     let mut running = SandpostRuntime::start(configuration.clone()).await?;
     let bootstrap_secret = running
         .application

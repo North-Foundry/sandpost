@@ -14,6 +14,7 @@ pub struct NativeRuntime {
     completion: watch::Receiver<Option<std::result::Result<(), String>>>,
     smtp_address: String,
     http_address: String,
+    log_directory: String,
 }
 
 // napi-rs must parse the exported class before expanding its factory in a child module.

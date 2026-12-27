@@ -26,6 +26,7 @@ pub(super) struct FileConfiguration {
     pub spam_check: SpamCheckConfiguration,
     pub personas: PersonaFileConfiguration,
     pub outbound: OutboundFileConfiguration,
+    pub logging: LoggingFileConfiguration,
 }
 
 /// Model Context Protocol endpoint; it is served unless disabled.
@@ -87,6 +88,15 @@ pub(super) struct FrontendConfiguration {
 pub(super) struct ApplicationConfiguration {
     pub max_scope_depth: Option<usize>,
     pub log_level: Option<String>,
+}
+
+/// Log files; omission keeps two weeks, at most 200 MB.
+#[derive(Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub(super) struct LoggingFileConfiguration {
+    pub file_level: Option<String>,
+    pub retention_days: Option<u32>,
+    pub maximum_megabytes: Option<u64>,
 }
 
 /// HTTP listener components and public origin; omission preserves lower-priority defaults.

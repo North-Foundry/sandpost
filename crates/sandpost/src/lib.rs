@@ -14,10 +14,12 @@ mod smtp_listener;
 mod startup;
 
 pub use configuration::{
-    Configuration, ConfigurationError, OutboundConfiguration, PersonaConfiguration,
+    Configuration, ConfigurationError, LoggingConfiguration, OutboundConfiguration,
+    PersonaConfiguration,
 };
 pub use lifecycle::{RunningSandpost, RuntimeError, SandpostRuntime};
 pub use maintenance::{MaintenanceCommand, MigrationOperation};
+pub use sandpost_logging::Logging;
 pub use startup::StartupSummary;
 
 #[cfg(test)]

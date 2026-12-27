@@ -48,6 +48,7 @@ embeds Rust through a Node-API addon. No external database, queue, or cache is r
 | `sandpost-mcp` | MCP endpoint over `rmcp` on the HTTP listener: token and origin checks, one permission gate, tools calling `AuthorizedApplication`, bounded waits. |
 | `sandpost` | CLI/config/bootstrap/listeners, SMTP delivery and IMAP backend adapters, embedded runtime. |
 | `sandpost-node` | Electron Node-API boundary. |
+| `sandpost-logging` | Hourly log files written by a thread of their own, entry format, stack traces, panics, unclean exits and retention; see [logging.md](logging.md). |
 | `sandpost-test-runner` | `smoke-test` verifies real-binary SMTP/HTTP/SSE/IMAP, SQLite/search, startup and restart with independent clients; `mail-burst full`/`tiny` generate finite or repeating SMTP traffic with fixed/random counts and pauses. Both share persistent SMTP sessions. |
 
 Services/application and SQLite depend on the storage contract, never the reverse.

@@ -15,7 +15,7 @@ RUN --mount=type=cache,target=/root/.yarn/berry/cache \
 FROM rust:1.100-alpine3.24 AS rust-build
 
 ARG TARGETARCH
-RUN apk add --no-cache build-base cmake perl ca-certificates
+RUN apk add --no-cache build-base cmake perl ca-certificates tzdata
 RUN case "$TARGETARCH" in \
       amd64) echo x86_64-unknown-linux-musl > /rust-target ;; \
       arm64) echo aarch64-unknown-linux-musl > /rust-target ;; \
@@ -79,6 +79,8 @@ LABEL org.opencontainers.image.title="Sandpost" \
 
 COPY --from=rust-build /out/sandpost /sandpost
 COPY --from=rust-build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+# Log files follow the local time that TZ names, such as Europe/Rome.
+COPY --from=rust-build /usr/share/zoneinfo /usr/share/zoneinfo
 COPY --from=rust-build /LICENSE /LICENSE
 COPY --from=rust-build --chown=65532:65532 /runtime-data /data
 COPY --from=rust-build --chown=65532:65532 /runtime-tmp /tmp

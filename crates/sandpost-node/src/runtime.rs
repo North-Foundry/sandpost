@@ -4,7 +4,7 @@ use crate::NativeRuntime;
 use crate::boundary::{application_error, instance_error, native_error, serialize};
 use napi::{Error, Result, Status};
 use napi_derive::napi;
-use sandpost::{Configuration, SandpostRuntime, StartupSummary};
+use sandpost::{Configuration, Logging, SandpostRuntime, StartupSummary};
 use serde_json::Value;
 use std::{io::Write, path::PathBuf};
 use tokio::sync::{Mutex, watch};
@@ -21,64 +21,14 @@ impl NativeRuntime {
         configuration.frontend_directory = frontend_directory.map(PathBuf::from);
         // The app runs on a personal computer, whose links other people could not open.
         configuration.message_sharing_enabled = false;
-        let filter = tracing_subscriber::EnvFilter::try_new(&configuration.log_level)
-            .map_err(native_error)?;
-        let _ = tracing_subscriber::fmt()
-            .with_env_filter(filter)
-            .with_writer(std::io::stderr)
-            .with_ansi(false)
-            .try_init();
-        let mut running = SandpostRuntime::start_with_available_listeners(configuration.clone())
-            .await
-            .map_err(native_error)?;
-        let application = running.application.clone();
-        let bootstrap_secret = application
-            .instance()
-            .bootstrap_secret_for_startup()
-            .map_err(instance_error)?;
-        let startup = StartupSummary {
-            configuration: &configuration,
-            mail_listen_address: running.mail_listen_address,
-            mail_authentication_required: running.mail_authentication_required,
-            mail_encryption: running.mail_encryption,
-            web_listen_address: running.web_listen_address,
-            imap: running.imap.as_ref(),
-            bootstrap_secret: bootstrap_secret.as_deref(),
-            listener_problems: &running.listener_problems,
-        };
-        let mut stdout = std::io::stdout().lock();
-        write!(stdout, "{startup}")
-            .and_then(|()| stdout.flush())
-            .map_err(native_error)?;
-        let events = Mutex::new(application.subscribe());
-        let changes = Mutex::new(application.subscribe_changes());
-        let (session_token, _) = watch::channel(None);
-        let smtp_address = running.mail_listen_address.to_string();
-        let http_address = running.web_listen_address.to_string();
-        let (stop, mut stop_receiver) = watch::channel(false);
-        let (cancel_events, _) = watch::channel(false);
-        let (completed, completion) = watch::channel(None);
-        tokio::spawn(async move {
-            let result = tokio::select! {
-                _ = stop_receiver.changed() => Ok(()),
-                result = running.wait() => result,
-            };
-            let result = result
-                .and(running.shutdown().await)
-                .map_err(|error| error.to_string());
-            let _ = completed.send(Some(result));
-        });
-        Ok(Self {
-            application,
-            session_token,
-            events,
-            changes,
-            stop,
-            cancel_events,
-            completion,
-            smtp_address,
-            http_address,
-        })
+        let logging =
+            Logging::install(configuration.logging_settings(false)).map_err(native_error)?;
+        let result = Self::start_with(configuration, logging.clone()).await;
+        if let Err(error) = &result {
+            tracing::error!(%error, "the runtime could not start");
+            logging.finish();
+        }
+        result
     }
 
     /// Report the global SMTP server's actual bind address at startup, including a
@@ -92,6 +42,12 @@ impl NativeRuntime {
     #[napi(getter)]
     pub fn http_address(&self) -> String {
         self.http_address.clone()
+    }
+
+    /// Report where log files are, so that the app writes its own beside them.
+    #[napi(getter)]
+    pub fn log_directory(&self) -> String {
+        self.log_directory.clone()
     }
 
     /// List the services that are not running because their address is taken, as far as the
@@ -130,6 +86,66 @@ impl NativeRuntime {
 }
 
 impl NativeRuntime {
+    /**
+     * Start the listeners and keep them running until a stop is requested.
+     */
+    async fn start_with(configuration: Configuration, logging: Logging) -> Result<Self> {
+        let log_directory = configuration.log_directory();
+        let mut running = SandpostRuntime::start_with_available_listeners(configuration.clone())
+            .await
+            .map_err(native_error)?;
+        let application = running.application.clone();
+        let bootstrap_secret = application
+            .instance()
+            .bootstrap_secret_for_startup()
+            .map_err(instance_error)?;
+        let startup = StartupSummary {
+            configuration: &configuration,
+            mail_listen_address: running.mail_listen_address,
+            mail_authentication_required: running.mail_authentication_required,
+            mail_encryption: running.mail_encryption,
+            web_listen_address: running.web_listen_address,
+            imap: running.imap.as_ref(),
+            bootstrap_secret: bootstrap_secret.as_deref(),
+            listener_problems: &running.listener_problems,
+        };
+        let mut stdout = std::io::stdout().lock();
+        write!(stdout, "{startup}")
+            .and_then(|()| stdout.flush())
+            .map_err(native_error)?;
+        let events = Mutex::new(application.subscribe());
+        let changes = Mutex::new(application.subscribe_changes());
+        let (session_token, _) = watch::channel(None);
+        let smtp_address = running.mail_listen_address.to_string();
+        let http_address = running.web_listen_address.to_string();
+        let (stop, mut stop_receiver) = watch::channel(false);
+        let (cancel_events, _) = watch::channel(false);
+        let (completed, completion) = watch::channel(None);
+        tokio::spawn(async move {
+            let result = tokio::select! {
+                _ = stop_receiver.changed() => Ok(()),
+                result = running.wait() => result,
+            };
+            let result = result
+                .and(running.shutdown().await)
+                .map_err(|error| error.to_string());
+            logging.finish();
+            let _ = completed.send(Some(result));
+        });
+        Ok(Self {
+            application,
+            session_token,
+            events,
+            changes,
+            stop,
+            cancel_events,
+            completion,
+            smtp_address,
+            http_address,
+            log_directory: log_directory.to_string_lossy().into_owned(),
+        })
+    }
+
     /// Reject operations after shutdown or unexpected runtime termination.
     pub(super) fn ensure_running(&self) -> Result<()> {
         if *self.stop.borrow() || self.completion.borrow().is_some() {

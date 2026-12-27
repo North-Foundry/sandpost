@@ -222,7 +222,8 @@ Vue sends the visible part of the email's rectangle, and how much of the email i
 | `SANDPOST_DATA_DIRECTORY` | platform data directory | Local data directory; overrides `storage.data_directory` in the configuration file; blank after trimming is treated as unset |
 | `SANDPOST_DATABASE_PATH` | `<data directory>/sandpost.sqlite3` | SQLite file; overrides `storage.database_path`; blank after trimming is treated as unset |
 | `SANDPOST_MAX_SCOPE_DEPTH` | `2` | Overrides `sandpost.max_scope_depth`; nonnegative maximum depth, roots are depth zero |
-| `SANDPOST_LOG_LEVEL` | `info` | Overrides `sandpost.log_level`; tracing filter, e.g. `info,sandpost_application=debug` |
+| `SANDPOST_LOG_LEVEL` | `info` | Overrides `sandpost.log_level`; tracing filter for standard error, e.g. `info,sandpost_application=debug` |
+| `SANDPOST_LOG_FILE_LEVEL`, `SANDPOST_LOG_RETENTION_DAYS`, `SANDPOST_LOG_MAXIMUM_MEGABYTES` | see [logging.md](logging.md#retention) | Override `[logging]`: what the log files contain and how long they stay |
 | `SANDPOST_LINK_CHECK_ALLOW_INTERNAL_ADDRESSES` | `false` | Overrides `link_check.allow_internal_addresses`; exactly `true` lets link checks request loopback, private, link-local and other non-public addresses |
 | `SANDPOST_SPAM_CHECK_CATALOG` | unset | Overrides `spam_check.catalog`; blank is treated as unset |
 | `SANDPOST_SPAM_CHECK_CATALOG_UPDATES` | `true` | Overrides `spam_check.catalog_updates`; exactly `true` or `false` |

@@ -72,6 +72,8 @@ impl SandpostRuntime {
         bind_failure: BindFailure,
     ) -> Result<RunningSandpost, RuntimeError> {
         configuration.validate()?;
+        let started = std::time::Instant::now();
+        log_configuration(&configuration);
         // Load certificates before touching storage, so a bad path fails fast.
         let mail_encryption = MailEncryption::load(&configuration)?;
         let prepared_imap = crate::imap_listener::prepare(&configuration.imap)?;
@@ -164,9 +166,10 @@ impl SandpostRuntime {
             Some(origin) => application_router.layer(axum::Extension(origin.clone())),
             None => application_router,
         };
-        let application_router = application_router.layer(axum::middleware::from_fn_with_state(
-            shutdown_receiver.clone(),
-            http::cancel_on_shutdown,
+        let application_router = application_router
+            .layer(axum::middleware::from_fn_with_state(
+                shutdown_receiver.clone(),
+                http::cancel_on_shutdown,
         ));
         let imap = match prepared_imap {
             Some(prepared) => {
@@ -297,8 +300,21 @@ impl SandpostRuntime {
                 shutdown_deadline,
             )
             .await;
-            result.and(close_result)
+            let result = result.and(close_result);
+            match &result {
+                Ok(()) => tracing::info!("runtime stopped"),
+                Err(error) => tracing::error!(%error, "runtime stopped after a failure"),
+            }
+            result
         });
+        tracing::info!(
+            http = %web_listen_address,
+            smtp = %mail_listen_address,
+            imap = ?imap_details.as_ref().and_then(|details| details.port),
+            waiting = listener_problems.len(),
+            milliseconds = started.elapsed().as_millis(),
+            "runtime ready"
+        );
         Ok(RunningSandpost {
             application,
             web_listen_address,
@@ -342,6 +358,34 @@ impl Drop for RunningSandpost {
     fn drop(&mut self) {
         self.request_shutdown();
     }
+}
+
+/**
+ * Record what this run is and how it is configured, without any secret.
+ */
+fn log_configuration(configuration: &Configuration) {
+    tracing::info!(
+        version = env!("CARGO_PKG_VERSION"),
+        system = std::env::consts::OS,
+        architecture = std::env::consts::ARCH,
+        process = std::process::id(),
+        "runtime starting"
+    );
+    tracing::info!(
+        data_directory = %configuration.data_directory.display(),
+        database = %configuration.database_path.display(),
+        configuration_file = ?configuration.configuration_path,
+        http = %configuration.web_listen_address,
+        smtp = %configuration.mail_listen_address,
+        smtp_authentication = ?configuration.mail_authentication,
+        smtp_encryption = ?configuration.mail_encryption,
+        imap = ?configuration.imap.listen_address,
+        imap_encryption = ?configuration.imap.encryption,
+        mcp = configuration.mcp_enabled,
+        maximum_scope_depth = ?configuration.maximum_scope_depth,
+        log_retention_days = configuration.logging.retention_days,
+        "configuration"
+    );
 }
 
 /**

@@ -1,0 +1,73 @@
+# Logs
+
+Sandpost writes what happens to files, so that a problem can be understood after it happened. Nothing is
+ever sent anywhere. `crates/sandpost-logging` implements it for every host.
+
+## Files
+
+```text
+<data directory>/logs/2026/12/27/14-runtime.log
+```
+
+- One file per hour of the computer's clock, written by the Rust runtime. Every line has its offset from UTC,
+  so the hour repeated in autumn stays readable. In the container the clock follows `TZ`, UTC when unset;
+  the image includes the time zones.
+- An hour that exceeds 20 MB continues in `14-runtime.2.log`.
+- Directories and files are readable only by the user that runs Sandpost, where the system supports it.
+- Standard error keeps its own output and level, as before, so `docker logs` works. The setup key is
+  printed on standard output only.
+- Maintenance commands use standard error alone: they may run beside the server.
+
+## Entries
+
+```text
+2026-12-27T14:32:08.412+01:00 ERROR [sandpost_web_api::error] API storage operation failed error="…" request=12
+    caused by: database is locked
+    stack:
+      0: sandpost_web_api::error::map_application_error  at crates/sandpost-web-api/src/error.rs:117:13
+```
+
+A header with time, level, target, message and values, then details indented by four spaces. Text from
+outside cannot begin a line, and control characters are escaped, so an entry cannot be forged. A value is
+cut at 8 KB.
+
+- Values of the enclosing spans follow those of the event: `session` and `peer` for SMTP and IMAP,
+  `request` for HTTP. Give every new listener or worker a span of its own.
+- Pass an error as `error = &error as &dyn std::error::Error` to have its causes listed.
+- `ERROR` entries carry a stack trace, at most five per second. For an error that was returned, it shows
+  where it was logged, not where it began. Panics always have one, and name the thread and location.
+- Release builds keep `line-tables-only` debug information, or stacks would have no names.
+
+## Never logged
+
+Contents and subjects of messages, passwords, tokens, the setup key, search text. HTTP requests show the
+route's pattern, not the path. Of web addresses only the host is written: the logger itself removes the
+rest from every value. A refused sign-in does not show the address typed, which may be a password. User
+names, IP addresses and paths may appear. The smoke test checks passwords, tokens, setup key and subject.
+
+## Writing without waiting
+
+The code that logs puts the entry in a queue in memory; one thread names the functions of stack traces and
+writes. The queue holds 16384 entries: beyond that new ones are dropped, and the log says how many. A disk
+that cannot be written loses entries and is reported on standard error once a minute; it never stops
+Sandpost. Only a panic waits for the disk, at most two seconds, and a normal exit, at most three.
+
+## Retention
+
+At startup and at each new hour the runtime deletes files older than the days kept, then the oldest ones
+until the total fits. It never deletes the newest file, the hours of the last crash, or anything that is not a log file.
+
+| Environment variable | `[logging]` field | Default | Meaning |
+| --- | --- | --- | --- |
+| `SANDPOST_LOG_FILE_LEVEL` | `file_level` | `info,sandpost=debug` | Tracing filter for the files; `off` writes none and disables crash detection |
+| `SANDPOST_LOG_RETENTION_DAYS` | `retention_days` | `14` | Days kept, today included; 1 to 3650 |
+| `SANDPOST_LOG_MAXIMUM_MEGABYTES` | `maximum_megabytes` | `200` | Space for all files; 50 to 100000 |
+
+`SANDPOST_LOG_LEVEL` concerns standard error only.
+
+## Crashes
+
+`runtime.session` is locked while the runtime runs and holds its version until it closes. Content without
+a lock means that the previous run was killed, ran out of memory or lost power: the cause cannot be known.
+That, or a panic, is saved in `crash-runtime.json`; the hour of the crash and the one before are kept
+until another crash replaces it or it is dismissed. A panic is recorded even when the runtime goes on.

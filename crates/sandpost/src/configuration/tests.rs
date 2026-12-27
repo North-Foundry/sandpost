@@ -1998,3 +1998,34 @@ fn invalid_public_urls_are_rejected() {
         );
     }
 }
+
+/**
+ * Log files have documented defaults, each environment variable overrides its field, and `off`
+ * writes none.
+ */
+#[test]
+fn logging_settings_and_overrides() {
+    let defaults = listener_sources("", &[]).unwrap();
+    assert_eq!(defaults.logging, super::LoggingConfiguration::default());
+    assert_eq!(
+        defaults.log_directory(),
+        defaults.data_directory.join("logs")
+    );
+    let contents = "[logging]\nfile_level = 'warn'\nretention_days = 3\nmaximum_megabytes = 60";
+    let configuration =
+        listener_sources(contents, &[("SANDPOST_LOG_RETENTION_DAYS", "30")]).unwrap();
+    assert_eq!(configuration.logging.file_level, "warn");
+    assert_eq!(configuration.logging.retention_days, 30);
+    let files = configuration.logging_settings(false).files.unwrap();
+    assert_eq!(files.retention.maximum_bytes, 60 * 1024 * 1024);
+    let disabled = listener_sources(contents, &[("SANDPOST_LOG_FILE_LEVEL", "off")]).unwrap();
+    assert!(disabled.logging_settings(false).files.is_none());
+    for (name, value) in [
+        ("SANDPOST_LOG_RETENTION_DAYS", "0"),
+        ("SANDPOST_LOG_MAXIMUM_MEGABYTES", "10"),
+        ("SANDPOST_LOG_MAXIMUM_MEGABYTES", "much"),
+    ] {
+        let error = listener_sources("", &[(name, value)]).unwrap_err();
+        assert!(error.to_string().contains(name), "{error}");
+    }
+}

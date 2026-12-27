@@ -24,6 +24,8 @@ source of conventions/contracts; read applicable documents before editing:
   recipient/destination safety, configuration and interfaces.
 - `.agents/docs/mcp.md` — MCP endpoint, user-owned access tokens and permissions, tools and limits,
   waiting for mail, security, configuration and what is not implemented.
+- `.agents/docs/logging.md` — log files, entry format, what is never logged, non-blocking writing,
+  retention, crash detection and configuration.
 - `.agents/docs/code-style.md` — TypeScript source policy for JavaScript-platform
   code, complete Rust/SQL naming and function/helper/test documentation rules.
 - `.agents/docs/ui-patterns.md` — frontend interaction standard: dialog/detail view/sheet

@@ -1,6 +1,7 @@
 //! Load shared file settings and environment overrides with platform data defaults.
 
 use sandpost_application::SpamCheckSettings;
+use sandpost_logging::{LogFileSettings, LoggingSettings, RetentionPolicy};
 use std::{
     net::{IpAddr, Ipv4Addr, SocketAddr},
     path::PathBuf,
@@ -147,9 +148,36 @@ pub struct Configuration {
     /// SMTP Outbound delivery limits, network policy and key file from `[outbound]` and
     /// `SANDPOST_OUTBOUND_*`.
     pub outbound: OutboundConfiguration,
+    /// Tracing filter for standard error, from `sandpost.log_level` or `SANDPOST_LOG_LEVEL`.
     pub log_level: String,
+    /// Log files from `[logging]` and `SANDPOST_LOG_*`.
+    pub logging: LoggingConfiguration,
     /// The configuration file that was read; absent while defaults and environment alone apply.
     pub configuration_path: Option<PathBuf>,
+}
+
+/// What is written to the log files, and for how long it stays.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoggingConfiguration {
+    /// Tracing filter for the files; `off` writes none.
+    pub file_level: String,
+    /// Days kept, today included; defaults to 14.
+    pub retention_days: u32,
+    /// Space all log files may take together; defaults to 200.
+    pub maximum_megabytes: u64,
+}
+
+impl Default for LoggingConfiguration {
+    /**
+     * Return the documented defaults: details of Sandpost itself, less of its libraries.
+     */
+    fn default() -> Self {
+        Self {
+            file_level: "info,sandpost=debug".into(),
+            retention_days: 14,
+            maximum_megabytes: 200,
+        }
+    }
 }
 
 /// Persona execution limits and outbound network policy.
@@ -292,6 +320,18 @@ impl Configuration {
             return Err(invalid(
                 "SANDPOST_IMAP_BIND_ADDRESS",
                 "IMAP on a non-loopback address needs a TLS certificate (SANDPOST_IMAP_TLS_CERTIFICATE and SANDPOST_IMAP_TLS_PRIVATE_KEY); set SANDPOST_IMAP_TLS=off to accept passwords in clear text",
+            ));
+        }
+        if !(1..=3650).contains(&self.logging.retention_days) {
+            return Err(invalid(
+                "SANDPOST_LOG_RETENTION_DAYS",
+                "expected a number of days from 1 to 3650",
+            ));
+        }
+        if !(50..=100_000).contains(&self.logging.maximum_megabytes) {
+            return Err(invalid(
+                "SANDPOST_LOG_MAXIMUM_MEGABYTES",
+                "expected a number of megabytes from 50 to 100000",
             ));
         }
         let personas = &self.personas;
@@ -691,6 +731,28 @@ impl Configuration {
             file.smtp.port,
             1025,
         )?;
+        let logging = LoggingConfiguration::default();
+        let logging = LoggingConfiguration {
+            file_level: environment_value("SANDPOST_LOG_FILE_LEVEL")
+                .or_else(|| file.logging.file_level.clone())
+                .unwrap_or(logging.file_level),
+            retention_days: environment_setting(
+                environment_value,
+                "SANDPOST_LOG_RETENTION_DAYS",
+                file.logging
+                    .retention_days
+                    .unwrap_or(logging.retention_days),
+                "a number of days",
+            )?,
+            maximum_megabytes: environment_setting(
+                environment_value,
+                "SANDPOST_LOG_MAXIMUM_MEGABYTES",
+                file.logging
+                    .maximum_megabytes
+                    .unwrap_or(logging.maximum_megabytes),
+                "a number of megabytes",
+            )?,
+        };
         let configuration = Self {
             imap,
             web_listen_address,
@@ -718,6 +780,7 @@ impl Configuration {
             log_level: environment_value("SANDPOST_LOG_LEVEL")
                 .or_else(|| file.sandpost.log_level.clone())
                 .unwrap_or_else(|| "info".into()),
+            logging,
             configuration_path: None,
         };
         configuration.validate()?;
@@ -909,6 +972,33 @@ fn default_data_directory() -> PathBuf {
 }
 
 impl Configuration {
+    /**
+     * Return the directory of the log files.
+     */
+    pub fn log_directory(&self) -> PathBuf {
+        self.data_directory.join("logs")
+    }
+
+    /**
+     * Describe the logs of a process that runs Sandpost.
+     */
+    pub fn logging_settings(&self, console_colors: bool) -> LoggingSettings {
+        let files = (self.logging.file_level.trim() != "off").then(|| LogFileSettings {
+            directory: self.log_directory(),
+            filter: self.logging.file_level.clone(),
+            retention: RetentionPolicy {
+                days: self.logging.retention_days,
+                maximum_bytes: self.logging.maximum_megabytes * 1024 * 1024,
+            },
+            version: env!("CARGO_PKG_VERSION").into(),
+        });
+        LoggingSettings {
+            console_filter: self.log_level.clone(),
+            console_colors,
+            files,
+        }
+    }
+
     /**
      * Place spam engines in the data directory and the user's rules in the home unless set otherwise.
      */
