@@ -1,6 +1,6 @@
 //! Reusable MIME interpretation for reading several parts from one captured message.
 
-use std::borrow::Cow;
+use std::{borrow::Cow, collections::BTreeMap};
 
 use mail_parser::PartKind;
 
@@ -70,6 +70,25 @@ impl<'a> ParsedMessage<'a> {
     /// Read an attachment's transfer-decoded octets by zero-based metadata index.
     pub fn attachment_bytes(&self, index: usize) -> Result<Vec<u8>, MimeError> {
         attachment_bytes_from_parsed(&self.parsed, index)
+    }
+
+    /**
+     * Map each attachment's `Content-ID`, without angle brackets, to its zero-based metadata index.
+     *
+     * Clients use it to show the images that the markup body refers to with `cid:` URLs. A repeated
+     * identifier keeps the final attachment, as [`Self::content_reference_bytes`] does.
+     */
+    #[must_use]
+    pub fn attachment_content_identifiers(&self) -> BTreeMap<String, usize> {
+        self.parsed
+            .attachments
+            .iter()
+            .enumerate()
+            .filter_map(|(index, identifier)| {
+                let part = self.parsed.part(*identifier)?;
+                Some((part.content_id()?.to_owned(), index))
+            })
+            .collect()
     }
 
     /// Resolve a cid: or mid: URL inside this message and return transfer-decoded octets.

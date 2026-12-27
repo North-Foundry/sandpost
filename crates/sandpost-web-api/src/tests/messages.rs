@@ -699,6 +699,7 @@ async fn html_check_reports_original_html_compatibility() {
         let bytes = response.into_body().collect().await.unwrap().to_bytes();
         let detail: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(detail["html_generated"], generated);
+        assert_eq!(detail["inline_attachments"], serde_json::json!({}));
     }
     assert_eq!(reports[1]["features"], serde_json::json!([]));
 }

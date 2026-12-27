@@ -264,7 +264,7 @@ describe('HTTP adapter', () => {
             received_at: 42, text: 'body', html: '', headers: { subject: ['Hello'] }
           },
           attachments: [{ filename: 'a.txt', content_type: 'text/plain', size: 3, content_hash: 'hash' }],
-          html_generated: true
+          html_generated: true, inline_attachments: { 'logo@example.test': 0 }
         })
       })
       .mockResolvedValueOnce({
@@ -303,7 +303,7 @@ describe('HTTP adapter', () => {
     expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/v1/messages?before=20&limit=10', expect.objectContaining({ credentials: 'same-origin' }))
     expect(await client.messages.get('mail/id')).toMatchObject({
       id: 'mail-id', subject: 'Hello', text: 'body', receivedAt: 42000,
-      attachments: [{ filename: 'a.txt', contentType: 'text/plain', size: 3 }], htmlGenerated: true
+      attachments: [{ filename: 'a.txt', contentType: 'text/plain', size: 3 }], htmlGenerated: true, inlineAttachments: new Map([['logo@example.test', 0]])
     })
     expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/v1/messages/mail%2Fid', expect.objectContaining({ credentials: 'same-origin' }))
     expect(await client.messages.getRaw('mail/id')).toEqual(new Uint8Array([0, 255, 42]))

@@ -212,7 +212,7 @@ describe('Electron bridge adapter', () => {
     expect(bridge.messages.list).toHaveBeenCalledWith({ before: 20, limit: 10 })
     expect(await client.messages.get('mail-id')).toMatchObject({
       id: 'mail-id', subject: 'Hello', text: 'body', receivedAt: 42000,
-      attachments: [{ filename: null, contentType: 'application/octet-stream', size: 3 }], htmlGenerated: false
+      attachments: [{ filename: null, contentType: 'application/octet-stream', size: 3 }], htmlGenerated: false, inlineAttachments: new Map()
     })
     expect(bridge.messages.get).toHaveBeenCalledWith('mail-id')
     expect(await client.messages.getRaw('mail-id')).toEqual(new Uint8Array([0, 255, 42]))

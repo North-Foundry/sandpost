@@ -127,6 +127,8 @@ pub struct MessageDetail {
     /// True when the message has no `text/html` part, so `facts.html` was generated from its text.
     #[serde(rename = "html_generated")]
     pub markup_generated: bool,
+    /// Attachment index by `Content-ID`, for the images that the HTML body shows with `cid:` URLs.
+    pub inline_attachments: BTreeMap<String, usize>,
 }
 /// Selection constraints composed after security authorization.
 #[derive(Debug, Clone)]
@@ -537,15 +539,20 @@ pub(crate) async fn message_detail(
     // The stored markup body does not record whether it was generated from text, so the
     // captured MIME decides; uninterpretable MIME keeps any stored markup as original.
     tokio::task::spawn_blocking(move || {
-        let markup_generated = match sandpost_mime::ParsedMessage::parse(&message.raw_message) {
-            Ok(parsed) => !parsed.has_native_html(),
-            Err(_) => message.facts.markup_body.is_empty(),
-        };
+        let (markup_generated, inline_attachments) =
+            match sandpost_mime::ParsedMessage::parse(&message.raw_message) {
+                Ok(parsed) => (
+                    !parsed.has_native_html(),
+                    parsed.attachment_content_identifiers(),
+                ),
+                Err(_) => (message.facts.markup_body.is_empty(), BTreeMap::new()),
+            };
         MessageDetail {
             identifier: message.identifier,
             facts: message.facts,
             attachments: message.attachments,
             markup_generated,
+            inline_attachments,
         }
     })
     .await

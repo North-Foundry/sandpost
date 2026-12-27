@@ -125,7 +125,12 @@ export interface MessageDetail {
   /**
    * True when the message has no HTML part and `html` was generated from its plain text.
    */
-  htmlGenerated: boolean
+  htmlGenerated: boolean,
+
+  /**
+   * Attachment index by `Content-ID`: the attachments that `html` can show with `cid:` URLs.
+   */
+  inlineAttachments: ReadonlyMap<string, number>
 }
 
 /**

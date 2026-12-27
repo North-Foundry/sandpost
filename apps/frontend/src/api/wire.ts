@@ -97,7 +97,12 @@ export interface WireMessageDetail {
    * True when the message has no `text/html` part, so `facts.html` was generated from its text.
    * Absent from runtimes that predate the flag.
    */
-  html_generated?: boolean
+  html_generated?: boolean,
+
+  /**
+   * Attachment index by `Content-ID`. Absent from runtimes that predate embedded images.
+   */
+  inline_attachments?: Record<string, number>
 }
 
 /**

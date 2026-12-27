@@ -131,6 +131,7 @@ export function mockDetail(id: string): MessageDetail | undefined {
     text,
     html,
     htmlGenerated: false,
+    inlineAttachments: new Map(),
     attachments: mockAttachments(id).map(({ content, ...metadata }) => metadata),
     headers: {
       from: [...summary.from],

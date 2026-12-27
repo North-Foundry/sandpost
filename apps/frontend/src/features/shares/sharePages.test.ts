@@ -209,7 +209,7 @@ const share: MessageShareSummary = {
 }
 const detail: MessageDetail = {
   id: 'message', subject: 'Order', from: ['shop@example.test'], to: ['me@example.test'], cc: [], receivedAt: 1,
-  text: 'Thanks', html: '<b>Thanks</b>', htmlGenerated: false, headers: { subject: ['Order'] },
+  text: 'Thanks', html: '<b>Thanks</b>', htmlGenerated: false, inlineAttachments: new Map(), headers: { subject: ['Order'] },
   attachments: [{ filename: 'receipt.pdf', contentType: 'application/pdf', size: 10 }]
 }
 

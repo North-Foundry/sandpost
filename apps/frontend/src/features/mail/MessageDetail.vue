@@ -20,8 +20,8 @@ import HtmlMessagePreview from './HtmlMessagePreview.vue'
 import HtmlCompatibility from './HtmlCompatibility.vue'
 import LinkCheckStatus from './LinkCheckStatus.vue'
 import LinkCheckTab from './LinkCheckTab.vue'
-import { createEmailPreviewDocument } from './previewLayout'
 import { MINIMUM_INSPECTOR_HEIGHT, MINIMUM_MESSAGE_HEIGHT, useInspectorPlacement } from './useInspectorPlacement'
+import { useEmailPreviewDocument } from './useEmailPreviewDocument'
 import { useLinkCheck } from './useLinkCheck'
 import { useMessageDeliveries } from './useMessageDeliveries'
 import MessageDeliveries from './MessageDeliveries.vue'
@@ -272,11 +272,11 @@ const headerEntries = computed(() => Object.entries(renderedMessage.value?.heade
 const copiedHeaders = computed(() => headerEntries.value.flatMap(([name, values]) => values.map((value) => `${name}: ${value}`)).join('\n'))
 
 /**
- * Captured HTML is wrapped once per message in a document with a restrictive policy.
+ * Captured HTML is wrapped once per message in a document with a restrictive policy, together with
+ * the attached images it shows.
  */
-const htmlDocument = computed(() => hasHtml.value
-  ? createEmailPreviewDocument(renderedMessage.value!.html)
-  : '')
+const client = useSandpostClient()
+const htmlDocument = useEmailPreviewDocument(renderedMessage, (id, index) => client.messages.getAttachment(id, index))
 
 watch(() => props.message?.id, () => {
   activeTab.value = hasHtml.value ? 'html' : 'text'

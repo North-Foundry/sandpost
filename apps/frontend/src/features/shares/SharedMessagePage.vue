@@ -8,7 +8,7 @@ import mark from '@/assets/sandpost-mark.svg'
 import BrandMark from '@/components/BrandMark.vue'
 import { useTheme } from '@/composables/useTheme'
 import HtmlMessagePreview from '@/features/mail/HtmlMessagePreview.vue'
-import { createEmailPreviewDocument } from '@/features/mail/previewLayout'
+import { useEmailPreviewDocument } from '@/features/mail/useEmailPreviewDocument'
 import { useSandpostClient } from '@/runtime/client'
 import { saveDownload } from '@/utils/download'
 import { describeError } from '@/utils/errors'
@@ -36,7 +36,10 @@ const downloading = ref<'raw' | number | null>(null)
 const downloadError = ref('')
 
 const hasHtml = computed(() => Boolean(message.value?.html.trim()))
-const htmlDocument = computed(() => hasHtml.value ? createEmailPreviewDocument(message.value!.html) : '')
+const htmlDocument = useEmailPreviewDocument(message, async (_, index) => {
+  if (!client.shares) throw new Error('Sharing is unavailable')
+  return client.shares.openAttachment(token, index)
+})
 const headerEntries = computed(() => Object.entries(message.value?.headers ?? {}))
 const senderAddress = computed(() => message.value?.from[0] ?? '')
 const senderName = computed(() => senderAddress.value ? mailboxName(senderAddress.value) : '—')

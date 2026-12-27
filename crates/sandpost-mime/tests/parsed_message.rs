@@ -162,3 +162,26 @@ fn native_html_body_ignores_generated_markup() {
         Some("<b>Hi</b>")
     );
 }
+
+/**
+ * Verify that Content-IDs map to attachment indexes, that attachments without one are left out and
+ * that a repeated identifier keeps the final attachment, as reference resolution does.
+ */
+#[test]
+fn attachment_content_identifiers_match_attachment_order_and_reference_resolution() {
+    let raw_message = b"MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=related\r\n\r\n--related\r\nContent-Type: text/html\r\nContent-ID: <root@example.test>\r\n\r\n<img src=\"cid:Logo@example.test\">\r\n--related\r\nContent-Type: application/pdf\r\n\r\nplain\r\n--related\r\nContent-Type: image/png\r\nContent-ID: <Logo@example.test>\r\n\r\nfirst\r\n--related\r\nContent-Type: image/png\r\nContent-ID: <Logo@example.test>\r\nContent-Disposition: attachment; filename=logo.png\r\n\r\nsecond\r\n--related--\r\n";
+    let parsed = ParsedMessage::parse(raw_message).unwrap();
+    let identifiers = parsed.attachment_content_identifiers();
+
+    assert_eq!(
+        identifiers.into_iter().collect::<Vec<_>>(),
+        [("Logo@example.test".to_owned(), 2)]
+    );
+    assert_eq!(parsed.attachment_bytes(2).unwrap(), b"second");
+    assert_eq!(
+        parsed
+            .content_reference_bytes("cid:Logo@example.test")
+            .unwrap(),
+        b"second"
+    );
+}

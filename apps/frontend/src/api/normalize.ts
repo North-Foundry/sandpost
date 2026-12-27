@@ -80,6 +80,7 @@ export function normalizeDetail(
     text: String(facts.text ?? ''),
     html: String(facts.html ?? ''),
     htmlGenerated: Boolean(representation.html_generated),
+    inlineAttachments: new Map(Object.entries(representation.inline_attachments ?? {})),
     attachments: (representation.attachments ?? []).map(
       (attachment) => ({
         filename: attachment.filename ?? null,
