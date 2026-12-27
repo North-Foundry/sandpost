@@ -156,6 +156,14 @@ float cycleTime() { return mod(time, CYCLE); }
 /* Progress of the belt from one stop to the next. */
 float advance() { return smoothstep(DISSOLVE_END + 0.35, CYCLE - 0.1, cycleTime()); }
 
+/* An envelope whose corners are one square short, as in the logo, where it is 21 squares wide. */
+float envelopeBox(vec3 p) {
+  float corner = ENVELOPE.x * 2.0 / 21.0;
+  return min(
+    box(p, vec3(ENVELOPE.x - corner, ENVELOPE.y, 0.022)),
+    box(p, vec3(ENVELOPE.x, ENVELOPE.y - corner, 0.022)));
+}
+
 /* Local position on the envelope at a stop: across, up, along. */
 vec3 envelopeSpace(vec3 p, float index) {
   vec2 q = p.xz - BELT_CENTER;
@@ -186,7 +194,7 @@ vec2 map(vec3 p) {
     if (candidate < 0.0 || candidate > 32.0) continue;
     if (candidate == 0.0 && (tracingShadow || cycleTime() > DISSOLVE_END)) continue;
     vec3 local = envelopeSpace(p, candidate);
-    result = nearest(result, vec2(box(local, vec3(ENVELOPE, 0.022)) - 0.012, PAPER + candidate * 0.01));
+    result = nearest(result, vec2(envelopeBox(local) - 0.012, PAPER + candidate * 0.01));
   }
 
   float start = -0.42 - along;
