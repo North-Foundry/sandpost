@@ -17,7 +17,7 @@ import { examples } from '../data/examples'
         :value="id"
         class="min-h-104 bg-code p-0 text-code-foreground"
       >
-        <pre class="overflow-x-auto px-6 py-5 text-caption leading-relaxed"><code>{{ code }}</code></pre>
+        <pre class="overflow-x-auto px-6 py-5 text-caption"><code>{{ code }}</code></pre>
       </TabsContent>
     </Tabs>
   </div>

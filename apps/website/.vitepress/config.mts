@@ -43,7 +43,7 @@ function publicPath(relativePath: string): string {
  * Give the page its theme before any script runs.
  */
 function markTheme(html: string): string {
-  return html.replace('<html', '<html data-theme="sandpost-bold" class="paper"')
+  return html.replace('<html', '<html data-theme="sandpost" data-accent="bold" class="paper"')
 }
 
 export default defineConfig({

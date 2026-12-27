@@ -58,6 +58,7 @@ export function liveLibrary(options: { source: string, mirror: string, builds?: 
             { find: new RegExp(`^${LIBRARY}/themes$`), replacement: path.join(mirror, 'themes/index.ts') },
             { find: new RegExp(`^${LIBRARY}/(utils|i18n)$`), replacement: path.join(mirror, 'lib/$1.ts') },
             { find: new RegExp(`^${LIBRARY}/themes/(.+\\.css)$`), replacement: path.join(mirror, 'styles/bundles/$1') },
+            { find: new RegExp(`^${LIBRARY}/(accents/.+\\.css)$`), replacement: path.join(mirror, 'styles/$1') },
             { find: new RegExp(`^${LIBRARY}/([^/]+\\.css)$`), replacement: path.join(mirror, 'styles/$1') },
             { find: new RegExp(`^${LIBRARY}/(north-arrow|dither-underlay)$`), replacement: path.join(mirror, 'brand/$1/index.ts') },
             { find: new RegExp(`^${LIBRARY}/([^/.]+)$`), replacement: path.join(mirror, 'components/$1/index.ts') }

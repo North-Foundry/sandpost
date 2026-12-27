@@ -22,16 +22,16 @@ const { description } = useData()
 const leaving = new AbortController()
 
 /** The large titles in Redaction, set tight. */
-const titleClasses = 'font-redaction text-display leading-[0.92] font-bold tracking-tight'
+const titleClasses = 'font-redaction text-headline font-bold tracking-tight desk:text-display'
 /** The words under a title. */
-const leadClasses = 'mt-7 max-w-[24em] text-control leading-normal desk:text-heading desk:leading-normal'
+const leadClasses = 'mt-7 max-w-[24em] text-intro'
 
 onMounted(() => mountScenes(leaving.signal))
 onBeforeUnmount(() => leaving.abort())
 </script>
 
 <template>
-  <div class="text-control leading-normal">
+  <div class="text-control">
     <div class="fixed top-2 left-2 z-30 not-focus-within:sr-only">
       <Button as-child size="sm">
         <a class="vp-raw" href="#main">Skip to content</a>

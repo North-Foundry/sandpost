@@ -31,7 +31,7 @@ onBeforeUnmount(() => leaving.abort())
         class="
           font-redaction font-bold tracking-tight
           max-shelf:bg-tone-signal-3 max-shelf:px-3 max-shelf:py-2 max-shelf:text-heading max-shelf:text-primary-foreground
-          shelf:pt-(--beam) shelf:pr-4 shelf:text-headline shelf:leading-none
+          shelf:pt-(--beam) shelf:pr-4 shelf:text-title
         "
       >
         {{ shelf.title }}
@@ -63,7 +63,7 @@ onBeforeUnmount(() => leaving.abort())
           />
           <CardHeader class="px-3 py-2.5 max-desk:content-center max-desk:gap-y-0 desk:pt-3.5 desk:pb-5 shelf:px-4">
             <CardTitle as="h4" class="max-shelf:text-control">{{ feature.title }}</CardTitle>
-            <CardDescription as="p" class="max-desk:text-caption max-desk:leading-tight">
+            <CardDescription as="p" class="max-desk:text-caption">
               {{ feature.description }}
             </CardDescription>
           </CardHeader>

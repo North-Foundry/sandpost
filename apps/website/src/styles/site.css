@@ -1,9 +1,11 @@
 /*
- * The look comes from web-ui's Sandpost Bold theme. Here is only what the page lays out itself.
+ * The look comes from web-ui: the Sandpost theme in its Bold accent, which is only for this site. Here
+ * is only what the page lays out itself.
  */
 @import 'tailwindcss';
 @import '@north-foundry/web-ui/base.css';
-@import '@north-foundry/web-ui/themes/sandpost-bold.css';
+@import '@north-foundry/web-ui/themes/sandpost.css';
+@import '@north-foundry/web-ui/accents/sandpost-bold.css';
 
 @source '..';
 

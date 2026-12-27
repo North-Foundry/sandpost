@@ -8,7 +8,7 @@ import mark from '../../../frontend/src/assets/sandpost-mark.svg?url'
 </script>
 
 <template>
-  <span class="flex items-center gap-2 font-redaction text-title leading-none font-bold">
+  <span class="flex items-center gap-2 font-redaction text-heading font-bold">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" :srcset="still" />
       <!-- The lower quarter of the moving drawing is room for the falling grains. -->
