@@ -7,9 +7,11 @@ ever sent anywhere. `crates/sandpost-logging` implements it for every host.
 
 ```text
 <data directory>/logs/2026/12/27/14-runtime.log
+<data directory>/logs/2026/12/27/14-app.log
 ```
 
-- One file per hour of the computer's clock, written by the Rust runtime. Every line has its offset from UTC,
+- One file per hour of the computer's clock: `runtime` is the Rust part, `app` the desktop app's Node.js
+  part. The container and the server alone have only `runtime`. Every line has its offset from UTC,
   so the hour repeated in autumn stays readable. In the container the clock follows `TZ`, UTC when unset;
   the image includes the time zones.
 - An hour that exceeds 20 MB continues in `14-runtime.2.log`.
@@ -71,3 +73,21 @@ until the total fits. It never deletes the newest file, the hours of the last cr
 a lock means that the previous run was killed, ran out of memory or lost power: the cause cannot be known.
 That, or a panic, is saved in `crash-runtime.json`; the hour of the crash and the one before are kept
 until another crash replaces it or it is dismissed. A panic is recorded even when the runtime goes on.
+
+## Desktop app
+
+`apps/desktop/src/logging` writes the `app` log with the format and rules above, from Electron's main
+process and, on macOS, from the separate server process; `process` tells them apart. The runtime reports
+the directory, so moving the data moves both logs, and cleans both. Entries logged before the directory is
+known wait in memory; when the runtime does not start they go to the default directory.
+
+- Entries wait at most 200 ms and are written together with asynchronous calls. At most 5000 wait: more are
+  dropped and counted. Only an uncaught error writes at once, because the process ends.
+- Recorded: start, versions, windows, sleep, IPC calls (channel, duration and failure, never arguments or
+  results), stopped or unresponsive windows, uncaught errors, and the interface's own errors from Vue,
+  the page and rejected promises, at most twenty a minute.
+- An uncaught error or a crashed window is saved in `crash-app.json`, like the runtime's.
+- Electron keeps dumps of native crashes in its own `crashDumps` directory, the server process's included.
+  They are never uploaded, may hold pieces of messages, and are deleted after 14 days.
+- **Help › Show Logs** opens the directory. A failed start offers the same button, with a reminder that the
+  files are not redacted.

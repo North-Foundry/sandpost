@@ -1,11 +1,11 @@
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { readFile, stat } from 'node:fs/promises'
-import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, nativeTheme, protocol, session, shell } from 'electron'
+import { app, BrowserWindow, clipboard, crashReporter, dialog, ipcMain, Menu, nativeImage, nativeTheme, powerMonitor, protocol, session, shell } from 'electron'
 import { contentType, isPermissionGranted, resolveAsset, resolveDevelopmentUrl } from './security'
 import { registerDesktopIpc } from './ipc'
 import { ApplicationMenu, helpPages } from './menu'
-import type { MenuLabels } from './menu-labels'
+import { menuLabels, resolveMenuLocale, type MenuLabels } from './menu-labels'
 import { runDesktopSmoke } from './smoke'
 import { EmailPreview, registerEmailPreviewIpc } from './email-preview'
 import { runEmailPreviewSmoke } from './preview-smoke'
@@ -15,6 +15,8 @@ import { connectServer, startServerProcess, type RemoteRuntime } from './server-
 import { COVER_COLOR } from '../../../frontend/src/features/splash/cover'
 import { serverSocketPath } from '../server/protocol'
 import type { NativeAddon, NativeRuntime } from '../server/native'
+import { log } from '../logging/app-log'
+import { deleteOldDumps, recordCrash } from '../logging/crash'
 
 /**
  * Short commit this build comes from, written in by Vite.
@@ -33,6 +35,20 @@ const smoke = process.env.SANDPOST_DESKTOP_ELECTRON_SMOKE === '1'
 if (smoke && process.env.SANDPOST_DESKTOP_SMOKE_DATA_DIR) {
   app.setPath('userData', path.resolve(process.env.SANDPOST_DESKTOP_SMOKE_DATA_DIR))
 }
+
+/**
+ * Where the runtime keeps logs unless configured otherwise: the place to write when it never started.
+ */
+const defaultLogDirectory = path.join(process.env.SANDPOST_DATA_DIRECTORY?.trim() || app.getPath('userData'), 'logs')
+
+// Dumps of crashes below JavaScript stay on this computer. The server process is covered too.
+crashReporter.start({ uploadToServer: false })
+process.on('uncaughtException', (error) => {
+  log.fatal('main', 'The app failed unexpectedly', error, defaultLogDirectory)
+  rememberCrash('uncaught-error', error.message)
+  fail(error)
+})
+process.on('unhandledRejection', (error) => log.error('main', 'A failure was not handled', error))
 const developmentUrl = resolveDevelopmentUrl(app.isPackaged, process.env.SANDPOST_DESKTOP_DEV_URL)
 const desktopRoot = path.resolve(import.meta.dirname, '..')
 const resourceRoot = app.isPackaged ? process.resourcesPath : desktopRoot
@@ -210,7 +226,7 @@ async function startRuntime(): Promise<NativeRuntime> {
   server = await connectServer({
     socketPath,
     build,
-    start: () => startServerProcess(path.join(import.meta.dirname, 'server.js'), [socketPath, addonPath, servedFrontend ?? '', build]),
+    start: () => startServerProcess(path.join(import.meta.dirname, 'server.js'), [socketPath, addonPath, servedFrontend ?? '', build, defaultLogDirectory]),
   })
   server.keepRunning(runsInBackground())
   return server
@@ -234,8 +250,9 @@ function createMenu(): ApplicationMenu {
       window.webContents.focus()
       window.webContents.send('sandpost:menu:command', command)
     },
-    openPage: (page) => { void shell.openExternal(helpPages[page]).catch((error: unknown) => console.error('Page not opened:', error)) },
+    openPage: (page) => { void shell.openExternal(helpPages[page]).catch((error: unknown) => log.error('main', 'Page not opened', error)) },
     reload: () => window?.webContents.reload(),
+    showLogs: () => { void showLogs() },
     copyDiagnostics: () => clipboard.writeText(diagnostics()),
     runsInBackground,
     quitCompletely: () => {
@@ -284,9 +301,41 @@ async function serveFrontend(request: Request): Promise<Response> {
  */
 function fail(error: unknown): void {
   exitCode = 1
-  console.error('Sandpost desktop failed:', error)
-  if (!smoke) dialog.showErrorBox('Sandpost failed', error instanceof Error ? error.message : String(error))
+  if (log.location === undefined) log.open(defaultLogDirectory)
+  log.error('main', 'Sandpost desktop failed', error)
+  if (!smoke) showFailure(error instanceof Error ? error.message : String(error))
   app.quit()
+}
+
+/**
+ * Explain a failure and offer the logs: with no window, their page cannot be reached.
+ */
+function showFailure(message: string): void {
+  if (!app.isReady() || log.location === null) {
+    dialog.showErrorBox('Sandpost', message)
+    return
+  }
+  const labels = menuLabels[resolveMenuLocale(app.getLocale())]
+  const choice = dialog.showMessageBoxSync({
+    type: 'error', title: 'Sandpost', message, detail: labels.logsWarning,
+    buttons: [labels.closeWindow, labels.showLogs], defaultId: 0, cancelId: 0,
+  })
+  if (choice === 1) void showLogs()
+}
+
+/**
+ * Open the folder of the log files.
+ */
+async function showLogs(): Promise<void> {
+  const problem = await shell.openPath(log.location ?? defaultLogDirectory)
+  if (problem) log.warn('main', 'log folder not opened', { problem })
+}
+
+/**
+ * Remember a crash of the app for its next start, unless logs are off.
+ */
+function rememberCrash(kind: 'uncaught-error' | 'window-crash', message: string): void {
+  if (log.location !== null) recordCrash(log.location ?? defaultLogDirectory, kind, message, app.getVersion())
 }
 
 /**
@@ -323,9 +372,17 @@ async function openWindow(): Promise<void> {
     })
     const webContents = created.webContents
     window = created
+    log.info('main', 'window opened', { first: firstWindow })
     firstWindow = false
+    webContents.on('render-process-gone', (_event, details) => {
+      log.error('main', 'The window stopped working', undefined, { reason: details.reason, code: details.exitCode })
+      if (details.reason !== 'clean-exit' && details.reason !== 'killed') rememberCrash('window-crash', details.reason)
+    })
+    webContents.on('unresponsive', () => log.warn('main', 'window not responding'))
+    webContents.on('responsive', () => log.info('main', 'window responding again'))
     emailPreview = new EmailPreview(created)
     created.on('closed', () => {
+      log.info('main', 'window closed')
       if (window === created) { window = undefined; emailPreview = undefined; menu?.windowClosed() }
     })
     webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
@@ -393,15 +450,29 @@ else {
     if (quitting) return
     event.preventDefault()
     quitting = true
-    void shutdown().catch((error: unknown) => { exitCode = 1; console.error('Sandpost shutdown failed:', error) })
+    void shutdown().catch((error: unknown) => { exitCode = 1; log.error('main', 'Sandpost shutdown failed', error) })
+      .then(() => {
+        log.info('main', 'app stopped', { code: exitCode })
+        return log.close()
+      })
       .finally(() => app.exit(exitCode))
   })
   process.once('SIGINT', () => app.quit())
   process.once('SIGTERM', () => app.quit())
+  app.on('child-process-gone', (_event, details) => {
+    log.warn('main', 'a system process of the app ended', { type: details.type, reason: details.reason, code: details.exitCode, name: details.name })
+  })
   void app.whenReady().then(async () => {
     if (quitting) return
+    log.info('main', 'app starting', {
+      version: app.getVersion(), commit: __SANDPOST_COMMIT__, electron: process.versions.electron, chromium: process.versions.chrome,
+      system: `${process.platform} ${process.getSystemVersion()}`, architecture: process.arch, packaged: app.isPackaged,
+    })
+    powerMonitor.on('suspend', () => log.info('main', 'computer going to sleep'))
+    powerMonitor.on('resume', () => log.info('main', 'computer awake'))
+    void deleteOldDumps(app.getPath('crashDumps'))
     if (backgroundSupported) {
-      try { loginItem.repair() } catch (error) { console.error('Login item not repaired:', error) }
+      try { loginItem.repair() } catch (error) { log.error('main', 'Login item not repaired', error) }
     }
     const onlyServer = startsOnlyServer()
     showDevelopmentDockIcon()
@@ -430,6 +501,8 @@ else {
     }
     startingRuntime = startRuntime()
     const running = await startingRuntime
+    log.open(running.logDirectory)
+    log.info('main', 'runtime connected', { http: running.httpAddress, smtp: running.smtpAddress, separate: server !== undefined })
     runtime = persistentRuntime(running)
     if (!smoke) {
       const rememberedCookie = await session.defaultSession.cookies.get({

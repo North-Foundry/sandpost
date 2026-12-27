@@ -77,6 +77,11 @@ export interface ApplicationMenuHost {
   copyDiagnostics(): void
 
   /**
+   * Open the folder of the log files.
+   */
+  showLogs(): void
+
+  /**
    * Whether the server goes on after the app quits.
    */
   runsInBackground(): boolean
@@ -316,6 +321,14 @@ export class ApplicationMenu {
           this.page('releases', labels.releases),
           this.page('issues', labels.reportProblem),
           this.page('license', labels.license), separator,
+          {
+            id: 'help-logs', label: labels.showLogs,
+
+            /**
+             * Show the files even when their page cannot be reached.
+             */
+            click: () => this.host.showLogs(),
+          },
           {
             id: 'help-diagnostics', label: labels.copyDiagnostics,
 

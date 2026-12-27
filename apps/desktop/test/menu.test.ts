@@ -29,6 +29,7 @@ function setup(options: Partial<ApplicationMenuHost> = {}, locale = 'en-US') {
     openPage: (page) => calls.push(['page', page]),
     reload: () => calls.push(['reload']),
     copyDiagnostics: () => calls.push(['diagnostics']),
+    showLogs: () => calls.push(['logs']),
     runsInBackground: () => false,
     quitCompletely: () => calls.push(['quit completely']),
     ...options,
@@ -136,7 +137,8 @@ test('help opens only fixed pages of the repository', () => {
     click(`help-${page}`)
   }
   click('help-diagnostics')
-  assert.deepEqual(calls, [...Object.keys(helpPages).map((page) => ['page', page]), ['diagnostics']])
+  click('help-logs')
+  assert.deepEqual(calls, [...Object.keys(helpPages).map((page) => ['page', page]), ['diagnostics'], ['logs']])
 })
 
 test('the menu speaks every language of the interface', () => {

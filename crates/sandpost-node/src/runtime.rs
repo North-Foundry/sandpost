@@ -44,9 +44,9 @@ impl NativeRuntime {
         self.http_address.clone()
     }
 
-    /// Report where log files are, so that the app writes its own beside them.
+    /// Report where log files are, so that the app writes its own beside them; none when they are off.
     #[napi(getter)]
-    pub fn log_directory(&self) -> String {
+    pub fn log_directory(&self) -> Option<String> {
         self.log_directory.clone()
     }
 
@@ -90,7 +90,10 @@ impl NativeRuntime {
      * Start the listeners and keep them running until a stop is requested.
      */
     async fn start_with(configuration: Configuration, logging: Logging) -> Result<Self> {
-        let log_directory = configuration.log_directory();
+        let log_directory = configuration
+            .logging_settings(false)
+            .files
+            .map(|files| files.directory.to_string_lossy().into_owned());
         let mut running = SandpostRuntime::start_with_available_listeners(configuration.clone())
             .await
             .map_err(native_error)?;
@@ -142,7 +145,7 @@ impl NativeRuntime {
             completion,
             smtp_address,
             http_address,
-            log_directory: log_directory.to_string_lossy().into_owned(),
+            log_directory,
         })
     }
 

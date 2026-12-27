@@ -3,6 +3,7 @@ import App from './App.vue'
 import { createSandpostClient, sandpostClientKey } from '@/runtime/client'
 import { createAppRouter } from '@/router'
 import { connectMenu } from '@/runtime/menuCommands'
+import { reportErrors } from '@/runtime/errorReports'
 import { limitTextSelection } from '@/runtime/textSelection'
 import { insetTitleBar } from '@/runtime/windowChrome'
 import { useTheme } from '@/composables/useTheme'
@@ -31,6 +32,7 @@ const app = createApp(App, { uncovered })
   .use(i18n)
   .provide(sandpostClientKey, client)
   .use(createAppRouter(client))
+if (window.sandpost?.logs) reportErrors(app, window.sandpost.logs.report)
 
 /*
  * The desktop app has the size of its interface among its settings.

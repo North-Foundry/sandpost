@@ -18,6 +18,7 @@ import { encodeMessage, frameReader, decodeMessage, serverSocketPath, type AppMe
 class FakeRuntime {
   smtpAddress = '127.0.0.1:1025'
   httpAddress = '127.0.0.1:1080'
+  logDirectory = null
   signedIn = false
   remembered = false
   private events: WireDesktopEvent[] = []

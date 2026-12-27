@@ -1,6 +1,8 @@
 import { rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
+import { log } from '../logging/app-log'
+import { recordCrash } from '../logging/crash'
 import { RuntimeHost } from './host'
 import type { NativeAddon, NativeRuntime } from './native'
 
@@ -9,8 +11,16 @@ import type { NativeAddon, NativeRuntime } from './native'
  * no window. macOS shows the app as running in the background while this process outlives it.
  */
 
-const [socketPath, addonPath, frontendDirectory, build] = process.argv.slice(2)
+const [socketPath, addonPath, frontendDirectory, build, defaultLogDirectory] = process.argv.slice(2)
 delete process.env.ELECTRON_RUN_AS_NODE
+
+process.on('uncaughtException', (error) => {
+  log.fatal('server', 'The server failed unexpectedly', error, defaultLogDirectory)
+  if (log.location) recordCrash(log.location, 'uncaught-error', error.message, build)
+  process.exit(1)
+})
+process.on('unhandledRejection', (error) => log.error('server', 'A failure was not handled', error))
+log.info('server', 'server process starting', { build })
 
 const host = new RuntimeHost(build)
 const listener = createServer((socket) => host.accept(socket))
@@ -23,19 +33,28 @@ const previousMask = process.umask(0o177)
 listener.listen(socketPath)
 process.umask(previousMask)
 
-for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) process.on(signal, () => host.stop())
+for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) process.on(signal, () => {
+  log.info('server', 'stop requested', { signal })
+  host.stop()
+})
 
 let runtime: NativeRuntime | undefined
 let failure: string | null = null
 try {
   const addon = createRequire(import.meta.url)(addonPath) as NativeAddon
   runtime = await addon.NativeRuntime.start(frontendDirectory || undefined)
+  log.open(runtime.logDirectory)
   host.start(runtime)
 } catch (error) {
+  log.error('server', 'The runtime did not start', error)
+  log.open(defaultLogDirectory)
   host.fail(error instanceof Error ? error.message : String(error))
 }
 failure = await host.finished
 await runtime?.shutdown().catch((error: unknown) => { failure ??= String(error) })
 rmSync(socketPath, { force: true })
+if (failure === null) log.info('server', 'server process stopped')
+else log.error('server', 'server process stopped after a failure', failure)
+await log.close()
 // Connections stay open until here: their end tells the app that the data is free.
 process.exit(failure === null ? 0 : 1)

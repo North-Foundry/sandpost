@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { renameSync, writeFileSync } from 'node:fs'
-import { access, mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { createRequire } from 'node:module'
@@ -83,6 +83,21 @@ function runElectron(executable: string, args: string[], environment: NodeJS.Pro
   })
 }
 
+/**
+ * Require both logs beside each other, telling what happened without the setup key or the password.
+ */
+async function checkLogs(directory: string): Promise<void> {
+  const files = (await readdir(directory, { recursive: true })).filter((name) => name.endsWith('.log'))
+  const texts = await Promise.all(files.map((name) => readFile(path.join(directory, name), 'utf8')))
+  const secret = await readFile(path.join(userDataDirectory, 'bootstrap-secret'), 'utf8').catch(() => undefined)
+  for (const [source, expected] of [['runtime', ['runtime ready', 'runtime stopped']], ['app', ['app starting', 'runtime connected', 'window opened', '[ipc] call', 'app stopped']]] as const) {
+    const text = texts.filter((_text, index) => new RegExp(`^\\d{4}.\\d\\d.\\d\\d.\\d\\d-${source}\\.log$`).test(files[index])).join('')
+    for (const entry of expected) if (!text.includes(entry)) throw new Error(`The ${source} log misses "${entry}":\n${text}`)
+  }
+  if (secret && texts.some((text) => text.includes(secret))) throw new Error('A log contains the setup key')
+  if (files.length === 0) throw new Error('No logs were written')
+}
+
 if (packagedExecutable) {
   const executableStat = await stat(packagedExecutable).catch(() => null)
   if (!executableStat?.isFile()) throw new Error(`Packaged executable not found: ${packagedExecutable}`)
@@ -131,6 +146,7 @@ try {
   await writeFile(path.join(userDataDirectory, 'Preferences'), JSON.stringify({ electron: { devtools: { preferences: { 'panel-selected-tab': '"timeline"' } } } }))
   await runElectron(development ? process.execPath : packagedExecutable ?? require('electron') as string,
     development ? [viteBinary] : packagedExecutable ? [] : ['.'], environment)
+  await checkLogs(path.join(dataDirectory, 'logs'))
 } finally {
   await rm(temporaryRoot, { recursive: true, force: true })
 }

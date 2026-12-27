@@ -211,6 +211,7 @@ function remoteRuntime(socket: Socket, frames: Frames, greeting: Extract<Greetin
   return Object.assign(operations as unknown as NativeRuntime, {
     smtpAddress: greeting.smtpAddress,
     httpAddress: greeting.httpAddress,
+    logDirectory: greeting.logDirectory,
 
     /**
      * Wait for the next event; null once events are cancelled or the server is gone.

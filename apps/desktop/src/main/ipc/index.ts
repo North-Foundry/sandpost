@@ -5,6 +5,7 @@ import { registerBackgroundChannels, type BackgroundControl } from './background
 import { trustedChannels } from './channel'
 import { registerClipboardChannels } from './clipboard'
 import { registerImapChannels } from './imap'
+import { registerLogChannels } from './logs'
 import { registerMailboxChannels } from './mailbox'
 import { registerMenuChannels } from './menu'
 import { registerMessageChannels } from './messages'
@@ -48,6 +49,7 @@ export function registerDesktopIpc(
   registerOutboundChannels(register)
   registerSpamEngineChannels(register, openFolder)
   registerClipboardChannels(register, writeClipboard)
+  registerLogChannels(register)
   registerMenuChannels(register, updateMenu)
   registerWindowChannels(register, showWindow, zoomWindow)
   registerBackgroundChannels(register, background)

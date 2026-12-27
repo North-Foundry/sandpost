@@ -13,6 +13,11 @@ export interface NativeRuntime extends DesktopRuntime {
   wait(): Promise<void>
   readonly smtpAddress: string | null
   readonly httpAddress: string
+
+  /**
+   * Where log files are; null when the configuration wants none.
+   */
+  readonly logDirectory: string | null
 }
 
 /**

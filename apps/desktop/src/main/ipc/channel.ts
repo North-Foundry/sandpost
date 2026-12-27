@@ -1,4 +1,5 @@
 import type { IpcMain, WebContents, WebFrameMain } from 'electron'
+import { log } from '../../logging/app-log'
 import type { DesktopRuntime } from './runtime'
 
 /**
@@ -21,6 +22,11 @@ export type RegisterChannel = (
 ) => void
 
 /**
+ * Time after which a call is worth a warning.
+ */
+const SLOW_CALL = 1000
+
+/**
  * Build the registration function whose channels answer only the application's own window.
  */
 export function trustedChannels(
@@ -33,7 +39,18 @@ export function trustedChannels(
       if (!isTrusted(event.sender, event.senderFrame)) throw new Error('Untrusted IPC sender')
       const runtime = getRuntime()
       if (!runtime) throw new Error('Sandpost runtime is not ready')
-      return handler({ runtime, sender: event.sender }, ...values)
+      // Arguments and results hold mail and passwords: only the channel is written.
+      const started = performance.now()
+      try {
+        const result = await handler({ runtime, sender: event.sender }, ...values)
+        const milliseconds = Math.round(performance.now() - started)
+        if (milliseconds >= SLOW_CALL) log.warn('ipc', 'slow call', { channel: name, milliseconds })
+        else log.debug('ipc', 'call', { channel: name, milliseconds })
+        return result
+      } catch (error) {
+        log.warn('ipc', 'call failed', { channel: name, milliseconds: Math.round(performance.now() - started) }, error)
+        throw error
+      }
     })
   }
 }

@@ -124,6 +124,12 @@ export interface SandpostDesktopBridge {
    */
   firstWindow?: boolean,
   preview?: SandpostEmailPreviewBridge,
+  logs?: {
+    /**
+     * Write an unexpected error of the interface in the app's log.
+     */
+    report(message: string, stack?: string): Promise<void>
+  },
   menu?: {
     /**
      * Report the interface's language and available commands to the native menu.

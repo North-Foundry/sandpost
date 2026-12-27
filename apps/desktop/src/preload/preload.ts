@@ -38,6 +38,9 @@ const desktop: SandpostDesktopBridge = deepFreeze({
   runtime: 'electron',
   titleBar,
   firstWindow,
+  logs: {
+    report: (message, stack) => ipcRenderer.invoke('sandpost:logs:report', message, stack),
+  },
   preview: {
     show: (input) => ipcRenderer.invoke('sandpost:preview:show', input),
     layout: (input) => ipcRenderer.invoke('sandpost:preview:layout', input),

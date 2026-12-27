@@ -51,7 +51,7 @@ test('preload covers only the first window, and not when it is reloaded', async 
 
 test('preload exposes narrow immutable APIs and orders ready after subscribe acknowledgement', async () => {
   const { api, ipc, invoked } = await loadPreload()
-  assert.deepEqual(Object.keys(api).sort(), ['accessTokens', 'admin', 'background', 'clipboard', 'events', 'firstWindow', 'folders', 'imap', 'inboxes', 'instanceStatus', 'listenerProblems', 'login', 'logout', 'menu', 'messages', 'personas', 'preview', 'runtime', 'session', 'setup', 'titleBar', 'trash', 'views', 'window'])
+  assert.deepEqual(Object.keys(api).sort(), ['accessTokens', 'admin', 'background', 'clipboard', 'events', 'firstWindow', 'folders', 'imap', 'inboxes', 'instanceStatus', 'listenerProblems', 'login', 'logout', 'logs', 'menu', 'messages', 'personas', 'preview', 'runtime', 'session', 'setup', 'titleBar', 'trash', 'views', 'window'])
   assert.equal(Object.isFrozen(api), true)
   for (const namespace of [api.admin, api.admin.scopes, api.admin.smtp, api.admin.users]) {
     assert.equal('endpoints' in api.admin || 'members' in api.admin, false)

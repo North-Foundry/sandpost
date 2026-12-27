@@ -57,6 +57,12 @@ export interface MenuLabels {
   releases: string
   reportProblem: string
   copyDiagnostics: string
+  showLogs: string
+
+  /**
+   * Shown with a failure, beside the button that opens the logs.
+   */
+  logsWarning: string
 }
 
 /**
@@ -81,6 +87,8 @@ export const menuLabels = {
     window: 'Window', minimize: 'Minimize', zoomWindow: 'Zoom', bringAllToFront: 'Bring All to Front',
     help: 'Help', repository: 'Sandpost on GitHub', releases: 'Release Notes',
     reportProblem: 'Report a Problem', copyDiagnostics: 'Copy Diagnostic Information',
+    showLogs: 'Show Logs',
+    logsWarning: 'The logs tell what happened. They may contain user names, addresses and folder names: check them before sharing.',
   },
   fr: {
     description: 'Capturez et inspectez les e-mails pendant le développement.', license: 'Licence MIT',
@@ -99,6 +107,8 @@ export const menuLabels = {
     window: 'Fenêtre', minimize: 'Réduire', zoomWindow: 'Zoom', bringAllToFront: 'Tout ramener au premier plan',
     help: 'Aide', repository: 'Sandpost sur GitHub', releases: 'Notes de version',
     reportProblem: 'Signaler un problème', copyDiagnostics: 'Copier les informations de diagnostic',
+    showLogs: 'Afficher les journaux',
+    logsWarning: 'Les journaux indiquent ce qui s’est passé. Ils peuvent contenir des noms d’utilisateur, des adresses et des noms de dossiers : vérifiez-les avant de les partager.',
   },
   it: {
     description: 'Cattura e ispeziona le email durante lo sviluppo.', license: 'Licenza MIT',
@@ -117,6 +127,8 @@ export const menuLabels = {
     window: 'Finestra', minimize: 'Contrai', zoomWindow: 'Zoom', bringAllToFront: 'Porta tutto in primo piano',
     help: 'Aiuto', repository: 'Sandpost su GitHub', releases: 'Novità delle versioni',
     reportProblem: 'Segnala un problema', copyDiagnostics: 'Copia informazioni diagnostiche',
+    showLogs: 'Mostra i log',
+    logsWarning: 'I log dicono che cosa è successo. Possono contenere nomi utente, indirizzi e nomi di cartelle: controllali prima di condividerli.',
   },
   es: {
     description: 'Captura e inspecciona correos durante el desarrollo.', license: 'Licencia MIT',
@@ -135,6 +147,8 @@ export const menuLabels = {
     window: 'Ventana', minimize: 'Minimizar', zoomWindow: 'Zoom', bringAllToFront: 'Traer todo al frente',
     help: 'Ayuda', repository: 'Sandpost en GitHub', releases: 'Notas de las versiones',
     reportProblem: 'Informar de un problema', copyDiagnostics: 'Copiar información de diagnóstico',
+    showLogs: 'Mostrar los registros',
+    logsWarning: 'Los registros indican qué ha ocurrido. Pueden contener nombres de usuario, direcciones y nombres de carpetas: revísalos antes de compartirlos.',
   },
   de: {
     description: 'E-Mails während der Entwicklung abfangen und prüfen.', license: 'MIT-Lizenz',
@@ -153,6 +167,8 @@ export const menuLabels = {
     window: 'Fenster', minimize: 'Im Dock ablegen', zoomWindow: 'Zoomen', bringAllToFront: 'Alle nach vorne bringen',
     help: 'Hilfe', repository: 'Sandpost auf GitHub', releases: 'Versionshinweise',
     reportProblem: 'Problem melden', copyDiagnostics: 'Diagnoseinformationen kopieren',
+    showLogs: 'Protokolle anzeigen',
+    logsWarning: 'Die Protokolle zeigen, was passiert ist. Sie können Benutzernamen, Adressen und Ordnernamen enthalten: Prüfen Sie sie vor dem Teilen.',
   },
   da: {
     description: 'Opfang og undersøg e-mails under udvikling.', license: 'MIT-licens',
@@ -171,6 +187,8 @@ export const menuLabels = {
     window: 'Vindue', minimize: 'Minimer', zoomWindow: 'Zoom', bringAllToFront: 'Anbring alle forrest',
     help: 'Hjælp', repository: 'Sandpost på GitHub', releases: 'Versionsnoter',
     reportProblem: 'Rapportér et problem', copyDiagnostics: 'Kopiér diagnostiske oplysninger',
+    showLogs: 'Vis logfiler',
+    logsWarning: 'Logfilerne viser, hvad der skete. De kan indeholde brugernavne, adresser og mappenavne: Gennemgå dem, før du deler dem.',
   },
 } satisfies Record<string, MenuLabels>
 

@@ -1,4 +1,5 @@
 import type { Socket } from 'node:net'
+import { log } from '../logging/app-log'
 import type { NativeRuntime } from './native'
 import { decodeMessage, encodeGreeting, encodeMessage, frameReader, type AppMessage, type Greeting, type ServerMessage } from './protocol'
 
@@ -86,6 +87,7 @@ export class RuntimeHost {
     this.greetAll({
       state: 'ready', build: this.build, process: process.pid, methods,
       smtpAddress: runtime.smtpAddress, httpAddress: runtime.httpAddress,
+      logDirectory: runtime.logDirectory,
     })
     if (!this.apps.size) this.abandoned = setTimeout(() => this.stop(), ABANDONED_AFTER)
     void Promise.race([this.forwardEvents(runtime), runtime.wait()]).then(
@@ -135,6 +137,7 @@ export class RuntimeHost {
   private greet(socket: Socket): void {
     clearTimeout(this.abandoned)
     this.apps.add(socket)
+    log.info('server', 'app connected', { apps: this.apps.size })
     socket.on('data', frameReader((payload) => { void this.receive(socket, decodeMessage<AppMessage>(payload)) }))
     socket.once('close', () => { void this.leave(socket) })
     socket.write(encodeGreeting(this.greeting!))
@@ -165,6 +168,7 @@ export class RuntimeHost {
    */
   private async leave(socket: Socket): Promise<void> {
     this.apps.delete(socket)
+    log.info('server', 'app left', { apps: this.apps.size, keepRunning: this.keepRunning })
     if (this.apps.size || this.stopping) return
     if (!this.keepRunning) return this.stop()
     try {
