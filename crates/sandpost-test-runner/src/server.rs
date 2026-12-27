@@ -62,6 +62,8 @@ impl ServerConfiguration {
             .env("SANDPOST_IMAP_BIND_ADDRESS", "127.0.0.1")
             .env("SANDPOST_IMAP_PORT", self.imap_port.to_string())
             .env("SANDPOST_LOG_LEVEL", "info")
+            // Release builds stop at `info`: read every entry, to find a secret in any of them.
+            .env("SANDPOST_LOG_FILE_LEVEL", "debug")
             .env("SANDPOST_SPAM_CHECK_CATALOG_UPDATES", "false")
             .env("SMTP_PASSWORD", SECRET_SENTINEL);
         command
