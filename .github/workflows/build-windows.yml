@@ -37,6 +37,8 @@ jobs:
           package-manager-cache: false
       - run: corepack enable
       - run: yarn install --immutable
+      - name: Embed the latest catalog of spam engines
+        run: yarn spam-engines:update --no-tests
       - name: Check desktop types
         run: yarn workspace @sandpost/desktop check
       - name: Test desktop

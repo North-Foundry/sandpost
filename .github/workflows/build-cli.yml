@@ -64,6 +64,8 @@ jobs:
           python-version: "3.13"
       - run: corepack enable
       - run: yarn install --immutable
+      - name: Embed the latest catalog of spam engines
+        run: yarn spam-engines:update --no-tests
       - name: Build embedded frontend
         run: yarn workspace @sandpost/frontend build
       - name: Verify Rust formatting
