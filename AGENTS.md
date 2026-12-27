@@ -4,7 +4,7 @@ This is the single project instruction entry point. Use `.agents/docs/` as the
 source of conventions/contracts; read applicable documents before editing:
 
 - `.agents/docs/project.md` — branding, application behavior, roles/mail access,
-  SMTP/IMAP, configuration/API, frontend/Electron workflow, verification and limits.
+  SMTP/IMAP, configuration/API, frontend/Electron/website workflow, verification and limits.
 - `.agents/docs/architecture.md` — components, crate boundaries, flows, deployment and limits.
 - `.agents/docs/storage.md` — persistence contract, SQLite schema/migrations and
   migration-file conventions, async execution, transactions, user deletion,
@@ -36,7 +36,7 @@ source of conventions/contracts; read applicable documents before editing:
 - `.agents/docs/imap-implementation-report.md` — completed specification review, implementation changes, test evidence and compatibility limits.
 - `.agents/docs/commits.md` — commit format and workflow.
 - `.agents/docs/versioning.md` — autonomous alpha/minor selection, first stable
-  `1.0.0` criteria, shared versions, tags, artifacts, release workflow.
+  `1.0.0` criteria, shared versions, tags, artifacts, release workflow and website release data.
 
 When changing `.agents/docs/`, check that this index's paths/descriptions match
 all documents present; index only documents inside `.agents/`. Other changes do

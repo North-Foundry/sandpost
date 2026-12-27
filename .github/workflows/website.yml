@@ -1,0 +1,58 @@
+name: Website
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - apps/website/**
+      - packages/typescript-config/**
+      - assets/brand/sandpost-favicon.svg
+      - package.json
+      - yarn.lock
+      - .github/workflows/website.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/website/**
+      - packages/typescript-config/**
+      - assets/brand/sandpost-favicon.svg
+      - package.json
+      - yarn.lock
+      - .github/workflows/website.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # The videos of the product tour are in Git LFS.
+          lfs: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: corepack enable
+      - run: yarn install --immutable
+      - name: Type-check website
+        run: yarn workspace @sandpost/website check
+      - name: Test motion, tour and downloads
+        run: yarn workspace @sandpost/website test
+      - name: Build static website
+        run: yarn run website:build
+      - name: Check internal links
+        run: yarn workspace @sandpost/website links
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sandpost-website
+          path: apps/website/dist
+          if-no-files-found: error

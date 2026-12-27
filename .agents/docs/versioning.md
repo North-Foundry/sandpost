@@ -125,6 +125,8 @@ For the CLI, enabled build targets are macOS 26 ARM64 and Ubuntu 26.04 GNU x86_6
 
 The CLI artifacts contain the executable and `LICENSE`, named with version, platform and architecture. Unix archives use `.tar.gz`, Windows uses `.zip`, and `SHA256SUMS` lists the downloadable artifacts. Prerelease versions are marked prerelease. The existing CI workflow remains manually dispatched and unchanged.
 
+After a release is published, change `version` in `apps/website/.vitepress/data/downloads.ts`; it gives the download buttons of the website.
+
 Platform support is validated by successful release workflow builds and smoke tests; configuring a target alone does not establish compatibility. See [project build and release limits](project.md#build-and-run) for platform compatibility and signing status.
 
 Each CLI matrix job restores `Swatinem/rust-cache` with a key derived from its Rust target and `Cargo.lock`, so unchanged third-party crates are reused between runs and each target keeps a separate cache. The container build caches third-party crates in a layer that depends only on the workspace manifests: `COPY --parents` copies `Cargo.toml`, `Cargo.lock`, crate manifests and build scripts, a placeholder build compiles the dependencies, and the real sources are copied afterwards. Changing application code rebuilds the workspace crates and reuses `tower`, `sqlx`, `tantivy` and the rest; editing any `Cargo.toml` or `Cargo.lock` invalidates that layer.

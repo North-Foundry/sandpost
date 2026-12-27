@@ -17,6 +17,9 @@
   "scripts": {
     "sandpost-cli:build": "turbo run build --filter=@sandpost/sandpost",
     "sandpost-cli:dev": "turbo run dev --filter=@sandpost/sandpost...",
+    "website:dev": "yarn workspace @sandpost/website dev",
+    "website:build": "turbo run build --filter=@sandpost/website",
+    "website:preview": "yarn workspace @sandpost/website preview",
     "marketing:images": "yarn workspace @sandpost/marketing images",
     "syncpack:list": "syncpack lint --dependency-types prod,dev,peer",
     "syncpack:fix": "syncpack fix --dependency-types prod,dev,peer",

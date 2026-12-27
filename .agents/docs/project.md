@@ -133,6 +133,36 @@ cargo run --locked -p sandpost-test-runner -- mail-burst tiny --pattern '50,10s,
 
 Both modes accept `--host`, `--port`, `--username`, and `--password-env`. AUTH LOGIN reads its password from `SANDPOST_SMTP_PASSWORD` by default, keeping it out of command arguments and logs. One SMTP connection is reused within each group and closed before pauses; the generator neither adds TLS nor automatically retries a failed message. Messages have unique IDs, dates and cycle/group/message metadata. Only final successful SMTP DATA replies count as accepted; a lost reply can leave delivery unconfirmed and is never retried. Terminal output reports cycle/group progress, accepted counts, elapsed time, average throughput and pauses. Ctrl+C stops between operations or interrupts a pause promptly, prints the confirmed totals and exits 130; an in-flight network operation is bounded by its five-second socket timeout. SMTP failures print partial totals and exit unsuccessfully.
 
+### Website
+
+`apps/website` (`@sandpost/website`) is the public website: one page that introduces Sandpost, built with VitePress 2
+(exact alpha version pinned in its manifest). It has no documentation yet. It is isolated from the runtime: no crate,
+frontend or desktop code imports it, the Dockerfile does not build it and release archives do not contain it.
+
+- **Page**: `src/index.md` renders `LandingPage` from `.vitepress/theme/landing`, which brings its own header and
+  footer. Its data is in `.vitepress/data`; keep it true to implemented behavior.
+- **Scenes**: the two large pictures (`conveyor`, `receiver`) are signed distance fields drawn in WebGL 2 by
+  `theme/landing/scenes`, dithered into the colors of the logo. They redraw only while visible and stand still under
+  reduced motion. Without WebGL 2 or JavaScript the page shows the stills in `src/public/scenes`: replace them when a
+  scene changes.
+- **Features**: `.vitepress/data/features.ts` lists three shelves of four features, each with a picture from
+  `theme/landing/envelopes/envelopeScenes.ts`: an envelope that acts the feature out on a 56×40 grid of a 2D canvas. A
+  picture plays once when it comes on screen and again when it is pointed at or tapped. The envelopes use the blues of
+  the app's icon in faces lit from the left, with a little low-contrast dithering and no sand. Under reduced motion a
+  picture shows its closing pose, which must therefore explain the feature alone.
+- **Product tour**: plays a recording of the real application with sample data, `tour-wide.mp4` and `tour-narrow.mp4`
+  in `theme/assets`. The chapter times in `.vitepress/data/tour.ts` belong to those recordings and change with them.
+  It plays only on screen, can be paused, and under reduced motion shows one still moment per chapter.
+- **Leaving the page**: VitePress changes page without reloading, so scenes, pictures, tour and header each take an
+  `AbortSignal` and stop when the reader leaves.
+- **Downloads**: the buttons lead to the files of one release, because GitHub's "latest" address skips pre-releases.
+  After publishing a release, change `version` in `.vitepress/data/downloads.ts`.
+- **Styles**: `.vitepress/theme/styles` holds the tokens, buttons and rules of the page, scoped to `.landing`.
+
+Use `yarn run website:dev`, `yarn run website:build` (output in `apps/website/dist`) and `yarn run website:preview`.
+Canonical links and the sitemap use <https://sandpost.northfoundry.eu>; `WEBSITE_URL` and `WEBSITE_BASE` change the
+origin and the path. The `Website` workflow type-checks, tests, builds and link-checks it. Nothing publishes it yet.
+
 ### Marketing images
 
 `apps/marketing` (`@sandpost/marketing`) holds the scripts that draw the promotional images. It is a private tool: it
@@ -648,6 +678,10 @@ yarn workspace @sandpost/frontend lint
 yarn workspace @sandpost/frontend test
 yarn workspace @sandpost/vite-plugin-hot-file check
 yarn workspace @sandpost/vite-plugin-hot-file test
+yarn workspace @sandpost/website check
+yarn workspace @sandpost/website test
+yarn run website:build
+yarn workspace @sandpost/website links
 yarn workspace @sandpost/marketing check
 yarn workspace @sandpost/marketing test
 cargo test --locked -p sandpost --bin sandpost --test frontend_proxy_cli

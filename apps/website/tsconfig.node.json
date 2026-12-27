@@ -1,0 +1,20 @@
+{
+  "extends": "@sandpost/typescript-config/tsconfig.node.json",
+  "compilerOptions": {
+    "composite": true,
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.node.tsbuildinfo",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node"]
+  },
+  "include": [
+    ".vitepress/config.mts",
+    ".vitepress/data/*.ts",
+    ".vitepress/theme/landing/scenes/playback.ts",
+    ".vitepress/theme/landing/envelopes/envelopeScenes.ts",
+    "scripts/*.ts",
+    "test/*.ts"
+  ]
+}

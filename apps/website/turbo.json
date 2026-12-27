@@ -1,0 +1,9 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": ["WEBSITE_URL", "WEBSITE_BASE"],
+      "outputs": ["dist/**"]
+    }
+  }
+}

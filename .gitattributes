@@ -10,6 +10,9 @@ assets/**/*.png filter=lfs diff=lfs merge=lfs -text
 assets/**/*.webm filter=lfs diff=lfs merge=lfs -text
 assets/**/*.webp filter=lfs diff=lfs merge=lfs -text
 
+# Videos are in Git LFS wherever they are.
+*.mp4 filter=lfs diff=lfs merge=lfs -text
+
 # Drawn by `draw:artwork`, whose test compares them byte for byte: the same line endings on every system.
 *.svg text eol=lf
 assets/brand/Sandpost.icon/icon.json text eol=lf
