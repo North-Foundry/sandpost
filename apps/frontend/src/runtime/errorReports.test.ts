@@ -29,3 +29,11 @@ test('a report that fails stays silent', async () => {
   page.dispatchEvent(Object.assign(new Event('error'), { message: 'lost' }))
   await Promise.resolve()
 })
+
+test('the harmless notice of a resize is not an error', () => {
+  const send = vi.fn(async () => {})
+  const page = new EventTarget() as Window
+  reportErrors(createApp({}), send, page)
+  page.dispatchEvent(Object.assign(new Event('error'), { message: 'ResizeObserver loop completed with undelivered notifications.' }))
+  expect(send).not.toHaveBeenCalled()
+})

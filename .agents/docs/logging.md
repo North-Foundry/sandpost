@@ -38,7 +38,8 @@ cut at 8 KB.
 - Pass an error as `error = &error as &dyn std::error::Error` to have its causes listed.
 - `ERROR` entries carry a stack trace, at most five per second. For an error that was returned, it shows
   where it was logged, not where it began. Panics always have one, and name the thread and location.
-- Release builds keep `line-tables-only` debug information, or stacks would have no names.
+- Release builds keep the names of functions but not their lines, which would take the Linux binary from 37
+  to 160 MB. Development builds show both. The location of a panic is always there.
 
 ## Never logged
 

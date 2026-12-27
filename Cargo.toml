@@ -69,6 +69,6 @@ zstd = { version = "0.14", default-features = false }
 [profile.release]
 lto = "fat"
 codegen-units = 1
-# Stack traces in the logs need the names and lines of the functions.
-debug = "line-tables-only"
-strip = false
+# Stack traces in the logs need the names of the functions. Their lines would make the Linux binary five
+# times larger.
+strip = "debuginfo"

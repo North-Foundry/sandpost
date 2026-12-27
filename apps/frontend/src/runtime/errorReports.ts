@@ -6,6 +6,12 @@ import type { App } from 'vue'
 export type SendErrorReport = (message: string, stack?: string) => Promise<unknown>
 
 /**
+ * What browsers say when an observed element changes size again within a frame. Nothing fails: the rest is
+ * measured in the next frame.
+ */
+const HARMLESS = /^ResizeObserver loop/
+
+/**
  * Report the interface's unexpected errors, which would otherwise stay in the browser's console. They
  * still appear there, and a report that fails is not reported in turn.
  */
@@ -22,6 +28,8 @@ export function reportErrors(app: App, send: SendErrorReport, target: Window = w
     console.error(error)
     report(error, `Vue ${origin}`)
   }
-  target.addEventListener('error', (event) => report(event.error ?? event.message, 'Uncaught error'))
+  target.addEventListener('error', (event) => {
+    if (!HARMLESS.test(event.message)) report(event.error ?? event.message, 'Uncaught error')
+  })
   target.addEventListener('unhandledrejection', (event) => report(event.reason, 'Unhandled rejection'))
 }
