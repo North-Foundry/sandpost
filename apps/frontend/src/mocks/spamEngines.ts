@@ -3,7 +3,7 @@ import type { SandpostAdminClient, SpamEngineDetails, SpamEngineVersion } from '
 /**
  * Where the simulated engine reads the user's rules.
  */
-const RULES = '/Users/demo/Sandpost/spamassassin/rules'
+const RULES = '/Users/demo/.sandpost/spamassassin'
 
 /**
  * The simulated engine before anything is downloaded.

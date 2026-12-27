@@ -384,11 +384,12 @@ to that file: point it only at packages you trust.
 macOS and Windows builds of a release do it before compiling and fail if they cannot; the container and
 local builds compile the committed copy.
 
-The user's rules are read from the general to the specific, and the last one read wins: `~/Sandpost/<engine>/rules`
+The user's rules are read from the general to the specific, and the last one read wins: `~/.sandpost/<engine>`
 for every version, then its folder `4` for every 4.x, then `4.0.3` for that version alone. An empty folder
 changes nothing. The first gets commented examples at the first installation; none is ever deleted. A package
 whose descriptor does not declare `custom_rules.layers` reads only the first.
-`rules_directory` replaces `~/Sandpost`. Changes apply from the next check. Rules can load plugins, so
+`rules_directory` replaces `~/.sandpost`. Up to `0.6.0-beta.2` the folder was `~/Sandpost/<engine>/rules`:
+nothing is read or moved from there. Changes apply from the next check. Rules can load plugins, so
 whoever can write there can run code: the browser shows the folder but cannot change it. An Owner can
 leave out the rules that come with an engine when its descriptor allows it; then only the user's count.
 Relative paths start from the data directory. A message is checked by every enabled

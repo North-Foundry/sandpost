@@ -36,7 +36,7 @@ done
 
 const DESCRIPTOR: &str = r#"{"id":"fake","name":"Fake","version":"1","revision":1,"protocol":1,
     "score":{"kind":"points"},"command":["engine"],"default_rules":{"optional":true},
-    "custom_rules":{"directory":"fake/rules","extensions":["cf"],"template":"examples","layers":true}}"#;
+    "custom_rules":{"extensions":["cf"],"template":"examples","layers":true}}"#;
 
 /// A temporary folder with a package, its catalog and everything installed from it.
 struct Folder(PathBuf);
@@ -346,7 +346,7 @@ async fn owners_install_configure_and_remove_an_engine() {
     assert_eq!(installed.version.as_deref(), Some("1"));
     assert!(installed.enabled && installed.default_rules && installed.default_rules_optional);
     let rules = &installed.rules[0];
-    assert_eq!(rules.directory, folder.0.join("home/fake/rules"));
+    assert_eq!(rules.directory, folder.0.join("home/fake"));
     assert_eq!(rules.files, ["local.cf"]);
     let check = owner.check_message_spam(message, "fake").await.unwrap();
     assert!(!check.engine.custom_rules);
@@ -443,7 +443,7 @@ async fn one_of_several_versions_is_in_use() {
     // Finds a problem only in the folder of its own version.
     let script = ENGINE.replace(
         "    echo \"{\\\"type\\\":\\\"validation",
-        "    read -r rule 2>/dev/null < ../../../home/fake/rules/2.1/local.cf\n    [ \"$rule\" = broken ] || {\n      \
+        "    read -r rule 2>/dev/null < ../../../home/fake/2.1/local.cf\n    [ \"$rule\" = broken ] || {\n      \
          echo '{\"type\":\"validation\",\"valid\":true}'; exit 0; }\n    \
          echo \"{\\\"type\\\":\\\"validation",
     );
@@ -490,7 +490,7 @@ async fn one_of_several_versions_is_in_use() {
         default_rules: true,
         version: Some(version.into()),
     };
-    let own = folder.0.join("home/fake/rules/2.1");
+    let own = folder.0.join("home/fake/2.1");
     std::fs::create_dir_all(&own).unwrap();
     std::fs::write(own.join("local.cf"), "broken").unwrap();
     for version in ["2.1", "7"] {
@@ -509,8 +509,8 @@ async fn one_of_several_versions_is_in_use() {
     assert_eq!(check.engine.version, "2.1");
     let arguments = check.report.findings[0].description.clone().unwrap();
     let position = |end: &str| arguments.find(end).unwrap();
-    assert!(position("rules --rules") < position("rules/2 --rules"));
-    assert!(arguments.ends_with("rules/2.1"));
+    assert!(position("fake --rules") < position("fake/2 --rules"));
+    assert!(arguments.ends_with("fake/2.1"));
 
     // Without the one in use, the newest left takes its place; without any, nothing checks.
     let left = owner

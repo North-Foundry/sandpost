@@ -45,7 +45,7 @@ fn write_descriptor(package: &Path, protocol: u32, program: &str) {
         serde_json::json!({
             "id": "fake", "name": "Fake", "version": "1.2", "revision": 1, "protocol": protocol,
             "score": { "kind": "points", "spam_direction": "lower" }, "command": [program],
-            "custom_rules": { "directory": "fake/rules", "extensions": ["cf"], "layers": true },
+            "custom_rules": { "extensions": ["cf"], "layers": true },
         })
         .to_string(),
     )
@@ -112,7 +112,7 @@ async fn reports_the_engine_scale_and_reuses_the_process() {
 async fn reads_changed_rules_at_the_next_check() {
     let folder = Folder::new();
     let engine = fake_engine(&folder).await;
-    let rules = folder.0.join("home/fake/rules");
+    let rules = folder.0.join("home/fake");
     let without_rules = engine.check(b"hello").await.expect("without rules");
     assert!(!engine.has_custom_rules().await);
     std::fs::create_dir_all(&rules).expect("rules folder");
@@ -132,7 +132,7 @@ async fn reads_changed_rules_at_the_next_check() {
 async fn rules_can_be_for_some_versions_only() {
     let folder = Folder::new();
     let engine = fake_engine(&folder).await;
-    let rules = folder.0.join("home/fake/rules");
+    let rules = folder.0.join("home/fake");
     engine.create_custom_rules().await.expect("rules folders");
     std::fs::create_dir_all(rules.join("2")).expect("another version");
     std::fs::write(rules.join("2/local.cf"), "rule").expect("rule");

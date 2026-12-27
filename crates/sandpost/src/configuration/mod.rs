@@ -141,7 +141,7 @@ pub struct Configuration {
     /// `spam_check.catalog_updates` or `SANDPOST_SPAM_CHECK_CATALOG_UPDATES`.
     pub spam_catalog_updates: bool,
     /// Folder with the user's spam rules, one folder per engine, from `spam_check.rules_directory`
-    /// or `SANDPOST_SPAM_CHECK_RULES_DIRECTORY`; `~/Sandpost` by default.
+    /// or `SANDPOST_SPAM_CHECK_RULES_DIRECTORY`; `~/.sandpost` by default.
     pub spam_rules_directory: Option<PathBuf>,
     /// Persona execution limits and network policy from `[personas]` and `SANDPOST_PERSONAS_*`.
     pub personas: PersonaConfiguration,
@@ -1012,7 +1012,7 @@ impl Configuration {
             rules_root: self
                 .spam_rules_directory
                 .clone()
-                .or_else(|| dirs::home_dir().map(|home| home.join("Sandpost"))),
+                .or_else(|| dirs::home_dir().map(|home| home.join(".sandpost"))),
             catalog: self.spam_catalog.clone(),
             catalog_updates: self.spam_catalog_updates,
             ..SpamCheckSettings::new(

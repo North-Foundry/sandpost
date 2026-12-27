@@ -1710,7 +1710,7 @@ fn spam_check_paths_come_from_the_file_or_the_environment() {
     assert!(settings.packages.starts_with(data_directory));
     assert!(settings.state.starts_with(data_directory));
     assert!(settings.catalog.is_none() && settings.catalog_updates);
-    assert!(settings.rules_root.unwrap().ends_with("Sandpost"));
+    assert!(settings.rules_root.unwrap().ends_with(".sandpost"));
     let file = "[spam_check]\ncatalog = \"catalog.json\"\ncatalog_updates = false\nrules_directory = \"rules\"";
     let settings = listener_sources(
         file,

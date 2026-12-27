@@ -37,7 +37,7 @@ pub struct EngineSettings {
     /// The user's rules, when they are not in the engine's folder below `rules_root`. A folder that
     /// does not exist means there are none.
     pub rules: Option<PathBuf>,
-    /// Folder with the rules of every engine, each in the one its descriptor names.
+    /// Folder with the rules of every engine, each in the one with its identifier.
     pub rules_root: Option<PathBuf>,
     /// Whether the engine's own rules count; ignored by engines that cannot leave them out.
     pub default_rules: bool,

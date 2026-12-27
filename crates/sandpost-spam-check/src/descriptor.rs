@@ -76,8 +76,6 @@ pub struct DefaultRules {
 /// The rule files a user can add to an engine.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CustomRules {
-    /// Default folder, relative to the user's Sandpost folder.
-    pub directory: String,
     pub extensions: Vec<String>,
     /// Folder of the package with commented examples.
     #[serde(default)]
@@ -104,10 +102,10 @@ impl EngineDescriptor {
         if descriptor.protocol != PROTOCOL_VERSION {
             return Err(SpamCheckError::UnsupportedProtocol(descriptor.protocol));
         }
-        // The version names a folder of the user's rules.
-        if !is_plain_name(&descriptor.version) {
+        // Both name folders of the user's rules.
+        if !is_plain_name(&descriptor.identifier) || !is_plain_name(&descriptor.version) {
             return Err(SpamCheckError::InvalidPackage(
-                "the version is not valid".into(),
+                "the identifier or the version is not valid".into(),
             ));
         }
         if !descriptor.homepage.starts_with("https://") {
@@ -120,14 +118,13 @@ impl EngineDescriptor {
             ));
         }
         if descriptor.custom_rules.as_ref().is_some_and(|rules| {
-            !is_inside_package(Path::new(&rules.directory))
-                || rules
-                    .template
-                    .as_ref()
-                    .is_some_and(|template| !is_inside_package(Path::new(template)))
+            rules
+                .template
+                .as_ref()
+                .is_some_and(|template| !is_inside_package(Path::new(template)))
         }) {
             return Err(SpamCheckError::InvalidPackage(
-                "the rules folders must be relative".into(),
+                "the examples of rules must be inside the package".into(),
             ));
         }
         Ok(descriptor)

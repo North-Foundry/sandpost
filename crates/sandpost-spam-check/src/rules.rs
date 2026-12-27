@@ -26,7 +26,7 @@ pub fn version_series(version: &str) -> &str {
  * Return where the user's rules are, from those for every version to those for this one alone.
  *
  * They are read in this order and the last one wins. An engine that reads a single folder has only
- * the first. The first is the chosen folder, or the engine's own below the shared one.
+ * the first. The first is the chosen folder, or the one named after the engine below the shared one.
  */
 pub(crate) fn rules_levels(
     settings: &EngineSettings,
@@ -39,7 +39,7 @@ pub(crate) fn rules_levels(
     let Some(root) = settings
         .rules
         .clone()
-        .or_else(|| shared.map(|shared| shared.join(&custom_rules.directory)))
+        .or_else(|| shared.map(|shared| shared.join(&descriptor.identifier)))
     else {
         return Vec::new();
     };
