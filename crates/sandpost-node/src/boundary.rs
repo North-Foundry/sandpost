@@ -226,8 +226,28 @@ fn normalize_javascript_numbers(value: &mut Value) -> Result<()> {
     Ok(())
 }
 
+/**
+ * Record the failures whose reason the interface is not told.
+ */
+fn log_internal_error(error: &ApplicationError) {
+    if matches!(
+        error,
+        ApplicationError::Unavailable(_)
+            | ApplicationError::Search(_)
+            | ApplicationError::Io(_)
+            | ApplicationError::Storage(_)
+            | ApplicationError::Worker(_)
+    ) {
+        tracing::error!(
+            error = error as &dyn std::error::Error,
+            "application operation failed"
+        );
+    }
+}
+
 /// Map application errors without exposing database paths or internal worker details.
 pub(super) fn application_error(error: ApplicationError) -> Error {
+    log_internal_error(&error);
     match error {
         ApplicationError::Forbidden => Error::new(Status::GenericFailure, "forbidden"),
         ApplicationError::Unavailable(_) => {

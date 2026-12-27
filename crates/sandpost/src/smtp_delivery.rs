@@ -96,6 +96,7 @@ pub(crate) async fn capture_message(
     event_broadcast: broadcast::Sender<MessageEvent>,
 ) -> Result<(), String> {
     let identifier = message.identifier;
+    let started = std::time::Instant::now();
     let sequence = storage
         .insert_message(&message)
         .await
@@ -104,5 +105,13 @@ pub(crate) async fn capture_message(
         identifier,
         sequence,
     });
+    tracing::info!(
+        message_id = %identifier,
+        sequence = sequence.0,
+        bytes = message.raw_message.len(),
+        recipients = message.facts.envelope_to.len(),
+        milliseconds = started.elapsed().as_millis(),
+        "message stored"
+    );
     Ok(())
 }

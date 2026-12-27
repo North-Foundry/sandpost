@@ -5,14 +5,26 @@ use crate::{
     limits::{ACCEPT_ERROR_BACKOFF, REFUSAL_WRITE_TIMEOUT},
     session::{SessionConfiguration, run_session},
 };
-use std::{future::Future, io::ErrorKind, net::IpAddr, sync::Arc};
+use std::{
+    future::Future,
+    io::ErrorKind,
+    net::IpAddr,
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    },
+};
 use tokio::{
     io::{AsyncRead, AsyncWrite, AsyncWriteExt},
     net::{TcpListener, TcpStream},
     sync::{Semaphore, watch},
     task::JoinSet,
-    time::{sleep, timeout},
+    time::{Instant, sleep, timeout},
 };
+use tracing::Instrument;
+
+/// Numbers sessions, so that the log entries of one can be told apart.
+static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
 
 /// One logical IMAP service that authenticates sessions through an [`ImapBackend`] and serves
 /// every account from a single listener.
@@ -91,10 +103,15 @@ impl<Backend: ImapBackend> ImapServer<Backend> {
         loop {
             tokio::select! {
                 _ = &mut shutdown => break,
-                Some(_) = sessions.join_next(), if !sessions.is_empty() => {},
+                Some(ended) = sessions.join_next(), if !sessions.is_empty() => {
+                    if let Err(error) = ended {
+                        tracing::error!(%error, "IMAP session failed");
+                    }
+                },
                 accepted = source.accept_connection() => match accepted {
                     Ok((connection, peer_address)) => {
                         let Ok(permit) = Arc::clone(&capacity).try_acquire_owned() else {
+                            tracing::warn!("IMAP connection refused: too many are open");
                             if matches!(configuration.transport_security, TransportSecurity::Implicit { .. }) {
                                 // IMAPS never sends protocol text before a TLS handshake.
                                 drop(connection);
@@ -105,11 +122,18 @@ impl<Backend: ImapBackend> ImapServer<Backend> {
                         };
                         let configuration = Arc::clone(&configuration);
                         let stopping = sessions_stopping.clone();
+                        let session = NEXT_SESSION.fetch_add(1, Ordering::Relaxed);
+                        let span = tracing::info_span!("imap", session, peer = ?peer_address);
                         sessions.spawn(async move {
-                            if let Err(error) = run_session(connection, configuration, peer_address, stopping, permit).await {
-                                tracing::debug!(%error, "IMAP session ended");
+                            let started = Instant::now();
+                            tracing::debug!("IMAP session started");
+                            let result = run_session(connection, configuration, peer_address, stopping, permit).await;
+                            let milliseconds = started.elapsed().as_millis();
+                            match result {
+                                Ok(()) => tracing::debug!(milliseconds, "IMAP session ended"),
+                                Err(error) => tracing::info!(%error, milliseconds, "IMAP session interrupted"),
                             }
-                        });
+                        }.instrument(span));
                     }
                     Err(error) if is_connection_error(&error) => {
                         tracing::debug!(%error, "IMAP connection failed before its session started");

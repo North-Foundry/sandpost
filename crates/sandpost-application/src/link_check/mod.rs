@@ -187,7 +187,7 @@ impl LinkCheckCoordinator {
             let _guard = guard;
             tokio::select! {
                 _ = cancelled.wait_for(|cancelled| *cancelled) => {
-                    tracing::debug!(%message, "link check cancelled");
+                    tracing::debug!(message_id = %message, "link check cancelled");
                 }
                 () = coordinator.run(storage, message, markup, text) => {}
             }
@@ -212,7 +212,7 @@ impl LinkCheckCoordinator {
             match tokio::task::spawn_blocking(move || extract_links(&markup, &text)).await {
                 Ok(extracted) => extracted,
                 Err(error) => {
-                    tracing::warn!(%message, %error, "link extraction failed");
+                    tracing::warn!(message_id = %message, %error, "link extraction failed");
                     return;
                 }
             };
@@ -224,11 +224,15 @@ impl LinkCheckCoordinator {
             links,
         };
         match storage.replace_message_link_check(&check).await {
-            Ok(_) => tracing::debug!(%message, links = check.links.len(), "link check stored"),
-            Err(StorageError::NotFound) => {
-                tracing::debug!(%message, "message disappeared before its link check was stored");
+            Ok(_) => {
+                tracing::debug!(message_id = %message, links = check.links.len(), "link check stored")
             }
-            Err(error) => tracing::warn!(%message, %error, "link check could not be stored"),
+            Err(StorageError::NotFound) => {
+                tracing::debug!(message_id = %message, "message disappeared before its link check was stored");
+            }
+            Err(error) => {
+                tracing::warn!(message_id = %message, %error, "link check could not be stored")
+            }
         }
     }
 

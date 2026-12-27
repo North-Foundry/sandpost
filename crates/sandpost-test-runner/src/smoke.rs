@@ -242,6 +242,17 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
         &configuration,
         &[&smtp_password, &imap_password, &access_token],
     )?;
+    check_log_files(
+        &configuration.directory.join("logs"),
+        &[
+            &smtp_password,
+            &imap_password,
+            &access_token,
+            secret,
+            "smoke test owner password",
+            "Sand Post smoke",
+        ],
+    )?;
     assert_eq!(
         client.get_json("/api/v1/instance")?,
         json!({"initialized": true, "setupKeyRequired": false})
@@ -648,6 +659,44 @@ fn check_failed_startup(
     assert!(!format!("{output}{errors}").contains(SECRET_SENTINEL));
     assert!(!format!("{output}{errors}").contains('\u{1b}'));
     Ok(errors)
+}
+
+/**
+ * Require log files in the documented place that tell what happened without any secret or subject.
+ */
+fn check_log_files(directory: &std::path::Path, secrets: &[&str]) -> Result<()> {
+    let mut contents = String::new();
+    let mut pending = vec![directory.to_owned()];
+    while let Some(path) = pending.pop() {
+        if path.is_dir() {
+            for entry in fs::read_dir(&path)? {
+                pending.push(entry?.path());
+            }
+        } else if path.extension().is_some_and(|extension| extension == "log") {
+            assert_eq!(
+                path.strip_prefix(directory)?.components().count(),
+                4,
+                "{}",
+                path.display()
+            );
+            contents.push_str(&fs::read_to_string(path)?);
+        }
+    }
+    for expected in [
+        "runtime ready",
+        "SMTP session ended",
+        "message stored",
+        "IMAP command",
+        "HTTP request",
+    ] {
+        assert!(contents.contains(expected), "log files miss `{expected}`");
+    }
+    #[cfg(unix)]
+    assert!(contents.contains("runtime stopped"));
+    for secret in secrets {
+        assert!(!contents.contains(secret), "log files contain a secret");
+    }
+    Ok(())
 }
 
 /// Verify port zero reports actual reachable HTTP, SMTP and IMAP listeners even with tracing off.

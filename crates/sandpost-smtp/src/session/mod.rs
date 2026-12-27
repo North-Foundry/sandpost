@@ -346,6 +346,7 @@ where
         };
         let encrypted = handshake(tls_configuration.acceptor(), plain, self.limits()).await?;
         *self.reader.get_mut() = SessionStream::Encrypted(Box::new(encrypted));
+        tracing::debug!("SMTP session encrypted");
         self.extended_hello = false;
         self.client_name = None;
         self.principal = None;
@@ -588,6 +589,12 @@ where
 
     /// Write one reply line to the client.
     async fn reply(&mut self, reply: &str) -> std::io::Result<()> {
+        // Replies are the server's own words: they never repeat what the client sent.
+        match reply.as_bytes().first() {
+            Some(b'5') => tracing::info!(reply, "SMTP command refused"),
+            Some(b'4') => tracing::warn!(reply, "SMTP command failed"),
+            _ => {}
+        }
         let write_timeout = self.limits().input_output_timeout;
         write_reply(self.reader.get_mut(), reply, write_timeout).await
     }

@@ -40,6 +40,11 @@ pub(crate) async fn migrate(connection: &mut SqliteConnection) -> Result<(), Sto
     validate_schema(&mut transaction, MIGRATIONS.len(), false).await?;
     validate_foreign_keys(&mut transaction).await?;
     transaction.commit().await.storage()?;
+    tracing::info!(
+        applied = MIGRATIONS.len().saturating_sub(applied),
+        total = MIGRATIONS.len(),
+        "database schema ready"
+    );
     Ok(())
 }
 

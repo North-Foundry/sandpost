@@ -302,6 +302,7 @@ impl OutboundRuntime {
         delivery: OutboundDelivery,
     ) -> Result<(), ApplicationError> {
         let identifier = delivery.identifier;
+        tracing::debug!(delivery = %identifier, outbound = %delivery.smtp_outbound_name, recipients = delivery.recipients.len(), "outbound delivery attempt started");
         let result = match self.prepare(application, &delivery).await? {
             Ok(PreparedAttempt {
                 connection,

@@ -170,7 +170,8 @@ impl SandpostRuntime {
             .layer(axum::middleware::from_fn_with_state(
                 shutdown_receiver.clone(),
                 http::cancel_on_shutdown,
-        ));
+            ))
+            .layer(axum::middleware::from_fn(http::log_request));
         let imap = match prepared_imap {
             Some(prepared) => {
                 let service = ServiceAddress {

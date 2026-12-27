@@ -349,7 +349,7 @@ impl LinkChecker {
             ),
         };
         if let Some(kind) = result.error_kind {
-            tracing::debug!(url, kind = kind.as_str(), "link check failed");
+            tracing::debug!(host = ?host_of(url), kind = kind.as_str(), "link check failed");
         }
         result
     }
@@ -410,7 +410,7 @@ impl LinkChecker {
                 format!("no complete response within {} seconds", limit.as_secs()),
             ),
         };
-        tracing::debug!(url, kind = failure.kind.as_str(), "visit failed");
+        tracing::debug!(host = ?host_of(url), kind = failure.kind.as_str(), "visit failed");
         VisitResult {
             url: url.to_owned(),
             final_url: progress.final_url,
@@ -847,4 +847,11 @@ pub(crate) fn now() -> i64 {
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_secs() as i64)
         .unwrap_or(0)
+}
+
+/**
+ * Name only the host of an address in logs: the rest may hold tokens.
+ */
+fn host_of(url: &str) -> Option<String> {
+    url::Url::parse(url).ok()?.host_str().map(str::to_owned)
 }

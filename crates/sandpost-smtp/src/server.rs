@@ -5,14 +5,25 @@ use crate::{
     limits::{ACCEPT_ERROR_BACKOFF, REFUSAL_WRITE_TIMEOUT},
     session::{SessionConfiguration, run_session},
 };
-use std::{future::Future, io::ErrorKind, sync::Arc};
+use std::{
+    future::Future,
+    io::ErrorKind,
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    },
+};
 use tokio::{
     io::{AsyncRead, AsyncWrite},
     net::{TcpListener, TcpStream},
     sync::Semaphore,
     task::JoinSet,
-    time::{sleep, timeout},
+    time::{Instant, sleep, timeout},
 };
+use tracing::Instrument;
+
+/// Numbers sessions, so that the log entries of one can be told apart.
+static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
 
 /// An SMTP receiver that authenticates sessions and hands accepted mail to a [`SessionHandler`].
 ///
@@ -121,20 +132,32 @@ impl<Handler: SessionHandler> SmtpServer<Handler> {
         loop {
             tokio::select! {
                 _ = &mut shutdown => break,
-                Some(_) = sessions.join_next(), if !sessions.is_empty() => {},
+                Some(ended) = sessions.join_next(), if !sessions.is_empty() => {
+                    if let Err(error) = ended {
+                        tracing::error!(%error, "SMTP session failed");
+                    }
+                },
                 accepted = source.accept_connection() => match accepted {
                     Ok(connection) => {
                         let Ok(permit) = Arc::clone(&capacity).try_acquire_owned() else {
+                            tracing::warn!("SMTP connection refused: too many are open");
                             refuse_connection(connection).await;
                             continue;
                         };
                         let peer_address = Source::peer_address(&connection);
                         let configuration = Arc::clone(&configuration);
+                        let session = NEXT_SESSION.fetch_add(1, Ordering::Relaxed);
+                        let span = tracing::info_span!("smtp", session, peer = ?peer_address);
                         sessions.spawn(async move {
-                            if let Err(error) = run_session(connection, configuration, peer_address, Arc::new(permit)).await {
-                                tracing::debug!(%error, "SMTP session ended");
+                            let started = Instant::now();
+                            tracing::debug!("SMTP session started");
+                            let result = run_session(connection, configuration, peer_address, Arc::new(permit)).await;
+                            let milliseconds = started.elapsed().as_millis();
+                            match result {
+                                Ok(()) => tracing::debug!(milliseconds, "SMTP session ended"),
+                                Err(error) => tracing::info!(%error, milliseconds, "SMTP session interrupted"),
                             }
-                        });
+                        }.instrument(span));
                     }
                     Err(error) if is_connection_error(&error) => {
                         tracing::debug!(%error, "SMTP connection failed before its session started");

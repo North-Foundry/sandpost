@@ -447,7 +447,7 @@ impl PersonaRuntime {
             cancel,
             stopping: self.stopping.subscribe(),
         };
-        tracing::debug!(execution = %identifier, persona = %persona.identifier, message = %execution.message_identifier, resumed = !first_attempt, "persona execution started");
+        tracing::debug!(execution = %identifier, persona = %persona.identifier, message_id = %execution.message_identifier, resumed = !first_attempt, "persona execution started");
         let outcome =
             tokio::time::timeout(remaining, execute(&program, &allowed.facts, &mut handler)).await;
         let (status, error) = match outcome {
@@ -564,6 +564,14 @@ impl ExecutionHandler<'_> {
      * Persist one step; a vanished execution means its Persona was deleted.
      */
     async fn record(&self, action: &PersonaExecutionAction) -> Result<(), Halt> {
+        tracing::debug!(
+            execution = %self.execution,
+            step = action.step,
+            line = action.line,
+            status = ?action.status,
+            milliseconds = ?action.duration_milliseconds,
+            "persona step"
+        );
         match self
             .storage
             .record_persona_execution_action(self.execution, action)

@@ -283,6 +283,19 @@ impl Instance {
      * Validate credentials and create a remembered session or a 24-hour process session.
      */
     pub async fn login(&self, request: LoginRequest) -> Result<LoginResponse, InstanceError> {
+        let result = self.verify_login(request).await;
+        match &result {
+            Ok(response) => tracing::info!(user = %response.user.id, "user signed in"),
+            // The address is left out: people type passwords in the wrong field.
+            Err(error) => tracing::info!(%error, "sign-in refused"),
+        }
+        result
+    }
+
+    /**
+     * Check a password and open the session it asks for.
+     */
+    async fn verify_login(&self, request: LoginRequest) -> Result<LoginResponse, InstanceError> {
         self.require_initialized()?;
         if request.password.len() > 1024 {
             return Err(InstanceError::Authentication);

@@ -215,10 +215,16 @@ where
                 CommandRead::Command(bytes) => match parse_command(&bytes) {
                     Ok(command) => {
                         consecutive_bad = 0;
-                        self.execute(command).await?
+                        let name = command.kind.name();
+                        let started = tokio::time::Instant::now();
+                        let next = self.execute(command).await?;
+                        let milliseconds = started.elapsed().as_millis();
+                        tracing::debug!(command = name, milliseconds, "IMAP command");
+                        next
                     }
                     Err(error) => {
                         consecutive_bad += 1;
+                        tracing::info!("IMAP command not understood");
                         self.connection.output.status(
                             error.tag.as_deref(),
                             Status::Bad,

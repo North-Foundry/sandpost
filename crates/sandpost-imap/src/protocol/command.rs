@@ -95,6 +95,39 @@ pub enum CommandKind {
 }
 
 impl CommandKind {
+    /**
+     * Name the command without its arguments, which may hold a password.
+     */
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::Capability => "CAPABILITY",
+            Self::Noop => "NOOP",
+            Self::Logout => "LOGOUT",
+            Self::StartTls => "STARTTLS",
+            Self::Authenticate { .. } => "AUTHENTICATE",
+            Self::Login { .. } => "LOGIN",
+            Self::Select { .. } => "SELECT",
+            Self::Create { .. } => "CREATE",
+            Self::Delete { .. } => "DELETE",
+            Self::Rename { .. } => "RENAME",
+            Self::Subscribe { .. } => "SUBSCRIBE",
+            Self::List { .. } => "LIST",
+            Self::Namespace => "NAMESPACE",
+            Self::Status { .. } => "STATUS",
+            Self::Append { .. } => "APPEND",
+            Self::Check => "CHECK",
+            Self::Close => "CLOSE",
+            Self::Unselect => "UNSELECT",
+            Self::Expunge { .. } => "EXPUNGE",
+            Self::Search { .. } => "SEARCH",
+            Self::Fetch { .. } => "FETCH",
+            Self::Store { .. } => "STORE",
+            Self::Copy { .. } => "COPY",
+            Self::Idle => "IDLE",
+            Self::Id => "ID",
+        }
+    }
+
     /// Defer EXPUNGE responses when renumbering would change the command's message targets.
     ///
     /// RFC 3501 section 7.4.1 requires deferral for ordinary FETCH, STORE, and SEARCH. COPY,

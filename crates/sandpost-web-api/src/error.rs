@@ -30,28 +30,40 @@ pub(super) fn map_instance_error(error: InstanceError) -> HttpError {
             HttpError(StatusCode::SERVICE_UNAVAILABLE, "recovery_required".into())
         }
         InstanceError::WriteMetadata(error) => {
-            tracing::error!(%error, "instance metadata operation failed");
+            tracing::error!(
+                error = &error as &dyn std::error::Error,
+                "instance metadata operation failed"
+            );
             HttpError(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "instance_unavailable".into(),
             )
         }
         InstanceError::CreateDirectory(error) => {
-            tracing::error!(%error, "instance directory operation failed");
+            tracing::error!(
+                error = &error as &dyn std::error::Error,
+                "instance directory operation failed"
+            );
             HttpError(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "instance_unavailable".into(),
             )
         }
         InstanceError::Storage(error) => {
-            tracing::error!(%error, "instance storage operation failed");
+            tracing::error!(
+                error = &error as &dyn std::error::Error,
+                "instance storage operation failed"
+            );
             HttpError(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "instance_unavailable".into(),
             )
         }
         InstanceError::Worker(error) => {
-            tracing::error!(%error, "instance worker failed");
+            tracing::error!(
+                error = &error as &dyn std::error::Error,
+                "instance worker failed"
+            );
             HttpError(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "instance_unavailable".into(),
@@ -84,12 +96,18 @@ struct ErrorBody {
 pub(super) fn map_application_error(error: ApplicationError) -> HttpError {
     match error {
         ApplicationError::Forbidden => HttpError(StatusCode::FORBIDDEN, "forbidden".into()),
-        ApplicationError::Unavailable(_) => HttpError(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "service unavailable".into(),
-        ),
+        ApplicationError::Unavailable(reason) => {
+            tracing::warn!(%reason, "service unavailable");
+            HttpError(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "service unavailable".into(),
+            )
+        }
         ApplicationError::Search(error) => {
-            tracing::error!(%error, "search operation failed");
+            tracing::error!(
+                error = &error as &dyn std::error::Error,
+                "search operation failed"
+            );
             HttpError(StatusCode::SERVICE_UNAVAILABLE, "search unavailable".into())
         }
         ApplicationError::SpamCheck(error @ SpamCheckError::MessageTooLarge { .. }) => {
@@ -100,7 +118,10 @@ pub(super) fn map_application_error(error: ApplicationError) -> HttpError {
             "spam check unavailable".into(),
         ),
         ApplicationError::Io(error) => {
-            tracing::error!(%error, "application I/O operation failed");
+            tracing::error!(
+                error = &error as &dyn std::error::Error,
+                "application I/O operation failed"
+            );
             HttpError(StatusCode::INTERNAL_SERVER_ERROR, "operation failed".into())
         }
         ApplicationError::Instance(error) => map_instance_error(error),
@@ -113,14 +134,20 @@ pub(super) fn map_application_error(error: ApplicationError) -> HttpError {
         ApplicationError::InUse(message) => HttpError(StatusCode::CONFLICT, message),
         ApplicationError::NotFound => HttpError(StatusCode::NOT_FOUND, "item not found".into()),
         ApplicationError::Storage(error) => {
-            tracing::error!(%error, "API storage operation failed");
+            tracing::error!(
+                error = &error as &dyn std::error::Error,
+                "API storage operation failed"
+            );
             HttpError(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "storage operation failed".into(),
             )
         }
         ApplicationError::Worker(error) => {
-            tracing::error!(%error, "API storage operation failed");
+            tracing::error!(
+                error = &error as &dyn std::error::Error,
+                "API storage operation failed"
+            );
             HttpError(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "storage operation failed".into(),
