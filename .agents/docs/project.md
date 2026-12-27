@@ -147,8 +147,8 @@ frontend or desktop code imports it, the Dockerfile does not build it and releas
   it keeps Sandpost's fonts and proportions and enlarges text and controls by one factor; only the
   page's large titles have sizes of their own, also set there. `src/styles/site.css` only
   lays out the page, and text takes the steps of the library's scale without sizes or line heights of its own. A
-  missing look goes into the accent, not here. The accent needs a web-ui newer than 0.9.0: until one is published, set `SANDPOST_UI_LIBRARY` in
-  `apps/website/.env.local` to the folder of a `web-ui` checkout, which then serves development and builds.
+  missing look goes into the accent, not here. To try a library change before it is
+  published, set `SANDPOST_UI_LIBRARY` in `apps/website/.env.local` to the folder of a `web-ui` checkout, which then serves development and builds.
 - **Page**: `pages/index.md` renders `src/components/LandingPage.vue`, which brings its own header and footer. Its data
   is in `src/data`; keep it true to implemented behavior.
 - **Scenes**: the two large pictures (`conveyor`, `receiver`) are signed distance fields drawn in WebGL 2 by
@@ -177,7 +177,11 @@ frontend or desktop code imports it, the Dockerfile does not build it and releas
 
 Use `yarn run website:dev`, `yarn run website:build` (output in `apps/website/dist`) and `yarn run website:preview`.
 Canonical links and the sitemap use <https://sandpost.northfoundry.eu>; `WEBSITE_URL` and `WEBSITE_BASE` change the
-origin and the path. The `Website` workflow type-checks, tests, builds and link-checks it. Nothing publishes it yet.
+origin and the path. The `Website` workflow type-checks, tests, builds and link-checks it.
+
+Nothing publishes it automatically: after a release, build it and run `yarn dlx wrangler@4 deploy` in `apps/website`,
+signed in to the North Foundry account with `wrangler login`. `wrangler.jsonc` sends `dist` to the Cloudflare Worker
+`sandpost-landing`, named after the page it replaced, which keeps the earlier versions to go back to.
 
 ### Marketing images
 

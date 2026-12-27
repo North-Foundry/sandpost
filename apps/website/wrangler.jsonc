@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // The Worker that served the first landing page: it keeps the address and the versions to go back to.
+  "name": "sandpost-landing",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "sandpost.northfoundry.eu", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}
