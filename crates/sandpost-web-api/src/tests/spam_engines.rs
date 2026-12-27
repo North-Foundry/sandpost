@@ -18,11 +18,16 @@ async fn only_owners_manage_spam_engines() {
     let owner = with_test_auth(router(state.clone()), token.clone());
     let (status, _, engines) = exchange(&owner, "GET", "/api/v1/spam/engines", None).await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(engines[0]["id"], "spamassassin");
-    assert_eq!(engines[0]["enabled"], false);
-    assert!(engines[0]["version"].is_null());
-    let version = engines[0]["versions"][0]["version"].as_str().unwrap();
-    assert!(engines[0]["versions"][0]["installed"].is_null());
+    let listed = engines
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|engine| engine["id"] == "spamassassin")
+        .unwrap();
+    assert_eq!(listed["enabled"], false);
+    assert!(listed["version"].is_null());
+    let version = listed["versions"][0]["version"].as_str().unwrap();
+    assert!(listed["versions"][0]["installed"].is_null());
     let settings = serde_json::json!({ "enabled": true, "default_rules": true });
     let engine = "/api/v1/spam/engines/spamassassin";
     let (status, _, _) = exchange(&owner, "PUT", engine, Some(settings.clone())).await;
