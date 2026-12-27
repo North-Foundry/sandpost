@@ -1,6 +1,9 @@
 //! Protocol versions, the tool catalogue and transport limits.
 use super::*;
-use crate::{disabled_router, tools::REGISTRY};
+use crate::{
+    disabled_router,
+    tools::{Access, REGISTRY},
+};
 use std::collections::BTreeSet;
 
 /// Metadata every request of the 2026-07-28 protocol carries.
@@ -103,7 +106,7 @@ async fn the_catalogue_is_complete_and_strict() {
         assert_eq!(tool["inputSchema"]["additionalProperties"], false, "{tool}");
         assert_eq!(
             tool["annotations"]["readOnlyHint"],
-            registered.permission == AccessTokenPermission::Read,
+            matches!(registered.access, Access::Read | Access::Owner),
             "a tool that changes something must need the organize permission: {tool}"
         );
         let error = fixture

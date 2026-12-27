@@ -1,4 +1,4 @@
-//! The protocol server: tool listing and the single permission gate every call goes through.
+//! The protocol server: tool listing and the single access gate every call goes through.
 use crate::{
     error::ToolError,
     tools::{self, ToolContext},
@@ -84,11 +84,11 @@ impl ServerHandler for SandpostServer {
         _request: Option<PaginatedRequestParams>,
         context: RequestContext<RoleServer>,
     ) -> Result<ListToolsResult, ErrorData> {
-        let permission = caller(&context)?.principal.permission;
+        let principal = caller(&context)?.principal;
         let mut result = ListToolsResult::with_all_items(
             tools::REGISTRY
                 .iter()
-                .filter(|tool| tool.permission <= permission)
+                .filter(|tool| tool.access.refusal(&principal).is_none())
                 .map(tools::RegisteredTool::describe)
                 .collect(),
         );
@@ -99,7 +99,7 @@ impl ServerHandler for SandpostServer {
     }
 
     /**
-     * Run a tool after checking the token's permission, and log its outcome without content.
+     * Run a tool after checking that the token may use it, and log its outcome without content.
      */
     async fn call_tool(
         &self,
@@ -115,7 +115,9 @@ impl ServerHandler for SandpostServer {
         };
         let started = Instant::now();
         let token = caller.principal.token_identifier;
-        let result = if tool.permission <= caller.principal.permission {
+        let result = if let Some(refusal) = tool.access.refusal(&caller.principal) {
+            Err(ToolError::new(refusal))
+        } else {
             let tool_context = ToolContext {
                 access: self.application.authorized(&caller.principal.user),
                 application: self.application.clone(),
@@ -128,11 +130,6 @@ impl ServerHandler for SandpostServer {
                 () = context.ct.cancelled() => Err(ToolError::new("the call was cancelled")),
                 result = tool.call(tool_context, request.arguments.unwrap_or_default()) => result,
             }
-        } else {
-            Err(ToolError::new(
-                "this access token may only read; organizing needs a token with the organize \
-                 permission whose owner is not a Viewer",
-            ))
         };
         tracing::info!(
             %token,

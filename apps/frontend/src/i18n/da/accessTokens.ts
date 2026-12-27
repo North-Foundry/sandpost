@@ -10,7 +10,7 @@ export default {
   'accessTokens.permissions.read': 'Læs',
   'accessTokens.permissions.organize': 'Læs og organisér',
   'accessTokens.permissions.readDescription': 'Søg i og læs mail, mapper, smarte mapper og Personas.',
-  'accessTokens.permissions.organizeDescription': 'Kan også flytte, markere og smide mail i papirkurven, besøge links og gemme smarte mapper og Personas.',
+  'accessTokens.permissions.organizeDescription': 'Kan også flytte, markere og smide mail i papirkurven, besøge links og gemme smarte mapper og Personas. For ejere kan det også installere, ændre og fjerne spammotorer.',
   'accessTokens.permissions.viewer': 'Din rolle kan kun læse, så det gælder også dine tokens.',
   'accessTokens.expires': 'Udløber',
   'accessTokens.expiry.days': 'Om {days} dage',

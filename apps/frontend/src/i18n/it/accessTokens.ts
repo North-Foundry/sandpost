@@ -10,7 +10,7 @@ export default {
   'accessTokens.permissions.read': 'Lettura',
   'accessTokens.permissions.organize': 'Lettura e organizzazione',
   'accessTokens.permissions.readDescription': 'Cerca e legge messaggi, cartelle, cartelle smart e Persona.',
-  'accessTokens.permissions.organizeDescription': 'Può anche spostare, contrassegnare e cestinare messaggi, visitare i link e salvare cartelle smart e Persona.',
+  'accessTokens.permissions.organizeDescription': 'Può anche spostare, contrassegnare e cestinare messaggi, visitare i link e salvare cartelle smart e Persona. Per i proprietari può anche installare, cambiare e rimuovere i motori antispam.',
   'accessTokens.permissions.viewer': 'Il tuo ruolo permette solo la lettura, quindi anche i tuoi token.',
   'accessTokens.expires': 'Scadenza',
   'accessTokens.expiry.days': 'Tra {days} giorni',

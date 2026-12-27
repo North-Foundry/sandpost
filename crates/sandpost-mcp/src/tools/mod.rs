@@ -1,11 +1,12 @@
 //! The tool registry and what its entries share.
 //!
-//! Every tool states the token permission it needs. The server checks it in one place, so a tool
-//! cannot be added without choosing one.
+//! Every tool states who may use it. The server checks it in one place, so a tool cannot be added
+//! without choosing.
 mod inspection;
 mod messages;
 mod organization;
 mod personas;
+mod spam;
 mod waiting;
 
 use crate::{error::ToolError, server::Caller, waits::Waits};
@@ -13,8 +14,8 @@ use rmcp::{
     handler::server::tool::schema_for_input,
     model::{ContentBlock, JsonObject, Tool, ToolAnnotations},
 };
-use sandpost_application::{Application, AuthorizedApplication};
-use sandpost_core::AccessTokenPermission;
+use sandpost_application::{AccessTokenPrincipal, Application, AuthorizedApplication};
+use sandpost_core::{AccessTokenPermission, GlobalRole};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::{pin::Pin, sync::Arc, time::Duration};
@@ -69,12 +70,48 @@ const READS: Effects = Effects {
     open_world: false,
 };
 
-/// One tool with the permission it needs.
+/// Who may use a tool. The token's permission is already narrowed by its owner's current role.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Access {
+    /// Every token.
+    Read,
+    /// Tokens that may organize.
+    Organize,
+    /// Every token of an Owner, also one that may only read.
+    Owner,
+    /// Tokens of an Owner that may organize.
+    Administer,
+}
+
+impl Access {
+    /**
+     * Explain why a token may not use the tool, or return nothing when it may.
+     */
+    pub(crate) fn refusal(self, principal: &AccessTokenPrincipal) -> Option<&'static str> {
+        match self {
+            // First, because no other permission would help.
+            Self::Owner | Self::Administer if principal.user.role != GlobalRole::Owner => {
+                Some("only access tokens of an Owner may use this tool")
+            }
+            Self::Organize | Self::Administer
+                if principal.permission < AccessTokenPermission::Organize =>
+            {
+                Some(
+                    "this access token may only read; organizing needs a token with the organize \
+                 permission whose owner is not a Viewer",
+                )
+            }
+            _ => None,
+        }
+    }
+}
+
+/// One tool with who may use it.
 pub(crate) struct RegisteredTool {
     pub(crate) name: &'static str,
     title: &'static str,
     description: &'static str,
-    pub(crate) permission: AccessTokenPermission,
+    pub(crate) access: Access,
     effects: Effects,
     schema: fn() -> Arc<JsonObject>,
     run: fn(ToolContext, JsonObject) -> ToolFuture,
@@ -97,7 +134,7 @@ impl RegisteredTool {
     }
 
     /**
-     * Decode the arguments and run the tool. The caller must have checked its permission.
+     * Decode the arguments and run the tool. The caller must have checked its access.
      */
     pub(crate) fn call(&self, context: ToolContext, arguments: JsonObject) -> ToolFuture {
         (self.run)(context, arguments)
@@ -155,14 +192,14 @@ fn untrusted_json(content: impl Serialize) -> ToolResult {
 
 /// Declare registry entries whose handlers take a decoded input.
 macro_rules! registry {
-    ($($name:literal, $title:literal, $permission:ident, $effects:expr, $handler:path, $input:ty, $description:expr;)*) => {
+    ($($name:literal, $title:literal, $access:ident, $effects:expr, $handler:path, $input:ty, $description:expr;)*) => {
         /// Every tool, in the order clients see them.
         pub(crate) static REGISTRY: &[RegisteredTool] = &[$(
             RegisteredTool {
                 name: $name,
                 title: $title,
                 description: $description,
-                permission: AccessTokenPermission::$permission,
+                access: Access::$access,
                 effects: $effects,
                 schema: input_schema::<$input>,
                 run: |context, arguments| Box::pin(async move {
@@ -204,6 +241,14 @@ registry! {
     "check_message_html", "Check HTML compatibility", Read, READS, inspection::check_message_html, inspection::HtmlInput,
         "Report which HTML and CSS features of a message email clients do not support, most \
          important first, using caniemail data. Nothing is sent or downloaded.";
+    "check_message_spam", "Check spam score", Owner, READS, spam::check_message_spam, spam::SpamInput,
+        "Check a message with every spam engine that is turned on. Each answers on its own scale: \
+         compare `score.value` with `score.threshold`, where `scale.spam_direction` says which end \
+         means spam. `findings` are the rules behind the score. No engines means that none is \
+         turned on: see list_spam_engines. The message is not sent anywhere.";
+    "list_spam_engines", "List spam engines", Owner, READS, spam::list_spam_engines, NoInput,
+        "List the spam engines, whether each is on, which version it uses, the versions that are \
+         `installed` or `available` to download, and the folders of the user's own rules.";
     "list_mailboxes", "List folders and views", Read, READS, organization::list_mailboxes, NoInput,
         "List the owner's folders and the saved searches (views) they can use.";
     "list_folder_icons", "List folder icons", Read, READS, organization::list_folder_icons, NoInput,
@@ -253,4 +298,23 @@ registry! {
          Script example: wait 5s; open; if (subject contains \"Verify\") { click link(text: \
          \"Confirm*\"); } else { click link(\"a.button\"); } - conditions use the query syntax of \
          search_messages, and links are chosen by CSS selector, text: or href: glob.";
+    "install_spam_engine", "Install a spam engine", Administer,
+        Effects { read_only: false, destructive: false, idempotent: true, open_world: true },
+        spam::install_spam_engine, spam::SpamVersionInput,
+        "Download a version of a spam engine, or its newer revision, and check that it starts. It \
+         runs as a program on the Sandpost server, so do it only when the user asked for it. Other \
+         versions stay. The first version of an engine is used and turned on at once; to use a \
+         later one, call configure_spam_engine. If `installation` is still present in the result, \
+         call again to keep waiting.";
+    "configure_spam_engine", "Configure a spam engine", Administer,
+        Effects { read_only: false, destructive: false, idempotent: true, open_world: false },
+        spam::configure_spam_engine, spam::SpamSettingsInput,
+        "Turn a spam engine on or off, choose which downloaded version it uses, or whether its own \
+         rules count. Only the given fields change. Another version is refused, and nothing \
+         changes, when it finds problems in the user's rules.";
+    "remove_spam_engine", "Remove a spam engine version", Administer,
+        Effects { read_only: false, destructive: true, idempotent: true, open_world: false },
+        spam::remove_spam_engine, spam::SpamVersionInput,
+        "Delete one downloaded version of a spam engine. If it was in use, the newest one left \
+         takes its place; without any, the engine is off. The user's rules stay.";
 }

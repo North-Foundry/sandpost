@@ -2,10 +2,8 @@
 
 use crate::{Application, ApplicationError, AuthorizedApplication, authorization};
 use sandpost_core::MessageIdentifier;
-pub use sandpost_spam_check::SpamCheckError;
-use sandpost_spam_check::{
-    Catalog, EngineSettings, InstallError, ManagedEngine, ScoreDescriptor, SpamReport,
-};
+use sandpost_spam_check::{Catalog, EngineSettings, InstallError, ManagedEngine};
+pub use sandpost_spam_check::{ScoreDescriptor, SpamCheckError, SpamReport};
 use sandpost_storage::{SpamEngineConfiguration, Storage};
 use serde::Serialize;
 use std::collections::HashMap;

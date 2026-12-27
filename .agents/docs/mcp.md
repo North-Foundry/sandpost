@@ -40,7 +40,8 @@ A token belongs to a user and acts as that user: it never sees more mail than th
   wait. Deleting the token, deleting its owner or changing the owner's password stops it immediately.
   Renaming the owner or changing their role does not revoke it.
 - A token is accepted only on `/mcp`, and a session is not accepted there. So a token can never
-  create another credential or reach administration.
+  create another credential or reach administration, except spam engines with an `organize` token of
+  an Owner.
 
 Any role manages its own tokens on the page `/access-tokens` ("MCP" in the sidebar), in the browser
 and the desktop app. Routes: `GET/POST /api/v1/access-tokens`, `DELETE /api/v1/access-tokens/<id>`.
@@ -57,6 +58,8 @@ Another user's token is not found.
 | `get_message_source` | read | The captured bytes, in parts |
 | `get_attachment` | read | A text attachment or a recognized image |
 | `check_message_html` | read | Email client compatibility |
+| `check_message_spam` | read, Owners only | Score, threshold and findings of every spam engine that is turned on, each on its own scale; an engine that fails is reported beside the others |
+| `list_spam_engines` | read, Owners only | Engines, versions installed or available, and folders of the user's rules |
 | `list_mailboxes` | read | Folders and Smart Folders, with their icons |
 | `list_folder_icons` | read | Icon names a folder or Smart Folder can have |
 | `list_personas`, `get_persona_activity` | read | Personas and their executions |
@@ -65,9 +68,16 @@ Another user's token is not found.
 | `save_view` | organize | Create or change a personal Smart Folder; only the given fields change |
 | `save_folder` | organize | Create a folder, or change its name or icon; the IMAP accounts that show it stay as they are |
 | `save_persona` | organize | Create or change a Persona; only the given fields change |
+| `install_spam_engine` | organize, Owners only | Download one version from the catalog and wait until it is ready |
+| `configure_spam_engine` | organize, Owners only | Turn an engine on or off, choose its version or whether its own rules count; only the given fields change |
+| `remove_spam_engine` | organize, Owners only | Delete one downloaded version; the user's rules stay |
 
-`tools/list` contains only the tools the token may use, and the same gate checks every call. Not
-offered on purpose: permanent deletion, scopes, users, SMTP Outbounds and routing, credentials.
+`tools/list` contains only the tools the token may use, and the same gate checks every call. An
+Owners-only tool also needs that role, and stops when it is lost. For the spam check the restriction
+is of MCP alone: in the interface every reader of a message can open its Spam tab. Spam engines are
+the only administration offered: an agent can install only what the catalog lists, and cannot write
+rules. Not offered on purpose: permanent deletion, scopes, users, SMTP Outbounds and routing,
+credentials.
 
 Icons are chosen by name, `default` for none. Add one only in the frontend's
 `features/mail/folderIcons.ts`: `apps/frontend/scripts/generate-folder-icons.ts` writes the names to
@@ -91,6 +101,8 @@ message events and also searches again every 5 seconds, so a lost event only del
 | Body part | 40,000 characters, continued with `next_body_offset` |
 | Source part | 48 KiB |
 | Attachments | text up to 64 KiB, images up to 2 MiB recognized by their content |
+| Spam check | 30 seconds to start an engine and 15 to check, engines at the same time |
+| Installation of a spam engine | the answer comes within 45 seconds; it continues in the background |
 | Link check | the answer comes within 45 seconds; the check continues in the background |
 | Request body | 256 KiB |
 
@@ -111,4 +123,4 @@ message events and also searches again every 5 seconds, so a lost event only del
 - OAuth, for clients that cannot send a fixed token. Its metadata paths answer 404 so that clients
   do not mistake the frontend for an authorization server.
 - A stdio bridge.
-- Administration tools.
+- Administration tools beside those for spam engines.

@@ -25,6 +25,8 @@ mod access;
 mod messages;
 mod permissions;
 mod protocol;
+#[cfg(unix)]
+mod spam;
 mod waiting;
 
 /// Password of every fixture account.

@@ -10,7 +10,7 @@ export default {
   'accessTokens.permissions.read': 'Read',
   'accessTokens.permissions.organize': 'Read and organize',
   'accessTokens.permissions.readDescription': 'Search and read mail, folders, Smart Folders and Personas.',
-  'accessTokens.permissions.organizeDescription': 'Also move, mark and trash mail, visit links, and save Smart Folders and Personas.',
+  'accessTokens.permissions.organizeDescription': 'Also move, mark and trash mail, visit links, and save Smart Folders and Personas. For Owners, it can also install, change and remove spam engines.',
   'accessTokens.permissions.viewer': 'Your role can only read, so your tokens can too.',
   'accessTokens.expires': 'Expires',
   'accessTokens.expiry.days': 'In {days} days',

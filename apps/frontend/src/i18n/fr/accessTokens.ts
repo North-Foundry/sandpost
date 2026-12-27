@@ -10,7 +10,7 @@ export default {
   'accessTokens.permissions.read': 'Lecture',
   'accessTokens.permissions.organize': 'Lecture et organisation',
   'accessTokens.permissions.readDescription': 'Rechercher et lire les e-mails, les dossiers, les dossiers intelligents et les Personas.',
-  'accessTokens.permissions.organizeDescription': 'Peut aussi déplacer, marquer et mettre à la corbeille des e-mails, visiter les liens et enregistrer des dossiers intelligents et des Personas.',
+  'accessTokens.permissions.organizeDescription': 'Peut aussi déplacer, marquer et mettre à la corbeille des e-mails, visiter les liens et enregistrer des dossiers intelligents et des Personas. Pour les propriétaires, il peut aussi installer, modifier et supprimer les moteurs antispam.',
   'accessTokens.permissions.viewer': 'Votre rôle ne permet que la lecture, vos jetons aussi.',
   'accessTokens.expires': 'Expiration',
   'accessTokens.expiry.days': 'Dans {days} jours',

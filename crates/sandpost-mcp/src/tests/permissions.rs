@@ -1,6 +1,6 @@
 //! Every tool with every role and token permission.
 use super::*;
-use crate::tools::REGISTRY;
+use crate::tools::{Access, REGISTRY};
 
 /**
  * Return valid arguments for a tool, given a readable message and an owned Persona.
@@ -10,11 +10,15 @@ use crate::tools::REGISTRY;
 fn arguments(tool: &str, message: MessageIdentifier, persona: &Value) -> Value {
     match tool {
         "get_context" | "search_messages" | "list_mailboxes" | "list_folder_icons"
-        | "list_personas" => {
+        | "list_personas" | "list_spam_engines" => {
             json!({})
         }
         "wait_for_message" => json!({ "after": 0, "timeout_seconds": 1 }),
-        "get_message" | "get_message_source" | "check_message_html" | "check_message_links" => {
+        "get_message"
+        | "get_message_source"
+        | "check_message_html"
+        | "check_message_spam"
+        | "check_message_links" => {
             json!({ "message_id": message })
         }
         "get_attachment" => json!({ "message_id": message, "index": 0 }),
@@ -29,13 +33,17 @@ fn arguments(tool: &str, message: MessageIdentifier, persona: &Value) -> Value {
             "address": format!("{}@example.test", MessageIdentifier::new()),
             "script": "open;",
         }),
+        "install_spam_engine" | "remove_spam_engine" => {
+            json!({ "engine": "none", "version": "1" })
+        }
+        "configure_spam_engine" => json!({ "engine": "none", "enabled": true }),
         tool => panic!("{tool} is missing from the permission matrix"),
     }
 }
 
 /**
- * Tools that change something work only with the organize permission of an Owner or Member; every
- * other tool works for everyone. What a token cannot use is not listed either.
+ * Tools that change something work only with the organize permission of an Owner or Member, and the
+ * spam engines only for an Owner; every other tool works for everyone. What a token cannot use is not listed either.
  */
 #[tokio::test]
 async fn every_tool_respects_role_and_token_permission() {
@@ -90,16 +98,28 @@ async fn every_tool_respects_role_and_token_permission() {
                 role != GlobalRole::Viewer && permission == AccessTokenPermission::Organize;
             let mut usable = Vec::new();
             for tool in REGISTRY {
-                let allowed = tool.permission == AccessTokenPermission::Read || may_organize;
+                let (allowed, refusal) = match tool.access {
+                    Access::Read => (true, ""),
+                    Access::Organize => (may_organize, "may only read"),
+                    Access::Owner => (role == GlobalRole::Owner, "only access tokens of an Owner"),
+                    Access::Administer if role == GlobalRole::Owner => {
+                        (may_organize, "may only read")
+                    }
+                    Access::Administer => (false, "only access tokens of an Owner"),
+                };
                 let result = fixture
                     .call(&token, tool.name, arguments(tool.name, message, &persona))
                     .await;
                 let case = format!("{} as {role:?} with {permission:?}", tool.name);
                 match result {
                     Ok(_) => assert!(allowed, "{case} must be refused"),
+                    // Allowed: this installation has no engine to administer.
+                    Err(error) if allowed && tool.access == Access::Administer => {
+                        assert!(error.contains("not found"), "{case}: {error}");
+                    }
                     Err(error) => {
                         assert!(!allowed, "{case} failed: {error}");
-                        assert!(error.contains("may only read"), "{case}: {error}");
+                        assert!(error.contains(refusal), "{case}: {error}");
                     }
                 }
                 if allowed {

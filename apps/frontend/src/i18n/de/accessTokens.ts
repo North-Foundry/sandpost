@@ -10,7 +10,7 @@ export default {
   'accessTokens.permissions.read': 'Lesen',
   'accessTokens.permissions.organize': 'Lesen und organisieren',
   'accessTokens.permissions.readDescription': 'E-Mails, Ordner, intelligente Ordner und Personas durchsuchen und lesen.',
-  'accessTokens.permissions.organizeDescription': 'Kann außerdem E-Mails verschieben, markieren und in den Papierkorb legen, Links besuchen sowie intelligente Ordner und Personas speichern.',
+  'accessTokens.permissions.organizeDescription': 'Kann außerdem E-Mails verschieben, markieren und in den Papierkorb legen, Links besuchen sowie intelligente Ordner und Personas speichern. Bei Inhabern kann es auch Spam-Engines installieren, ändern und entfernen.',
   'accessTokens.permissions.viewer': 'Deine Rolle erlaubt nur das Lesen, deine Token ebenso.',
   'accessTokens.expires': 'Ablauf',
   'accessTokens.expiry.days': 'In {days} Tagen',

@@ -10,7 +10,7 @@ export default {
   'accessTokens.permissions.read': 'Lectura',
   'accessTokens.permissions.organize': 'Lectura y organización',
   'accessTokens.permissions.readDescription': 'Buscar y leer correo, carpetas, carpetas inteligentes y Personas.',
-  'accessTokens.permissions.organizeDescription': 'También puede mover, marcar y enviar correo a la papelera, visitar enlaces y guardar carpetas inteligentes y Personas.',
+  'accessTokens.permissions.organizeDescription': 'También puede mover, marcar y enviar correo a la papelera, visitar enlaces y guardar carpetas inteligentes y Personas. Para los propietarios, también puede instalar, cambiar y eliminar los motores antispam.',
   'accessTokens.permissions.viewer': 'Tu rol solo permite leer, así que tus tokens también.',
   'accessTokens.expires': 'Caducidad',
   'accessTokens.expiry.days': 'En {days} días',
