@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { chapterAt, chapters } from '../.vitepress/data/tour.ts'
+import { chapterAt, chapters } from '../src/data/tour.ts'
 
 /**
  * The marked chapter follows the recording, in both of its cuts.

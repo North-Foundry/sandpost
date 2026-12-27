@@ -1,4 +1,4 @@
-import type { EnvelopeSceneName } from '../theme/landing/envelopes/envelopeScenes.ts'
+import type { EnvelopeSceneName } from '../envelopes/envelopeScenes.ts'
 
 /**
  * One capability of Sandpost, with the picture that acts it out.

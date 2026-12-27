@@ -1,4 +1,16 @@
-import { defineConfig, type HeadConfig } from 'vitepress'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
+import { defineConfig, loadEnv, type HeadConfig } from 'vitepress'
+import { liveLibrary } from '../../frontend/liveLibrary.ts'
+
+const root = fileURLToPath(new URL('..', import.meta.url))
+
+/**
+ * The folder of a `web-ui` checkout to take the library from instead of the installed package, set in
+ * `.env.local`.
+ */
+const library = loadEnv('', root, 'SANDPOST_').SANDPOST_UI_LIBRARY
 
 /**
  * Public origin of the deployed site, for canonical links, social previews and the sitemap.
@@ -27,12 +39,19 @@ function publicPath(relativePath: string): string {
   return relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
 }
 
+/**
+ * Give the page its theme before any script runs.
+ */
+function markTheme(html: string): string {
+  return html.replace('<html', '<html data-theme="sandpost-bold" class="paper"')
+}
+
 export default defineConfig({
   lang: 'en',
   title: 'Sandpost',
   description: siteDescription,
   base: basePath,
-  srcDir: 'src',
+  srcDir: 'pages',
   outDir: 'dist',
   appearance: false,
   head: [
@@ -44,6 +63,20 @@ export default defineConfig({
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
   sitemap: { hostname: `${siteUrl}${basePath}` },
+  vite: {
+    plugins: [
+      library ? liveLibrary({
+        source: path.resolve(root, library, 'src'),
+        mirror: path.join(root, '.library'),
+        builds: true,
+      }) : undefined,
+      tailwindcss(),
+      // The development server does not run `transformHtml`.
+      { name: 'sandpost:theme', apply: 'serve', transformIndexHtml: markTheme },
+    ],
+    ssr: { noExternal: [/^@north-foundry\//, 'reka-ui', 'vue-sonner'] },
+  },
+  transformHtml: markTheme,
   /**
    * Add the canonical address and the social preview of each page.
    */

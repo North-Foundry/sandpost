@@ -20,7 +20,7 @@ export interface TourChapter {
 
 /**
  * The chapters in playing order. Their times belong to the recordings in
- * `theme/assets/tour-*.mp4`, which `apps/marketing/videos/tour.ts` makes together with these numbers.
+ * `src/assets/tour-*.mp4`, which `apps/marketing/videos/tour.ts` makes together with these numbers.
  */
 export const chapters: TourChapter[] = [
   { label: 'Inspect', start: { wide: 0, narrow: 0 }, still: { wide: 3.1, narrow: 3.1 } },

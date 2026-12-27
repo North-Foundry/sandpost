@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { commandLineDownloads, containerCommand, desktopDownloads, version } from '../.vitepress/data/downloads.ts'
+import { commandLineDownloads, containerCommand, desktopDownloads, version } from '../src/data/downloads.ts'
 
 const siteDirectory = resolve(fileURLToPath(import.meta.url), '..', '..')
 
@@ -22,7 +22,7 @@ test('downloads name the published release', () => {
  */
 test('the favicon is the brand favicon', () => {
   assert.equal(
-    readFileSync(join(siteDirectory, 'src', 'public', 'favicon.svg'), 'utf8'),
+    readFileSync(join(siteDirectory, 'pages', 'public', 'favicon.svg'), 'utf8'),
     readFileSync(join(siteDirectory, '..', '..', 'assets', 'brand', 'sandpost-favicon.svg'), 'utf8'),
   )
 })

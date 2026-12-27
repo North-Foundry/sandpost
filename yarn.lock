@@ -664,20 +664,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource-variable/atkinson-hyperlegible-next@npm:^5.2.6":
-  version: 5.3.1
-  resolution: "@fontsource-variable/atkinson-hyperlegible-next@npm:5.3.1"
-  checksum: 10c0/a58736df0c73e08fde6fc2f251571a0af0fd8ae9ca1c2e4b5f299a499898a0b943c291923a0d4c0b1c5633ee5e79f4c6072139a1c6ea6727e6e7c154e162dd27
-  languageName: node
-  linkType: hard
-
-"@fontsource/redaction-35@npm:^5.2.8":
-  version: 5.3.2
-  resolution: "@fontsource/redaction-35@npm:5.3.2"
-  checksum: 10c0/11d280282102504e6cfb6b7cd96e7fc8ac935855e1587317ac26e800bc00ef1b441409d6b7eefcada24ea1e82118fc22276517edd770d8d2ce4cfb9236758391
-  languageName: node
-  linkType: hard
-
 "@humanfs/core@npm:^0.19.2":
   version: 0.19.2
   resolution: "@humanfs/core@npm:0.19.2"
@@ -1338,10 +1324,12 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@sandpost/website@workspace:apps/website"
   dependencies:
-    "@fontsource-variable/atkinson-hyperlegible-next": "npm:^5.2.6"
-    "@fontsource/redaction-35": "npm:^5.2.8"
+    "@lucide/vue": "npm:^1.96.0"
+    "@north-foundry/web-ui": "npm:^0.9.0"
     "@sandpost/typescript-config": "workspace:*"
+    "@tailwindcss/vite": "npm:^4.3.5"
     "@types/node": "npm:^24.19.5"
+    tailwindcss: "npm:^4.3.5"
     typescript: "npm:^6.0.3"
     vitepress: "npm:2.0.0-alpha.20"
     vue: "npm:^3.5.48"

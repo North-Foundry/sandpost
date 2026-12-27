@@ -26,10 +26,11 @@ function copyChanged(from: string, to: string): void {
  * Serve the shared UI library from its sources during development, so a change there shows at once.
  *
  * `source` is the `src` folder of a checkout. It is mirrored into `mirror`, inside the app, where
- * its imports find the app's own packages. Builds and tests use the installed package.
+ * its imports find the app's own packages. Builds and tests use the installed package, unless `builds`
+ * is set.
  */
-export function liveLibrary(options: { source: string, mirror: string }): Plugin {
-  const { source, mirror } = options
+export function liveLibrary(options: { source: string, mirror: string, builds?: boolean }): Plugin {
+  const { source, mirror, builds = false } = options
 
   /**
    * Bring the whole mirror up to date and drop what no longer exists.
@@ -42,7 +43,7 @@ export function liveLibrary(options: { source: string, mirror: string }): Plugin
 
   return {
     name: 'sandpost:live-library',
-    apply: 'serve',
+    apply: builds ? undefined : 'serve',
     enforce: 'pre',
 
     /**
@@ -58,6 +59,7 @@ export function liveLibrary(options: { source: string, mirror: string }): Plugin
             { find: new RegExp(`^${LIBRARY}/(utils|i18n)$`), replacement: path.join(mirror, 'lib/$1.ts') },
             { find: new RegExp(`^${LIBRARY}/themes/(.+\\.css)$`), replacement: path.join(mirror, 'styles/bundles/$1') },
             { find: new RegExp(`^${LIBRARY}/([^/]+\\.css)$`), replacement: path.join(mirror, 'styles/$1') },
+            { find: new RegExp(`^${LIBRARY}/(north-arrow|dither-underlay)$`), replacement: path.join(mirror, 'brand/$1/index.ts') },
             { find: new RegExp(`^${LIBRARY}/([^/.]+)$`), replacement: path.join(mirror, 'components/$1/index.ts') }
           ]
         }

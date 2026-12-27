@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { envelopeTime, sceneTime, shouldAnimate, STILL_TIME } from '../.vitepress/theme/landing/scenes/playback.ts'
+import { envelopeTime, sceneTime, shouldAnimate, STILL_TIME } from '../src/scenes/playback.ts'
 
 const moving = { reducedMotion: false, visible: true, pageHidden: false }
 

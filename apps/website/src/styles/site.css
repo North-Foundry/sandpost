@@ -1,0 +1,30 @@
+/*
+ * The look comes from web-ui's Sandpost Bold theme. Here is only what the page lays out itself.
+ */
+@import 'tailwindcss';
+@import '@north-foundry/web-ui/base.css';
+@import '@north-foundry/web-ui/themes/sandpost-bold.css';
+
+@source '..';
+
+@theme {
+  /* From here pictures and words stand side by side, and then the names of the shelves beside them. */
+  --breakpoint-desk: 52rem;
+  --breakpoint-shelf: 75rem;
+}
+
+/* The column every section shares. */
+@utility frame {
+  position: relative;
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 3.2vw, 3rem);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+}

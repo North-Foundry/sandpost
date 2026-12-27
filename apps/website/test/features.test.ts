@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { featureShelves } from '../.vitepress/data/features.ts'
-import { drawEnvelopeScene, envelopeScenes, SCENE_HEIGHT, SCENE_WIDTH, type EnvelopeSceneName, type Surface } from '../.vitepress/theme/landing/envelopes/envelopeScenes.ts'
+import { featureShelves } from '../src/data/features.ts'
+import { drawEnvelopeScene, envelopeScenes, SCENE_HEIGHT, SCENE_WIDTH, type EnvelopeSceneName, type Surface } from '../src/envelopes/envelopeScenes.ts'
 
 const features = featureShelves.flatMap((shelf) => shelf.features)
 

@@ -9,7 +9,7 @@
   },
   "include": [
     ".vitepress/theme/**/*.ts",
-    ".vitepress/theme/**/*.vue",
-    ".vitepress/data/*.ts"
+    "src/**/*.ts",
+    "src/**/*.vue"
   ]
 }

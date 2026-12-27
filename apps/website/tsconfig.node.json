@@ -11,9 +11,10 @@
   },
   "include": [
     ".vitepress/config.mts",
-    ".vitepress/data/*.ts",
-    ".vitepress/theme/landing/scenes/playback.ts",
-    ".vitepress/theme/landing/envelopes/envelopeScenes.ts",
+    "../frontend/liveLibrary.ts",
+    "src/data/*.ts",
+    "src/scenes/playback.ts",
+    "src/envelopes/envelopeScenes.ts",
     "scripts/*.ts",
     "test/*.ts"
   ]

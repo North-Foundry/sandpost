@@ -2,7 +2,7 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "env": ["WEBSITE_URL", "WEBSITE_BASE"],
+      "env": ["WEBSITE_URL", "WEBSITE_BASE", "SANDPOST_UI_LIBRARY"],
       "outputs": ["dist/**"]
     }
   }

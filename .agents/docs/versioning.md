@@ -125,7 +125,7 @@ For the CLI, enabled build targets are macOS 26 ARM64 and Ubuntu 26.04 GNU x86_6
 
 The CLI artifacts contain the executable and `LICENSE`, named with version, platform and architecture. Unix archives use `.tar.gz`, Windows uses `.zip`, and `SHA256SUMS` lists the downloadable artifacts. Prerelease versions are marked prerelease. The existing CI workflow remains manually dispatched and unchanged.
 
-After a release is published, change `version` in `apps/website/.vitepress/data/downloads.ts`; it gives the download buttons of the website.
+After a release is published, change `version` in `apps/website/src/data/downloads.ts`; it gives the download buttons of the website.
 
 Platform support is validated by successful release workflow builds and smoke tests; configuring a target alone does not establish compatibility. See [project build and release limits](project.md#build-and-run) for platform compatibility and signing status.
 

@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - apps/website/**
+      - apps/frontend/liveLibrary.ts
       - packages/typescript-config/**
       - assets/brand/sandpost-favicon.svg
       - package.json
@@ -14,6 +15,7 @@ on:
     branches: [main]
     paths:
       - apps/website/**
+      - apps/frontend/liveLibrary.ts
       - packages/typescript-config/**
       - assets/brand/sandpost-favicon.svg
       - package.json

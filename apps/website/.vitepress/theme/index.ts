@@ -1,12 +1,10 @@
-import '@fontsource-variable/atkinson-hyperlegible-next/index.css'
 import { Content, type Theme } from 'vitepress'
-import './styles/tokens.css'
-import './styles/buttons.css'
-import './styles/landing.css'
-import LandingPage from './landing/LandingPage.vue'
+import '../../src/styles/site.css'
+import LandingPage from '../../src/components/LandingPage.vue'
 
 /**
- * Sandpost theme: pages bring their own header and footer, so the layout is their content alone.
+ * The entry point VitePress looks for. Pages bring their own header and footer, so the layout is their
+ * content alone.
  */
 const theme: Theme = {
   Layout: Content,

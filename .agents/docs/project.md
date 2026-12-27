@@ -139,25 +139,31 @@ Both modes accept `--host`, `--port`, `--username`, and `--password-env`. AUTH L
 (exact alpha version pinned in its manifest). It has no documentation yet. It is isolated from the runtime: no crate,
 frontend or desktop code imports it, the Dockerfile does not build it and release archives do not contain it.
 
-- **Page**: `src/index.md` renders `LandingPage` from `.vitepress/theme/landing`, which brings its own header and
-  footer. Its data is in `.vitepress/data`; keep it true to implemented behavior.
+- **Folders**: `.vitepress` holds only what VitePress looks for there, `config.mts` and the entry point
+  `theme/index.ts`. Pages and public files are in `pages`; components, data, assets, scenes, envelopes and the page's
+  stylesheet are in `src`.
+- **Look**: web-ui's `sandpost-bold` theme, in its paper scheme, with the library's components: buttons, tabs, cards,
+  separator and the North Foundry mark. `src/styles/site.css` only lays out the page. A missing look goes into the
+  theme, not here. The theme needs a web-ui newer than 0.9.0: until one is published, set `SANDPOST_UI_LIBRARY` in
+  `apps/website/.env.local` to the folder of a `web-ui` checkout, which then serves development and builds.
+- **Page**: `pages/index.md` renders `src/components/LandingPage.vue`, which brings its own header and footer. Its data
+  is in `src/data`; keep it true to implemented behavior.
 - **Scenes**: the two large pictures (`conveyor`, `receiver`) are signed distance fields drawn in WebGL 2 by
-  `theme/landing/scenes`, dithered into the colors of the logo. They redraw only while visible and stand still under
-  reduced motion. Without WebGL 2 or JavaScript the page shows the stills in `src/public/scenes`: replace them when a
+  `src/scenes`, dithered into the colors of the logo. They redraw only while visible and stand still under
+  reduced motion. Without WebGL 2 or JavaScript the page shows the stills in `pages/public/scenes`: replace them when a
   scene changes.
-- **Features**: `.vitepress/data/features.ts` lists three shelves of four features, each with a picture from
-  `theme/landing/envelopes/envelopeScenes.ts`: an envelope that acts the feature out on a 56×40 grid of a 2D canvas. A
+- **Features**: `src/data/features.ts` lists three shelves of four features, each with a picture from
+  `src/envelopes/envelopeScenes.ts`: an envelope that acts the feature out on a 56×40 grid of a 2D canvas. A
   picture plays once when it comes on screen and again when it is pointed at or tapped. The envelopes use the blues of
   the app's icon in faces lit from the left, with a little low-contrast dithering and no sand. Under reduced motion a
   picture shows its closing pose, which must therefore explain the feature alone.
 - **Product tour**: plays a recording of the real application with sample data, `tour-wide.mp4` and `tour-narrow.mp4`
-  in `theme/assets`. The chapter times in `.vitepress/data/tour.ts` belong to those recordings and change with them.
+  in `src/assets`. The chapter times in `src/data/tour.ts` belong to those recordings and change with them.
   It plays only on screen, can be paused, and under reduced motion shows one still moment per chapter.
 - **Leaving the page**: VitePress changes page without reloading, so scenes, pictures, tour and header each take an
   `AbortSignal` and stop when the reader leaves.
 - **Downloads**: the buttons lead to the files of one release, because GitHub's "latest" address skips pre-releases.
-  After publishing a release, change `version` in `.vitepress/data/downloads.ts`.
-- **Styles**: `.vitepress/theme/styles` holds the tokens, buttons and rules of the page, scoped to `.landing`.
+  After publishing a release, change `version` in `src/data/downloads.ts`.
 
 Use `yarn run website:dev`, `yarn run website:build` (output in `apps/website/dist`) and `yarn run website:preview`.
 Canonical links and the sitemap use <https://sandpost.northfoundry.eu>; `WEBSITE_URL` and `WEBSITE_BASE` change the
