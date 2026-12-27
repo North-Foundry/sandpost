@@ -48,6 +48,7 @@ pub use listeners::{
 };
 pub use logs::{
     CrashSummary, InterfaceErrorRequest, LogEntriesRequest, LogFileSummary, LogOverview,
+    LogReportFile, LogReportPreview,
 };
 pub use mailbox::WebFolderRequest;
 pub use management::{

@@ -10,12 +10,22 @@ use crate::{
 use axum::{
     Json,
     extract::{Extension, Path, Query, State},
-    http::StatusCode,
-    response::Response,
+    http::{StatusCode, header},
+    response::{IntoResponse, Response},
 };
 use sandpost_application::{
-    InterfaceErrorRequest, LogDate, LogEntriesRequest, LogOverview, LogPage, LogSource, SessionUser,
+    InterfaceErrorRequest, LogDate, LogEntriesRequest, LogOverview, LogPage, LogReportPreview,
+    LogSource, SessionUser,
 };
+
+use serde::Deserialize;
+
+/// The hour a report is about.
+#[derive(Deserialize)]
+pub(super) struct ReportHour {
+    date: LogDate,
+    hour: u32,
+}
 
 /**
  * List the logs and the crashes that wait to be seen.
@@ -64,6 +74,49 @@ pub(super) async fn log_file(
         .await
         .map_err(map_application_error)?;
     Ok(attachment_response(bytes))
+}
+
+/**
+ * Show a report of an hour and the one before, without personal data.
+ */
+pub(super) async fn log_report(
+    State(state): State<ApplicationState>,
+    Extension(user): Extension<SessionUser>,
+    Query(request): Query<ReportHour>,
+) -> Result<Json<LogReportPreview>, HttpError> {
+    Ok(Json(
+        state
+            .authorized(&user)
+            .log_report(request.date, request.hour)
+            .await
+            .map_err(map_application_error)?,
+    ))
+}
+
+/**
+ * Download the same report as a zip archive.
+ */
+pub(super) async fn log_report_archive(
+    State(state): State<ApplicationState>,
+    Extension(user): Extension<SessionUser>,
+    Query(request): Query<ReportHour>,
+) -> Result<Response, HttpError> {
+    let archive = state
+        .authorized(&user)
+        .log_report_archive(request.date, request.hour)
+        .await
+        .map_err(map_application_error)?;
+    Ok((
+        [
+            (header::CONTENT_TYPE, "application/zip"),
+            (
+                header::CONTENT_DISPOSITION,
+                "attachment; filename=sandpost-report.zip",
+            ),
+        ],
+        archive,
+    )
+        .into_response())
 }
 
 /**

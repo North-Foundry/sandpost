@@ -470,7 +470,7 @@ mod tests {
         let whole = read(LogSource::Runtime, 1 << 20).unwrap();
         assert!(whole.starts_with("2026-12-27T14:00:01") && whole.ends_with("five\n"));
         assert_eq!(
-            read(LogSource::Runtime, 70).unwrap(),
+            read(LogSource::Runtime, 60).unwrap(),
             "2026-12-27T14:00:05.000+01:00 DEBUG [sandpost] five\n"
         );
         assert!(

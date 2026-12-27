@@ -150,6 +150,8 @@ fn api_router() -> Router<ApplicationState> {
             "/api/v1/logs/files/{date}/{hour}/{source}",
             get(logs::log_file),
         )
+        .route("/api/v1/logs/report", get(logs::log_report))
+        .route("/api/v1/logs/report/archive", get(logs::log_report_archive))
         .route(
             "/api/v1/logs/crashes/{source}",
             axum::routing::delete(logs::dismiss_crash),

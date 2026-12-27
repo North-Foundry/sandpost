@@ -14,7 +14,7 @@ async fn only_owners_read_logs_and_never_by_path() {
     std::fs::create_dir_all(&day).unwrap();
     std::fs::write(
         day.join("14-runtime.log"),
-        "2026-12-27T14:00:01.000+01:00 INFO [sandpost] ready\n2026-12-27T14:00:02.000+01:00 ERROR [sandpost] broken\n    stack:\n",
+        "2026-12-27T14:00:01.000+01:00 INFO [sandpost] ready\n2026-12-27T14:00:02.000+01:00 ERROR [sandpost] broken for ann@example.test\n    stack:\n",
     )
     .unwrap();
     std::fs::write(
@@ -34,7 +34,7 @@ async fn only_owners_read_logs_and_never_by_path() {
     let entries = "/api/v1/logs/entries?date=2026-12-27&hour=14";
     let (status, _, page) = exchange(&owner, "GET", &format!("{entries}&levels=error"), None).await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(page["entries"][0]["message"], "broken");
+    assert_eq!(page["entries"][0]["message"], "broken for ann@example.test");
     assert_eq!(page["entries"].as_array().unwrap().len(), 1);
     for invalid in ["&levels=loud", "&limit=0", "&source=../runtime"] {
         let (status, _, _) = exchange(&owner, "GET", &format!("{entries}{invalid}"), None).await;
@@ -57,22 +57,35 @@ async fn only_owners_read_logs_and_never_by_path() {
         assert_eq!(status, expected, "{uri}");
     }
 
+    let report = "/api/v1/logs/report?date=2026-12-27&hour=14";
+    let (status, _, preview) = exchange(&owner, "GET", report, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(preview["files"][0]["name"], "report.txt");
+    let log = preview["files"][1]["text"].as_str().unwrap();
+    assert!(log.contains("broken for <email-1>") && !log.contains("ann@"));
+    let archive = "/api/v1/logs/report/archive?date=2026-12-27&hour=14";
+    let (status, headers, _) = exchange(&owner, "GET", archive, None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(headers[header::CONTENT_TYPE], "application/zip");
+
     let member = member_router(&state, &token, "logs@example.test", GlobalRole::Member).await;
     let crash = "/api/v1/logs/crashes/runtime";
     for (method, uri) in [
         ("GET", "/api/v1/logs"),
         ("GET", entries),
         ("GET", file),
+        ("GET", report),
+        ("GET", archive),
         ("DELETE", crash),
     ] {
         let (status, _, _) = exchange(&member, method, uri, None).await;
         assert_eq!(status, StatusCode::FORBIDDEN, "{method} {uri}");
     }
-    let report = serde_json::json!({ "message": "broken", "stack": "at main" });
+    let error = serde_json::json!({ "message": "broken", "stack": "at main" });
     let errors = "/api/v1/logs/interface-errors";
-    let (status, _, _) = exchange(&member, "POST", errors, Some(report.clone())).await;
+    let (status, _, _) = exchange(&member, "POST", errors, Some(error.clone())).await;
     assert_eq!(status, StatusCode::NO_CONTENT);
-    let (status, _, _) = exchange(&router(state), "POST", errors, Some(report)).await;
+    let (status, _, _) = exchange(&router(state), "POST", errors, Some(error)).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
 
     let (status, _, _) = exchange(&owner, "DELETE", crash, None).await;

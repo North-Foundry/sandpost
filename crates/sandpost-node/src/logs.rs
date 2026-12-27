@@ -16,6 +16,13 @@ struct LogFileRequest {
     source: LogSource,
 }
 
+/// The hour a report is about.
+#[derive(Deserialize)]
+struct ReportRequest {
+    date: LogDate,
+    hour: u32,
+}
+
 /**
  * Map failures, naming the missing log instead of a missing message.
  */
@@ -70,6 +77,38 @@ impl NativeRuntime {
             .application
             .authorized(&user)
             .log_file(request.date, request.hour, request.source)
+            .await
+            .map_err(log_error)?
+            .into())
+    }
+
+    /**
+     * Show a report of an hour and the one before, without personal data.
+     */
+    #[napi]
+    pub async fn logs_report(&self, input: Value) -> Result<Value> {
+        let user = self.ensure_authenticated().await?;
+        let request: ReportRequest = deserialize(input, "log request")?;
+        serialize(
+            self.application
+                .authorized(&user)
+                .log_report(request.date, request.hour)
+                .await
+                .map_err(log_error)?,
+        )
+    }
+
+    /**
+     * Pack the same report in a zip archive.
+     */
+    #[napi]
+    pub async fn logs_report_archive(&self, input: Value) -> Result<Buffer> {
+        let user = self.ensure_authenticated().await?;
+        let request: ReportRequest = deserialize(input, "log request")?;
+        Ok(self
+            .application
+            .authorized(&user)
+            .log_report_archive(request.date, request.hour)
             .await
             .map_err(log_error)?
             .into())

@@ -6,8 +6,8 @@
 use crate::{Application, ApplicationError, AuthorizedApplication};
 use chrono::NaiveDate;
 use sandpost_logging::{
-    CrashKind, CrashRecord, LogFile, LogHour, LogLevel, LogPage, LogQuery, LogSource, read_page,
-    read_text,
+    CrashKind, CrashRecord, LogFile, LogHour, LogLevel, LogPage, LogQuery, LogSource, Report,
+    read_page, read_text,
 };
 use serde::{Deserialize, Serialize};
 use std::{
@@ -33,6 +33,9 @@ const INTERFACE_ERRORS_PER_MINUTE: u64 = 20;
 
 /// Longest error report accepted from a browser.
 const MAXIMUM_REPORT_BYTES: usize = 16 * 1024;
+
+/// Most of each file shown before a report is downloaded: its end.
+const MAXIMUM_PREVIEW_BYTES: usize = 128 * 1024;
 
 /// Where logs are, and how many browser errors this minute had.
 #[derive(Default)]
@@ -72,6 +75,25 @@ pub struct CrashSummary {
     pub noticed: String,
     pub message: String,
     pub version: String,
+}
+
+/// A report to look at before sharing it.
+#[derive(Debug, Serialize)]
+pub struct LogReportPreview {
+    pub version: String,
+    pub system: String,
+    pub files: Vec<LogReportFile>,
+}
+
+/// One file of a report.
+#[derive(Debug, Serialize)]
+pub struct LogReportFile {
+    pub name: String,
+    pub bytes: usize,
+    /// The text without personal data; only its end when it is long.
+    pub text: String,
+    /// Whether the archive has more than this text.
+    pub shortened: bool,
 }
 
 /// Which entries to read.
@@ -209,6 +231,63 @@ impl AuthorizedApplication {
     }
 
     /**
+     * Show what a report of an hour and the one before would contain, without personal data.
+     */
+    pub async fn log_report(
+        &self,
+        date: NaiveDate,
+        hour: u32,
+    ) -> Result<LogReportPreview, ApplicationError> {
+        let report = self.prepare_report(date, hour).await?;
+        let files = report
+            .files
+            .into_iter()
+            .map(|file| {
+                let start = file
+                    .text
+                    .ceil_char_boundary(file.text.len().saturating_sub(MAXIMUM_PREVIEW_BYTES));
+                LogReportFile {
+                    name: file.name,
+                    bytes: file.text.len(),
+                    text: file.text[start..].to_owned(),
+                    shortened: start > 0,
+                }
+            })
+            .collect();
+        Ok(LogReportPreview {
+            version: env!("CARGO_PKG_VERSION").into(),
+            system: system_name(),
+            files,
+        })
+    }
+
+    /**
+     * Pack the same report in a zip archive.
+     */
+    pub async fn log_report_archive(
+        &self,
+        date: NaiveDate,
+        hour: u32,
+    ) -> Result<Vec<u8>, ApplicationError> {
+        let report = self.prepare_report(date, hour).await?;
+        read_files(move || report.archive()).await
+    }
+
+    /**
+     * Collect a report for an Owner.
+     */
+    async fn prepare_report(&self, date: NaiveDate, hour: u32) -> Result<Report, ApplicationError> {
+        self.require_owner().await?;
+        let hour = parse_hour(date, hour)?;
+        let directory = self.log_directory()?;
+        let facts = [
+            ("Version", env!("CARGO_PKG_VERSION").to_owned()),
+            ("System", system_name()),
+        ];
+        read_files(move || Report::prepare(&directory, hour, &facts)).await
+    }
+
+    /**
      * Forget a crash, so that its logs age like the others.
      */
     pub async fn dismiss_crash(&self, source: LogSource) -> Result<(), ApplicationError> {
@@ -285,6 +364,13 @@ impl From<CrashRecord> for CrashSummary {
             version: crash.version,
         }
     }
+}
+
+/**
+ * Name the operating system and the processor.
+ */
+fn system_name() -> String {
+    format!("{} {}", std::env::consts::OS, std::env::consts::ARCH)
 }
 
 /**

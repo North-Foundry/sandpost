@@ -10,6 +10,8 @@ mod panic_report;
 mod queue;
 mod reader;
 mod record;
+mod redaction;
+mod report;
 mod retention;
 mod session;
 mod writer;
@@ -18,6 +20,8 @@ pub use crash::{CrashKind, CrashRecord};
 pub use installation::{LogFileSettings, Logging, LoggingError, LoggingSettings};
 pub use location::{LogFile, LogHour, LogSource};
 pub use reader::{LogEntry, LogLevel, LogPage, LogQuery, read_page, read_text};
+pub use redaction::Redactor;
+pub use report::{Report, ReportFile};
 pub use retention::RetentionPolicy;
 
 #[cfg(test)]
