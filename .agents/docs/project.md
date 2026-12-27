@@ -133,6 +133,25 @@ cargo run --locked -p sandpost-test-runner -- mail-burst tiny --pattern '50,10s,
 
 Both modes accept `--host`, `--port`, `--username`, and `--password-env`. AUTH LOGIN reads its password from `SANDPOST_SMTP_PASSWORD` by default, keeping it out of command arguments and logs. One SMTP connection is reused within each group and closed before pauses; the generator neither adds TLS nor automatically retries a failed message. Messages have unique IDs, dates and cycle/group/message metadata. Only final successful SMTP DATA replies count as accepted; a lost reply can leave delivery unconfirmed and is never retried. Terminal output reports cycle/group progress, accepted counts, elapsed time, average throughput and pauses. Ctrl+C stops between operations or interrupts a pause promptly, prints the confirmed totals and exits 130; an in-flight network operation is bounded by its five-second socket timeout. SMTP failures print partial totals and exit unsuccessfully.
 
+### Marketing images
+
+`apps/marketing` (`@sandpost/marketing`) holds the scripts that draw the promotional images. It is a private tool: it
+is never built, published or imported by another workspace. Each file in `images/` is one image and draws it when run,
+for example `node apps/marketing/images/1-hero.ts`; `yarn run marketing:images` draws all of them, and
+`yarn run marketing:images 7- 8-` only those whose name starts that way. The PNGs go to `apps/marketing/output`, which
+Git ignores: keep the scripts, not the images.
+
+- **Style**: `src/design.ts` holds the size, colors, fonts and pieces of a card (`title`, `paragraph`, `framedScreen`,
+  `letterSheet`, `flatSand`, `mailboxScene`). For a new image copy the closest script, change its text and reuse these
+  pieces, so that all images stay in one style. The fonts are those of the Sandpost theme, imported from the shared
+  UI library: do not add another font package.
+- **Screens**: `src/studio.ts` captures the real application, in any theme, with the installed Google Chrome. It starts
+  the latest build in `target` (or `SANDPOST_BINARY`) on free ports with temporary data, which it deletes at the end;
+  a running Sandpost is not touched. Build first, so that the pictures show the current interface.
+- **Sample data**: `src/sampleData.ts` holds every message, user, scope and Persona on screen. Keep them invented.
+- **Drafts**: `drafts/` is ignored by Git and holds texts set aside, such as the X thread for 1.0. Leave it alone
+  unless asked.
+
 ### Occupied ports
 
 The desktop app opens even when the address of SMTP, IMAP or HTTP cannot be bound, for example because Sandpost already runs in Docker. `SandpostRuntime::start_with_available_listeners` starts without those services and tries each address again every two seconds; the service starts by itself once the address is free. `Application::listener_problems` lists the waiting services, and each change reaches the interface as a resync. Owners see all of them, other users only IMAP. The interface marks SMTP or IMAP in the sidebar and explains the problem on that page; HTTP is explained on the SMTP Inbound page. Sandpost never moves to another port by itself, because clients would keep sending to the configured one. Every other startup failure, such as an unusable certificate or database, still ends with an error dialog.
@@ -625,6 +644,8 @@ yarn workspace @sandpost/frontend lint
 yarn workspace @sandpost/frontend test
 yarn workspace @sandpost/vite-plugin-hot-file check
 yarn workspace @sandpost/vite-plugin-hot-file test
+yarn workspace @sandpost/marketing check
+yarn workspace @sandpost/marketing test
 cargo test --locked -p sandpost --bin sandpost --test frontend_proxy_cli
 yarn workspace @sandpost/desktop check
 yarn workspace @sandpost/desktop test
