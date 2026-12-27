@@ -76,7 +76,7 @@ pub use smtp_access::{
 pub use spam_check::{
     ActiveSpamEngine, SpamCheck, SpamCheckError, SpamCheckSettings, SpamEngine, SpamEngineDetails,
     SpamEngineInstallation, SpamEnginePackage, SpamEngineRequest, SpamEngineRules,
-    SpamEngineRulesValidation,
+    SpamEngineRulesValidation, SpamEngineVersion,
 };
 use std::{collections::BTreeMap, sync::Arc};
 use thiserror::Error;

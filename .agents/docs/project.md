@@ -282,8 +282,13 @@ starts it once as a test and only then uses it. An engine runs with Sandpost's o
 the messages.
 
 At every start Sandpost downloads, in the background, the catalog of the latest release of
-`sandpost-spam-engine` from GitHub. It then offers what that catalog lists: new engines, and an update
-when its package is newer than the installed one. An older one is never offered. Nothing is installed
+`sandpost-spam-engine` from GitHub and offers what it lists.
+An engine has one switch and one version in use, but several versions can be downloaded side by side. The
+first one downloaded is used and turned on; another only becomes available until an Owner chooses it. Before
+changing version Sandpost lets the new one check the user's rules and keeps the current one if they have
+problems. Removing the version in use hands over to the newest one left, and without any the engine is off.
+An update is only a newer revision of the same version (`4.0.3-2` to `4.0.3-3`), which replaces its package;
+an older revision is never offered. Nothing is installed
 without an Owner's click. Offline, or when the downloaded catalog is not valid, Sandpost uses the copy
 compiled into it. `catalog_updates = false` keeps to that copy and makes no request.
 The catalog is trusted because it comes from that repository over HTTPS: it is **not signed**, so whoever
@@ -301,13 +306,15 @@ to that file: point it only at packages you trust.
 macOS and Windows builds of a release do it before compiling and fail if they cannot; the container and
 local builds compile the committed copy.
 
-The user's rules are read from `~/Sandpost/<engine>/rules` (`~/Sandpost/spamassassin/rules` for
-SpamAssassin), created with commented examples at the first installation and never deleted.
+The user's rules are read from the general to the specific, and the last one read wins: `~/Sandpost/<engine>/rules`
+for every version, then its folder `4` for every 4.x, then `4.0.3` for that version alone. An empty folder
+changes nothing. The first gets commented examples at the first installation; none is ever deleted. A package
+whose descriptor does not declare `custom_rules.layers` reads only the first.
 `rules_directory` replaces `~/Sandpost`. Changes apply from the next check. Rules can load plugins, so
 whoever can write there can run code: the browser shows the folder but cannot change it. An Owner can
 leave out the rules that come with an engine when its descriptor allows it; then only the user's count.
 Relative paths start from the data directory. A message is checked by every enabled
-engine, each in its own process and shown in its own panel of the **Spam** tab: results are never merged
+engine with its version in use, each in its own process and shown in its own panel of the **Spam** tab: results are never merged
 or compared, and one that fails leaves the others alone. Green, yellow and red, always with an icon and
 a sentence, follow the engine's own verdict and threshold; yellow is the last fifth before the threshold. Without an enabled engine the tab says so, and
 sends Owners to **Administration → Spam**. Connecting to an external server such as `spamd` is not implemented.
@@ -516,13 +523,14 @@ Roles serialize as `owner`, `member`, or `viewer`. Viewer mutation requests are 
 | `POST /api/v1/search/rebuild` | Owner derived-index rebuild |
 | `GET /api/v1/messages/<uuid>` | Authorized normalized facts and attachment metadata, plus `inline_attachments` (attachment index by `Content-ID`, for `cid:` images, read from the captured MIME); deleted messages return 404 |
 | `GET /api/v1/messages/<uuid>/raw` | Authorized original captured `.eml`; deleted messages return 404 |
-| `GET /api/v1/messages/<uuid>/spam-check` | Any reader: the enabled engines that would check the message, `[{ id, name }]`, empty without one; starts none of them |
+| `GET /api/v1/messages/<uuid>/spam-check` | Any reader: the enabled engines that would check the message, `[{ id, name, version }]`, empty without one; starts none of them |
 | `GET /api/v1/messages/<uuid>/spam-check/<engine>` | Any reader: what one enabled engine says, `{ engine, report }`. `engine` tells how to read the number (`score.kind`, `spam_direction`, `decimals`) and whether `custom_rules` and `default_rules` took part; `report` has `score` (`value`, `threshold`, `minimum`, `maximum`), `engine_verdict` and `findings`, on the engine's own scale and never converted. Each request checks again, nothing is stored; 503 when the engine fails, 400 above 64 MiB, 404 for deleted or unauthorized messages and for engines that are not enabled |
-| `GET /api/v1/spam/engines` | Owner: engines of the catalog and installed ones: `available` (only when newer than what is installed) and `installed` packages, `enabled`, `default_rules`, `default_rules_optional`, own `rules` (`directory`, `files`) and `installation` (`stage`: `downloading` with `received`/`total`, `extracting`, `starting`, or `failed` with a `reason`) |
-| `PUT /api/v1/spam/engines/<id>` | Owner: `{ enabled, default_rules }` of an installed engine; 400 when it is not installed |
-| `POST /api/v1/spam/engines/<id>/install` | Owner: start downloading the engine or its update, returning 202; follow it in the list |
-| `DELETE /api/v1/spam/engines/<id>/install` | Owner: delete the package and turn the engine off, keeping the user's rules |
-| `POST /api/v1/spam/engines/<id>/rules/validate` | Owner: let the engine check its current rules, returning `{ valid, problems }` |
+| `GET /api/v1/spam/engines` | Owner: one entry per engine, of the catalog and installed: `id`, `name`, `enabled`, `version` in use, `default_rules`, `default_rules_optional`, `versions` newest first (`version`, `available` package when none is installed or a newer revision exists, `installed` package, `installation` with `stage`: `downloading` with `received`/`total`, `extracting`, `starting`, or `failed` with a `reason`) and the folders of the user's `rules`, general first (`version`: null, `4` or `4.0.3`; `directory`, `files`, `used` by the version in use) |
+| `PUT /api/v1/spam/engines/<id>` | Owner: `{ enabled, default_rules, version }`; `version` is optional and must be downloaded. 400 without a version, or when the user's rules have problems with the new one, and nothing changes |
+| `DELETE /api/v1/spam/engines/<id>` | Owner: delete every version and turn the engine off, keeping the user's rules; 409 during an installation |
+| `POST /api/v1/spam/engines/<id>/versions/<version>` | Owner: start downloading a version or its update, returning 202; follow it in the list |
+| `DELETE /api/v1/spam/engines/<id>/versions/<version>` | Owner: delete one version; if it was in use, the newest one left takes its place |
+| `POST /api/v1/spam/engines/<id>/versions/<version>/rules/validate` | Owner: let a downloaded version check the rules it would use now, returning `{ valid, problems }` |
 | `GET /api/v1/messages/<uuid>/link-check` | Any reader: the message's stored link check `{ message_id, running, started_at, checked_at, urls, omitted_links, summary, links }`, where `urls` lists every link found in the message (checked or not); never starts a check; deleted or unauthorized messages return 404 |
 | `POST /api/v1/messages/<uuid>/link-check` | Any authenticated reader: start or join a background check of the message's links and return 202 with the same shape |
 | `POST /api/v1/messages/link-check` | Any authenticated reader: `{ identifiers }` (1–256) starts background checks, returning 202 `{ started, already_running, skipped }`; unreadable or duplicate identifiers are skipped |
@@ -548,7 +556,7 @@ SSE has bounded notifications and no durable replay: reload on `ready` (includin
 
 New mail is announced with system notifications by the shared interface (`apps/frontend/src/runtime/notifications.ts`), from the `message` events above: every message the signed-in user can read, also while the window has the focus. Each shows sender and subject and opens the message when clicked, through `sandpost:window:show` in the desktop app; more than three arrived within a second become one count that opens the Inbox. The preference is saved on the device (`sandpost.notifications`): on from the start in the desktop app, while browsers ask in the user menu, whose button carries a dot until the user chooses. Yes opens the browser's own permission question; No, and refusing or dismissing the browser's question, save `false`, so it is not asked again. Settings can change it later. Limits: there is no push service, so nothing is announced while signed out, with no Sandpost tab open, or on macOS after closing the window; mail received while disconnected is not announced later. Browsers need HTTPS or localhost; Android browsers are not supported. Windows takes the app's identity from `setAppUserModelId`, which must match `appId` in `electron-builder.ts`. macOS asks the user's permission itself and refuses the unpackaged development Electron, so check notifications there in a packaged app outside the temporary folders.
 
-IPC channels: `sandpost:inboxes:list/create`, `sandpost:views:list/save/delete`, `sandpost:messages:list/get/raw/search/html-check/spam-engines/spam-check/link-check/link-check:start/check-links/attachment/delete/move/copy/trash/seen/flags` (list accepts `viewId`/DSL `query`), `sandpost:folders:list/create/update/delete/messages`, `sandpost:trash:messages/empty`, `sandpost:admin:scopes:*`, `sandpost:admin:users:*`, `sandpost:admin:smtp:server:get`, `sandpost:admin:smtp:accesses:list/create/regenerate/update/delete`, `sandpost:admin:outbound:policy/list/get/create/update/enabled/delete/test/test-draft`, `sandpost:admin:routing:list/create/update/delete`, `sandpost:admin:deliveries:list/get/retry/message`, `sandpost:admin:query:validate`, `sandpost:imap:server`, `sandpost:imap:accounts:list/get/create/update/delete/regenerate/restore`, `sandpost:imap:folders:create/update/delete` (caller-owned accounts), and
+IPC channels: `sandpost:inboxes:list/create`, `sandpost:views:list/save/delete`, `sandpost:messages:list/get/raw/search/html-check/spam-engines/spam-check/link-check/link-check:start/check-links/attachment/delete/move/copy/trash/seen/flags` (list accepts `viewId`/DSL `query`), `sandpost:folders:list/create/update/delete/messages`, `sandpost:trash:messages/empty`, `sandpost:admin:scopes:*`, `sandpost:admin:users:*`, `sandpost:admin:smtp:server:get`, `sandpost:admin:smtp:accesses:list/create/regenerate/update/delete`, `sandpost:admin:outbound:policy/list/get/create/update/enabled/delete/test/test-draft`, `sandpost:admin:spam:list/update/install/remove/remove-version/validate-rules/open-rules` (the last opens the folder the runtime names, never one from the window), `sandpost:admin:routing:list/create/update/delete`, `sandpost:admin:deliveries:list/get/retry/message`, `sandpost:admin:query:validate`, `sandpost:imap:server`, `sandpost:imap:accounts:list/get/create/update/delete/regenerate/restore`, `sandpost:imap:folders:create/update/delete` (caller-owned accounts), and
 `sandpost:personas:list/get/create/update/enabled/delete/validate/messages/executions/execution`. Each suffix is a separate channel registered under `apps/desktop/src/main/ipc/`, one file per area. Main checks who calls (owned window, main frame, trusted origin) and forwards only the named arguments; the Rust runtime checks what is asked, with the same rules as the HTTP API. Do not repeat those rules in main: only what never reaches Rust (clipboard text, event subscriptions) is checked there. Generated SMTP access and IMAP account passwords cannot be chosen by a caller: the runtime ignores the field. Preload has no general invocation. Subscriptions use `sandpost:event`, without another domain event bus. The native preview additionally uses `sandpost:preview:show/layout/inspect/release/popover` (invoke) and `sandpost:preview:state/link` (main to renderer).
 
 Electron production serves Vue through `sandpost://app` with local SPA fallback; renderer operations never use runtime HTTP, which remains available to external tools. NativeRuntime applies shared environment settings and defaults desktop data to Electron's platform user-data path. Main starts it before a window and retains it when macOS windows close; on quit it awaits its shutdown, or leaves it running (see [Running in the background](#running-in-the-background)). `wait` propagates listener failures; `nextEvent` awaits Rust broadcast without polling, lag becomes `resync`, and cancel/shutdown resolves pending receives with null. Preload subscribes after attaching listeners, signals ready after acknowledgement, and removes listeners on unsubscribe.

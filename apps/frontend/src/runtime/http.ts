@@ -1021,14 +1021,14 @@ export function createHttpClient(): SandpostClient {
       },
       spam: {
         /**
-         * List the engines that can be installed and their state.
+         * List the engines, their versions and their state.
          */
         async list() {
           return (await sendJson<WireSpamEngineDetails[]>('GET', '/api/v1/spam/engines')).map(normalizeSpamEngine)
         },
 
         /**
-         * Turn an installed engine on or off and choose its rules.
+         * Turn an engine on or off and choose its version and its rules.
          */
         async update(id, settings) {
           return normalizeSpamEngine(await sendJson<WireSpamEngineDetails>(
@@ -1037,23 +1037,30 @@ export function createHttpClient(): SandpostClient {
         },
 
         /**
-         * Start downloading an engine or its update.
+         * Start downloading a version or its update.
          */
-        async install(id) {
-          return normalizeSpamEngine(await sendJson<WireSpamEngineDetails>('POST', `/api/v1/spam/engines/${segment(id)}/install`))
+        async install(id, version) {
+          return normalizeSpamEngine(await sendJson<WireSpamEngineDetails>('POST', `/api/v1/spam/engines/${segment(id)}/versions/${segment(version)}`))
         },
 
         /**
-         * Delete an engine's package, keeping the user's rules.
+         * Delete every version of an engine, keeping the user's rules.
          */
         async remove(id) {
-          return normalizeSpamEngine(await sendJson<WireSpamEngineDetails>('DELETE', `/api/v1/spam/engines/${segment(id)}/install`))
+          return normalizeSpamEngine(await sendJson<WireSpamEngineDetails>('DELETE', `/api/v1/spam/engines/${segment(id)}`))
         },
 
         /**
-         * Let the engine check the rules it would use now.
+         * Delete one version of an engine.
          */
-        validateRules: (id) => sendJson('POST', `/api/v1/spam/engines/${segment(id)}/rules/validate`)
+        async removeVersion(id, version) {
+          return normalizeSpamEngine(await sendJson<WireSpamEngineDetails>('DELETE', `/api/v1/spam/engines/${segment(id)}/versions/${segment(version)}`))
+        },
+
+        /**
+         * Let a downloaded version check the rules it would use now.
+         */
+        validateRules: (id, version) => sendJson('POST', `/api/v1/spam/engines/${segment(id)}/versions/${segment(version)}/rules/validate`)
       },
       outbound: {
         /**

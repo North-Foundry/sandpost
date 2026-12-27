@@ -43,9 +43,9 @@ fn write_descriptor(package: &Path, protocol: u32, program: &str) {
     std::fs::write(
         package.join("engine.json"),
         serde_json::json!({
-            "id": "fake", "name": "Fake", "version": "1", "revision": 1, "protocol": protocol,
+            "id": "fake", "name": "Fake", "version": "1.2", "revision": 1, "protocol": protocol,
             "score": { "kind": "points", "spam_direction": "lower" }, "command": [program],
-            "custom_rules": { "directory": "fake/rules", "extensions": ["cf"] },
+            "custom_rules": { "directory": "fake/rules", "extensions": ["cf"], "layers": true },
         })
         .to_string(),
     )
@@ -123,6 +123,38 @@ async fn reads_changed_rules_at_the_next_check() {
     let changed = engine.check(b"hello").await.expect("changed");
     assert_ne!(process(&unchanged), process(&changed));
     assert!(engine.has_custom_rules().await);
+}
+
+/**
+ * Rules go from every version to one alone, and a change at any level restarts the engine.
+ */
+#[tokio::test]
+async fn rules_can_be_for_some_versions_only() {
+    let folder = Folder::new();
+    let engine = fake_engine(&folder).await;
+    let rules = folder.0.join("home/fake/rules");
+    engine.create_custom_rules().await.expect("rules folders");
+    std::fs::create_dir_all(rules.join("2")).expect("another version");
+    std::fs::write(rules.join("2/local.cf"), "rule").expect("rule");
+    assert!(!engine.has_custom_rules().await);
+    let mut previous = process(&engine.check(b"hello").await.expect("without rules"));
+    for (level, directory) in [rules.clone(), rules.join("1"), rules.join("1.2")]
+        .iter()
+        .enumerate()
+    {
+        let file = directory.join("local.cf");
+        std::fs::write(&file, "rule").expect("rule");
+        let levels = engine.custom_rules().await;
+        assert_eq!(levels.len(), 3);
+        assert_eq!(&levels[level].0.directory, directory);
+        assert_eq!(levels[level].1, [file]);
+        let current = process(&engine.check(b"hello").await.expect("changed rules"));
+        assert_ne!(current, previous);
+        previous = current;
+    }
+    let versions = engine.custom_rules().await.into_iter();
+    let versions: Vec<_> = versions.map(|(level, _)| level.version).collect();
+    assert_eq!(versions, [None, Some("1".into()), Some("1.2".into())]);
 }
 
 /**
@@ -268,6 +300,14 @@ async fn checks_with_spamassassin() {
             .any(|finding| finding.name == "GTUBE")
     );
     assert!(engine.validate_rules().await.expect("valid rules").valid);
+    let version = engine.descriptor().version.clone();
+    for (directory, threshold) in [("4", 8.0), (version.as_str(), 9.0)] {
+        let rule = format!("required_score {threshold}\n");
+        std::fs::create_dir_all(rules.join(directory)).expect("rules folder");
+        std::fs::write(rules.join(directory).join("local.cf"), rule).expect("rules");
+        let report = engine.check(sample.as_bytes()).await.expect("report");
+        assert_eq!(report.score.expect("score").threshold, Some(threshold));
+    }
     std::fs::write(rules.join("local.cf"), "scroe GTUBE 1\n").expect("rules");
     let validation = engine.validate_rules().await.expect("invalid rules");
     assert!(!validation.valid && validation.problems[0].contains("scroe"));

@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { onUnmounted, ref } from 'vue'
 import { RotateCwIcon, TriangleAlertIcon } from '@lucide/vue'
 import type { ActiveSpamEngine, SpamCheck } from '@/api/contracts'
+import { engineLabel } from '@/api/spamEngines'
 import { useSandpostClient } from '@/runtime/client'
 import { Badge } from '@north-foundry/web-ui/badge'
 import { Button } from '@north-foundry/web-ui/button'
@@ -42,15 +43,12 @@ onUnmounted(() => { closed = true })
 <template>
   <section
     class="rounded border"
-    :aria-label="t('mail.spam.resultLabel', { engine: engine.name })"
+    :aria-label="t('mail.spam.resultLabel', { engine: engineLabel(engine) })"
     :aria-busy="state === 'checking'"
   >
     <div class="relative flex min-h-12 flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 text-sm">
       <h3 class="font-medium">{{ engine.name }}</h3>
-      <span
-        v-if="check"
-        class="text-muted-foreground tabular-nums"
-      >{{ check.engine.version }}</span>
+      <span class="text-muted-foreground tabular-nums">{{ engine.version }}</span>
       <Badge
         v-if="check?.engine.customRules"
         variant="secondary"
@@ -84,7 +82,7 @@ onUnmounted(() => { closed = true })
         <span
           role="alert"
           class="min-w-0 flex-1 text-destructive"
-        >{{ t('mail.spam.failed', { engine: engine.name }) }}</span>
+        >{{ t('mail.spam.failed', { engine: engineLabel(engine) }) }}</span>
         <Button
           variant="outline"
           size="xs"

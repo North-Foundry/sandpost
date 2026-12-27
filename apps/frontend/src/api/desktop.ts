@@ -782,34 +782,39 @@ export interface SandpostDesktopAdminBridge {
  */
 export interface SandpostDesktopSpamBridge {
   /**
-   * List the engines that can be installed and their state (`admin:spam:list`).
+   * List the engines, their versions and their state (`admin:spam:list`).
    */
   list(): Promise<WireSpamEngineDetails[]>,
 
   /**
-   * Turn an installed engine on or off and choose its rules (`admin:spam:update`).
+   * Turn an engine on or off and choose its version and its rules (`admin:spam:update`).
    */
   update(id: string, input: WireSpamEngineSettings): Promise<WireSpamEngineDetails>,
 
   /**
-   * Start downloading an engine or its update (`admin:spam:install`).
+   * Start downloading a version or its update (`admin:spam:install`).
    */
-  install(id: string): Promise<WireSpamEngineDetails>,
+  install(id: string, version: string): Promise<WireSpamEngineDetails>,
 
   /**
-   * Delete an engine's package, keeping the user's rules (`admin:spam:remove`).
+   * Delete every version of an engine, keeping the user's rules (`admin:spam:remove`).
    */
   remove(id: string): Promise<WireSpamEngineDetails>,
 
   /**
-   * Let the engine check the rules it would use now (`admin:spam:validate-rules`).
+   * Delete one version of an engine (`admin:spam:remove-version`).
    */
-  validateRules(id: string): Promise<SpamRulesValidation>,
+  removeVersion(id: string, version: string): Promise<WireSpamEngineDetails>,
 
   /**
-   * Open the folder of the user's rules in the file manager (`admin:spam:open-rules`).
+   * Let a downloaded version check the rules it would use now (`admin:spam:validate-rules`).
    */
-  openRules(id: string): Promise<void>
+  validateRules(id: string, version: string): Promise<SpamRulesValidation>,
+
+  /**
+   * Open a folder of the user's rules in the file manager (`admin:spam:open-rules`).
+   */
+  openRules(id: string, version: string | null): Promise<void>
 }
 
 /**

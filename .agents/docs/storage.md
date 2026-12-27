@@ -111,7 +111,7 @@ ordered sequence of migration scripts.
   and from physical message deletion; deleting a Persona never deletes mail. Reads are not
   user-scoped. See [personas.md](personas.md).
 - **Spam engines.** `SpamEngineConfiguration { identifier, enabled, default_rules, release }` keeps an
-  Owner's choices per engine; `release` names the installed package and is empty without one. Saving
+  Owner's choices per engine; `release` names the package in use, such as `4.0.3-4`, and is empty without one. Saving
   replaces the row. Packages and rules are files outside the database.
 - **SMTP Outbounds and routing.** `SmtpOutbound` holds connection settings, a recipient allowlist
   (JSON array) and `password_configured`; the password crosses the contract only encrypted

@@ -1,5 +1,5 @@
 import { computed, onScopeDispose, ref, watch, type ComputedRef, type Ref } from 'vue'
-import type { SpamEngineDetails, SpamEngineInstallation } from '@/api/contracts'
+import type { SpamEngineVersion, SpamEngineInstallation } from '@/api/contracts'
 
 /**
  * Steps of an installation in the order people see them; `ready` closes it.
@@ -57,27 +57,27 @@ export interface InstallationSteps {
   busy: ComputedRef<boolean>,
 
   /**
-   * The engine to show: as it was before the installation until the steps have ended.
+   * The version to show: as it was before the installation until the steps have ended.
    */
-  shown: ComputedRef<SpamEngineDetails | null>
+  shown: ComputedRef<SpamEngineVersion | null>
 }
 
 /**
- * Follow the installation of an engine one step at a time, without skipping any.
+ * Follow the installation of a version one step at a time, without skipping any.
  */
-export function useInstallationSteps(engine: Ref<SpamEngineDetails | null>): InstallationSteps {
+export function useInstallationSteps(version: Ref<SpamEngineVersion | null>): InstallationSteps {
   const open = ref(false)
   const step = ref<InstallationStep>('downloading')
   const goal = ref<InstallationStep>('downloading')
   const goalFailure = ref<InstallationFailure | null>(null)
-  const before = ref<SpamEngineDetails | null>(null)
+  const before = ref<SpamEngineVersion | null>(null)
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const failure = computed(() => step.value === goal.value ? goalFailure.value : null)
   const busy = computed(() => open.value && step.value !== 'ready' && failure.value === null)
-  const shown = computed(() => busy.value && before.value ? before.value : engine.value)
+  const shown = computed(() => busy.value && before.value ? before.value : version.value)
   const percentage = computed(() => {
-    const installation = engine.value?.installation
+    const installation = version.value?.installation
     if (step.value !== 'downloading') return STEP_START[step.value]
     if (goal.value !== 'downloading') return STEP_START.extracting
     return installation?.stage === 'downloading' && installation.total > 0
@@ -87,7 +87,7 @@ export function useInstallationSteps(engine: Ref<SpamEngineDetails | null>): Ins
 
   /**
    * Move to the next step when the current one has been visible long enough, and close after the last.
-   * A wait already running goes on, however often the engine is read meanwhile.
+   * A wait already running goes on, however often the version is read meanwhile.
    */
   function advance(): void {
     if (timer !== undefined) return
@@ -109,7 +109,7 @@ export function useInstallationSteps(engine: Ref<SpamEngineDetails | null>): Ins
   /**
    * Show the installation from the supplied step.
    */
-  function begin(first: InstallationStep, previous: SpamEngineDetails | null): void {
+  function begin(first: InstallationStep, previous: SpamEngineVersion | null): void {
     clearTimeout(timer)
     timer = undefined
     before.value = previous
@@ -117,7 +117,7 @@ export function useInstallationSteps(engine: Ref<SpamEngineDetails | null>): Ins
     open.value = true
   }
 
-  watch(engine, (current, previous) => {
+  watch(version, (current, previous) => {
     const installation = current?.installation ?? null
     const following = busy.value
     if (!installation) {

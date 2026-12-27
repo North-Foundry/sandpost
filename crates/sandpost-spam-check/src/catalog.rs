@@ -155,6 +155,22 @@ impl Catalog {
 
 impl CatalogEngine {
     /**
+     * Describe only one version of the engine, or nothing when the catalog does not have it.
+     */
+    pub fn only(&self, version: &str) -> Option<Self> {
+        let releases: Vec<_> = self
+            .releases
+            .iter()
+            .filter(|release| release.version == version)
+            .cloned()
+            .collect();
+        (!releases.is_empty()).then(|| Self {
+            releases,
+            ..self.clone()
+        })
+    }
+
+    /**
      * Return the newest release this version of Sandpost can run on this system.
      */
     pub fn installable(&self) -> Option<(&Release, &Archive)> {
@@ -218,7 +234,7 @@ fn platform() -> String {
 /**
  * Order two versions part by part, numbers by value: `4.0.10` follows `4.0.9`.
  */
-fn compare_versions(first: &str, second: &str) -> Ordering {
+pub fn compare_versions(first: &str, second: &str) -> Ordering {
     let parts = |version: &str| -> Vec<(Option<u64>, String)> {
         version
             .split(['.', '-', '_'])
@@ -240,7 +256,7 @@ fn compare_versions(first: &str, second: &str) -> Ordering {
 /**
  * Whether a value can be the name of a folder on every system.
  */
-fn is_plain_name(value: &str) -> bool {
+pub(crate) fn is_plain_name(value: &str) -> bool {
     value.starts_with(|first: char| first.is_ascii_alphanumeric())
         && value.len() <= 64
         && value

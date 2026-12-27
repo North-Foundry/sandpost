@@ -68,10 +68,10 @@ describe('SpamCheckTab', () => {
       if (engine === 'broken') throw new Error('the engine stopped')
       return MOCK_SPAM_CHECK
     })
-    const html = await render([{ id: 'spamassassin', name: 'SpamAssassin' }, { id: 'broken', name: 'Broken' }], true)
+    const html = await render([{ id: 'spamassassin', name: 'SpamAssassin', version: '4.0.3' }, { id: 'broken', name: 'Broken', version: '1' }], true)
     expect(harness.messages.spamCheck.mock.calls).toEqual([['mail', 'spamassassin'], ['mail', 'broken']])
     expect(html).toContain('MISSING_DATE')
-    expect(html).toContain('Broken could not check this message.')
+    expect(html).toContain('Broken 1 could not check this message.')
     expect(html.match(/role="alert"/g)).toHaveLength(1)
   })
 })

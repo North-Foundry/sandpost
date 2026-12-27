@@ -107,9 +107,10 @@ export interface DesktopRuntime {
 
   spamEnginesList: () => Promise<unknown>
   spamEngineUpdate: (id: string, input: unknown) => Promise<unknown>
-  spamEngineInstall: (id: string) => Promise<unknown>
+  spamEngineInstall: (id: string, version: string) => Promise<unknown>
   spamEngineRemove: (id: string) => Promise<unknown>
-  spamEngineValidateRules: (id: string) => Promise<unknown>
+  spamEngineRemoveVersion: (id: string, version: string) => Promise<unknown>
+  spamEngineValidateRules: (id: string, version: string) => Promise<unknown>
 
   outboundPolicy: () => Promise<unknown>
   outboundList: () => Promise<unknown>

@@ -184,10 +184,11 @@ const desktop: SandpostDesktopBridge = deepFreeze({
     spam: {
       list: () => ipcRenderer.invoke('sandpost:admin:spam:list'),
       update: (id, input) => ipcRenderer.invoke('sandpost:admin:spam:update', id, input),
-      install: (id) => ipcRenderer.invoke('sandpost:admin:spam:install', id),
+      install: (id, version) => ipcRenderer.invoke('sandpost:admin:spam:install', id, version),
       remove: (id) => ipcRenderer.invoke('sandpost:admin:spam:remove', id),
-      validateRules: (id) => ipcRenderer.invoke('sandpost:admin:spam:validate-rules', id),
-      openRules: (id) => ipcRenderer.invoke('sandpost:admin:spam:open-rules', id),
+      removeVersion: (id, version) => ipcRenderer.invoke('sandpost:admin:spam:remove-version', id, version),
+      validateRules: (id, version) => ipcRenderer.invoke('sandpost:admin:spam:validate-rules', id, version),
+      openRules: (id, version) => ipcRenderer.invoke('sandpost:admin:spam:open-rules', id, version),
     },
     outbound: {
       policy: () => ipcRenderer.invoke('sandpost:admin:outbound:policy'),

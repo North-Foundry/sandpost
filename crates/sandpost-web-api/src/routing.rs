@@ -147,15 +147,16 @@ fn api_router() -> Router<ApplicationState> {
         .route("/api/v1/spam/engines", get(spam_engines::list_spam_engines))
         .route(
             "/api/v1/spam/engines/{identifier}",
-            axum::routing::put(spam_engines::update_spam_engine),
-        )
-        .route(
-            "/api/v1/spam/engines/{identifier}/install",
-            axum::routing::post(spam_engines::install_spam_engine)
+            axum::routing::put(spam_engines::update_spam_engine)
                 .delete(spam_engines::remove_spam_engine),
         )
         .route(
-            "/api/v1/spam/engines/{identifier}/rules/validate",
+            "/api/v1/spam/engines/{identifier}/versions/{version}",
+            axum::routing::post(spam_engines::install_spam_engine)
+                .delete(spam_engines::remove_spam_engine_version),
+        )
+        .route(
+            "/api/v1/spam/engines/{identifier}/versions/{version}/rules/validate",
             axum::routing::post(spam_engines::validate_spam_engine_rules),
         )
         .route("/api/v1/outbound/policy", get(outbound::outbound_policy))

@@ -371,11 +371,9 @@ export interface SpamEngine {
 }
 
 /**
- * A packaged version of a spam engine.
+ * The package of a spam engine's version.
  */
 export interface SpamEnginePackage {
-  version: string,
-
   /**
    * Increases when the same version is packaged again.
    */
@@ -397,20 +395,55 @@ export type SpamEngineInstallation
     | { stage: 'failed', reason: 'download' | 'integrity' | 'package' | 'write' | 'start' }
 
 /**
- * A spam engine that can be installed and its state here.
+ * A version of a spam engine and whether it is on the computer that runs Sandpost.
+ */
+export interface SpamEngineVersion {
+  version: string,
+
+  /**
+   * The package for this system, or null when there is none or no newer revision than the installed one.
+   */
+  available: SpamEnginePackage | null,
+  installed: SpamEnginePackage | null,
+  installation: SpamEngineInstallation | null
+}
+
+/**
+ * A folder with rules of the user's own.
+ */
+export interface SpamEngineRules {
+  /**
+   * `4` for every 4.x, `4.0.3` for that version alone, or null for all of them.
+   */
+  version: string | null,
+  directory: string,
+  files: string[],
+
+  /**
+   * Whether the version in use reads it.
+   */
+  used: boolean
+}
+
+/**
+ * A spam engine and its state here. Several versions can be downloaded, and one checks messages.
  */
 export interface SpamEngineDetails {
   id: string,
   name: string,
   homepage: string,
   license: string,
+  enabled: boolean,
 
   /**
-   * The package to download for this system, or null when there is none or nothing newer than the installed one.
+   * The version in use, or null when none is downloaded.
    */
-  available: SpamEnginePackage | null,
-  installed: SpamEnginePackage | null,
-  enabled: boolean,
+  version: string | null,
+
+  /**
+   * Newest first.
+   */
+  versions: SpamEngineVersion[],
 
   /**
    * Whether the rules that come with the engine count, and whether they can be left out.
@@ -419,18 +452,22 @@ export interface SpamEngineDetails {
   defaultRulesOptional: boolean,
 
   /**
-   * The user's own rules, for an installed engine that accepts them.
+   * The folders of the user's own rules, from the general to the specific: the last one read wins.
    */
-  rules: { directory: string, files: string[] } | null,
-  installation: SpamEngineInstallation | null
+  rules: SpamEngineRules[]
 }
 
 /**
- * What an owner chooses about an installed spam engine.
+ * What an owner chooses about a spam engine that has a version downloaded.
  */
 export interface SpamEngineSettings {
   enabled: boolean,
-  defaultRules: boolean
+  defaultRules: boolean,
+
+  /**
+   * The downloaded version to use; without it, the current one stays.
+   */
+  version?: string
 }
 
 /**
@@ -474,7 +511,8 @@ export interface SpamReport {
  */
 export interface ActiveSpamEngine {
   id: string,
-  name: string
+  name: string,
+  version: string
 }
 
 /**
@@ -1329,34 +1367,41 @@ export interface SandpostAdminClient {
    */
   spam: {
     /**
-     * List the engines that can be installed and their state.
+     * List the engines, their versions and their state.
      */
     list(): Promise<SpamEngineDetails[]>,
 
     /**
-     * Turn an installed engine on or off and choose its rules.
+     * Turn an engine on or off and choose its version and its rules. A version that does not accept the
+     * user's rules is refused.
      */
     update(id: string, settings: SpamEngineSettings): Promise<SpamEngineDetails>,
 
     /**
-     * Start downloading an engine or its update; the list tells how it goes.
+     * Start downloading a version or its update; the list tells how it goes.
      */
-    install(id: string): Promise<SpamEngineDetails>,
+    install(id: string, version: string): Promise<SpamEngineDetails>,
 
     /**
-     * Delete an engine's package, keeping the user's rules.
+     * Delete every version of an engine, keeping the user's rules.
      */
     remove(id: string): Promise<SpamEngineDetails>,
 
     /**
-     * Let the engine check the rules it would use now.
+     * Delete one version. If it was in use, the newest one left takes its place.
      */
-    validateRules(id: string): Promise<SpamRulesValidation>,
+    removeVersion(id: string, version: string): Promise<SpamEngineDetails>,
 
     /**
-     * Open the folder of the user's rules; only the desktop app is on the same computer.
+     * Let a downloaded version check the rules it would use now.
      */
-    openRules?(id: string): Promise<void>
+    validateRules(id: string, version: string): Promise<SpamRulesValidation>,
+
+    /**
+     * Open a folder of the user's rules, named by its version; only the desktop app is on the same
+     * computer.
+     */
+    openRules?(id: string, version: string | null): Promise<void>
   },
 
   /**

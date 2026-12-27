@@ -18,7 +18,7 @@ mod process;
 mod report;
 mod rules;
 
-pub use catalog::{Archive, Catalog, CatalogEngine, Release};
+pub use catalog::{Archive, Catalog, CatalogEngine, Release, compare_versions};
 pub use descriptor::{
     CustomRules, DefaultRules, EngineDescriptor, ScoreDescriptor, ScoreKind, SpamDirection,
 };
@@ -26,6 +26,7 @@ pub use error::{InstallError, SpamCheckError};
 pub use install::{InstallProgress, install};
 pub use process::{EngineSettings, ManagedEngine};
 pub use report::{EngineVerdict, Finding, RulesValidation, SpamReport, SpamScore};
+pub use rules::{RulesLevel, version_series};
 
 /// Version of the engine protocol spoken by this crate.
 pub const PROTOCOL_VERSION: u32 = 1;

@@ -36,7 +36,7 @@ done
 
 const DESCRIPTOR: &str = r#"{"id":"fake","name":"Fake","version":"1","revision":1,"protocol":1,
     "score":{"kind":"points"},"command":["engine"],"default_rules":{"optional":true},
-    "custom_rules":{"directory":"fake/rules","extensions":["cf"],"template":"examples"}}"#;
+    "custom_rules":{"directory":"fake/rules","extensions":["cf"],"template":"examples","layers":true}}"#;
 
 /// A temporary folder with a package, its catalog and everything installed from it.
 struct Folder(PathBuf);
@@ -312,10 +312,12 @@ async fn tells_a_missing_engine_from_a_broken_one() {
 async fn finished(owner: &AuthorizedApplication) -> SpamEngineDetails {
     for _ in 0..500 {
         let engine = owner.list_spam_engines().await.unwrap().remove(0);
-        if matches!(
-            engine.installation,
-            None | Some(SpamEngineInstallation::Failed { .. })
-        ) {
+        if engine.versions.iter().all(|version| {
+            matches!(
+                version.installation,
+                None | Some(SpamEngineInstallation::Failed { .. })
+            )
+        }) {
             return engine;
         }
         tokio::time::sleep(Duration::from_millis(20)).await;
@@ -335,14 +337,15 @@ async fn owners_install_configure_and_remove_an_engine() {
     assert!(matches!(refused, Err(ApplicationError::Forbidden)));
     let owner = application.authorized(&owner);
     let listed = &owner.list_spam_engines().await.unwrap()[0];
-    assert!(listed.installed.is_none() && listed.rules.is_none() && !listed.enabled);
+    assert!(listed.versions[0].installed.is_none() && listed.version.is_none());
+    assert!(listed.rules.is_empty() && !listed.enabled);
 
-    owner.install_spam_engine("fake").await.unwrap();
+    owner.install_spam_engine("fake", "1").await.unwrap();
     let installed = finished(&owner).await;
-    assert_eq!(installed.installation, None);
-    assert_eq!(installed.installed.unwrap().version, "1");
+    assert_eq!(installed.versions[0].installation, None);
+    assert_eq!(installed.version.as_deref(), Some("1"));
     assert!(installed.enabled && installed.default_rules && installed.default_rules_optional);
-    let rules = installed.rules.unwrap();
+    let rules = &installed.rules[0];
     assert_eq!(rules.directory, folder.0.join("home/fake/rules"));
     assert_eq!(rules.files, ["local.cf"]);
     let check = owner.check_message_spam(message, "fake").await.unwrap();
@@ -353,6 +356,7 @@ async fn owners_install_configure_and_remove_an_engine() {
         let request = SpamEngineRequest {
             enabled: true,
             default_rules,
+            version: None,
         };
         owner.update_spam_engine("fake", request).await.unwrap();
         let check = owner.check_message_spam(message, "fake").await.unwrap();
@@ -361,7 +365,7 @@ async fn owners_install_configure_and_remove_an_engine() {
         assert_eq!(engine.default_rules, default_rules);
         let findings = check.report.findings;
         let arguments = findings[0].description.as_deref().unwrap();
-        let validation = owner.validate_spam_engine_rules("fake").await.unwrap();
+        let validation = owner.validate_spam_engine_rules("fake", "1").await.unwrap();
         assert!(!validation.valid);
         for arguments in [arguments, &validation.problems[0]] {
             assert_eq!(
@@ -372,9 +376,10 @@ async fn owners_install_configure_and_remove_an_engine() {
     }
 
     let removed = owner.remove_spam_engine("fake").await.unwrap();
-    assert!(removed.installed.is_none() && !removed.enabled);
+    assert!(removed.version.is_none() && !removed.enabled);
+    assert!(!folder.0.join("packages/fake/1-1").exists());
     assert_eq!(owner.message_spam_engines(message).await.unwrap(), []);
-    owner.install_spam_engine("fake").await.unwrap();
+    owner.install_spam_engine("fake", "1").await.unwrap();
     let again = finished(&owner).await;
     assert!(again.enabled && !again.default_rules);
     let rule = std::fs::read_to_string(rules.directory.join("local.cf")).unwrap();
@@ -391,38 +396,136 @@ async fn installed_engines_outlive_the_catalog() {
         installation(Some(folder.settings(Duration::from_secs(60)))).await;
     let runtime = application.spam_checks.clone().unwrap();
     let owner = application.authorized(&owner);
-    owner.install_spam_engine("fake").await.unwrap();
+    owner.install_spam_engine("fake", "1").await.unwrap();
     let installed = finished(&owner).await;
-    assert!(installed.available.is_none());
+    assert!(installed.versions[0].available.is_none());
 
     let mut catalog = sandpost_spam_check::Catalog::load(&folder.0.join("catalog.json"))
         .await
         .unwrap();
-    for (version, offered) in [("2", true), ("0.9", false)] {
-        catalog.engines[0].releases[0].version = version.into();
+    for (revision, offered) in [(2, true), (0, false)] {
+        catalog.engines[0].releases[0].revision = revision;
         runtime.use_latest_catalog(catalog.clone());
         let engine = owner.list_spam_engines().await.unwrap().remove(0);
-        assert_eq!(engine.available.is_some(), offered);
-        assert_eq!(engine.installed, installed.installed);
+        assert_eq!(engine.versions[0].available.is_some(), offered);
+        assert_eq!(
+            engine.versions[0].installed,
+            installed.versions[0].installed
+        );
     }
 
     catalog.engines.clear();
     runtime.use_latest_catalog(catalog);
     let kept = owner.list_spam_engines().await.unwrap().remove(0);
     assert_eq!((kept.name.as_str(), kept.enabled), ("Fake", true));
-    assert_eq!(kept.installed, installed.installed);
-    assert!(kept.available.is_none() && kept.rules.is_some());
+    assert_eq!(kept.versions, installed.versions);
+    assert_eq!(kept.rules, installed.rules);
     owner.check_message_spam(message, "fake").await.unwrap();
-    owner.install_spam_engine("fake").await.unwrap();
+    owner.install_spam_engine("fake", "1").await.unwrap();
     let request = SpamEngineRequest {
         enabled: false,
         default_rules: true,
+        version: None,
     };
     let disabled = owner.update_spam_engine("fake", request).await.unwrap();
     assert!(!disabled.enabled);
     let removed = owner.remove_spam_engine("fake").await.unwrap();
-    assert!(removed.name == "Fake" && removed.installed.is_none());
+    assert!(removed.name == "Fake" && removed.versions.is_empty());
     assert!(owner.list_spam_engines().await.unwrap().is_empty());
+}
+
+/**
+ * Several versions can be downloaded and one checks messages: the chosen one, if it accepts the
+ * user's rules.
+ */
+#[tokio::test]
+async fn one_of_several_versions_is_in_use() {
+    // Finds a problem only in the folder of its own version.
+    let script = ENGINE.replace(
+        "    echo \"{\\\"type\\\":\\\"validation",
+        "    read -r rule 2>/dev/null < ../../../home/fake/rules/2.1/local.cf\n    [ \"$rule\" = broken ] || {\n      \
+         echo '{\"type\":\"validation\",\"valid\":true}'; exit 0; }\n    \
+         echo \"{\\\"type\\\":\\\"validation",
+    );
+    assert_ne!(script, ENGINE);
+    let folder = Folder::new(&script).publish();
+    let (application, owner, _, message) =
+        installation(Some(folder.settings(Duration::from_secs(60)))).await;
+    let owner = application.authorized(&owner);
+    owner.install_spam_engine("fake", "1").await.unwrap();
+    finished(&owner).await;
+    let package = folder.0.join("packages/fake/2.1-1");
+    std::fs::create_dir_all(&package).unwrap();
+    let descriptor = DESCRIPTOR.replace("\"version\":\"1\"", "\"version\":\"2.1\"");
+    std::fs::write(package.join("engine.json"), descriptor).unwrap();
+    let first = folder.0.join("packages/fake/1-1");
+    std::fs::copy(first.join("engine"), package.join("engine")).unwrap();
+
+    // Another version changes nothing until it is chosen.
+    let listed = owner.list_spam_engines().await.unwrap().remove(0);
+    let versions: Vec<_> = listed
+        .versions
+        .iter()
+        .map(|it| it.version.as_str())
+        .collect();
+    assert_eq!(versions, ["2.1", "1"]);
+    assert_eq!(listed.version.as_deref(), Some("1"));
+    let rules: Vec<_> = listed
+        .rules
+        .iter()
+        .map(|rules| (rules.version.as_deref(), rules.used))
+        .collect();
+    assert_eq!(
+        rules,
+        [
+            (None, true),
+            (Some("2"), false),
+            (Some("2.1"), false),
+            (Some("1"), true)
+        ]
+    );
+
+    let choose = |version: &str| SpamEngineRequest {
+        enabled: true,
+        default_rules: true,
+        version: Some(version.into()),
+    };
+    let own = folder.0.join("home/fake/rules/2.1");
+    std::fs::create_dir_all(&own).unwrap();
+    std::fs::write(own.join("local.cf"), "broken").unwrap();
+    for version in ["2.1", "7"] {
+        let refused = owner.update_spam_engine("fake", choose(version)).await;
+        assert!(matches!(refused, Err(ApplicationError::InvalidInput(_))));
+        let active = owner.message_spam_engines(message).await.unwrap();
+        assert_eq!((active.len(), active[0].version.as_str()), (1, "1"));
+    }
+    std::fs::write(own.join("local.cf"), "right").unwrap();
+    let changed = owner
+        .update_spam_engine("fake", choose("2.1"))
+        .await
+        .unwrap();
+    assert_eq!(changed.version.as_deref(), Some("2.1"));
+    let check = owner.check_message_spam(message, "fake").await.unwrap();
+    assert_eq!(check.engine.version, "2.1");
+    let arguments = check.report.findings[0].description.clone().unwrap();
+    let position = |end: &str| arguments.find(end).unwrap();
+    assert!(position("rules --rules") < position("rules/2 --rules"));
+    assert!(arguments.ends_with("rules/2.1"));
+
+    // Without the one in use, the newest left takes its place; without any, nothing checks.
+    let left = owner
+        .remove_spam_engine_version("fake", "2.1")
+        .await
+        .unwrap();
+    assert!(left.enabled && left.version.as_deref() == Some("1") && !package.exists());
+    let left = owner.remove_spam_engine_version("fake", "1").await.unwrap();
+    assert!(!left.enabled && left.version.is_none() && !first.exists());
+    assert_eq!(owner.message_spam_engines(message).await.unwrap(), []);
+    assert!(own.join("local.cf").exists());
+    for (engine, version) in [("fake", "../1"), ("../fake", "1"), ("fake", "7")] {
+        let unknown = owner.install_spam_engine(engine, version).await;
+        assert!(matches!(unknown, Err(ApplicationError::NotFound)));
+    }
 }
 
 /**
@@ -444,13 +547,13 @@ async fn a_failed_installation_leaves_nothing_behind() {
         let (application, owner, _, _) =
             installation(Some(folder.settings(Duration::from_secs(60)))).await;
         let owner = application.authorized(&owner);
-        owner.install_spam_engine("fake").await.unwrap();
+        owner.install_spam_engine("fake", "1").await.unwrap();
         let failed = finished(&owner).await;
         assert_eq!(
-            failed.installation,
+            failed.versions[0].installation,
             Some(SpamEngineInstallation::Failed { reason: expected })
         );
-        assert!(failed.installed.is_none() && !failed.enabled);
+        assert!(failed.version.is_none() && !failed.enabled);
         assert!(!folder.0.join("packages/fake/1-1").exists());
     }
 }

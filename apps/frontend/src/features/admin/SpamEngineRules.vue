@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CircleCheckIcon, FileTextIcon, FolderOpenIcon, TriangleAlertIcon } from '@lucide/vue'
-import type { SpamEngineDetails } from '@/api/contracts'
+import type { SpamEngineDetails, SpamEngineRules } from '@/api/contracts'
 import FadeSwap from '@/components/FadeSwap.vue'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
@@ -50,18 +50,20 @@ const problemsOpen = ref(false)
 const openError = ref('')
 let request = 0
 
-const statusText = computed(() => t(`spam.rules.${state.value}`))
+const statusText = computed(() => t(`spam.rules.${state.value}`, { version: props.engine.version ?? '' }))
 
 /**
  * Let the engine check the rules it would use now. Only the answer to the latest request counts.
  */
 async function check(): Promise<void> {
+  const { id, version } = props.engine
+  if (!version) return
   const current = ++request
   state.value = 'checking'
   emit('refresh')
   const pause = new Promise((resolve) => { setTimeout(resolve, CHECK_TIME) })
   try {
-    const result = await client.admin.spam.validateRules(props.engine.id)
+    const result = await client.admin.spam.validateRules(id, version)
     await pause
     if (current !== request) return
     if (!result.valid) problems.value = result.problems
@@ -78,19 +80,28 @@ async function check(): Promise<void> {
 }
 
 /**
- * Show the folder with the user's rules in the system's file manager.
+ * Name the versions that read a folder.
  */
-async function openFolder(): Promise<void> {
+function title({ version }: SpamEngineRules): string {
+  if (version === null) return t('spam.rules.level.all')
+  return version.includes('.') ? t('spam.rules.level.version', { version }) : t('spam.rules.level.series', { version })
+}
+
+/**
+ * Show a folder with the user's rules in the system's file manager.
+ */
+async function openFolder(version: string | null): Promise<void> {
   openError.value = ''
   try {
-    await client.admin.spam.openRules?.(props.engine.id)
+    await client.admin.spam.openRules?.(props.engine.id, version)
   }
   catch (error) {
     openError.value = describeError(error, t('spam.rules.openError'))
   }
 }
 
-watch(() => props.engine.defaultRules, () => void check())
+// Two sources, not one array: a new array would count as a change each time the engine is read again.
+watch([() => props.engine.defaultRules, () => props.engine.version], () => void check())
 onMounted(check)
 onUnmounted(() => { request += 1 })
 </script>
@@ -118,31 +129,18 @@ onUnmounted(() => { request += 1 })
     </Item>
 
     <section
-      v-if="engine.rules"
+      v-if="engine.rules.length"
       class="rounded border"
       aria-labelledby="spam-own-rules"
     >
-      <div class="flex flex-col gap-3 px-4 py-3">
-        <div class="flex items-start justify-between gap-3 max-sm:flex-col">
-          <div class="flex min-w-0 flex-col gap-1">
-            <h2
-              id="spam-own-rules"
-              class="text-sm font-medium"
-            >
-              {{ t('spam.rules.own') }}
-            </h2>
-            <p class="text-sm text-muted-foreground">{{ t('spam.rules.ownDescription') }}</p>
-          </div>
-          <Button
-            v-if="client.admin.spam.openRules"
-            variant="outline"
-            size="sm"
-            @click="openFolder"
-          >
-            <FolderOpenIcon />{{ t('spam.rules.open') }}
-          </Button>
-        </div>
-        <code class="rounded bg-muted px-3 py-2 text-xs wrap-anywhere select-text">{{ engine.rules.directory }}</code>
+      <div class="flex flex-col gap-1 px-4 py-3">
+        <h2
+          id="spam-own-rules"
+          class="text-sm font-medium"
+        >
+          {{ t('spam.rules.own') }}
+        </h2>
+        <p class="max-w-prose text-sm text-muted-foreground">{{ t('spam.rules.ownDescription') }}</p>
         <p
           v-if="openError"
           role="alert"
@@ -150,30 +148,57 @@ onUnmounted(() => { request += 1 })
         >
           {{ openError }}
         </p>
-        <ul
-          v-if="engine.rules.files.length"
-          class="flex flex-col gap-2 text-sm"
-          :aria-label="t('spam.rules.files')"
-        >
-          <li
-            v-for="file in engine.rules.files"
-            :key="file"
-            class="flex items-center gap-2"
-          >
-            <FileTextIcon
-              class="size-4 shrink-0 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <span class="min-w-0 truncate">{{ file }}</span>
-          </li>
-        </ul>
-        <p
-          v-else
-          class="text-sm text-muted-foreground"
-        >
-          {{ t('spam.rules.noFiles') }}
-        </p>
       </div>
+      <ol class="divide-y border-t">
+        <li
+          v-for="folder in engine.rules"
+          :key="folder.version ?? ''"
+          class="flex items-start justify-between gap-3 px-4 py-3 max-sm:flex-col"
+        >
+          <div class="flex min-w-0 flex-col gap-1 text-sm">
+            <h3 class="flex flex-wrap items-center gap-2 font-medium">
+              {{ title(folder) }}
+              <span
+                v-if="!folder.used"
+                class="font-normal text-muted-foreground"
+              >{{ t('spam.rules.notUsed') }}</span>
+            </h3>
+            <code class="text-xs text-muted-foreground wrap-anywhere select-text">{{ folder.directory }}</code>
+            <ul
+              v-if="folder.files.length"
+              class="flex flex-wrap gap-x-4 gap-y-1"
+              :aria-label="t('spam.rules.files')"
+            >
+              <li
+                v-for="file in folder.files"
+                :key="file"
+                class="flex min-w-0 items-center gap-2"
+              >
+                <FileTextIcon
+                  class="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <span class="min-w-0 truncate">{{ file }}</span>
+              </li>
+            </ul>
+            <p
+              v-else
+              class="text-muted-foreground"
+            >
+              {{ t(folder.version === null ? 'spam.rules.noFiles' : 'spam.rules.noOverrides') }}
+            </p>
+          </div>
+          <Button
+            v-if="client.admin.spam.openRules"
+            variant="outline"
+            size="sm"
+            :aria-label="`${t('spam.rules.open')}: ${title(folder)}`"
+            @click="openFolder(folder.version)"
+          >
+            <FolderOpenIcon />{{ t('spam.rules.open') }}
+          </Button>
+        </li>
+      </ol>
 
       <div class="flex items-center justify-between gap-3 border-t px-4 py-2">
         <div

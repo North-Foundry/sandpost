@@ -227,7 +227,7 @@ test('preload forwards SMTP Outbound, routing and delivery operations to their d
   await api.admin.routing.create('scope-id', { action_type: 'relay' })
   await api.admin.deliveries.list({ limit: 5 })
   await api.admin.deliveries.message('message-id')
-  assert.deepEqual(invoked.slice(-6), [
+  assert.deepEqual(invoked.slice(-7), [
     ['sandpost:admin:outbound:list'],
     ['sandpost:admin:outbound:enabled', 'outbound-id', true],
     ['sandpost:admin:outbound:test-draft', { name: 'Draft' }, null],
@@ -240,18 +240,20 @@ test('preload forwards SMTP Outbound, routing and delivery operations to their d
 test('preload forwards spam engine operations to their dedicated channels', async () => {
   const { api, invoked } = await loadPreload()
   await api.admin.spam.list()
-  await api.admin.spam.update('engine', { enabled: true, default_rules: false })
-  await api.admin.spam.install('engine')
+  await api.admin.spam.update('engine', { enabled: true, default_rules: false, version: null })
+  await api.admin.spam.install('engine', '1')
   await api.admin.spam.remove('engine')
-  await api.admin.spam.validateRules('engine')
-  await api.admin.spam.openRules('engine')
-  assert.deepEqual(invoked.slice(-6), [
+  await api.admin.spam.removeVersion('engine', '1')
+  await api.admin.spam.validateRules('engine', '1')
+  await api.admin.spam.openRules('engine', null)
+  assert.deepEqual(invoked.slice(-7), [
     ['sandpost:admin:spam:list'],
-    ['sandpost:admin:spam:update', 'engine', { enabled: true, default_rules: false }],
-    ['sandpost:admin:spam:install', 'engine'],
+    ['sandpost:admin:spam:update', 'engine', { enabled: true, default_rules: false, version: null }],
+    ['sandpost:admin:spam:install', 'engine', '1'],
     ['sandpost:admin:spam:remove', 'engine'],
-    ['sandpost:admin:spam:validate-rules', 'engine'],
-    ['sandpost:admin:spam:open-rules', 'engine'],
+    ['sandpost:admin:spam:remove-version', 'engine', '1'],
+    ['sandpost:admin:spam:validate-rules', 'engine', '1'],
+    ['sandpost:admin:spam:open-rules', 'engine', null],
   ])
 })
 

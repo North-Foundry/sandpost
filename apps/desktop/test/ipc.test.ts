@@ -82,10 +82,13 @@ test('the interface can bring its window forward', async () => {
 })
 
 test('the rules folder that opens is the one the server names', async () => {
-  const { shown, invoke } = setup({ spamEnginesList: [{ id: 'engine', rules: { directory: '/rules', files: [] } }] })
-  await invoke('admin:spam:open-rules', ['engine'])
-  await assert.rejects(invoke('admin:spam:open-rules', ['/etc']), /no rules folder/)
-  assert.deepEqual(shown, ['/rules'])
+  const { shown, invoke } = setup({ spamEnginesList: [{ id: 'engine', rules: [{ version: null, directory: '/rules' }, { version: '4', directory: '/rules/4' }] }] })
+  await invoke('admin:spam:open-rules', ['engine', null])
+  await invoke('admin:spam:open-rules', ['engine', '4'])
+  for (const values of [['/etc', null], ['engine', '../4']]) {
+    await assert.rejects(invoke('admin:spam:open-rules', values), /no rules folder/)
+  }
+  assert.deepEqual(shown, ['/rules', '/rules/4'])
 })
 
 test('the choice to run in the background is saved and reported', async () => {

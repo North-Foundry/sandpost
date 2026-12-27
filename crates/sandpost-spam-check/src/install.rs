@@ -9,8 +9,8 @@ use tar::EntryType;
 /// Most bytes a package may occupy, so a damaged archive cannot fill the disk.
 const MAXIMUM_PACKAGE_SIZE: u64 = 1024 * 1024 * 1024;
 
-/// Folder with an installation in progress, inside the engine's one.
-const PARTIAL_DIRECTORY: &str = ".partial";
+/// Start of the name of a folder with an installation in progress, inside the engine's one.
+const PARTIAL_PREFIX: &str = ".partial-";
 
 /// What an installation is doing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,7 +24,7 @@ pub enum InstallProgress {
  * return the package.
  *
  * The package gets its final name only when it is complete, so an interruption never leaves half
- * of one. Installations of the same engine must not overlap, and a running engine of the same
+ * of one. Installations of the same release must not overlap, and a running engine of the same
  * release must be stopped first.
  */
 pub async fn install(
@@ -36,7 +36,7 @@ pub async fn install(
         .installable()
         .ok_or_else(|| InstallError::Download("no package for this system".into()))?;
     let directory = directory.join(&engine.identifier);
-    let partial = directory.join(PARTIAL_DIRECTORY);
+    let partial = directory.join(format!("{PARTIAL_PREFIX}{}", release.name()));
     remove_directory(&partial).await?;
     tokio::fs::create_dir_all(&partial).await?;
     let result = async {
@@ -202,7 +202,7 @@ mod tests {
             total
         }));
         assert!(steps.contains(&InstallProgress::Extracting));
-        assert!(!folder.join("fake").join(PARTIAL_DIRECTORY).exists());
+        assert_eq!(std::fs::read_dir(folder.join("fake")).unwrap().count(), 1);
         std::fs::remove_dir_all(folder).unwrap();
     }
 

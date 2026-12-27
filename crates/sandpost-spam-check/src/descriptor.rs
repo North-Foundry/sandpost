@@ -1,4 +1,5 @@
 //! Descriptors of engine packages.
+use crate::catalog::is_plain_name;
 use crate::{PROTOCOL_VERSION, SpamCheckError};
 use serde::{Deserialize, Serialize};
 use std::path::{Component, Path};
@@ -81,6 +82,9 @@ pub struct CustomRules {
     /// Folder of the package with commented examples.
     #[serde(default)]
     pub template: Option<String>,
+    /// Whether the engine reads several folders in order, so some rules can be for one version only.
+    #[serde(default)]
+    pub layers: bool,
 }
 
 impl EngineDescriptor {
@@ -99,6 +103,12 @@ impl EngineDescriptor {
         })?;
         if descriptor.protocol != PROTOCOL_VERSION {
             return Err(SpamCheckError::UnsupportedProtocol(descriptor.protocol));
+        }
+        // The version names a folder of the user's rules.
+        if !is_plain_name(&descriptor.version) {
+            return Err(SpamCheckError::InvalidPackage(
+                "the version is not valid".into(),
+            ));
         }
         if !descriptor.homepage.starts_with("https://") {
             descriptor.homepage.clear();

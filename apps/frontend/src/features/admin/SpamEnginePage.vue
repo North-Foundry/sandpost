@@ -4,23 +4,22 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ArrowLeftIcon, EllipsisIcon, ListChecksIcon, PackageIcon, ShieldIcon, Trash2Icon } from '@lucide/vue'
 import type { SpamEngineDetails } from '@/api/contracts'
-import BusyDialog from '@/components/BusyDialog.vue'
+import { engineLabel, isInstalling } from '@/api/spamEngines'
 import { useSandpostClient } from '@/runtime/client'
 import { describeError } from '@/utils/errors'
 import { Alert, AlertAction, AlertDescription } from '@north-foundry/web-ui/alert'
 import { Button } from '@north-foundry/web-ui/button'
-import { DialogFooter } from '@north-foundry/web-ui/dialog'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger
 } from '@north-foundry/web-ui/dropdown-menu'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@north-foundry/web-ui/empty'
+import { RadioGroup } from '@north-foundry/web-ui/radio-group'
 import { Skeleton } from '@north-foundry/web-ui/skeleton'
-import { Spinner } from '@north-foundry/web-ui/spinner'
 import { Switch } from '@north-foundry/web-ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@north-foundry/web-ui/tabs'
-import SpamEnginePackage from './SpamEnginePackage.vue'
 import SpamEngineRules from './SpamEngineRules.vue'
-import { useInstallationSteps } from './useInstallationSteps'
+import SpamEngineVersion from './SpamEngineVersion.vue'
+import SpamRemoveDialog from './SpamRemoveDialog.vue'
 import { useSpamEngines } from './useSpamEngines'
 
 const { t } = useI18n()
@@ -29,17 +28,16 @@ const route = useRoute()
 const router = useRouter()
 const { engines, loading, failure, load, replace } = useSpamEngines(client.admin.spam)
 
-const current = computed(() => engines.value.find((candidate) => candidate.id === route.params.engine) ?? null)
-const { open, step, failure: installFailure, percentage, busy, shown: engine } = useInstallationSteps(current)
+const engine = computed(() => engines.value.find((candidate) => candidate.id === route.params.engine) ?? null)
 
 /**
- * Page tab: the package, or the rules once it is installed.
+ * Page tab: the versions, or the rules once one is in use.
  */
-const activeTab = computed<'package' | 'rules'>({
+const activeTab = computed<'versions' | 'rules'>({
   /**
-   * Read the tab from the URL, where rules exist only for an installed engine.
+   * Read the tab from the URL, where rules exist only for a version in use.
    */
-  get: () => route.query.tab === 'rules' && engine.value?.installed ? 'rules' : 'package',
+  get: () => route.query.tab === 'rules' && engine.value?.version ? 'rules' : 'versions',
 
   /**
    * Reflect the tab in the URL so reloads and links reopen it.
@@ -49,7 +47,44 @@ const activeTab = computed<'package' | 'rules'>({
 
 const changing = ref(false)
 const changeError = ref('')
+
+/**
+ * The version whose removal waits for a confirmation, or null for the whole engine.
+ */
+const removedVersion = ref<string | null>(null)
 const removing = ref(false)
+
+/**
+ * The version just chosen, marked at once while the server checks the user's rules with it.
+ */
+const choosing = ref<string | null>(null)
+
+/**
+ * How long a choice may take before the page says what it is waiting for, and how long it then says it,
+ * in milliseconds. The check usually takes half a second: a text for that long would only flash.
+ */
+const CHOICE_DELAY = 1000
+const CHOICE_TIME = 800
+const choiceIsSlow = ref(false)
+
+/**
+ * Whether the controls look unavailable; during a quick choice they would only flicker.
+ */
+const locked = computed(() => changing.value && (choosing.value === null || choiceIsSlow.value))
+
+/**
+ * Why the version just chosen does not accept the user's rules, so the one in use stays.
+ */
+const refused = ref<{ version: string, problems: string[] } | null>(null)
+
+const removalDescription = computed(() => {
+  const version = removedVersion.value
+  if (!engine.value || version === null) return t('spam.removeDescription')
+  if (version !== engine.value.version) return t('spam.removeVersion.unused')
+  const next = engine.value.versions.find((candidate) => candidate.installed && candidate.version !== version)
+  return next ? t('spam.removeVersion.used', { next: next.version }) : t('spam.removeVersion.last')
+})
+
 /**
  * Apply one change to the engine, unless another is still running.
  */
@@ -69,9 +104,40 @@ async function change(request: (current: SpamEngineDetails) => Promise<SpamEngin
 }
 
 /**
- * Download the available package.
+ * Download a version, or its newer package.
  */
-const install = (): Promise<void> => change(({ id }) => client.admin.spam.install(id), t('spam.installError'))
+const install = (version: string): Promise<void> => change(({ id }) => client.admin.spam.install(id, version), t('spam.installError'))
+
+/**
+ * Use another downloaded version. When it refuses the user's rules, show what it says about them.
+ */
+async function use(version: string): Promise<void> {
+  if (changing.value || version === engine.value?.version) return
+  refused.value = null
+  choosing.value = version
+  let shown = Promise.resolve()
+  const timer = setTimeout(() => {
+    choiceIsSlow.value = true
+    shown = new Promise((resolve) => { setTimeout(resolve, CHOICE_TIME) })
+  }, CHOICE_DELAY)
+  await change(async ({ id, enabled, defaultRules }) => {
+    try {
+      return await client.admin.spam.update(id, { enabled, defaultRules, version })
+    }
+    catch (error) {
+      const { valid, problems } = await client.admin.spam.validateRules(id, version)
+      if (valid) throw error
+      refused.value = { version, problems }
+      return (await client.admin.spam.list()).find((candidate) => candidate.id === id)!
+    }
+    finally {
+      clearTimeout(timer)
+      await shown
+    }
+  }, t('spam.updateError'))
+  choosing.value = null
+  choiceIsSlow.value = false
+}
 
 /**
  * Turn the engine on or off.
@@ -88,11 +154,23 @@ const setDefaultRules = (defaultRules: boolean): Promise<void> => change(({ id, 
 ), t('spam.updateError'))
 
 /**
- * Delete the package after the confirmation.
+ * Ask before deleting a version, or the whole engine.
+ */
+function confirmRemoval(version: string | null): void {
+  removedVersion.value = version
+  removing.value = true
+}
+
+/**
+ * Delete what was asked after the confirmation.
  */
 async function remove(): Promise<void> {
-  await change(({ id }) => client.admin.spam.remove(id), t('spam.removeError'))
+  const version = removedVersion.value
+  await change(({ id }) => (
+    version === null ? client.admin.spam.remove(id) : client.admin.spam.removeVersion(id, version)
+  ), t('spam.removeError'))
   removing.value = false
+  refused.value = null
 }
 
 onMounted(load)
@@ -155,8 +233,8 @@ onMounted(load)
           <Switch
             id="spam-engine-enabled"
             :model-value="engine.enabled"
-            :disabled="!engine.installed || busy || changing"
-            :class="{ 'loading-disabled': engine.installed }"
+            :disabled="!engine.version || locked"
+            :class="{ 'loading-disabled': engine.version }"
             @update:model-value="setEnabled"
           />
           <DropdownMenu>
@@ -173,8 +251,8 @@ onMounted(load)
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   variant="destructive"
-                  :disabled="!engine.installed || busy || changing"
-                  @select="removing = true"
+                  :disabled="!engine.version || isInstalling(engine) || locked"
+                  @select="confirmRemoval(null)"
                 >
                   <Trash2Icon />{{ t('spam.removeMenu') }}
                 </DropdownMenuItem>
@@ -200,32 +278,63 @@ onMounted(load)
           class="shrink-0"
           :aria-label="t('spam.sections')"
         >
-          <TabsTrigger value="package"><PackageIcon aria-hidden="true" />{{ t('spam.tab.package') }}</TabsTrigger>
+          <TabsTrigger value="versions"><PackageIcon aria-hidden="true" />{{ t('spam.tab.versions') }}</TabsTrigger>
           <TabsTrigger
             value="rules"
-            :disabled="!engine.installed"
-            :title="engine.installed ? undefined : t('spam.rules.installFirst')"
+            :disabled="!engine.version"
+            :title="engine.version ? undefined : t('spam.rules.installFirst')"
           >
             <ListChecksIcon aria-hidden="true" />{{ t('spam.tab.rules') }}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="package">
-          <SpamEnginePackage
-            :engine="engine"
-            :open="open"
-            :step="step"
-            :failure="installFailure"
-            :percentage="percentage"
-            :busy="busy"
-            :disabled="changing"
-            @install="install"
-          />
+        <TabsContent value="versions">
+          <div class="flex flex-col gap-4">
+            <p class="text-sm text-muted-foreground">{{ t('spam.versions.description') }}</p>
+            <RadioGroup
+              class="gap-0 divide-y rounded border"
+              :model-value="choosing ?? engine.version"
+              :aria-label="t('spam.versions.label')"
+              @update:model-value="use(String($event))"
+            >
+              <SpamEngineVersion
+                v-for="version in engine.versions"
+                :key="version.version"
+                :name="engine.name"
+                :version="version"
+                :used="version.version === engine.version"
+                :enabled="engine.enabled"
+                :checking="choiceIsSlow && version.version === choosing"
+                :first="!engine.version"
+                :problems="refused?.version === version.version ? refused.problems : null"
+                :disabled="locked"
+                @install="install(version.version)"
+                @remove="confirmRemoval(version.version)"
+              />
+            </RadioGroup>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-4 text-sm">
+              <template v-if="engine.license">
+                <dt class="text-muted-foreground">{{ t('spam.license') }}</dt>
+                <dd>{{ engine.license }}</dd>
+              </template>
+              <template v-if="engine.homepage">
+                <dt class="text-muted-foreground">{{ t('spam.website') }}</dt>
+                <dd class="min-w-0 wrap-anywhere">
+                  <a
+                    :href="engine.homepage"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="underline underline-offset-4"
+                  >{{ engine.homepage }}</a>
+                </dd>
+              </template>
+            </dl>
+          </div>
         </TabsContent>
         <TabsContent value="rules">
           <SpamEngineRules
             :engine="engine"
-            :disabled="changing || busy"
+            :disabled="locked"
             @default-rules="setDefaultRules"
             @refresh="load"
           />
@@ -233,32 +342,12 @@ onMounted(load)
       </Tabs>
     </template>
 
-    <BusyDialog
+    <SpamRemoveDialog
       v-model:open="removing"
-      size="sm"
-      :title="t('spam.removeTitle', { name: engine?.name ?? '' })"
-      :description="t('spam.removeDescription')"
+      :name="engine ? engineLabel({ name: engine.name, version: removedVersion }) : ''"
+      :description="removalDescription"
       :busy="changing"
-    >
-      <DialogFooter>
-        <Button
-          variant="outline"
-          :disabled="changing"
-          @click="removing = false"
-        >
-          {{ t('spam.cancel') }}
-        </Button>
-        <Button
-          variant="destructive"
-          :disabled="changing"
-          @click="remove"
-        >
-          <Spinner
-            v-if="changing"
-            aria-hidden="true"
-          />{{ t('spam.remove') }}
-        </Button>
-      </DialogFooter>
-    </BusyDialog>
+      @remove="remove"
+    />
   </div>
 </template>

@@ -21,15 +21,15 @@ mod tests;
 
 pub use administration::{
     SpamEngineDetails, SpamEngineInstallation, SpamEnginePackage, SpamEngineRequest,
-    SpamEngineRules, SpamEngineRulesValidation,
+    SpamEngineRules, SpamEngineRulesValidation, SpamEngineVersion,
 };
 
 /// Where engines and their files are.
 #[derive(Debug, Clone)]
 pub struct SpamCheckSettings {
-    /// Installed packages, in one folder per engine.
+    /// Installed packages, in one folder per engine and release.
     pub packages: PathBuf,
-    /// Writable files of the engines, in one folder per engine.
+    /// Writable files of the engines, in one folder per engine and version.
     pub state: PathBuf,
     /// Folder with the user's own rules of every engine; without one, engines use only theirs.
     pub rules_root: Option<PathBuf>,
@@ -63,6 +63,7 @@ pub struct ActiveSpamEngine {
     #[serde(rename = "id")]
     pub identifier: String,
     pub name: String,
+    pub version: String,
 }
 
 /// One engine's answer about one message.
@@ -86,6 +87,9 @@ pub struct SpamEngine {
     pub default_rules: bool,
 }
 
+/// Held while a package or a configuration changes.
+type ChangeLock = Arc<Mutex<()>>;
+
 /// The engines of the installation, shared by every transport.
 pub(crate) struct SpamCheckRuntime {
     settings: SpamCheckSettings,
@@ -95,10 +99,11 @@ pub(crate) struct SpamCheckRuntime {
     latest_catalog: RwLock<Option<Arc<Catalog>>>,
     /// Loaded engines by identifier, each kept while its configuration stays the same.
     loaded: Mutex<HashMap<String, LoadedEngine>>,
-    /// Held by whoever changes packages or their configuration.
-    changes: Arc<Mutex<()>>,
-    /// Installations in progress, and failed ones until the next attempt.
-    installations: SynchronousMutex<HashMap<String, SpamEngineInstallation>>,
+    /// One lock per engine for its configuration, and one per version for its package. Whoever needs
+    /// both takes the version's first.
+    changes: SynchronousMutex<HashMap<(String, Option<String>), ChangeLock>>,
+    /// Installations by engine and version: those in progress, and failed ones until the next attempt.
+    installations: SynchronousMutex<HashMap<(String, String), SpamEngineInstallation>>,
 }
 
 /// A loaded engine and the configuration it was loaded with.
@@ -119,18 +124,33 @@ impl SpamCheckRuntime {
         storage: &dyn Storage,
     ) -> Result<Vec<SpamEngineConfiguration>, ApplicationError> {
         let mut configurations = storage.list_spam_engines().await?;
-        configurations
-            .retain(|configuration| configuration.enabled && configuration.release.is_some());
+        configurations.retain(|configuration| {
+            configuration.enabled
+                && configuration.release.as_ref().is_some_and(|release| {
+                    let packages = self.settings.packages.join(&configuration.identifier);
+                    // Deleted by hand, it is no more installed here than in the administration.
+                    packages.join(release).is_dir()
+                })
+        });
         Ok(configurations)
     }
 
     /**
-     * Name an engine, also when its package cannot be read: its check then tells what is wrong.
+     * Name an engine and its version, also when its package cannot be read: its check then tells what
+     * is wrong.
      */
-    async fn name(&self, configuration: &SpamEngineConfiguration) -> String {
-        match self.load(configuration).await {
-            Ok(engine) => engine.descriptor().name.clone(),
-            Err(_) => configuration.identifier.clone(),
+    async fn describe(&self, configuration: SpamEngineConfiguration) -> ActiveSpamEngine {
+        let descriptor = self.load(&configuration).await.ok();
+        let descriptor = descriptor.as_ref().map(ManagedEngine::descriptor);
+        ActiveSpamEngine {
+            name: descriptor.map_or_else(
+                || configuration.identifier.clone(),
+                |descriptor| descriptor.name.clone(),
+            ),
+            version: descriptor
+                .map(|descriptor| descriptor.version.clone())
+                .unwrap_or_default(),
+            identifier: configuration.identifier,
         }
     }
 
@@ -158,7 +178,7 @@ impl SpamCheckRuntime {
         Ok(SpamCheck {
             report: report?,
             engine: SpamEngine {
-                identifier: descriptor.identifier.clone(),
+                identifier: configuration.identifier.clone(),
                 name: descriptor.name.clone(),
                 version: descriptor.version.clone(),
                 score: descriptor.score.clone(),
@@ -215,10 +235,14 @@ impl SpamCheckRuntime {
             .release
             .as_ref()
             .ok_or_else(|| SpamCheckError::InvalidPackage("it is not installed".into()))?;
+        // Versions do not share their files: another one may not understand them.
+        let version = release
+            .rsplit_once('-')
+            .map_or(release.as_str(), |(version, _)| version);
         let identifier = &configuration.identifier;
         let mut settings = EngineSettings::new(
             self.settings.packages.join(identifier).join(release),
-            self.settings.state.join(identifier),
+            self.settings.state.join(identifier).join(version),
         );
         settings.rules_root = self.settings.rules_root.clone();
         settings.default_rules = configuration.default_rules;
@@ -260,7 +284,7 @@ impl Application {
                 catalog: OnceCell::new(),
                 latest_catalog: RwLock::new(None),
                 loaded: Mutex::new(HashMap::new()),
-                changes: Arc::new(Mutex::new(())),
+                changes: SynchronousMutex::new(HashMap::new()),
                 installations: SynchronousMutex::new(HashMap::new()),
             })
         });
@@ -309,12 +333,10 @@ impl AuthorizedApplication {
         let mut engines = Vec::new();
         if let Some(runtime) = &self.application.spam_checks {
             for configuration in runtime.enabled(self.application.storage.as_ref()).await? {
-                engines.push(ActiveSpamEngine {
-                    name: runtime.name(&configuration).await,
-                    identifier: configuration.identifier,
-                });
+                engines.push(runtime.describe(configuration).await);
             }
         }
+        engines.sort_by_key(|engine| engine.name.to_lowercase());
         Ok(engines)
     }
 

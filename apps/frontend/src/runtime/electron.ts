@@ -140,34 +140,39 @@ function requireSection<T>(section: T | undefined): T {
 function spamClient(bridge: SandpostDesktopSpamBridge | undefined): SandpostAdminClient['spam'] {
   return {
     /**
-     * List the engines that can be installed; a preload that predates them has none.
+     * List the engines; a preload that predates them has none.
      */
     list: async () => bridge ? (await nativeCall(() => bridge.list())).map(normalizeSpamEngine) : [],
 
     /**
-     * Turn an installed engine on or off and choose its rules.
+     * Turn an engine on or off and choose its version and its rules.
      */
     update: async (id, settings) => normalizeSpamEngine(await nativeCall(() => requireSection(bridge).update(id, spamEngineSettingsWire(settings)))),
 
     /**
-     * Start downloading an engine or its update.
+     * Start downloading a version or its update.
      */
-    install: async (id) => normalizeSpamEngine(await nativeCall(() => requireSection(bridge).install(id))),
+    install: async (id, version) => normalizeSpamEngine(await nativeCall(() => requireSection(bridge).install(id, version))),
 
     /**
-     * Delete an engine's package, keeping the user's rules.
+     * Delete every version of an engine, keeping the user's rules.
      */
     remove: async (id) => normalizeSpamEngine(await nativeCall(() => requireSection(bridge).remove(id))),
 
     /**
-     * Let the engine check the rules it would use now.
+     * Delete one version of an engine.
      */
-    validateRules: (id) => nativeCall(() => requireSection(bridge).validateRules(id)),
+    removeVersion: async (id, version) => normalizeSpamEngine(await nativeCall(() => requireSection(bridge).removeVersion(id, version))),
 
     /**
-     * Open the folder of the user's rules in the file manager.
+     * Let a downloaded version check the rules it would use now.
      */
-    openRules: (id) => nativeCall(() => requireSection(bridge).openRules(id))
+    validateRules: (id, version) => nativeCall(() => requireSection(bridge).validateRules(id, version)),
+
+    /**
+     * Open a folder of the user's rules in the file manager.
+     */
+    openRules: (id, version) => nativeCall(() => requireSection(bridge).openRules(id, version))
   }
 }
 

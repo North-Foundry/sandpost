@@ -322,16 +322,18 @@ describe('HTTP adapter', () => {
 
   it('translates the state and the choices of a spam engine', async () => {
     const details = {
-      id: 'engine', name: 'Engine', homepage: 'https://example.test', license: 'MIT', available: null,
-      installed: { version: '1', revision: 2, size: null }, enabled: true, rules: null, installation: { stage: 'starting' }
+      id: 'engine', name: 'Engine', homepage: 'https://example.test', license: 'MIT', enabled: true, version: '1', rules: [],
+      versions: [{ version: '1', available: null, installed: { revision: 2, size: null }, installation: null }]
     }
     const fetchMock = vi.fn(async () => Response.json({ ...details, default_rules: false, default_rules_optional: true }))
     vi.stubGlobal('fetch', fetchMock)
     expect(await createHttpClient().admin.spam.update('engine', { enabled: true, defaultRules: false }))
       .toEqual({ ...details, defaultRules: false, defaultRulesOptional: true })
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/spam/engines/engine', expect.objectContaining({
-      method: 'PUT', body: JSON.stringify({ enabled: true, default_rules: false })
+      method: 'PUT', body: JSON.stringify({ enabled: true, default_rules: false, version: null })
     }))
+    await createHttpClient().admin.spam.removeVersion('engine', '1.0')
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/v1/spam/engines/engine/versions/1.0', expect.objectContaining({ method: 'DELETE' }))
   })
 
   it('keeps the score of a spam check as the engine gave it', async () => {

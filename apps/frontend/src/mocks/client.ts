@@ -360,7 +360,8 @@ export function createMockClient(): SandpostClient {
        */
       async spamEngines(id) {
         if (!getMessage(id)) throw new Error(`Mock message not found: ${id}`)
-        return [{ id: MOCK_SPAM_CHECK.engine.id, name: MOCK_SPAM_CHECK.engine.name }]
+        const { id: engine, name, version } = MOCK_SPAM_CHECK.engine
+        return [{ id: engine, name, version }]
       },
 
       /**

@@ -1,5 +1,5 @@
 //! Engines that Sandpost runs as a child process.
-use crate::rules::{RuleFiles, rule_files, rules_directory};
+use crate::rules::{RuleFiles, RulesLevel, rule_files, rules_levels};
 use crate::{
     EngineDescriptor, MAXIMUM_MESSAGE_SIZE, PROTOCOL_VERSION, RulesValidation, SpamCheckError,
     SpamReport,
@@ -197,33 +197,38 @@ impl ManagedEngine {
     }
 
     /**
-     * Return the folder of the user's rules, whether or not it exists, and the files in it.
+     * Return the folders of the user's rules in the order they are read, each with its files. There
+     * are none for an engine without rules of the user's own.
      */
-    pub async fn custom_rules(&self) -> Option<(PathBuf, Vec<PathBuf>)> {
-        let directory = rules_directory(&self.settings, self.descriptor.custom_rules.as_ref())?;
-        let files = self.rule_files().await;
-        Some((
-            directory,
-            files.into_iter().map(|(path, ..)| path).collect(),
-        ))
+    pub async fn custom_rules(&self) -> Vec<(RulesLevel, Vec<PathBuf>)> {
+        let mut levels = Vec::new();
+        if let Some(custom_rules) = &self.descriptor.custom_rules {
+            for level in rules_levels(&self.settings, &self.descriptor) {
+                let files = rule_files(&level.directory, custom_rules).await;
+                levels.push((level, files.into_iter().map(|(path, ..)| path).collect()));
+            }
+        }
+        levels
     }
 
     /**
-     * Create the folder of the user's rules with the engine's commented examples. An existing
-     * folder is left as it is.
+     * Create the folders of the user's rules, with the engine's commented examples in the first.
+     * Folders that exist are left as they are.
      */
     pub async fn create_custom_rules(&self) -> std::io::Result<()> {
         let Some(custom_rules) = &self.descriptor.custom_rules else {
             return Ok(());
         };
-        let Some(directory) = rules_directory(&self.settings, Some(custom_rules)) else {
+        let levels = rules_levels(&self.settings, &self.descriptor);
+        let Some((RulesLevel { directory, .. }, specific)) = levels.split_first() else {
             return Ok(());
         };
-        if tokio::fs::try_exists(&directory).await? {
-            return Ok(());
+        let is_new = !tokio::fs::try_exists(directory).await?;
+        tokio::fs::create_dir_all(directory).await?;
+        for level in specific {
+            tokio::fs::create_dir_all(&level.directory).await?;
         }
-        tokio::fs::create_dir_all(&directory).await?;
-        if let Some(template) = &custom_rules.template {
+        if let Some(template) = custom_rules.template.as_ref().filter(|_| is_new) {
             let mut examples = tokio::fs::read_dir(self.settings.package.join(template)).await?;
             while let Some(example) = examples.next_entry().await? {
                 tokio::fs::copy(example.path(), directory.join(example.file_name())).await?;
@@ -265,11 +270,13 @@ impl ManagedEngine {
      * List the user's rule files as they are now.
      */
     async fn rule_files(&self) -> RuleFiles {
-        let custom_rules = self.descriptor.custom_rules.as_ref();
-        match (custom_rules, rules_directory(&self.settings, custom_rules)) {
-            (Some(custom_rules), Some(directory)) => rule_files(&directory, custom_rules).await,
-            _ => RuleFiles::new(),
+        let mut files = RuleFiles::new();
+        if let Some(custom_rules) = &self.descriptor.custom_rules {
+            for level in rules_levels(&self.settings, &self.descriptor) {
+                files.extend(rule_files(&level.directory, custom_rules).await);
+            }
         }
+        files
     }
 
     /**
@@ -337,9 +344,8 @@ impl ManagedEngine {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true);
-        if let Some(rules) = rules_directory(&self.settings, self.descriptor.custom_rules.as_ref())
-        {
-            command.arg("--rules").arg(rules);
+        for level in rules_levels(&self.settings, &self.descriptor) {
+            command.arg("--rules").arg(level.directory);
         }
         if !self.settings.default_rules && self.descriptor.default_rules.optional {
             command.arg("--without-default-rules");

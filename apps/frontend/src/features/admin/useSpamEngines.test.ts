@@ -1,15 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope } from 'vue'
-import type { SpamEngineDetails } from '@/api/contracts'
+import type { SpamEngineDetails, SpamEngineInstallation } from '@/api/contracts'
 import { useSpamEngines } from './useSpamEngines'
 
 /**
- * Build an engine with the supplied installation.
+ * Build an engine whose only version has the supplied installation.
  */
-function engine(installation: SpamEngineDetails['installation'] = null): SpamEngineDetails {
+function engine(installation: SpamEngineInstallation | null = null): SpamEngineDetails {
   return {
-    id: 'engine', name: 'Engine', homepage: 'https://example.test', license: 'MIT', available: null, installed: null,
-    enabled: false, defaultRules: true, defaultRulesOptional: false, rules: null, installation
+    id: 'engine', name: 'Engine', homepage: 'https://example.test', license: 'MIT', enabled: false, version: null,
+    versions: [{ version: '1', available: null, installed: null, installation }],
+    defaultRules: true, defaultRulesOptional: false, rules: []
   }
 }
 
@@ -32,7 +33,7 @@ describe('spam engines', () => {
     replace(engine({ stage: 'extracting' }))
     await vi.advanceTimersByTimeAsync(5000)
     expect(list).toHaveBeenCalledTimes(3)
-    expect(engines.value[0]?.installation).toEqual({ stage: 'failed', reason: 'download' })
+    expect(engines.value[0]?.versions[0]?.installation).toEqual({ stage: 'failed', reason: 'download' })
     scope.stop()
   })
 

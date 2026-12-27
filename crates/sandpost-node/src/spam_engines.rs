@@ -20,7 +20,7 @@ fn spam_engine_error(error: ApplicationError) -> Error {
 #[napi]
 impl NativeRuntime {
     /**
-     * List the engines of the catalog and their state.
+     * List the engines, their versions and their state.
      */
     #[napi]
     pub async fn spam_engines_list(&self) -> Result<Value> {
@@ -35,7 +35,7 @@ impl NativeRuntime {
     }
 
     /**
-     * Turn an engine on or off and choose its rules.
+     * Turn an engine on or off and choose its version and its rules.
      */
     #[napi]
     pub async fn spam_engine_update(&self, identifier: String, input: Value) -> Result<Value> {
@@ -51,22 +51,22 @@ impl NativeRuntime {
     }
 
     /**
-     * Start installing an engine; its progress is in the list.
+     * Start downloading a version of an engine; its progress is in the list.
      */
     #[napi]
-    pub async fn spam_engine_install(&self, identifier: String) -> Result<Value> {
+    pub async fn spam_engine_install(&self, identifier: String, version: String) -> Result<Value> {
         let user = self.ensure_authenticated().await?;
         serialize(
             self.application
                 .authorized(&user)
-                .install_spam_engine(&identifier)
+                .install_spam_engine(&identifier, &version)
                 .await
                 .map_err(spam_engine_error)?,
         )
     }
 
     /**
-     * Delete an engine's package, keeping the user's rules.
+     * Delete every version of an engine, keeping the user's rules.
      */
     #[napi]
     pub async fn spam_engine_remove(&self, identifier: String) -> Result<Value> {
@@ -81,15 +81,38 @@ impl NativeRuntime {
     }
 
     /**
-     * Check the rules an engine would use now.
+     * Delete one version of an engine, keeping the others and the user's rules.
      */
     #[napi]
-    pub async fn spam_engine_validate_rules(&self, identifier: String) -> Result<Value> {
+    pub async fn spam_engine_remove_version(
+        &self,
+        identifier: String,
+        version: String,
+    ) -> Result<Value> {
         let user = self.ensure_authenticated().await?;
         serialize(
             self.application
                 .authorized(&user)
-                .validate_spam_engine_rules(&identifier)
+                .remove_spam_engine_version(&identifier, &version)
+                .await
+                .map_err(spam_engine_error)?,
+        )
+    }
+
+    /**
+     * Check the rules a downloaded version would use now.
+     */
+    #[napi]
+    pub async fn spam_engine_validate_rules(
+        &self,
+        identifier: String,
+        version: String,
+    ) -> Result<Value> {
+        let user = self.ensure_authenticated().await?;
+        serialize(
+            self.application
+                .authorized(&user)
+                .validate_spam_engine_rules(&identifier, &version)
                 .await
                 .map_err(spam_engine_error)?,
         )
