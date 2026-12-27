@@ -36,6 +36,8 @@ export function useTour(
 
   /**
    * Fetch the recording whole, so jumping works also where the server cannot send parts of a file.
+   * Its length is enough to play and jump: Safari on iPhone decodes no frame before one of the two, so
+   * waiting here for the first frame would wait forever.
    */
   async function fetchRecording(address: string): Promise<void> {
     const response = await fetch(address, { signal })
@@ -43,12 +45,11 @@ export function useTour(
     const source = URL.createObjectURL(await response.blob())
     const player = video.value!
     await new Promise<void>((resolve, reject) => {
-      player.addEventListener('loadeddata', () => resolve(), { once: true, signal })
+      player.addEventListener('loadedmetadata', () => resolve(), { once: true, signal })
       player.addEventListener('error', () => reject(new Error('The tour cannot be decoded.')), { once: true, signal })
       player.preload = 'auto'
       player.src = source
     })
-    ready.value = true
   }
 
   /**
@@ -119,6 +120,7 @@ export function useTour(
     playing.value = !reducedMotion.matches
 
     player.addEventListener('timeupdate', showChapter, { signal })
+    player.addEventListener('loadeddata', () => { ready.value = true }, { signal })
     reducedMotion.addEventListener('change', () => {
       playing.value = !reducedMotion.matches
       void update()
