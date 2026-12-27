@@ -1874,7 +1874,7 @@ export interface SandpostClient {
   /**
    * Write an unexpected error of the interface in the logs; absent where there are none.
    */
-  reportError?(message: string, stack?: string): Promise<void>,
+  reportError?: (message: string, stack?: string) => Promise<void>,
 
   /**
    * Read whether initial setup is complete and whether a setup key is required.
