@@ -315,6 +315,20 @@ pub trait Account: Send + Sync + 'static {
         remove_from_source: bool,
     ) -> impl Future<Output = Result<CopyOutcome, MailboxError>> + Send;
 
+    /**
+     * Report whether the account can already see a message with this header section.
+     *
+     * Clients upload a copy of mail they just sent. When this returns `true`, APPEND succeeds and
+     * the uploaded copy is dropped, so return it only when the message is certainly retained:
+     * a client moving mail between servers deletes its original after a successful APPEND.
+     */
+    fn has_captured(
+        &self,
+        _header: &[u8],
+    ) -> impl Future<Output = Result<bool, BackendError>> + Send {
+        std::future::ready(Ok(false))
+    }
+
     /// Create a mailbox; refused unless the backend supports it.
     fn create(&self, _name: &str) -> impl Future<Output = Result<(), MailboxError>> + Send {
         std::future::ready(Err(MailboxError::NotPermitted(

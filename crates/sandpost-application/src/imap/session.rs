@@ -9,12 +9,17 @@ use sandpost_core::{
     GlobalRole, ImapAccount, ImapAccountIdentifier, ImapAccountMode, ImapFolderKind,
     ImapMailboxIdentifier, ImapMailboxSource, ImapMessageFlags, User, UserIdentifier,
 };
+use sandpost_mime::RawMessage;
+use sandpost_query::{Expression, Field, Operator, Predicate, Value};
 use sandpost_storage::{
     ImapCopyResult, ImapFlagChange, ImapLocalFolderSettings, ImapMailboxState, ImapMemberContent,
-    ImapMemberMetadata, Storage, StorageError,
+    ImapMemberMetadata, MessageListQuery, Storage, StorageError,
 };
 use std::sync::Arc;
 use tokio::sync::broadcast;
+
+/// Newest messages with one Message-ID compared with an uploaded copy.
+const CAPTURED_CANDIDATE_LIMIT: usize = 20;
 
 /// Why an IMAP session operation failed.
 #[derive(Debug, thiserror::Error)]
@@ -707,6 +712,51 @@ impl ImapAccountSession {
             .await;
         self.current_account().await?;
         Ok(result?)
+    }
+
+    /**
+     * Report whether the owner can already read a captured message with this header section.
+     *
+     * Message-ID, sender and subject must all match, because the Message-ID alone is chosen by
+     * whoever wrote the message. A header without a Message-ID, or one that cannot be parsed,
+     * never matches. Permanently deleted and unauthorized messages do not count.
+     */
+    pub async fn has_captured(&self, header: &[u8]) -> Result<bool, ImapAccessError> {
+        self.current_account().await?;
+        let Ok(uploaded) = RawMessage::new(header).parse() else {
+            return Ok(false);
+        };
+        let Some(message_identifier) = uploaded
+            .facts
+            .message_identifier
+            .filter(|identifier| !identifier.is_empty())
+        else {
+            return Ok(false);
+        };
+        let authorization =
+            catalog::owner_authorization(&self.storage, self.owner_identifier).await?;
+        let candidates = self
+            .storage
+            .list_user_messages(
+                self.owner_identifier,
+                MessageListQuery {
+                    filter: Some(Expression::And(vec![
+                        Expression::Predicate(Predicate {
+                            field: Field::MessageIdentifier,
+                            operator: Operator::Equal,
+                            value: Value::String(message_identifier),
+                        }),
+                        authorization,
+                    ])),
+                    before: None,
+                    limit: CAPTURED_CANDIDATE_LIMIT,
+                },
+            )
+            .await;
+        self.current_account().await?;
+        Ok(candidates?.iter().any(|candidate| {
+            candidate.from == uploaded.facts.from && candidate.subject == uploaded.facts.subject
+        }))
     }
 
     /// Change flags of members; other sessions of the account are notified.

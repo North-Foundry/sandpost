@@ -156,6 +156,13 @@ impl Account for ImapAccountAdapter {
             .map_err(mailbox_error)
     }
 
+    /**
+     * Report whether the uploaded header belongs to mail the account's owner can already read.
+     */
+    async fn has_captured(&self, header: &[u8]) -> Result<bool, BackendError> {
+        self.0.has_captured(header).await.map_err(backend_error)
+    }
+
     /// Create a private mailbox through the owning account session.
     async fn create(&self, name: &str) -> Result<(), MailboxError> {
         self.0.create_mailbox(name).await.map_err(mailbox_error)

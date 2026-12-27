@@ -20,6 +20,9 @@ pub struct Limits {
     pub maximum_connection_count: usize,
     /// Largest command including its literals; larger commands are refused. Defaults to 64 KiB.
     pub maximum_command_size: usize,
+    /// Largest message a client may upload with APPEND. Only its header is held in memory, up to
+    /// `maximum_command_size`. Defaults to 16 MiB.
+    pub maximum_append_size: usize,
     /// Longest single command line excluding literals. Defaults to 8 KiB.
     pub maximum_line_size: usize,
     /// Failed authentications after which the session is closed. Defaults to 3.
@@ -59,6 +62,7 @@ impl Default for Limits {
         Self {
             maximum_connection_count: 64,
             maximum_command_size: 64 * 1024,
+            maximum_append_size: 16 * 1024 * 1024,
             maximum_line_size: 8 * 1024,
             maximum_authentication_failures: 3,
             authentication_failure_delay: Duration::from_secs(2),

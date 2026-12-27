@@ -308,7 +308,16 @@ fn prefixes_identify_partial_commands() {
         Some(("a1".into(), "UID SEARCH".into()))
     );
     assert_eq!(
-        append_mailbox_prefix(b"a1 APPEND Trash {300}").as_deref(),
-        Some("Trash")
+        append_message_prefix(b"a1 APPEND Trash (\\Seen) {300}"),
+        Some(Ok("Trash".into()))
     );
+    assert_eq!(append_message_prefix(b"a1 APPEND {5}"), None);
+    assert_eq!(
+        append_message_prefix(b"a1 APPEND {5}\r\nTrash {300}"),
+        Some(Ok("Trash".into()))
+    );
+    assert!(matches!(
+        append_message_prefix(b"a1 APPEND Trash \"bad date\" {300}"),
+        Some(Err(_))
+    ));
 }

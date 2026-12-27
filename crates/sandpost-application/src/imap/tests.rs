@@ -10,6 +10,7 @@ use sandpost_storage::{ImapFlagChange, ImapFlagOperation, NewUser, Storage, Upda
 use sandpost_storage_sqlite::SqliteStorage;
 use std::sync::Arc;
 use tokio::sync::broadcast;
+mod captured_copies;
 mod generations;
 mod handle_access;
 mod mailbox;

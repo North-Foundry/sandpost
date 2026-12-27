@@ -221,33 +221,109 @@ async fn create_delete_rename_are_refused_validly() {
     server.stop().await;
 }
 
-/// APPEND is refused before the client uploads its literal: TRYCREATE for a missing mailbox,
-/// CANNOT for an existing one, and the session continues.
+/**
+ * The refusal of a message Sandpost never captured.
+ */
+const CANNOT_APPEND: &str =
+    "NO [CANNOT] Messages cannot be appended: Sandpost mailboxes show captured mail only\r\n";
+
+/**
+ * APPEND is refused before the upload when no message could be accepted, and after it when the
+ * message was never captured. Nothing is stored and the session continues.
+ */
 #[tokio::test]
-async fn append_is_refused_without_upload() {
+async fn append_refuses_unknown_messages() {
     let server = RunningServer::start(test_limits()).await;
     let mut client = server.connect().await;
+    client.send(b"a0 APPEND INBOX {310}\r\n").await;
+    assert_eq!(
+        client.read_response().await.unwrap(),
+        "a0 BAD Command requires authentication\r\n"
+    );
     client.login().await;
     client.send(b"a1 APPEND Missing (\\Seen) {310}\r\n").await;
     assert_eq!(
         client.read_response().await.unwrap(),
         "a1 NO [TRYCREATE] Mailbox does not exist\r\n"
     );
-    client.send(b"a2 APPEND INBOX {310}\r\n").await;
+    client.send(b"a2 APPEND INBOX {99999999}\r\n").await;
     assert_eq!(
         client.read_response().await.unwrap(),
-        "a2 NO [CANNOT] Messages cannot be appended: Sandpost mailboxes show captured mail only\r\n"
+        "a2 NO [TOOBIG] Message too large\r\n"
     );
-    client.send(b"a3 APPEND Trash {5+}\r\nHello\r\n").await;
+    client.send(b"a3 APPEND INBOX \"bad date\" {310}\r\n").await;
+    assert!(client.read_response().await.unwrap().starts_with("a3 BAD"));
+    let message = plain_message("imported");
+    client
+        .send(format!("a4 APPEND INBOX {{{}}}\r\n", message.len()).as_bytes())
+        .await;
+    assert!(client.read_response().await.unwrap().starts_with("+ "));
+    client.send(&message).await;
+    client.send(b"\r\n").await;
     assert_eq!(
         client.read_response().await.unwrap(),
-        "a3 NO [CANNOT] Messages cannot be appended: Sandpost mailboxes show captured mail only\r\n"
+        format!("a4 {CANNOT_APPEND}")
+    );
+    client.send(b"a5 APPEND Trash {5+}\r\nHello\r\n").await;
+    assert_eq!(
+        client.read_response().await.unwrap(),
+        format!("a5 {CANNOT_APPEND}")
     );
     assert_eq!(
-        client.status_of("a4", "NOOP").await,
-        "a4 OK NOOP completed\r\n"
+        client.status_of("a6", "NOOP").await,
+        "a6 OK NOOP completed\r\n"
     );
     assert!(server.backend.uids("INBOX").is_empty());
+    server.stop().await;
+}
+
+/**
+ * A copy of captured mail is accepted and dropped, even when far larger than a command and when
+ * the mailbox name is a literal; a header too long to hold is refused.
+ */
+#[tokio::test]
+async fn append_accepts_and_drops_captured_messages() {
+    let server = RunningServer::start(test_limits()).await;
+    let mut message = plain_message("sent");
+    message.extend(std::iter::repeat_n(b'x', 200 * 1024));
+    server.backend.deliver("Laravel", &message, 0);
+    let mut client = server.connect().await;
+    client.login().await;
+    client
+        .send(format!("a1 APPEND INBOX (\\Seen) {{{}}}\r\n", message.len()).as_bytes())
+        .await;
+    assert!(client.read_response().await.unwrap().starts_with("+ "));
+    client.send(&message).await;
+    client.send(b"\r\n").await;
+    let accepted = "OK APPEND completed; the message was already captured\r\n";
+    assert_eq!(
+        client.read_response().await.unwrap(),
+        format!("a1 {accepted}")
+    );
+    let header =
+        b"From: sender@example.test\r\nTo: developer@example.test\r\nSubject: sent\r\n\r\n";
+    client
+        .send(format!("a2 APPEND {{5+}}\r\nTrash {{{}+}}\r\n", header.len()).as_bytes())
+        .await;
+    client.send(header).await;
+    client.send(b"\r\n").await;
+    assert_eq!(
+        client.read_response().await.unwrap(),
+        format!("a2 {accepted}")
+    );
+    let endless = vec![b'x'; 100 * 1024];
+    client
+        .send(format!("a3 APPEND INBOX {{{}}}\r\n", endless.len()).as_bytes())
+        .await;
+    assert!(client.read_response().await.unwrap().starts_with("+ "));
+    client.send(&endless).await;
+    client.send(b"\r\n").await;
+    assert_eq!(
+        client.read_response().await.unwrap(),
+        format!("a3 {CANNOT_APPEND}")
+    );
+    assert!(server.backend.uids("INBOX").is_empty());
+    assert!(server.backend.uids("Trash").is_empty());
     server.stop().await;
 }
 

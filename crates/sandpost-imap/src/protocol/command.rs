@@ -55,7 +55,7 @@ pub enum CommandKind {
         mailbox: String,
         items: Vec<StatusItem>,
     },
-    /// APPEND whose message literal the server accepted; the content is not retained.
+    /// APPEND with a complete message literal; the content is not retained.
     Append {
         mailbox: String,
     },

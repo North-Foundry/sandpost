@@ -238,6 +238,18 @@ impl Account for MemoryAccount {
         self.state().map(|_| ())
     }
 
+    /**
+     * Treat a message as captured when some mailbox holds one starting with the same header.
+     */
+    async fn has_captured(&self, header: &[u8]) -> Result<bool, BackendError> {
+        Ok(self
+            .state()?
+            .mailboxes
+            .values()
+            .flat_map(|mailbox| mailbox.messages.values())
+            .any(|message| message.octets.starts_with(header)))
+    }
+
     async fn mailboxes(&self) -> Result<Vec<MailboxListing>, BackendError> {
         let state = self.state()?;
         Ok(state

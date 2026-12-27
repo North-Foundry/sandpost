@@ -1,10 +1,10 @@
 //! Bounded command framing, synchronizing literals, and rejected-input draining.
-use super::{Next, Session, connection::LineRead, wait_for_shutdown};
+use super::{Session, connection::LineRead, wait_for_shutdown};
 use crate::{
     backend::ImapBackend,
     limits::MAXIMUM_NON_SYNCHRONIZING_LITERAL,
     protocol::{
-        parser::{append_mailbox_prefix, command_prefix},
+        parser::{append_message_prefix, command_prefix},
         response::{ResponseCode, Status},
     },
 };
@@ -113,19 +113,6 @@ where
             let prefix = command_prefix(&command);
             let tag = prefix.as_ref().map(|(tag, _)| tag.clone());
             let is_append = prefix.as_ref().is_some_and(|(_, name)| name == "APPEND");
-            if is_append && synchronizing {
-                // The message store is read-only: refuse before the client uploads the message.
-                let mailbox = append_mailbox_prefix(&command);
-                return Ok(
-                    match self
-                        .refuse_append(tag.as_deref(), mailbox.as_deref())
-                        .await?
-                    {
-                        Next::Continue => CommandRead::Refused,
-                        Next::Close => CommandRead::Fatal,
-                    },
-                );
-            }
             let too_large = command.len().saturating_add(size) > limits.maximum_command_size;
             if !synchronizing && size > MAXIMUM_NON_SYNCHRONIZING_LITERAL {
                 if size <= limits.maximum_command_size {
@@ -146,6 +133,12 @@ where
                     "Literal too large",
                 );
                 return Ok(CommandRead::Fatal);
+            }
+            // A literal before the mailbox name is complete is the name itself, read like any other.
+            if is_append && let Some(destination) = append_message_prefix(&command) {
+                return self
+                    .receive_append(tag.as_deref(), destination, size, synchronizing)
+                    .await;
             }
             if too_large {
                 if synchronizing {
@@ -175,25 +168,11 @@ where
             }
             command.extend_from_slice(b"\r\n");
             self.connection.read_literal(size, &mut command).await?;
-            if is_append {
-                // A non-synchronizing APPEND literal arrived anyway; finish reading the command.
-                self.discard_rest_of_command().await?;
-                let mailbox = append_mailbox_prefix(&command);
-                return Ok(
-                    match self
-                        .refuse_append(tag.as_deref(), mailbox.as_deref())
-                        .await?
-                    {
-                        Next::Continue => CommandRead::Refused,
-                        Next::Close => CommandRead::Fatal,
-                    },
-                );
-            }
         }
     }
 
     /// Read and drop the remaining lines and literals of a command that was already refused.
-    async fn discard_rest_of_command(&mut self) -> std::io::Result<()> {
+    pub(super) async fn discard_rest_of_command(&mut self) -> std::io::Result<()> {
         let limits = self.limits();
         loop {
             let line = match timeout(

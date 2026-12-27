@@ -4,6 +4,7 @@
 //! Commands used in the wrong state receive BAD. Every command in the authenticated states first
 //! revalidates the account. Commands synchronize selected state where needed, deferring foreign
 //! EXPUNGE responses when sequence targets must stay stable, without polling the mailbox.
+mod append;
 mod authentication;
 mod command_input;
 pub(crate) mod connection;
@@ -379,9 +380,8 @@ where
             CommandKind::Status { mailbox, items } => {
                 return self.status(&tag, &mailbox, &items).await;
             }
-            CommandKind::Append { mailbox } => {
-                return self.refuse_append(Some(&tag), Some(&mailbox)).await;
-            }
+            // The message literal is answered while it is received; see the append module.
+            CommandKind::Append { .. } => self.cannot_append(Some(&tag)),
             CommandKind::Close => return self.close(&tag).await,
             CommandKind::Unselect => {
                 self.selected = None;

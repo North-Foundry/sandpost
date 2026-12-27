@@ -122,7 +122,21 @@ impl<Stream: AsyncRead + AsyncWrite + Unpin> Connection<Stream> {
     }
 
     /// Read and discard exactly `length` octets of an unwanted literal.
-    pub(crate) async fn discard_literal(&mut self, mut length: usize) -> std::io::Result<()> {
+    pub(crate) async fn discard_literal(&mut self, length: usize) -> std::io::Result<()> {
+        self.read_literal_start(length, 0).await.map(|_| ())
+    }
+
+    /**
+     * Read exactly `length` literal octets, returning the first `retained` and dropping the rest.
+     *
+     * The I/O timeout applies to each chunk, so a slow but steady upload is not interrupted.
+     */
+    pub(crate) async fn read_literal_start(
+        &mut self,
+        mut length: usize,
+        retained: usize,
+    ) -> std::io::Result<Vec<u8>> {
+        let mut start = Vec::new();
         let mut scratch = [0u8; 8192];
         while length > 0 {
             let chunk = length.min(scratch.len());
@@ -137,9 +151,11 @@ impl<Stream: AsyncRead + AsyncWrite + Unpin> Connection<Stream> {
                 }
                 Err(_) => return Err(std::io::ErrorKind::TimedOut.into()),
             }
+            let missing = retained.saturating_sub(start.len());
+            start.extend_from_slice(&scratch[..chunk.min(missing)]);
             length -= chunk;
         }
-        Ok(())
+        Ok(start)
     }
 
     /// Write and clear buffered responses, failing if the client stops reading.

@@ -16,64 +16,6 @@ where
     Stream: AsyncRead + AsyncWrite + Unpin + Send + 'static,
     Backend: ImapBackend,
 {
-    /// Answer an APPEND: messages cannot be stored, and a missing destination gets TRYCREATE.
-    pub(super) async fn refuse_append(
-        &mut self,
-        tag: Option<&str>,
-        mailbox: Option<&str>,
-    ) -> std::io::Result<Next> {
-        if self.account.is_none() {
-            self.connection.output.status(
-                tag,
-                Status::Bad,
-                None,
-                "Command requires authentication",
-            );
-            return Ok(Next::Continue);
-        }
-        let lookup = async {
-            self.validate_account().await?;
-            match mailbox {
-                Some(name) => Ok(self
-                    .mailbox_names()
-                    .await?
-                    .iter()
-                    .any(|existing| existing == name)),
-                None => Ok(true),
-            }
-        }
-        .await;
-        let exists = match lookup {
-            Ok(exists) => exists,
-            Err(BackendError::AccountRevoked) => return Ok(self.revoked()),
-            Err(BackendError::Unavailable(_)) => {
-                self.connection.output.status(
-                    tag,
-                    Status::No,
-                    Some(&ResponseCode::Unavailable),
-                    "Temporarily unavailable, try again later",
-                );
-                return Ok(Next::Continue);
-            }
-        };
-        if exists {
-            self.connection.output.status(
-                tag,
-                Status::No,
-                Some(&ResponseCode::Cannot),
-                "Messages cannot be appended: Sandpost mailboxes show captured mail only",
-            );
-        } else {
-            self.connection.output.status(
-                tag,
-                Status::No,
-                Some(&ResponseCode::TryCreate),
-                "Mailbox does not exist",
-            );
-        }
-        Ok(Next::Continue)
-    }
-
     /// The names of every mailbox visible to the account.
     pub(super) async fn mailbox_names(&mut self) -> Result<Vec<String>, BackendError> {
         let limit = self.limits().backend_timeout;

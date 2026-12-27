@@ -50,12 +50,20 @@ pub fn command_prefix(input: &[u8]) -> Option<(String, String)> {
     Some((tag, name))
 }
 
-/// Read the first mailbox argument of a partial APPEND command, if it is complete.
-pub fn append_mailbox_prefix(input: &[u8]) -> Option<String> {
+/**
+ * Read the mailbox of a partial APPEND command that has reached its message literal.
+ *
+ * `None` means the mailbox name is still incomplete, so an announced literal belongs to the name
+ * rather than to the message. An error means the arguments before the message are invalid.
+ */
+pub fn append_message_prefix(input: &[u8]) -> Option<Result<String, String>> {
     let mut cursor = Cursor::new(input);
     cursor.tag().ok()?;
     cursor.space().ok()?;
     cursor.atom().ok()?;
+    let arguments = cursor.position;
     cursor.space().ok()?;
-    cursor.mailbox().ok()
+    cursor.mailbox().ok()?;
+    cursor.position = arguments;
+    Some(cursor.append_arguments())
 }

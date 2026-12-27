@@ -183,6 +183,15 @@ impl<'input> Cursor<'input> {
 
     /// Read `APPEND mailbox [flag-list] [date-time] literal`, validating every argument.
     pub(super) fn append(&mut self) -> ParseResult<CommandKind> {
+        let mailbox = self.append_arguments()?;
+        self.literal()?;
+        Ok(CommandKind::Append { mailbox })
+    }
+
+    /**
+     * Read the APPEND arguments up to its message literal and return the mailbox name.
+     */
+    pub(super) fn append_arguments(&mut self) -> ParseResult<String> {
         self.space()?;
         let mailbox = self.mailbox()?;
         self.space()?;
@@ -201,8 +210,7 @@ impl<'input> Cursor<'input> {
         if self.peek() != Some(b'{') {
             return Err("expected the message literal".into());
         }
-        self.literal()?;
-        Ok(CommandKind::Append { mailbox })
+        Ok(mailbox)
     }
 
     /// Read `[UID] COPY|MOVE set mailbox`.

@@ -136,8 +136,15 @@ responses are deferred during sequence-based FETCH/STORE/COPY/MOVE and SEARCH to
 preserve sequence targets. SQLite immediate transactions serialize mutation, UID
 allocation, folder rename/delete, mode changes and garbage collection.
 
-APPEND/import is unsupported and returns protocol errors. COPY/MOVE of existing mail
-remain supported. The operation matrix and original audit are in
+APPEND never stores anything. Mail clients upload a copy of each message they send; when
+the owner can already read a captured message with the same Message-ID, From mailboxes and
+subject, APPEND returns OK without APPENDUID and the copy is dropped, so a Sent folder stays
+empty and the captured message is not duplicated. Every other upload, including drafts, mail
+without a Message-ID, and permanently deleted or unauthorized mail, returns `NO [CANNOT]`:
+a client moving mail from another server deletes its original after OK, so accepting unknown
+mail would lose it. Uploads are limited to 16 MiB (`NO [TOOBIG]`), only the header is held in
+memory, and a missing mailbox returns `NO [TRYCREATE]` before the upload. COPY/MOVE of existing
+mail remain supported. The operation matrix and original audit are in
 [imap-operation-matrix.md](imap-operation-matrix.md).
 
 ## Configuration

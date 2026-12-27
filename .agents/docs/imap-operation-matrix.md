@@ -42,7 +42,8 @@ surviving copies, moves a final normal occurrence into Trash, and permanently re
 a final Trash occurrence. This is a documented application retention policy. COPY
 then source EXPUNGE remains compatible with clients that do not use MOVE. Smart
 SELECT permits only Seen in PERMANENTFLAGS; EXAMINE remains read-only. Smart source
-MOVE and smart destination COPY/MOVE are refused. APPEND remains unsupported.
+MOVE and smart destination COPY/MOVE are refused. APPEND stores nothing:
+it accepts and drops the copy of already captured mail and refuses any other message.
 
 Concurrent writers serialize in immediate SQLite transactions. Failed mutations roll
 back all references and UIDs. Authorization and credential validation run for each
