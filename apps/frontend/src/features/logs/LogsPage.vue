@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DownloadIcon, FileTextIcon, LifeBuoyIcon, RefreshCwIcon, SearchIcon } from '@lucide/vue'
 import { logFileName, type LogSource } from '@/api/logs'
@@ -53,11 +53,15 @@ async function download(chosen: LogSource): Promise<void> {
   catch (error) { downloadError.value = describeError(error, t('logs.downloadError')) }
 }
 
+const results = useTemplateRef<HTMLElement>('results')
+
+// Another choice starts from its newest entry.
+watch([date, hour, source, levels, text], () => { if (results.value) results.value.scrollTop = 0 })
 onMounted(refresh)
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6">
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6 md:h-full">
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div class="flex min-w-0 flex-1 basis-80 flex-col gap-1">
         <h1 class="font-redaction text-lede font-semibold tracking-tight">{{ t('logs.title') }}</h1>
@@ -91,7 +95,7 @@ onMounted(refresh)
 
     <div
       v-if="files.length"
-      class="flex flex-wrap items-center gap-2"
+      class="z-10 flex flex-wrap items-center gap-2 bg-background max-md:sticky max-md:top-0 max-md:-my-2 max-md:py-2"
       role="group"
       :aria-label="t('logs.filters')"
     >
@@ -184,32 +188,42 @@ onMounted(refresh)
         <EmptyDescription>{{ t(enabled ? 'logs.emptyDescription' : 'logs.disabledDescription') }}</EmptyDescription>
       </EmptyHeader>
     </Empty>
-    <ol
+    <!-- On a wide window only the entries scroll; on a narrow one the page does, under the filters. -->
+    <div
       v-else-if="entries.length"
-      class="divide-y rounded border"
+      ref="results"
+      class="rounded border md:min-h-64 md:flex-1 md:overflow-y-auto"
+      tabindex="0"
+      role="region"
       :aria-label="t('logs.title')"
       :aria-busy="loading"
     >
-      <LogEntryRow
-        v-for="entry in entries"
-        :key="entry.position"
-        :entry="entry"
-        :show-source="hasApp && !source"
-      />
-    </ol>
-    <Button
-      v-if="hasOlder && entries.length"
-      variant="outline"
-      size="sm"
-      class="self-center"
-      :disabled="loadingOlder"
-      @click="loadOlder"
-    >
-      <Spinner
-        v-if="loadingOlder"
-        aria-hidden="true"
-      />{{ t('logs.older') }}
-    </Button>
+      <ol class="divide-y">
+        <LogEntryRow
+          v-for="entry in entries"
+          :key="`${entry.time} ${entry.position}`"
+          :entry="entry"
+          :show-source="hasApp && !source"
+          :search="text"
+        />
+      </ol>
+      <div
+        v-if="hasOlder"
+        class="flex justify-center border-t p-3"
+      >
+        <Button
+          variant="outline"
+          size="sm"
+          :disabled="loadingOlder"
+          @click="loadOlder"
+        >
+          <Spinner
+            v-if="loadingOlder"
+            aria-hidden="true"
+          />{{ t('logs.older') }}
+        </Button>
+      </div>
+    </div>
     <LogReportDialog
       v-model:open="reporting"
       :hour="current"

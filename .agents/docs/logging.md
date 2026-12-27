@@ -96,7 +96,8 @@ known wait in memory; when the runtime does not start they go to the default dir
 ## Reading the logs
 
 **Administration › Logs**, for Owners only, in the browser and the desktop app. It shows an hour's entries,
-newest first, both logs merged by time, with filters for source and level and a text search. `reader.rs`
+newest first, both logs merged by time, with filters for source and level and a text search. The filters stay
+in sight while the entries scroll; found text is marked, and details that hold it open. `reader.rs`
 reads them; `sandpost-application/src/logs.rs` checks the role for the API and the desktop bridge alike. A
 caller chooses a date, an hour and a source, never a path.
 

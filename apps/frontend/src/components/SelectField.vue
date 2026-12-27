@@ -47,12 +47,40 @@ const selected = computed({
     >
       <SelectValue>
         <slot
-          v-if="current"
+          v-if="current && props.class"
           name="option"
           :option="current"
         >
           {{ current.label }}
         </slot>
+        <!-- Without a width of its own the field is as wide as its widest option, up to a limit: the
+             list has the field's width, so neither changes with the choice. -->
+        <span
+          v-else-if="current"
+          class="grid min-w-0 items-center"
+        >
+          <span class="col-start-1 row-start-1 flex min-w-0 items-center gap-2">
+            <slot
+              name="option"
+              :option="current"
+            >
+              {{ current.label }}
+            </slot>
+          </span>
+          <span
+            v-for="option in options"
+            :key="option.value"
+            class="invisible col-start-1 row-start-1 flex h-0 max-w-64 items-center gap-2 overflow-hidden pe-2"
+            aria-hidden="true"
+          >
+            <slot
+              name="option"
+              :option="option"
+            >
+              {{ option.label }}
+            </slot>
+          </span>
+        </span>
       </SelectValue>
     </SelectTrigger>
     <SelectContent>

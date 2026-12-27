@@ -11,7 +11,8 @@ Components come from the shared library `@north-foundry/web-ui`, imported by com
 
 - `components/BusyDialog.vue` and `components/SelectField.vue` adapt the library's dialog and
   select to the app: translated labels, blocked closing while busy, focus on the first field, and
-  options with an empty value.
+  options with an empty value. A `SelectField` without a `class` is as wide as its widest option, up to a
+  limit, so that neither the field nor its list changes size with the choice.
 - Text in a language of its own, such as queries and PersonaScript, is edited in the library's
   `CodeEditor`. The app passes only its language, completions and problems, as CodeMirror extensions;
   the frame, the colours (`--syntax-*`, `text-syntax-*`) and the tooltips are the library's. Tab moves
