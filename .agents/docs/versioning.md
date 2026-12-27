@@ -11,7 +11,9 @@ user instruction about the version takes precedence. Select by product impact,
 not changed-line count, elapsed time, commit count, or commit type alone.
 
 During initial development, use `0.MINOR.0-alpha.N`. Keep the patch at zero and
-increment only one level for the complete release change set:
+increment only one level for the complete release change set. The maintainer moved
+development to beta with `0.6.0-beta.1`: from there use `0.MINOR.0-beta.N`, never
+alpha again, and read `beta` for `alpha` in the table:
 
 | Change since the previous release | Next version from `0.1.0-alpha.2` |
 | --- | --- |
@@ -67,7 +69,8 @@ or number of changes:
 - Target `1.0.0` once the first stable release scope has been agreed. Further
   prereleases of that target keep the `1.0.0` core version.
 - Beta means that the planned V1 capabilities are implemented and ready for
-  feedback from real use.
+  feedback from real use. The first beta is `0.6.0-beta.1`; from there releases mostly
+  correct what exists.
 - Release candidate means that no known release blockers remain and the checks
   relevant to the declared artifacts and platforms pass.
 - Stable means that the agreed acceptance criteria pass: core SMTP capture,
