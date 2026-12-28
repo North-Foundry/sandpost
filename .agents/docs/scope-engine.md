@@ -28,6 +28,10 @@ A public link (`/s/<token>`) shows one message to anyone, without a session, on 
 
 Owners and Members share mail they can read; Viewers cannot. Each user lists and revokes their own links; Owners list and revoke everyone's.
 
+## Personas
+
+A Persona is owned by one user and never grants, widens or materializes access. Before acting on a message, and again before every `open`/`click` and after every `wait`, its execution evaluates the owner's current composition (mail access, assigned scopes with inherited filters, personal filter) against the message's current SQL facts and the owner's tombstones, exactly like a direct read. Executions for mail the owner could not read are discarded; losing access later cancels further actions; gaining access never replays earlier mail. Execution history and the Persona mail view apply the reader's composition. The address check at creation evaluates the composition with three-valued logic and refuses only addresses no message could make readable. See [personas.md](personas.md).
+
 ## Outbound routing
 
 Routing actions attach relay or forward delivery to a scope. They use the same canonical scope

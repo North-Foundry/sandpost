@@ -29,6 +29,10 @@ embeds Rust through a Node-API addon. No external database, queue, or cache is r
   **routing actions** attach relay or forward delivery to one scope and reference one outbound.
   Delivery jobs are durable SQLite state; passwords are encrypted under a key file kept outside
   SQLite. Nothing leaves the sandbox until an Owner configures both. See [outbound.md](outbound.md).
+- **Personas** are user-owned virtual recipients with installation-unique addresses that run a
+  PersonaScript (wait, open, click) on readable mail addressed to them. They never grant access:
+  every action is authorized against the owner's current access to the actual message. See
+  [personas.md](personas.md).
 
 | Crate | Responsibility |
 | --- | --- |
@@ -37,9 +41,10 @@ embeds Rust through a Node-API addon. No external database, queue, or cache is r
 | `sandpost-storage` | Backend-independent capability traits, domain/DTO types and semantic errors; no SQL/driver. |
 | `sandpost-storage-sqlite` | SQLx backend, schema/migrations, filter-to-SQL compiler; all storage capabilities. |
 | `sandpost-search` | Tantivy schema, safe candidates, canonical verification, index lifecycle. |
-| `sandpost-application` | Authentication/authorization, management, mail access/events, index coordination; `SmtpAuthenticator`, `ImapService`, `MailListenerControl`. |
+| `sandpost-application` | Authentication/authorization, management, mail access/events, index coordination, Persona management and the durable Persona dispatcher, SMTP Outbound/routing management, routing policy and the durable outbound dispatcher; `SmtpAuthenticator`, `ImapService`, `MailListenerControl`. |
 | `sandpost-mime` | I/O-free MIME facts/captured bytes; alternative/related selection, boundary recovery, `cid:`/`mid:` resolution, shared attachment transfer decoding for size/hash/download without charset conversion. |
-| `sandpost-link-check` | Server-side link verification: I/O-free link extraction and normalization, public-address policy, HTTP/1.1 `HEAD`/`GET` checks over hyper/rustls with manual redirects, per-resolution address validation (no DNS rebinding), timeouts, concurrency limits and status classification. No storage dependency. |
+| `sandpost-link-check` | Server-side link verification: I/O-free link extraction and normalization, public-address policy, HTTP/1.1 `HEAD`/`GET` checks over hyper/rustls with manual redirects, per-resolution address validation (no DNS rebinding), timeouts, concurrency limits and status classification; `visit` performs the same safe `GET` with a bounded body for Personas. No storage dependency. |
+| `sandpost-persona-script` | PersonaScript lexer, typed syntax tree, parser with line/column diagnostics and limits, forward-jump program, interpreter over an `ActionHandler`; conditions compiled by `sandpost-query`; I/O-free HTML image discovery and link selection. No storage/HTTP/SMTP dependency. |
 | `sandpost-smtp-outbound` | Outbound SMTP transport over `lettre`'s async client (tokio, rustls, system roots): DNS-pinned destination policy reusing the link checker's public-address rule, plain/enforced STARTTLS/implicit TLS, AUTH PLAIN/LOGIN, per-phase timeouts, one `RCPT TO` per recipient with individual outcomes, failure classification, connection tests and re-submission content preparation. No storage or routing policy. |
 | `sandpost-spam-check` | Common spam report and managed engines: descriptor of a package built by the `sandpost-spam-engine` repository, one child process per engine started on demand, protocol over standard input/output with time and size limits, restart after failures or when the user's rule files change, and validation of those rules. Also the engine catalog, compiled in and refreshed from the latest published release at startup, and installation: verified download, bounded extraction and a test start. No storage: `sandpost-application` authorizes the message, saves which engines, versions and rules to use, runs the enabled engines independently, and stops each after ten idle minutes. Not implemented: a signed catalog, connecting to an external server and MCP tool. |
 | `sandpost-smtp` | Bounded `SmtpServer`: selected RFC 5321 behavior, SIZE/8BITMIME, AUTH PLAIN/LOGIN, STARTTLS/implicit TLS (rustls), enhanced status/trace fields; MIME parsing and `SessionHandler` delivery. |
@@ -141,7 +146,9 @@ The 46-script pre-release baseline creates current table definitions directly, w
 trigger groups and no historical ALTERs or data backfills. Migration 0047 appends durable
 remembered-session storage. Migration 0048 promotes legacy Admin users to Owners
 and prevents new Admin values without rebuilding the users table. Migrations 0049–0050
-append the per-message link check tables. All readers may start link checks. Earlier development sequences require
+append the per-message link check tables. All readers may start link checks. Migrations 0051–0053
+append Personas, their executions and recorded execution steps. Migrations 0054–0059 append SMTP
+Outbounds, scope routing actions, the routing queue, delivery jobs, their recipients and attempts. Earlier development sequences require
 explicit database recreation; startup does not reset them.
 See [storage.md](storage.md) and [backend-authoring.md](backend-authoring.md).
 
@@ -265,6 +272,18 @@ runtime. `sandpost-link-check` extracts and verifies links; the result replaces 
 stored check in one storage transaction, ignoring an older run. Reads combine stored results
 with the in-memory running state and never start a check. Runtime shutdown cancels runs. The
 `[link_check]` configuration only decides whether non-public destinations may be requested.
+
+## Personas
+
+Message insertion schedules `pending` executions for enabled Personas whose address is an SMTP
+envelope recipient, in the same SQL transaction as the message; SMTP never waits for a script.
+`Application::run_personas` runs beside the listeners, outside transport supervision, and is
+stopped by the same shutdown signal. It starts interrupted, then pending executions while fewer
+than the configured number are active; each is an independent task that journals every step before
+its effect, re-authorizes before `open`/`click` and after `wait`, and never retries an outbound
+request. Restarts resume from the journal without repeating requests. Outbound requests reuse the
+link checker's DNS-pinned public-address policy, redirects, TLS and timeouts through
+`LinkChecker::visit`. Contracts and limits: [personas.md](personas.md).
 
 ## Outbound delivery
 

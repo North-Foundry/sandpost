@@ -17,7 +17,7 @@ boundary, and nothing in the contract depends on a backend.
 
 `sandpost-storage` defines the capability traits `UserStorage`,
 `SmtpServerStorage`, `ImapStorage`, `ScopeStorage`, `ViewStorage`, `MessageStorage`,
-`LinkCheckStorage`, `AccessTokenStorage`, `MessageShareStorage`, `OutboundStorage`, `SpamEngineStorage`, `SearchSynchronizationStorage`, and `StorageHealth`, and composes them into the
+`LinkCheckStorage`, `PersonaStorage`, `AccessTokenStorage`, `MessageShareStorage`, `OutboundStorage`, `SpamEngineStorage`, `SearchSynchronizationStorage`, and `StorageHealth`, and composes them into the
 object-safe `Storage` trait through a blanket implementation for any type that
 implements every capability. No database driver type, SQL text, connection, transaction object, or
 backend-specific error appears here.
@@ -25,7 +25,8 @@ backend-specific error appears here.
 - Errors are semantic `StorageError` values: `Unavailable`,
   `NotFound`, `ConstraintViolation`, `InvalidData`, `Migration`,
   `NewerSchema`, `DuplicateMessageIdentifier`, `DuplicateUserEmail`, `DuplicateSmtpUsername`,
-  `DuplicateImapUsername`, `DuplicateImapFolderName`, `DuplicateInboxAddress`, `DuplicateSmtpOutboundName`, `SmtpOutboundInUse`, `InvalidInboxAddress`,
+  `DuplicateImapUsername`, `DuplicateImapFolderName`, `DuplicateInboxAddress`,
+  `DuplicatePersonaAddress`, `DuplicateSmtpOutboundName`, `SmtpOutboundInUse`, `InvalidInboxAddress`,
   `PolicyVersionConflict`, `LastOwner`, `InstanceAlreadyInitialized`,
   `IntegerRange`, `BatchLimitExceeded`, and `Backend`. A backend maps its
   own driver failures into these.
@@ -37,8 +38,11 @@ backend-specific error appears here.
   `ImapAccountCredential`, `ImapAccountSettings`, `NewImapLocalFolder`, `ImapLocalFolderSettings`,
   `ImapMailboxState`, `ImapMembershipDefinition`, `ImapMember`, `ImapFlagChange`, `ImapCopyResult`,
   `MessageListQuery`,
-  `MessageSummary`, `IndexedMessage`, `SearchOperation`, and
-  `SearchSynchronization`.
+  `MessageSummary`, `IndexedMessage`, `SearchOperation`, `SearchSynchronization`, `NewPersona`,
+  `PersonaUpdate`, `PersonaExecutionEntry`, `SmtpOutboundSettings`, `NewSmtpOutbound`,
+  `SmtpOutboundPassword`, `SmtpOutboundCredential`, `NewRoutingAction`, `RoutingActionUpdate`,
+  `NewOutboundDelivery`, `NewOutboundRecipient`, `OutboundAttemptResult`, `OutboundRecipientUpdate`,
+  `OutboundDeliveryQuery`, and `OutboundDeliveryReader`. Encrypted-password DTOs lack `Debug`.
 - `IndexedMessage` includes identity, sequence, revision, and normalized facts only;
   attachment counts are derived from attachment records without loading their full metadata.
   Full attachment metadata remains part of ordinary message retrieval.
@@ -220,7 +224,12 @@ assumption that could overwrite a later role change. Migrations 0049 and 0050 cr
 `message_link_check_results` (unique URL and position per check, constrained outcome and status
 range, cascading from the check). Their down scripts drop the tables and stored results.
 Every authenticated reader may start checks; the user model has no link-check permission fields.
-Migrations 0054–0059 create `smtp_outbounds` (unique
+Migrations 0051–0053 create `personas` (unique normalized address enforced by `UNIQUE` and a
+`CHECK` that it equals `lower(trim(address))`, cascading from `users`), `persona_executions`
+(AUTOINCREMENT `sequence` for keysets, unique identifier and Persona/message pair, constrained
+status, cascading from `personas` and `mail`) and `persona_execution_actions` (keyed by execution and
+step, constrained kind and status, `json_valid` detail, cascading from the execution). Their down
+scripts drop the tables and their history. Migrations 0054–0059 create `smtp_outbounds` (unique
 `NOCASE` name, constrained security/authentication, nullable encrypted password BLOB, JSON-array
 allowlist), `scope_routing_actions` (cascading from `scopes`, `RESTRICT` on `smtp_outbounds`),
 `mail_routing_evaluations` (one queued row per message, cascading from `mail`),
@@ -312,9 +321,9 @@ detail of `sandpost-storage-sqlite` and does not cross the storage contract.
 
 ## Mail writes and reads
 
-SMTP ingestion writes the message, normalized recipient/header/attachment facts, and
-exactly one search-outbox operation, and (only while routing is configured) its routing
-evaluation in one transaction. SQLite reserves the next
+SMTP ingestion writes the message, normalized recipient/header/attachment facts,
+exactly one search-outbox operation, the pending Persona executions it schedules, and (only while
+routing is configured) its routing evaluation in one transaction. SQLite reserves the next
 AUTOINCREMENT sequence under an immediate write transaction, writes child facts before
 the parent, and defers foreign-key checks until commit. The final parent insert enqueues
 one complete revision; later child mutations still advance revisions through the existing
