@@ -487,8 +487,8 @@ fn smtp_authentication_setting_and_retired_listeners() {
     }
 }
 
-/// Parse IMAP listener, TLS, certificate fallback, host, and connection settings, refusing
-/// clear-text password logins on network addresses unless explicitly allowed.
+/// Parse IMAP listener, TLS, certificate fallback, host, and connection settings, and accept
+/// a network address without a certificate.
 #[test]
 fn imap_settings() {
     let with = |pairs: &'static [(&'static str, &'static str)]| {
@@ -541,8 +541,12 @@ fn imap_settings() {
     .unwrap()
     .imap;
     assert_eq!(opted_out.encryption, ImapEncryptionSetting::Disabled);
+    let unencrypted = with(&[("SANDPOST_IMAP_BIND_ADDRESS", "0.0.0.0")])
+        .unwrap()
+        .imap;
+    assert_eq!(unencrypted.encryption, ImapEncryptionSetting::Automatic);
+    assert!(unencrypted.certificate.is_none());
     for invalid in [
-        &[("SANDPOST_IMAP_BIND_ADDRESS", "0.0.0.0")][..],
         &[("SANDPOST_IMAP_BIND_ADDRESS", "nonsense")][..],
         &[("SANDPOST_IMAP_TLS", "always")][..],
         &[("SANDPOST_IMAP_TLS", "required")][..],
@@ -640,7 +644,7 @@ fn validate_edited_imap_tls_and_connection_settings() {
 
     configuration.imap.encryption = ImapEncryptionSetting::Automatic;
     configuration.imap.listen_address = Some("0.0.0.0:0".parse().unwrap());
-    assert!(configuration.validate().is_err());
+    configuration.validate().unwrap();
     configuration.imap.encryption = ImapEncryptionSetting::Disabled;
     configuration.validate().unwrap();
 
@@ -659,17 +663,10 @@ fn validate_edited_imap_tls_and_connection_settings() {
     }
 }
 
-/// Preserve the advertised-host restrictions and recognize IPv4-mapped loopback addresses.
+/// Preserve the advertised-host restrictions after typed configuration edits.
 #[test]
-fn validate_edited_imap_host_and_mapped_loopback() {
+fn validate_edited_imap_host() {
     let mut configuration = Configuration::from_values(|_| None).unwrap();
-    configuration.imap.listen_address = Some("[::ffff:127.0.0.1]:0".parse().unwrap());
-    configuration.validate().unwrap();
-
-    configuration.imap.listen_address = Some("[::ffff:192.0.2.1]:0".parse().unwrap());
-    assert!(configuration.validate().is_err());
-
-    configuration.imap.listen_address = None;
     for host in ["bad host", "bad/host", &"a".repeat(254)] {
         configuration.imap.advertised_host = Some(host.into());
         assert_eq!(
@@ -1404,7 +1401,7 @@ fn imap_file_certificate_pairing_and_mail_fallback() {
     .unwrap();
     assert_ne!(dedicated.imap.certificate, dedicated.mail_certificate);
     assert!(listener_sources("[imap]\ntls = 'required'", &[]).is_err());
-    assert!(listener_sources("[imap]\nbind_address = '0.0.0.0'", &[]).is_err());
+    assert!(listener_sources("[imap]\nbind_address = '0.0.0.0'", &[]).is_ok());
     assert!(listener_sources("[imap]\nbind_address = '0.0.0.0'\ntls = 'off'", &[]).is_ok());
 }
 

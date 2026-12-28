@@ -57,12 +57,13 @@ pub enum MailEncryptionMode {
 #[serde(rename_all = "lowercase")]
 pub enum ImapEncryptionSetting {
     /// With a certificate: implicit TLS, or STARTTLS required on non-loopback addresses and
-    /// offered on loopback. Without a certificate: clear text, allowed only on loopback.
+    /// offered on loopback. Without a certificate: clear text, with a warning on network
+    /// addresses.
     #[serde(rename = "auto")]
     Automatic,
     /// Always required; a certificate must be configured.
     Required,
-    /// Never offered; passwords travel in clear text on any address. An explicit opt-in.
+    /// Never offered, even with a certificate; passwords travel in clear text on any address.
     #[serde(rename = "off")]
     Disabled,
 }
@@ -315,16 +316,6 @@ impl Configuration {
             return Err(invalid(
                 "SANDPOST_IMAP_TLS",
                 "required TLS needs SANDPOST_IMAP_TLS_CERTIFICATE and SANDPOST_IMAP_TLS_PRIVATE_KEY (or the SMTP certificate)",
-            ));
-        }
-        if let Some(address) = self.imap.listen_address
-            && self.imap.encryption == ImapEncryptionSetting::Automatic
-            && self.imap.certificate.is_none()
-            && !address.ip().to_canonical().is_loopback()
-        {
-            return Err(invalid(
-                "SANDPOST_IMAP_BIND_ADDRESS",
-                "IMAP on a non-loopback address needs a TLS certificate (SANDPOST_IMAP_TLS_CERTIFICATE and SANDPOST_IMAP_TLS_PRIVATE_KEY); set SANDPOST_IMAP_TLS=off to accept passwords in clear text",
             ));
         }
         if !(1..=3650).contains(&self.logging.retention_days) {
@@ -1026,8 +1017,8 @@ impl Configuration {
 /// Default maximum of concurrent IMAP sessions.
 const DEFAULT_IMAP_CONNECTIONS: usize = 64;
 
-/// Resolve IMAP TOML and `SANDPOST_IMAP_*` settings, refusing clear-text password logins on network
-/// addresses unless explicitly allowed.
+/// Resolve IMAP TOML and `SANDPOST_IMAP_*` settings. Without a certificate IMAP works in clear
+/// text on any address, and the listener warns about it on network addresses.
 fn imap_configuration(
     environment_value: &impl Fn(&str) -> Option<String>,
     file: &file::ImapConfiguration,

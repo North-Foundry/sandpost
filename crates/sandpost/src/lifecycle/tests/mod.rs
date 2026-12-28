@@ -32,17 +32,17 @@ fn test_configuration() -> (Configuration, TestDirectory) {
     (configuration, directory)
 }
 
-/// Embedding hosts cannot bypass network IMAP encryption checks by editing parsed settings.
+/// Embedding hosts cannot bypass the IMAP certificate check by editing parsed settings.
 #[tokio::test]
 async fn modified_configuration_is_validated_before_runtime_start() {
     let (mut configuration, directory) = test_configuration();
-    configuration.imap.listen_address = Some("0.0.0.0:0".parse().unwrap());
+    configuration.imap.encryption = crate::configuration::ImapEncryptionSetting::Required;
     match SandpostRuntime::start(configuration).await {
         Ok(running) => {
             running.shutdown().await.unwrap();
-            panic!("network IMAP without TLS must require an explicit plaintext opt-in");
+            panic!("required IMAP TLS must not start without a certificate");
         }
-        Err(error) => assert!(error.to_string().contains("SANDPOST_IMAP_BIND_ADDRESS")),
+        Err(error) => assert!(error.to_string().contains("SANDPOST_IMAP_TLS")),
     }
     assert!(
         !directory.0.exists(),

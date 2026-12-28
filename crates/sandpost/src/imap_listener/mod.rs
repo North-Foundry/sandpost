@@ -2,9 +2,9 @@
 //!
 //! The listener is configured from TOML and environment overrides at startup. Its TLS policy follows the
 //! configuration: implicit TLS or STARTTLS with a certificate, required STARTTLS on network
-//! addresses, and clear text only on loopback unless explicitly allowed. The certificate is loaded
-//! by [`prepare`] before storage opens, and a certificate failure stops startup. Whether a bind
-//! failure does too is the host's choice; see [`crate::listener_binding`].
+//! addresses, and clear text without a certificate, with a warning on network addresses. The
+//! certificate is loaded by [`prepare`] before storage opens, and a certificate failure stops
+//! startup. Whether a bind failure does too is the host's choice; see [`crate::listener_binding`].
 use crate::configuration::{ImapConfiguration, ImapEncryptionMode, ImapEncryptionSetting};
 use crate::imap_backend::ImapAccounts;
 use crate::lifecycle::RuntimeError;
@@ -98,6 +98,10 @@ impl PreparedImap {
             Ok((listener, address)) => {
                 let details = self.details(configuration, address, Some(address));
                 tracing::info!(listen = %address, security = ?self.security, "IMAP listener bound");
+                if self.security == ImapSecurity::None && !address.ip().to_canonical().is_loopback()
+                {
+                    tracing::warn!(address = %address, "IMAP passwords and mail travel unencrypted on a non-loopback address; set SANDPOST_IMAP_TLS_CERTIFICATE and SANDPOST_IMAP_TLS_PRIVATE_KEY");
+                }
                 (Ok((listener, details.clone())), details)
             }
             Err(error) => (Err(error), self.details(configuration, self.address, None)),

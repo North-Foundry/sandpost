@@ -80,9 +80,9 @@ The root `Dockerfile` builds the Vue frontend with Node.js 24 and the Rust CLI
 with the musl target, then copies the static executable into `scratch`. Node,
 Rust, package managers and a shell are not included in the runtime image. The
 runtime includes a CA trust bundle for HTTPS frontend proxy connections and runs
-as UID/GID `65532:65532`. The image defaults to HTTP/SMTP on `0.0.0.0`, stores
-data in `/data`, and disables IMAP until explicitly configured. SMTP retains its
-ordinary AUTH policy, requiring credentials on the wildcard bind.
+as UID/GID `65532:65532`. The image defaults to HTTP/SMTP/IMAP on `0.0.0.0` and stores
+data in `/data`. SMTP retains its ordinary AUTH policy, requiring credentials on the
+wildcard bind. Without a certificate SMTP and IMAP work in clear text and warn in the logs.
 
 Build from the repository root:
 
@@ -114,7 +114,7 @@ docker run --name sandpost --rm \
   --read-only sandpost:local
 ```
 
-Read the key using `docker logs sandpost`. The volume preserves SQLite, the search index and `instance.json`. Mounting a TOML file and pointing `SANDPOST_CONFIG` at it configures the process from that file; environment values override TOML. A non-loopback SMTP bind requires AUTH by default; create an SMTP access or explicitly set `SANDPOST_SMTP_AUTH=optional`. The example disables IMAP. Non-loopback IMAP needs a certificate (`SANDPOST_IMAP_TLS_CERTIFICATE`/`_PRIVATE_KEY`, or the SMTP pair) and a published port, e.g. `-p 127.0.0.1:993:993 -e SANDPOST_IMAP_ENABLED=true -e SANDPOST_IMAP_BIND_ADDRESS=0.0.0.0 -e SANDPOST_IMAP_PORT=993`; without a certificate startup refuses it unless `SANDPOST_IMAP_TLS=off`, which permits clear-text passwords. Image publication is configured in [versioning.md](versioning.md#container-publication).
+Read the key using `docker logs sandpost`. The volume preserves SQLite, the search index and `instance.json`. Mounting a TOML file and pointing `SANDPOST_CONFIG` at it configures the process from that file; environment values override TOML. A non-loopback SMTP bind requires AUTH by default; create an SMTP access or explicitly set `SANDPOST_SMTP_AUTH=optional`. IMAP listens on port 1143 of the container and needs only a published port, `-p 127.0.0.1:1143:1143`. With a certificate (`SANDPOST_IMAP_TLS_CERTIFICATE`/`_PRIVATE_KEY`, or the SMTP pair) it uses TLS; without one it starts in clear text and logs a warning. `SANDPOST_IMAP_ENABLED=false` turns it off. Image publication is configured in [versioning.md](versioning.md#container-publication).
 
 `sandpost-test-runner mail-burst` sends synthetic traffic to an already running SMTP server, defaulting to `127.0.0.1:1025`. It shares the runner package with `smoke-test`, which starts its own isolated server. Run through Cargo as follows:
 
@@ -249,7 +249,7 @@ Electron enables renderer context isolation/sandboxing and disables Node integra
 
 The native menu is built in `apps/desktop/src/main/menu.ts`, with its texts for the six languages in `menu-labels.ts`: app menu (macOS), File with New, Edit, Go, Message, Window (macOS) and Help; on Windows/Linux Settings and Quit are in File and About is in Help. A View menu with Reload and Developer Tools appears only in unpackaged runs. Reload has no shortcut, so `CmdOrCtrl+R` does nothing in the app. Zoom and full screen have no menu item and no shortcut: the size of the interface is in the settings (see [ui-patterns.md](ui-patterns.md)). The interface decides what is available: components declare handlers with `useMenuCommands` (`apps/frontend/src/runtime/menuCommands.ts`) under the same conditions as their buttons, and `sandpost:menu:update` reports the language and the commands on offer; main accepts only known commands and sends the chosen one back on `sandpost:menu:command`. Every modal calls `useMenuModal`, which withholds all commands while it is open (`BusyDialog` already does). With the macOS window closed, Settings, Search, New and Go stay available: they reopen it and run once offered. Moving to Trash has no menu shortcut, because the list has its own and the same keys edit text. Help opens only the fixed GitHub pages listed in `menu.ts`; the interface cannot supply an address. "Copy Diagnostic Information" copies the app, Electron, Chromium and system versions only. The About panel is the native one: version, commit (macOS, written in by Vite), description, copyright and license.
 
-HTTP has no built-in TLS. Without SMTP/IMAP certificates, credentials and HTTP sessions are clear text; keep listeners on loopback or protect them with a trusted boundary/TLS-terminating proxy. A proxy also needs `http.public_url`. SMTP AUTH defaults to optional on loopback and required elsewhere; TLS `auto` requires STARTTLS on non-loopback when a certificate exists. IMAP clear text is loopback-only unless explicitly opted out of TLS. See Configuration and [imap.md](imap.md) for exact protocol and mailbox behavior.
+HTTP has no built-in TLS. Without SMTP/IMAP certificates, credentials and HTTP sessions are clear text; keep listeners on loopback or protect them with a trusted boundary/TLS-terminating proxy. A proxy also needs `http.public_url`. SMTP AUTH defaults to optional on loopback and required elsewhere; TLS `auto` requires STARTTLS on non-loopback when a certificate exists. IMAP without a certificate works in clear text on every address and logs a warning on non-loopback ones. See Configuration and [imap.md](imap.md) for exact protocol and mailbox behavior.
 
 Browser HTML preview uses an iframe sandboxed with only `allow-same-origin` (never `allow-scripts`) and a restrictive content policy. Same origin lets the trusted application read the preview's `:hover`/focus state and link geometry from outside to describe checked links; the email itself still runs no script, loads no remote resource, submits no form and cannot navigate the application, and nothing is injected into its document except the root's `overflow-y`, set while the frame is as tall as the email, and a click listener of the application that cancels links. For the inspector, Electron uses a dedicated `WebContentsView` with no preload, Node access, application session, or persistent storage; a private session serves only the current document through `sandpost-email:`. Response CSP includes an empty `sandbox`; scripts, remote/application resources, nested frames, connections, permissions, downloads, popups, and navigation are blocked, while inline CSS and data images work. The same wrapped document is used in both previews; no separate HTML sanitizer is claimed.
 
@@ -279,7 +279,7 @@ Vue sends the visible part of the email's rectangle, and how much of the email i
 | `SANDPOST_IMAP_ENABLED` | `true` | Enable the IMAP listener; set `false` to disable it while retaining all IMAP accounts and data |
 | `SANDPOST_IMAP_BIND_ADDRESS` | `127.0.0.1` | IMAP interface address |
 | `SANDPOST_IMAP_PORT` | `1143` | IMAP port; `0` asks the operating system to allocate a port |
-| `SANDPOST_IMAP_TLS` | `auto` | IMAP TLS requirement: `auto` (with a certificate, TLS; STARTTLS mode requires it on non-loopback addresses; without one, clear text allowed only on loopback), `required` (needs a certificate), or `off` (explicit opt-in to clear-text passwords on any address) |
+| `SANDPOST_IMAP_TLS` | `auto` | IMAP TLS requirement: `auto` (with a certificate, TLS; STARTTLS mode requires it on non-loopback addresses; without one, clear text, with a warning in the logs on non-loopback addresses), `required` (needs a certificate), or `off` (no TLS, even with a certificate) |
 | `SANDPOST_IMAP_TLS_MODE` | `implicit` | `implicit` (IMAPS, port 993) or `starttls` (port 143) |
 | `SANDPOST_IMAP_TLS_CERTIFICATE`, `SANDPOST_IMAP_TLS_PRIVATE_KEY` | the SMTP pair | PEM certificate chain and key for IMAP; set both or neither. An unreadable or mismatched pair stops startup |
 | `SANDPOST_IMAP_HOST` | bound address | Advertised host shown in IMAP connection instructions; blank after trimming uses the bound address |
@@ -476,7 +476,7 @@ IMAP settings can be configured in TOML and each field is independently overridd
 
 | Environment variable | TOML field | Allowed values | Meaning and default |
 | --- | --- | --- | --- |
-| `SANDPOST_IMAP_TLS` | `imap.tls` | `auto`, `required`, `off` | TLS policy. `auto` uses TLS when a certificate pair exists; with `starttls`, TLS is required off-loopback, and without a pair clear text is allowed only on loopback. `required` needs a pair; `off` explicitly permits clear-text passwords on any address. Default: `auto`. |
+| `SANDPOST_IMAP_TLS` | `imap.tls` | `auto`, `required`, `off` | TLS policy. `auto` uses TLS when a certificate pair exists; with `starttls`, TLS is required off-loopback, and without a pair IMAP works in clear text, with a warning in the logs off-loopback. `required` needs a pair; `off` never uses TLS, even with a pair. Default: `auto`. |
 | `SANDPOST_IMAP_TLS_MODE` | `imap.tls_mode` | `implicit`, `starttls` | `implicit` encrypts from the first byte; `starttls` upgrades after the greeting. Default: `implicit`. |
 | `SANDPOST_IMAP_TLS_CERTIFICATE` | `imap.tls_certificate` | File path | PEM certificate chain. Default: the resolved SMTP certificate path when both IMAP pair fields are absent. |
 | `SANDPOST_IMAP_TLS_PRIVATE_KEY` | `imap.tls_private_key` | File path | PEM private key. Default: the resolved SMTP key path when both IMAP pair fields are absent. |
@@ -485,7 +485,7 @@ IMAP settings can be configured in TOML and each field is independently overridd
 
 IMAP TLS policy strings in TOML must be lowercase canonical values; invalid values, unknown keys, or invalid types fail startup without fallback. Defaults apply only to omitted fields. Environment variables override their corresponding TOML fields independently. The IMAP certificate and private-key values are independently merged from environment and TOML, then must either both be present or both absent; an incomplete dedicated pair is an error and does not borrow the missing half from SMTP. If neither IMAP value is supplied, the complete resolved SMTP pair is used. Relative IMAP certificate/key paths in TOML resolve from the configuration file's directory; relative `SANDPOST_IMAP_TLS_CERTIFICATE` and `SANDPOST_IMAP_TLS_PRIVATE_KEY` paths resolve from the working directory. Absolute paths are unchanged.
 
-The removed `SANDPOST_HTTP_LISTEN`, `SANDPOST_SMTP_LISTEN`, and `SANDPOST_IMAP_LISTEN` variables are rejected at startup with migration errors; use the corresponding bind-address and port variables, and `SANDPOST_IMAP_ENABLED=false` to disable IMAP. Disabling IMAP does not delete or modify accounts, folders, flags, or message data. The existing non-loopback plaintext guard and TLS modes are unchanged.
+The removed `SANDPOST_HTTP_LISTEN`, `SANDPOST_SMTP_LISTEN`, and `SANDPOST_IMAP_LISTEN` variables are rejected at startup with migration errors; use the corresponding bind-address and port variables, and `SANDPOST_IMAP_ENABLED=false` to disable IMAP. Disabling IMAP does not delete or modify accounts, folders, flags, or message data.
 
 Bind addresses accept IPv4 or unbracketed IPv6 literals (for example `::1`); ports
 must be integers from 0 to 65535. `SANDPOST_IMAP_ENABLED` accepts exactly `true` or
@@ -499,7 +499,7 @@ depends on the operating system and is checked by binding. SMTP bind errors stop
 
 The unified default does not migrate or move existing data. Existing CLI `~/.sandpost` data, relative `data/`, and Electron `SandPost` data remain where they are. Select an existing directory with `SANDPOST_DATA_DIRECTORY` or move the complete directory yourself.
 
-Malformed configuration, a missing file named by `SANDPOST_CONFIG`, invalid persisted topology/filter, failed migrations, removed SMTP endpoint variables, search writer-lock conflicts, HTTP/IMAP bind errors, unusable SMTP or IMAP certificates (checked before storage opens), non-loopback IMAP without TLS (unless explicitly disabled), and SMTP bind errors stop startup. SQLite is authoritative; Tantivy is recovered/rebuilt as a derived index.
+Malformed configuration, a missing file named by `SANDPOST_CONFIG`, invalid persisted topology/filter, failed migrations, removed SMTP endpoint variables, search writer-lock conflicts, HTTP/IMAP bind errors, unusable SMTP or IMAP certificates (checked before storage opens), and SMTP bind errors stop startup. SQLite is authoritative; Tantivy is recovered/rebuilt as a derived index.
 
 The embedded runtime revalidates configuration before opening storage or binding
 listeners, including settings edited after environment parsing. Both entry paths

@@ -54,6 +54,14 @@ fn transport_security_policy() {
         ImapSecurity::None
     );
     assert_eq!(
+        describe(Automatic, Implicit, None, network),
+        ImapSecurity::None
+    );
+    assert_eq!(
+        describe(Automatic, StartTls, None, network),
+        ImapSecurity::None
+    );
+    assert_eq!(
         describe(Automatic, Implicit, Some(paths.clone()), network),
         ImapSecurity::Implicit
     );
