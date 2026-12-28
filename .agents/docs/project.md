@@ -194,6 +194,11 @@ frontend or desktop code imports it, the Dockerfile does not build it and releas
   GitHub. The page offers the newest stable release or, until there is one, the newest pre-release, which GitHub's
   "latest" address skips; version, stage, buttons and container command follow it. A build without an answer or with a
   missing file fails, and Turborepo never caches it. Build again after publishing a release; nothing is edited.
+- **Search engines and language models**: `config.mts` gives each page its canonical address, preview tags and
+  schema.org data (`src/data/structuredData.ts`). `buildEnd` writes `robots.txt` and, through `src/llms`, `llms.txt`,
+  `llms-full.txt` and a Markdown version of each page, such as `/docs/quick-start.md`. They follow the menu and the
+  pages, so nothing is edited by hand; the development server does not serve them. `_headers` keeps them out of
+  search results. Cloudflare can add its own rules before `robots.txt`; they are set in its dashboard.
 
 Use `yarn run website:dev`, `yarn run website:build` (output in `apps/website/dist`) and `yarn run website:preview`.
 Canonical links and the sitemap use <https://sandpost.northfoundry.eu>; `WEBSITE_URL` and `WEBSITE_BASE` change the
