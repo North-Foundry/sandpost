@@ -54,6 +54,8 @@ SP-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
 Ready to receive mail.
 ```
 
+Version 0.6.0-beta.3 and earlier print `Bootstrap secret:` in place of `Setup key:`.
+
 With the container, `docker logs sandpost` shows this text. If it is empty, wait a moment and run it again.
 
 ## 2. Create the first account

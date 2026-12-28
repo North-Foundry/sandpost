@@ -23,6 +23,8 @@ Setup key:
 SP-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
 ```
 
+Version 0.6.0-beta.3 and earlier print `Bootstrap secret:` in place of `Setup key:`. The value works in the same way.
+
 | How you run Sandpost | Where to find the key |
 | --- | --- |
 | In a terminal | In that terminal |
@@ -72,7 +74,7 @@ You can do the same over HTTP, for example in a script.
    # {"authorization":"SETUP-…"}
    ```
 
-3. Create the Owner. Send the authorization in the field `setupKey`:
+3. Create the Owner. Send the authorization in the field `setupKey`, which 0.6.0-beta.3 and earlier call `bootstrapSecret`:
 
    ```bash
    SETUP_AUTHORIZATION='SETUP-paste-the-authorization'

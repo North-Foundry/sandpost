@@ -78,7 +78,7 @@ Most errors have a body such as `{"error":"limit must be between 1 and 100"}`. M
 - `POST /setup/authorize` (Public): Exchange `{ setupKey }` for a temporary `{ authorization }`.
 - `POST /setup` (Public): Create the first Owner from `{ setupKey, name, email, password }`. Returns `201`.
 
-`setupKey` is the setup key or the `authorization` value. [First-run setup](../first-run.md#set-up-with-the-api) shows a full example.
+`setupKey` is the setup key or the `authorization` value. In `POST /setup`, 0.6.0-beta.3 and earlier call it `bootstrapSecret`. [First-run setup](../first-run.md#set-up-with-the-api) shows a full example.
 
 ## Authentication
 
