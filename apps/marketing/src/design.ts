@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { drawEnvelopeScene, SCENE_HEIGHT, SCENE_WIDTH, type EnvelopeSceneName } from '../../website/src/envelopes/envelopeScenes.ts'
 import { fileDataUrl, fontStylesheet, marketingRoot, repositoryRoot } from './files.ts'
 
 /**
@@ -80,6 +81,28 @@ export function brand(): string {
  */
 export function logoEnvelope(placement: Placement): string {
   return `<img src="${fileDataUrl(join(repositoryRoot, 'assets/brand/sandpost-logo.svg'))}" alt="" style="position:absolute;${placementStyle(placement)}">`
+}
+
+/**
+ * The closing pose of one of the envelopes that act out the features on the website, without the wall
+ * and the floor behind it.
+ */
+export function envelopePose(name: EnvelopeSceneName, placement: Placement): string {
+  let squares: string[] = []
+  const surface = {
+    fillStyle: '' as unknown,
+    clearRect: () => undefined,
+    /**
+     * Keep a filled rectangle as an SVG one.
+     */
+    fillRect(left: number, top: number, width: number, height: number) {
+      // The wall and the floor come first, as bands from one side to the other.
+      if (width === SCENE_WIDTH) squares = []
+      else squares.push(`<rect x="${left}" y="${top}" width="${width}" height="${height}" fill="${String(this.fillStyle)}"/>`)
+    }
+  }
+  drawEnvelopeScene(surface, name, Infinity)
+  return `<svg viewBox="0 0 ${SCENE_WIDTH} ${SCENE_HEIGHT}" shape-rendering="crispEdges" style="position:absolute;${placementStyle(placement)}">${squares.join('')}</svg>`
 }
 
 /**
