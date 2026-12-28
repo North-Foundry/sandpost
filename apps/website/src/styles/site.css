@@ -1,13 +1,15 @@
 /*
- * The look comes from web-ui: the Sandpost theme in its Bold accent, which is only for this site. Here
- * is only what the page lays out itself.
+ * The look comes from web-ui: the Sandpost theme, on the home page in its Bold accent, which is only for
+ * this site. Here is only what the home page and the header lay out themselves.
  */
 @import 'tailwindcss';
 @import '@north-foundry/web-ui/base.css';
 @import '@north-foundry/web-ui/themes/sandpost.css';
 @import '@north-foundry/web-ui/accents/sandpost-bold.css';
 
+/* This stylesheet comes last, so it also holds the classes of the theme, each in its right order. */
 @source '..';
+@source '../../../../node_modules/@north-foundry/vitepress-theme/src';
 
 @theme {
   /* From here pictures and words stand side by side, and then the names of the shelves beside them. */
@@ -22,6 +24,21 @@
   max-width: 90rem;
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 3.2vw, 3rem);
+}
+
+/* The header over the documentation: the logo at the head of the menu, the links at the other end. */
+@utility frame-docs {
+  padding-inline: 1rem;
+
+  @media (width < 48rem) {
+    padding-inline: clamp(1.25rem, 3.2vw, 3rem);
+  }
+}
+
+/* How the header moves, whole: quick at first, then settling. */
+@utility header-pace {
+  transition-duration: var(--header-duration);
+  transition-timing-function: var(--header-easing);
 }
 
 /*
@@ -39,8 +56,53 @@
   background: var(--furniture);
 }
 
+/*
+ * The height of the header. It is kept on the root, so it moves from one page's to the next one's, and as
+ * a length it moves smoothly. Where the header stays over the documentation, the theme starts the menu and
+ * the outline below it and they follow.
+ */
+@property --header-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+:root {
+  --header-tall: 4.625rem;
+  --header-height: var(--header-tall);
+  --header-duration: 360ms;
+  --header-easing: cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:has(header[data-scrolled]) {
+    --header-height: 3.375rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: --header-height var(--header-duration) var(--header-easing);
+  }
+
+  @media (width >= 48rem) {
+    --layout-top-height: var(--header-height);
+  }
+
+  /* On a phone the header leaves with the documentation, whole. */
+  @media (width < 48rem) {
+    &:root[data-accent='default'] {
+      --header-height: var(--header-tall);
+    }
+  }
+}
+
+/*
+ * The ink of the page, for the header over the documentation: it has colours of its own, and learns the
+ * scheme of the page only once the scripts run.
+ */
+:root {
+  --page-foreground: var(--foreground);
+}
+
 @layer base {
-  html {
+  html[data-accent='bold'] {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
@@ -54,6 +116,7 @@ html:has([data-surface='cobalt']) {
   background-color: var(--primary);
 
   &[data-overscroll='bottom'] {
-    background-color: var(--background);
+    /* The gold itself: the root follows the system, the home page does not. */
+    background-color: var(--nf-sandpost-gold-400);
   }
 }

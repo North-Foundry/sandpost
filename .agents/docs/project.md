@@ -135,14 +135,24 @@ Both modes accept `--host`, `--port`, `--username`, and `--password-env`. AUTH L
 
 ### Website
 
-`apps/website` (`@sandpost/website`) is the public website: one page that introduces Sandpost, built with VitePress 2
-(exact alpha version pinned in its manifest). It has no documentation yet. It is isolated from the runtime: no crate,
+`apps/website` (`@sandpost/website`) is the public website: the home page and, under `/docs/`, the user
+documentation, built with VitePress 2 (exact alpha version pinned in its manifest). It is isolated from the runtime: no crate,
 frontend or desktop code imports it, the Dockerfile does not build it and release archives do not contain it.
 
 - **Folders**: `.vitepress` holds only what VitePress looks for there, `config.mts` and the entry point
   `theme/index.ts`. Pages and public files are in `pages`; components, data, assets, scenes, envelopes and the page's
   stylesheet are in `src`.
-- **Look**: web-ui's Sandpost theme in its `bold` accent and paper scheme, with the library's components: buttons,
+- **Documentation**: Markdown in `pages/docs`, drawn by North Foundry's shared VitePress theme in the application's look, without the
+  `bold` accent. `src/data/menu.ts` lists every page once, which a test checks. `%VERSION%` in a page becomes
+  the release that the home page offers, and ` ```mermaid Caption ` a diagram. The pages describe that release: update them with the
+  behaviour they describe. The theme also brings the search, whose index is a file of the site.
+- **Header**: `src/components/SiteHeader.vue` is the one bar of the whole site. The home page shows it `floating`; `.vitepress/theme/index.ts`
+  puts it over the documentation through the theme's `layout-top` slot, and `SiteFooter.vue` under it through `layout-bottom`; the theme knows nothing of them. The home page keeps logo
+  and links in line with its content, the documentation at the two ends of the window. On a phone the bar keeps only the logo: `SiteMenu.vue` opens the links on the
+  home page, and the theme's menu has them in the documentation (`links` in the configuration). The current link (`aria-current`) is lit: Docs in the documentation, Features while its section is read. Between
+  the two both slide to their places and the height, `--header-height` in `site.css`, moves to the new page's, except under reduced motion.
+- **Look**: the documentation follows the light or dark scheme of the reader's system, as the application does by default, and
+  has no switch. The home page is always light, inside its own `light` element. It has web-ui's Sandpost theme in its `bold` accent and light scheme, with the library's components: buttons,
   cards, separator and the North Foundry mark. The accent is reserved for this site and never used in the application:
   it keeps Sandpost's fonts and proportions and enlarges text and controls by one factor; only the
   page's large titles have sizes of their own, also set there. `src/styles/site.css` only

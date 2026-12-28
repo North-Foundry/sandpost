@@ -1,8 +1,12 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import tailwindcss from '@tailwindcss/vite'
-import { defineConfig, loadEnv, type HeadConfig } from 'vitepress'
+import { documentationTheme, type ThemeConfig } from '@north-foundry/vitepress-theme/config'
+import { sandpostTheme } from '@north-foundry/web-ui/themes'
+import { defineConfig, loadEnv, type HeadConfig, type MarkdownRenderer } from 'vitepress'
 import { liveLibrary } from '../../frontend/liveLibrary.ts'
+import { links } from '../src/data/links.ts'
+import { loadRelease } from '../src/data/loadRelease.ts'
+import { menu } from '../src/data/menu.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
@@ -40,20 +44,51 @@ function publicPath(relativePath: string): string {
 }
 
 /**
- * Give the page its theme before any script runs.
+ * The release that the commands of the documentation name, the same that the home page offers.
  */
-function markTheme(html: string): string {
-  return html.replace('<html', '<html data-theme="sandpost" data-accent="bold" class="paper"')
+const { version } = await loadRelease()
+
+/**
+ * Replace `%VERSION%` with the published release before a page is parsed.
+ */
+function insertVersion(markdown: MarkdownRenderer): void {
+  markdown.core.ruler.before('normalize', 'sandpost-version', (state) => {
+    state.src = state.src.replaceAll('%VERSION%', version)
+  })
 }
 
-export default defineConfig({
+/**
+ * Render ` ```mermaid Caption ` fences as diagrams instead of code blocks. The definition is
+ * URI-encoded so it passes through the Vue template compiler unchanged; the rest of the info string
+ * becomes the diagram's caption and accessible name.
+ */
+function renderDiagrams(markdown: MarkdownRenderer): void {
+  const renderFence = markdown.renderer.rules.fence
+  markdown.renderer.rules.fence = (tokens, index, options, environment, renderer) => {
+    const token = tokens[index]!
+    const [language, ...captionWords] = token.info.trim().split(/\s+/)
+    if (language !== 'mermaid') {
+      return renderFence ? renderFence(tokens, index, options, environment, renderer) : ''
+    }
+    const caption = markdown.utils.escapeHtml(captionWords.join(' '))
+    return `<MermaidDiagram code="${encodeURIComponent(token.content)}" caption="${caption}" />\n`
+  }
+}
+
+/**
+ * North Foundry's documentation theme, in the look of the application, which follows the system too.
+ */
+const documentation = documentationTheme({ theme: sandpostTheme })
+
+export default defineConfig<ThemeConfig>({
+  extends: documentation,
   lang: 'en',
   title: 'Sandpost',
+  titleTemplate: ':title · Sandpost docs',
   description: siteDescription,
   base: basePath,
   srcDir: 'pages',
   outDir: 'dist',
-  appearance: false,
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${basePath}favicon.svg` }],
     ['meta', { name: 'theme-color', content: '#1d4fa8' }],
@@ -62,21 +97,43 @@ export default defineConfig({
     ['meta', { property: 'og:image', content: `${siteUrl}${basePath}social-preview.png` }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
+  themeConfig: {
+    menu,
+    // On a phone the header has no room for its links, so they are in the menu.
+    links: [
+      { title: 'Docs', link: '/docs/', smallScreens: 'start' },
+      { title: 'Features', link: '/#features', smallScreens: 'start' },
+      { title: 'GitHub', link: links.repository, smallScreens: 'end' },
+      { title: 'by North Foundry', link: links.northFoundry, smallScreens: 'end' },
+    ],
+  },
+  markdown: {
+    config(markdown) {
+      insertVersion(markdown)
+      renderDiagrams(markdown)
+    },
+  },
   sitemap: { hostname: `${siteUrl}${basePath}` },
   vite: {
+    // Mermaid is split into chunks that only pages with diagrams load.
+    build: { chunkSizeWarningLimit: 1600 },
     plugins: [
       library ? liveLibrary({
         source: path.resolve(root, library, 'src'),
         mirror: path.join(root, '.library'),
         builds: true,
       }) : undefined,
-      tailwindcss(),
-      // The development server does not run `transformHtml`.
-      { name: 'sandpost:theme', apply: 'serve', transformIndexHtml: markTheme },
     ],
-    ssr: { noExternal: [/^@north-foundry\//, 'reka-ui', 'vue-sonner'] },
   },
-  transformHtml: markTheme,
+  /**
+   * Give each page its theme before any script runs: the home page has the site's own accent.
+   */
+  async transformHtml(html, id, context) {
+    const marked = await documentation.transformHtml?.(html, id, context) ?? html
+    return context.pageData.frontmatter.layout === false
+      ? marked.replace(/data-accent="[^"]*"/, 'data-accent="bold"')
+      : marked
+  },
   /**
    * Add the canonical address and the social preview of each page.
    */

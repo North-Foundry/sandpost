@@ -34,14 +34,14 @@ onBeforeUnmount(() => leaving.abort())
 </script>
 
 <template>
-  <div class="text-control">
+  <div class="light text-control">
     <div class="fixed top-2 left-2 z-30 not-focus-within:sr-only">
       <Button as-child size="sm">
         <a class="vp-raw" href="#main">Skip to content</a>
       </Button>
     </div>
 
-    <SiteHeader />
+    <SiteHeader floating />
 
     <main id="main" class="outline-none" tabindex="-1">
       <div
