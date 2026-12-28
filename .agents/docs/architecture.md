@@ -24,7 +24,6 @@ embeds Rust through a Node-API addon. No external database, queue, or cache is r
   every reader may start single or bulk checks. Their results are authoritative SQLite state per physical message, shared by all readers.
   Scope assignments are role-less inherited query restrictions. Personal/shared
   **Views** organize/filter mail, never grant access.
-
 - **SMTP Outbounds** are Owner-managed, instance-level connections to external SMTP servers;
   **routing actions** attach relay or forward delivery to one scope and reference one outbound.
   Delivery jobs are durable SQLite state; passwords are encrypted under a key file kept outside
@@ -170,6 +169,9 @@ test modules with children use `tests/mod.rs`. Real IMAP scenarios are grouped u
 subscriptions, smart-mailbox rights, and retention, with shared wire helpers.
 
 HTTP serves the frontend embedded at compile time when present, otherwise only the API.
+Embedding is the `embedded-frontend` feature, on by default in `sandpost`. `sandpost-node` turns it
+off: the desktop app already ships the built frontend as files for its window and passes that
+folder to `NativeRuntime.start`, so browsers get the same files and the app holds them once.
 Optional `[frontend] proxy_url = "http://frontend:8080"` TOML configuration or
 `--frontend-proxy-url http://frontend:8080` enables a frontend proxy in debug and
 release builds; the CLI option overrides TOML. The URL is an HTTP or HTTPS origin
@@ -177,9 +179,6 @@ using a DNS name or IP address, with default ports 80 and 443 respectively, root
 path only, and no credentials, query, or fragment. HTTPS validates the certificate
 and hostname against the system trust store.
 When configured, API routes remain on Rust and other HTTP and WebSocket traffic is
-Embedding is the `embedded-frontend` feature, on by default in `sandpost`. `sandpost-node` turns it
-off: the desktop app already ships the built frontend as files for its window and passes that
-folder to `NativeRuntime.start`, so browsers get the same files and the app holds them once.
 proxied upstream; an unavailable upstream returns 502. Without a proxy setting,
 embedded assets are served when available and otherwise HTTP serves only the API.
 Startup reports the configured target as `Frontend proxy`. The root
@@ -261,8 +260,9 @@ while scrolling inside it is passed back to the panel. Native views hide for ove
 clipping, with iframe browser/clipped fallback. Email target survives message
 changes; closing inspector destroys its frontend, viewer/host teardown releases
 both. Link popovers never enter the email document: the browser reads the script-free,
-same-origin preview's hover/focus state from outside and draws a Vue popover.
-Client/inspector verification: [project.md](project.md).
+same-origin preview's hover/focus state from outside and draws a Vue popover; Electron
+forwards Chromium's `update-target-url` and draws a third script-free view above the email
+target. Client/inspector verification: [project.md](project.md).
 
 ## Link checks
 
