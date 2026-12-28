@@ -52,6 +52,6 @@ const security = computed(() => { void locale.value; return imapSecurityLabel(pr
     </TabsContent>
   </Tabs>
   <p class="text-micro text-muted-foreground">
-    {{ t('imap.instructions.expunging') }}
+    {{ t('imap.instructions.deleting') }}
   </p>
 </template>

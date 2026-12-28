@@ -136,7 +136,7 @@ export default {
   'imap.instructions.apple.incoming': 'When Mail cannot verify the account automatically, set Account Type to IMAP and Incoming Mail Server to {host}.',
   'imap.instructions.apple.tlsOff': 'In the account\'s Server Settings, turn off Automatically manage connection settings, set the port to {port}, and turn off Use TLS/SSL.',
   'imap.instructions.apple.tlsOn': 'In the account\'s Server Settings, turn off Automatically manage connection settings, set the port to {port}, and turn on Use TLS/SSL.',
-  'imap.instructions.expunging': 'Expunging (permanently erasing) a message deletes it for you across Sandpost and all your IMAP accounts. Use IMAP MOVE to move messages while keeping them; COPY followed by EXPUNGE deletes for you.',
+  'imap.instructions.deleting': 'When you delete a message in a mail client, only that copy is removed. The last copy goes to Trash, and deleting it there is permanent. In Mirror mode, Sandpost and your other Mirror accounts change too. In Independent mode, only this account changes.',
   'imap.instructions.noOutgoing': 'Sandpost does not send mail, so no outgoing (SMTP) server is needed.',
   'imap.instructions.noOutgoingThunderbird': 'Sandpost does not send mail; leave the outgoing server unused.',
   'imap.instructions.thunderbird.incoming': 'Incoming server: protocol IMAP, hostname {host}, port {port}, connection security {security}, authentication Normal password.',

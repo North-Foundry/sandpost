@@ -136,7 +136,7 @@ export default {
   'imap.instructions.apple.incoming': 'Wenn Mail den Account nicht automatisch überprüfen kann, wähle IMAP als Accounttyp und {host} als Server für eingehende E-Mails.',
   'imap.instructions.apple.tlsOff': 'Deaktiviere in den Servereinstellungen des Accounts die automatische Verwaltung der Verbindungseinstellungen, lege Port {port} fest und schalte TLS/SSL verwenden aus.',
   'imap.instructions.apple.tlsOn': 'Deaktiviere in den Servereinstellungen des Accounts die automatische Verwaltung der Verbindungseinstellungen, lege Port {port} fest und schalte TLS/SSL verwenden ein.',
-  'imap.instructions.expunging': 'Beim endgültigen Löschen wird eine Nachricht für dich aus Sandpost und allen IMAP-Konten entfernt. Verwende IMAP MOVE zum Verschieben ohne Löschen; COPY und danach EXPUNGE löscht die Nachricht.',
+  'imap.instructions.deleting': 'Wenn du eine Nachricht in einem E-Mail-Programm löschst, wird nur diese Kopie entfernt. Die letzte Kopie kommt in den Papierkorb, und dort ist das Löschen endgültig. Im Mirror-Modus ändern sich auch Sandpost und deine anderen Mirror-Konten. Im Independent-Modus ändert sich nur dieses Konto.',
   'imap.instructions.noOutgoing': 'Sandpost versendet keine E-Mails, daher ist kein Postausgangsserver (SMTP) nötig.',
   'imap.instructions.noOutgoingThunderbird': 'Sandpost versendet keine E-Mails. Lasse den Postausgangsserver ungenutzt.',
   'imap.instructions.thunderbird.incoming': 'Posteingangsserver: Protokoll IMAP, Hostname {host}, Port {port}, Verbindungssicherheit {security}, Authentifizierung Normales Passwort.',

@@ -136,7 +136,7 @@ export default {
   'imap.instructions.apple.incoming': 'Hvis Mail ikke kan bekræfte kontoen automatisk, skal kontotypen være IMAP og indgående mailserver være {host}.',
   'imap.instructions.apple.tlsOff': 'Slå automatisk administration af forbindelsesindstillinger fra under kontoens serverindstillinger, angiv port {port}, og slå Brug TLS/SSL fra.',
   'imap.instructions.apple.tlsOn': 'Slå automatisk administration af forbindelsesindstillinger fra under kontoens serverindstillinger, angiv port {port}, og slå Brug TLS/SSL til.',
-  'imap.instructions.expunging': 'Permanent sletning fjerner en meddelelse fra Sandpost og alle dine IMAP-konti. Brug IMAP MOVE til at flytte meddelelser uden at slette dem; COPY efterfulgt af EXPUNGE sletter dem.',
+  'imap.instructions.deleting': 'Når du sletter en meddelelse i et mailprogram, fjernes kun den kopi. Den sidste kopi flyttes til papirkurven, og sletning derfra er permanent. I Mirror-tilstand ændres Sandpost og dine andre Mirror-konti også. I Independent-tilstand ændres kun denne konto.',
   'imap.instructions.noOutgoing': 'Sandpost sender ikke post, så der kræves ingen udgående SMTP-server.',
   'imap.instructions.noOutgoingThunderbird': 'Sandpost sender ikke post; lad den udgående server være ubrugt.',
   'imap.instructions.thunderbird.incoming': 'Indgående server: protokol IMAP, værtsnavn {host}, port {port}, forbindelsessikkerhed {security}, godkendelse Normal adgangskode.',
