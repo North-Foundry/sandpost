@@ -21,7 +21,7 @@ docker run -d --name sandpost \
   -p 127.0.0.1:8025:8025 -p 127.0.0.1:1025:1025 \
   -e SANDPOST_SMTP_AUTH=optional \
   -v sandpost:/data \
-  ghcr.io/north-foundry/sandpost:0.6.0-beta.3
+  ghcr.io/north-foundry/sandpost:0.6.0-beta.4
 ```
 
 Open <http://localhost:8025>, enter the setup key printed by `docker logs sandpost`, and send your app's emails to `localhost:1025`.

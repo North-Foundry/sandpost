@@ -1,7 +1,7 @@
 {
   "name": "@sandpost/desktop",
   "private": true,
-  "version": "0.6.0-beta.3",
+  "version": "0.6.0-beta.4",
   "description": "Sandpost development email catcher desktop host",
   "author": "North Foundry",
   "license": "MIT",
