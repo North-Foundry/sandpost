@@ -5,31 +5,32 @@ description: Where Sandpost keeps its data, how to move it, and how to back it u
 
 # Storage
 
-This page shows you where Sandpost keeps its data and how to back it up. By default, everything is in one directory, called the data directory.
+Sandpost keeps its data in one directory, called the data directory.
 
 ## Find the data directory
 
 The startup summary shows it under **Storage**, in the **Data** row. These are the defaults:
 
-| Platform | Directory |
-| --- | --- |
-| macOS | `~/Library/Application Support/Sandpost` |
-| Linux | `$XDG_DATA_HOME/sandpost`, or `~/.local/share/sandpost` when `XDG_DATA_HOME` is not set |
-| Windows (desktop app) | `%APPDATA%\Sandpost` |
-| Container image | `/data` |
+- **macOS:** `~/Library/Application Support/Sandpost`
+- **Linux:** `~/.local/share/sandpost`, or `$XDG_DATA_HOME/sandpost` when `XDG_DATA_HOME` is set
+- **Windows (desktop app):** `%APPDATA%\Sandpost`
+- **Container image:** `/data`
 
-The configuration file is in another place, `~/.sandpost/config.toml`. The command-line program and the [desktop app](../install/desktop.md) use the same default data directory.
+The configuration file and your own [spam rules](../guides/spam-checks.md#use-your-own-rules) are in another place, `~/.sandpost`. The command-line program and the [desktop app](../install/desktop.md) use the same default data directory.
 
 ## What is in the directory
 
-| Path | Content | Back it up |
-| --- | --- | --- |
-| `sandpost.sqlite3`, `sandpost.sqlite3-wal`, `sandpost.sqlite3-shm` | The SQLite database: users, settings made in the web interface, and every captured message with its attachments | Yes |
-| `outbound-secret.key` | The key that encrypts the passwords of your [SMTP Outbounds](../guides/relay-and-forwarding.md) | Yes |
-| `instance.json` | An identifier for this installation | Yes |
-| `logs/` | The [log files](./reference.md#logging) | Not needed |
-| `spam-engines/` | The spam engines that an Owner downloaded | Not needed. You can download them again |
-| `search/` | The search index | Not needed. Sandpost builds it again from the database |
+These files need a backup:
+
+- `sandpost.sqlite3`, and the files with the same name that end in `-wal` and `-shm`: the database, with users, settings and every captured message.
+- `outbound-secret.key`: the key that encrypts the passwords of your [SMTP outbounds](../guides/relay-and-forwarding.md).
+- `instance.json`: an identifier for this installation.
+
+These do not:
+
+- `search/`: the search index. Sandpost builds it again from the database.
+- `spam-engines/`: the spam engines. An Owner can download them again.
+- `logs/`: the [log files](./reference.md#logging).
 
 ## Back up {#backups}
 
@@ -49,7 +50,7 @@ tar -czf sandpost-backup.tar.gz -C "$HOME/Library/Application Support" Sandpost
 
 :::
 
-If you moved the database or the key file out of the data directory, copy them too.
+Also copy `~/.sandpost`, if you have a configuration file or your own spam rules there. If you moved the database or the key file out of the data directory, copy them too.
 
 ::: warning Keep the key with the database
 Without `outbound-secret.key`, Sandpost cannot read the stored SMTP Outbound passwords. It starts with a new key, and you must type each password again. All other data still works.
@@ -73,14 +74,7 @@ data_directory = "/var/lib/sandpost"
 database_path = "sandpost.sqlite3"
 ```
 
-| TOML field | Environment variable | Default |
-| --- | --- | --- |
-| `storage.data_directory` | `SANDPOST_DATA_DIRECTORY` | The directory for your platform |
-| `storage.database_path` | `SANDPOST_DATABASE_PATH` | `sandpost.sqlite3` |
-
-- A relative `data_directory` in the TOML file starts from the directory of the TOML file.
-- A relative `database_path` starts from the data directory.
-- `~` and variables such as `$HOME` are not expanded in the TOML file.
+Or set `SANDPOST_DATA_DIRECTORY` and `SANDPOST_DATABASE_PATH`. A relative `database_path` starts from the data directory. `~` and `$HOME` do not work in the TOML file.
 
 Sandpost does not move existing data. To move it, stop Sandpost, move the whole directory, change the setting and start again.
 
@@ -109,7 +103,7 @@ This also happens when you start the command-line program while the desktop app 
 
 ## Database upgrades
 
-A new version of Sandpost can change the structure of the database. It does this by itself at startup. The changes are applied together: if one fails, none is kept and Sandpost does not start.
+A new version of Sandpost can change the structure of the database. It does this by itself at startup.
 
 An older version cannot open a database that a newer version has changed. Back up before you upgrade, so that you can go back.
 

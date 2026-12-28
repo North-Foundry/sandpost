@@ -62,6 +62,7 @@ Save this as `compose.yaml`:
 ```yaml
 services:
   sandpost:
+    container_name: sandpost
     image: ghcr.io/north-foundry/sandpost:%VERSION%
     read_only: true
     restart: unless-stopped
@@ -73,7 +74,10 @@ services:
 
 volumes:
   sandpost-data:
+    name: sandpost-data
 ```
+
+`container_name` and `name` keep the names that the other commands on this page use. Without them, Compose adds the name of your project to the volume, and the [backup command](#back-up) would save an empty volume.
 
 Start it and read the setup key:
 
@@ -123,6 +127,16 @@ Environment variables win over the file. The image already sets some of them, li
 
 Sandpost reads its settings only when it starts. In the startup summary, **Storage → Configuration** shows the file it read. Use absolute paths in the file, such as `/etc/sandpost/certs/chain.pem`.
 
+### Time zone
+
+The [log files](../configuration/reference.md#logging) use UTC in the container. To use your local time, add this option to `docker run`, before the image name:
+
+```bash
+  --env TZ=Europe/Rome \
+```
+
+The output of `docker logs` stays in UTC.
+
 ### Image defaults
 
 | Variable | Value | Effect |
@@ -137,7 +151,11 @@ Sandpost reads its settings only when it starts. In the startup summary, **Stora
 
 ## Enable IMAP
 
-IMAP is off in the image. In a container it needs a TLS certificate, because it must accept connections from outside. Put the certificate chain and the private key, in PEM format, in a `certs` folder:
+The image starts with IMAP off. You can turn it on with a TLS certificate or, on a network you trust, without one.
+
+### With a certificate
+
+Put the certificate chain and the private key, in PEM format, in a `certs` folder:
 
 ```bash
 docker run --detach --name sandpost \
@@ -159,7 +177,29 @@ docker run --detach --name sandpost \
 - `SANDPOST_IMAP_HOST` is the host name that Sandpost shows to users. Use a name that is in the certificate.
 - Mail clients must connect with SSL/TLS, not STARTTLS.
 
-On your own computer, you can set `SANDPOST_IMAP_TLS=off` in place of the certificate. Passwords then travel without encryption. See [IMAP listener](../configuration/imap.md).
+### Without a certificate
+
+On your own computer, in a VPN or in a test environment, you can turn TLS off:
+
+```bash
+docker run --detach --name sandpost \
+  --publish 127.0.0.1:8025:8025 \
+  --publish 127.0.0.1:1025:1025 \
+  --publish 127.0.0.1:1143:1143 \
+  --mount type=volume,source=sandpost-data,target=/data \
+  --env SANDPOST_IMAP_ENABLED=true \
+  --env SANDPOST_IMAP_BIND_ADDRESS=0.0.0.0 \
+  --env SANDPOST_IMAP_TLS=off \
+  --env SANDPOST_IMAP_HOST=localhost \
+  --read-only \
+  ghcr.io/north-foundry/sandpost:%VERSION%
+```
+
+- `SANDPOST_IMAP_TLS=off` is necessary. Without it and without a certificate, Sandpost does not start.
+- Passwords and mail travel without encryption between the mail client and Sandpost.
+- On a server, replace `127.0.0.1` in `--publish` with the address of the server in your private network, and `localhost` with its name.
+
+See [IMAP listener](../configuration/imap.md) for all the settings.
 
 ## Where the data is
 
@@ -171,6 +211,9 @@ Keep all of `/data`. It contains:
 | `/data/outbound-secret.key` | The key that decrypts the passwords of [SMTP Outbounds](../guides/relay-and-forwarding.md) |
 | `/data/instance.json` | Information about the installation |
 | `/data/search/` | The search index. Sandpost rebuilds it if it is missing |
+| `/data/logs/` | The [log files](../configuration/reference.md#logging) |
+| `/data/spam-engines/` | The spam engines that an Owner downloaded |
+| `/data/.sandpost/` | Your own spam rules, and the default settings file if you create one |
 
 ### Use a folder of the host
 
@@ -202,6 +245,27 @@ docker start sandpost
 
 Keep the backup private. It contains the captured mail and the key for SMTP Outbound passwords.
 
+## Restore a backup
+
+::: danger This replaces all current data
+The second command deletes everything in the volume before it copies the backup. If you may still need the current data, back it up first with another file name.
+:::
+
+Run these commands in the folder that contains `sandpost-data.tar.gz`:
+
+```bash
+docker stop sandpost
+docker run --rm \
+  --mount type=volume,source=sandpost-data,target=/data \
+  --mount type=bind,source="$(pwd)",target=/backup,readonly \
+  alpine sh -c 'tar -tzf /backup/sandpost-data.tar.gz > /dev/null && find /data -mindepth 1 -delete && tar -xzf /backup/sandpost-data.tar.gz -C /data'
+docker start sandpost
+```
+
+The command first checks that it can read the backup. If it cannot, it deletes nothing.
+
+Use the same version of Sandpost that made the backup, or a newer one. On a new computer, run the container once as in [Run the container](#run-the-container), then restore.
+
 ## Upgrade
 
 1. Read the release notes and make a backup.
@@ -214,6 +278,12 @@ Keep the backup private. It contains the captured mail and the key for SMTP Outb
    ```
 
 4. Run the same `docker run` command as before, with the new version.
+
+With Docker Compose, write the new version in `compose.yaml` in place of steps 2 to 4, then run:
+
+```bash
+docker compose up --detach
+```
 
 Sandpost updates the database when it starts.
 

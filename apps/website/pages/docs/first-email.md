@@ -69,7 +69,7 @@ SMTP lines must end with CRLF, but text files on macOS and Linux end lines with 
 
 First create an SMTP access, which is a username and password for one application:
 
-1. As an Owner, open **SMTP** under **Administration** in the sidebar.
+1. As an Owner, open **Administration → SMTP → Inbound** in the sidebar.
 2. Select **Create SMTP Access** and give it a name.
 3. Copy the username and password. Sandpost shows the password only once.
 
@@ -205,7 +205,7 @@ The response is a JSON array of messages, newest first. `limit` accepts a number
 | Reply | What it means |
 | --- | --- |
 | `530 5.7.0` | The server needs a password, or needs STARTTLS first. The text of the reply says which. |
-| `535 5.7.8` (curl: *Login denied*) | The username or password is wrong, or the access is disabled. |
+| `535 5.7.8`<br>(curl: *Login denied*) | The username or password is wrong, or the access is disabled. |
 | `538 5.7.11` | The access or the server requires TLS. Use STARTTLS or implicit TLS before you sign in. |
 | `534 5.7.9` | The access does not allow this sign-in method. |
 | `554 5.7.1` | The access stopped being valid after the application signed in. Check it, then connect again. |

@@ -30,6 +30,7 @@ export const menu: MenuGroup[] = [
     pages: [
       { title: 'HTML compatibility', link: '/docs/guides/html-compatibility' },
       { title: 'Link checks', link: '/docs/guides/link-checks' },
+      { title: 'Spam checks', link: '/docs/guides/spam-checks' },
       { title: 'Personas', link: '/docs/guides/personas' },
       { title: 'MCP server', link: '/docs/guides/mcp' },
     ],

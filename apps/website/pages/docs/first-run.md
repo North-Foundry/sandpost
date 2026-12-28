@@ -19,23 +19,23 @@ INSTANCE NOT INITIALIZED
 Complete the initial setup using the web interface.
 Local setup URL: http://127.0.0.1:8025/setup
 
-Bootstrap secret:
+Setup key:
 SP-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
 ```
-
-The output calls it **Bootstrap secret**. The web interface calls it **Setup key**. They are the same value.
 
 | How you run Sandpost | Where to find the key |
 | --- | --- |
 | In a terminal | In that terminal |
 | Docker | `docker logs sandpost` |
-| systemd service | `journalctl --unit sandpost` |
+| systemd service | `journalctl --unit sandpost`, with the name of your service in place of `sandpost` |
+
+The log can also show keys from earlier starts. Use the last one.
 
 If you lose the key, restart Sandpost and use the new one. The old key stops working.
 
 ## Create the Owner
 
-1. Open the setup URL, for example `http://127.0.0.1:8025/setup`.
+1. Open the setup URL, for example `http://127.0.0.1:8025/setup`. If Sandpost runs on another computer, use the address of that computer in place of `127.0.0.1`.
 2. Under **Set up this instance**, paste the key into **Setup key** and select **Continue**.
 3. Under **Create your account**, fill in the fields:
    - **Name**: 1 to 100 printable characters.
@@ -72,13 +72,13 @@ You can do the same over HTTP, for example in a script.
    # {"authorization":"SETUP-…"}
    ```
 
-3. Create the Owner. Send the authorization in the field `bootstrapSecret`:
+3. Create the Owner. Send the authorization in the field `setupKey`:
 
    ```bash
    SETUP_AUTHORIZATION='SETUP-paste-the-authorization'
    curl --silent --request POST "${SANDPOST_URL}/api/v1/setup" \
      --header 'content-type: application/json' \
-     --data "{\"bootstrapSecret\":\"${SETUP_AUTHORIZATION}\",\"name\":\"Ada Owner\",\"email\":\"owner@example.test\",\"password\":\"use-a-long-unique-password\"}"
+     --data "{\"setupKey\":\"${SETUP_AUTHORIZATION}\",\"name\":\"Ada Owner\",\"email\":\"owner@example.test\",\"password\":\"use-a-long-unique-password\"}"
    # {"initialized":true}
    ```
 

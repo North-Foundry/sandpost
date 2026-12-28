@@ -1,6 +1,6 @@
 ---
 title: Install the binary
-description: Download, check and install the Sandpost command-line program on macOS or Linux, run it as a service or build it from source.
+description: Download, check and install the Sandpost command-line program on macOS or Linux, or build it from source.
 ---
 
 # Install the binary
@@ -25,18 +25,14 @@ The Linux program is built on Ubuntu 26.04 and needs glibc, so it may not start 
 ::: code-group
 
 ```bash [macOS]
-VERSION=%VERSION%
-PLATFORM=macos-arm64
-curl -fLO "https://github.com/North-Foundry/sandpost/releases/download/v${VERSION}/sandpost-${VERSION}-${PLATFORM}.tar.gz"
-curl -fLO "https://github.com/North-Foundry/sandpost/releases/download/v${VERSION}/SHA256SUMS"
+curl -fLO https://github.com/North-Foundry/sandpost/releases/download/v%VERSION%/sandpost-%VERSION%-macos-arm64.tar.gz
+curl -fLO https://github.com/North-Foundry/sandpost/releases/download/v%VERSION%/SHA256SUMS
 shasum -a 256 --check --ignore-missing SHA256SUMS
 ```
 
 ```bash [Linux]
-VERSION=%VERSION%
-PLATFORM=linux-x86_64
-curl -fLO "https://github.com/North-Foundry/sandpost/releases/download/v${VERSION}/sandpost-${VERSION}-${PLATFORM}.tar.gz"
-curl -fLO "https://github.com/North-Foundry/sandpost/releases/download/v${VERSION}/SHA256SUMS"
+curl -fLO https://github.com/North-Foundry/sandpost/releases/download/v%VERSION%/sandpost-%VERSION%-linux-x86_64.tar.gz
+curl -fLO https://github.com/North-Foundry/sandpost/releases/download/v%VERSION%/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 ```
 
@@ -46,15 +42,25 @@ The last command must print `OK` after the file name. If it does not, delete the
 
 ## Install
 
-In the same terminal, extract the archive and copy the program to a folder on your `PATH`:
+In the same folder, extract the archive and copy the program to a folder on your `PATH`:
 
-```bash
-tar -xzf "sandpost-${VERSION}-${PLATFORM}.tar.gz"
+::: code-group
+
+```bash [macOS]
+tar -xzf sandpost-%VERSION%-macos-arm64.tar.gz
 sudo mkdir -p /usr/local/bin
 sudo install -m 0755 sandpost /usr/local/bin/sandpost
 ```
 
-If you have no administrator rights, use a folder in your home. Check that it is on your `PATH`:
+```bash [Linux]
+tar -xzf sandpost-%VERSION%-linux-x86_64.tar.gz
+sudo mkdir -p /usr/local/bin
+sudo install -m 0755 sandpost /usr/local/bin/sandpost
+```
+
+:::
+
+If you have no administrator rights, extract the archive and use a folder in your home. Check that it is on your `PATH`:
 
 ```bash
 mkdir -p "$HOME/.local/bin"
@@ -79,7 +85,7 @@ sandpost
 
 Sandpost starts and prints its addresses. The first time, it also prints a setup key. Continue with [First-run setup](../first-run.md).
 
-To stop it, press <kbd>Ctrl</kbd>+<kbd>C</kbd>. Sandpost finishes the work in progress for up to six seconds and then exits.
+To stop it, press <Kbd>Ctrl+C</Kbd>. Sandpost finishes the work in progress for up to six seconds and then exits.
 
 If another program already uses one of the ports, `sandpost` stops with the error `Address already in use`. Stop that program or [change the port](../configuration/index.md).
 
@@ -94,53 +100,11 @@ Settings are optional and go in `~/.sandpost/config.toml`. Sandpost does not cre
 
 On macOS, the desktop app uses the same folder. See [Share data with the command-line program](./desktop.md#share-data-with-the-command-line-program).
 
-## Run as a Linux service
+### Run it as a service
 
-This example runs Sandpost with systemd and a user of its own. First create the user and the settings file:
+On a Linux server, run Sandpost with systemd or another service manager. Give it a user of its own and set `SANDPOST_DATA_DIRECTORY` to a folder that this user can write to. The setup key is in the log of the service.
 
-```bash
-sudo useradd --system --home-dir /var/lib/sandpost --create-home --shell /usr/sbin/nologin sandpost
-sudo mkdir -p /etc/sandpost
-sudo tee /etc/sandpost/config.toml > /dev/null <<'TOML'
-[storage]
-data_directory = "/var/lib/sandpost"
-TOML
-```
-
-Then create the service:
-
-```bash
-sudo tee /etc/systemd/system/sandpost.service > /dev/null <<'UNIT'
-[Unit]
-Description=Sandpost development email catcher
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-User=sandpost
-Group=sandpost
-Environment=SANDPOST_CONFIG=/etc/sandpost/config.toml
-ExecStart=/usr/local/bin/sandpost
-Restart=on-failure
-TimeoutStopSec=15
-
-[Install]
-WantedBy=multi-user.target
-UNIT
-
-sudo systemctl daemon-reload
-sudo systemctl enable --now sandpost
-```
-
-Read the setup key:
-
-```bash
-journalctl --unit sandpost --output cat | grep --after-context 1 'Bootstrap secret'
-```
-
-If your user cannot read the system log, add `sudo` before `journalctl`.
-
-With these settings, only programs on the server can connect. Read [Deployment](../operations/deployment.md) before you open Sandpost to other computers.
+At first, only programs on the server can connect. Read [Deployment](../operations/deployment.md) before you open Sandpost to other computers.
 
 ## Upgrade
 
@@ -177,6 +141,8 @@ Stop Sandpost and remove the program:
 ```bash
 sudo rm /usr/local/bin/sandpost
 ```
+
+If you installed it in your home, remove `~/.local/bin/sandpost` instead.
 
 This keeps your data. To delete the captured mail, the accounts and the settings too, remove the folders. **You cannot undo this:**
 

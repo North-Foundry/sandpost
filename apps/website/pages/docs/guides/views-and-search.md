@@ -74,9 +74,9 @@ Read status, flags and keywords are shared with your [IMAP accounts in Mirror mo
 
 ## Work with several messages
 
-Select messages with <kbd>Shift</kbd>+click for a range, or <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+click to add and remove one message. **Select all** then appears above the list and selects all the messages loaded in it. To include older ones, choose **Load older messages** first.
+Select messages with <Kbd>Shift</Kbd>-click for a range, or <Kbd>⌘</Kbd>-click (<Kbd>Ctrl</Kbd>-click on Windows and Linux) to add and remove one message. **Select all** then appears above the list and selects all the messages loaded in it. To include older ones, choose **Load older messages** first.
 
-You can then move, copy, flag, mark as read or unread, trash and [check links](./link-checks.md) for the whole selection. Press <kbd>Esc</kbd> to clear it.
+You can then move, copy, flag, mark as read or unread, trash and [check links](./link-checks.md) for the whole selection. Press <Kbd>Esc</Kbd> to clear it.
 
 Through the API, one request can change up to 256 messages.
 
@@ -104,13 +104,14 @@ A message can have these tabs. Some appear only when they apply.
 | **Links** | The links in the message and their [check results](./link-checks.md) |
 | **Attachments** | Files to download |
 | **Compatibility** | How well email clients support the HTML and CSS used |
+| **Spam** | How SpamAssassin and Rspamd score the message, and which rules it triggers. See [Spam checks](./spam-checks.md) |
 | **Delivery** | For Owners: what happened when the message was [relayed or forwarded](./relay-and-forwarding.md) |
 
 Select **Details** to see the sender, the recipients, the date and the `Reply-To` address together. These come from the message headers. To find mail by the addresses given to the SMTP server, use the [envelope fields](./query-language.md#envelope-or-header) in a query.
 
 ## Search
 
-Press <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> to open the search box. Search covers all the mail you can read, in every folder, except Trash.
+Press <Kbd>⌘K</Kbd>, <Kbd>Ctrl+K</Kbd> or <Kbd>/</Kbd> to open the search box. Search covers all the mail you can read, in every folder, except Trash.
 
 You can type three things:
 
@@ -149,15 +150,17 @@ New mail is usually searchable at once. When a lot of mail arrives without a bre
 
 ## Keyboard shortcuts
 
-The shortcuts for messages work when the message list has the focus.
+Use <Kbd>⌘</Kbd> on a Mac and <Kbd>Ctrl</Kbd> on Windows and Linux.
 
 | Keys | Action |
 | --- | --- |
-| <kbd>J</kbd> or <kbd>↓</kbd> | Next message |
-| <kbd>K</kbd> or <kbd>↑</kbd> | Previous message |
-| <kbd>Shift</kbd>+<kbd>↓</kbd> or <kbd>↑</kbd> | Extend the selection |
-| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>A</kbd> | Select all loaded messages |
-| <kbd>Delete</kbd> or <kbd>Backspace</kbd> | Move to Trash, or delete permanently in Trash |
-| <kbd>Esc</kbd> | Clear the selection |
-| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>/</kbd> | Search |
-| <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>B</kbd> | Show or hide the sidebar |
+| <Kbd>J</Kbd> or <Kbd>↓</Kbd> | Next message |
+| <Kbd>K</Kbd> or <Kbd>↑</Kbd> | Previous message |
+| <Kbd>Shift+↓</Kbd> or <Kbd>Shift+↑</Kbd> | Extend the selection, in the message list |
+| <Kbd>⌘A</Kbd> or <Kbd>Ctrl+A</Kbd> | Select all loaded messages, in the message list |
+| <Kbd>Delete</Kbd> or <Kbd>Backspace</Kbd> | In the message list, move to Trash. In Trash, delete permanently |
+| <Kbd>Esc</Kbd> | Clear the selection |
+| <Kbd>⌘K</Kbd>, <Kbd>Ctrl+K</Kbd> or <Kbd>/</Kbd> | Search |
+| <Kbd>⌘B</Kbd> or <Kbd>Ctrl+B</Kbd> | Show or hide the sidebar |
+
+If a shortcut for the message list does nothing, select a message first. Inside an open email, <Kbd>↓</Kbd> and <Kbd>↑</Kbd> scroll the email. Use <Kbd>J</Kbd> and <Kbd>K</Kbd> to change message.

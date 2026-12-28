@@ -25,18 +25,14 @@ docker logs sandpost
 ```
 
 ```bash [macOS (Apple silicon)]
-VERSION=%VERSION%
-PLATFORM=macos-arm64
-curl -fLO "https://github.com/North-Foundry/sandpost/releases/download/v${VERSION}/sandpost-${VERSION}-${PLATFORM}.tar.gz"
-tar -xzf "sandpost-${VERSION}-${PLATFORM}.tar.gz"
+curl -fLO https://github.com/North-Foundry/sandpost/releases/download/v%VERSION%/sandpost-%VERSION%-macos-arm64.tar.gz
+tar -xzf sandpost-%VERSION%-macos-arm64.tar.gz
 ./sandpost
 ```
 
 ```bash [Linux (x86-64)]
-VERSION=%VERSION%
-PLATFORM=linux-x86_64
-curl -fLO "https://github.com/North-Foundry/sandpost/releases/download/v${VERSION}/sandpost-${VERSION}-${PLATFORM}.tar.gz"
-tar -xzf "sandpost-${VERSION}-${PLATFORM}.tar.gz"
+curl -fLO https://github.com/North-Foundry/sandpost/releases/download/v%VERSION%/sandpost-%VERSION%-linux-x86_64.tar.gz
+tar -xzf sandpost-%VERSION%-linux-x86_64.tar.gz
 ./sandpost
 ```
 
@@ -52,7 +48,7 @@ INSTANCE NOT INITIALIZED
 Complete the initial setup using the web interface.
 Local setup URL: http://127.0.0.1:8025/setup
 
-Bootstrap secret:
+Setup key:
 SP-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
 
 Ready to receive mail.
@@ -63,7 +59,7 @@ With the container, `docker logs sandpost` shows this text. If it is empty, wait
 ## 2. Create the first account
 
 1. Open `http://127.0.0.1:8025/setup`.
-2. Copy the value under **Bootstrap secret**, paste it into **Setup key** and select **Continue**.
+2. Copy the value under **Setup key** from the output, paste it into **Setup key** and select **Continue**.
 3. Enter your name, your email address and a password of at least 12 characters. Select **Create account**.
 4. Sign in with the new account.
 

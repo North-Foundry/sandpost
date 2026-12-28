@@ -55,7 +55,7 @@ While the app is open, other programs can use the same servers as with the comma
 
 ## Quit the app
 
-On macOS, closing the window does not stop the servers. Select the Dock icon to open the window again. To stop everything, quit the app with <kbd>⌘</kbd><kbd>Q</kbd>.
+On macOS, closing the window does not stop the servers. Select the Dock icon to open the window again. To quit the app, press <Kbd>⌘Q</Kbd>. By default, the servers keep running.
 
 On Windows, closing the window quits the app and stops the servers.
 
@@ -65,7 +65,7 @@ When you quit the app, SMTP, IMAP and HTTP continue to run. The Dock shows that 
 
 To stop the servers too, do one of these:
 
-- In the **Sandpost** menu, select **Quit and Stop Server** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>Q</kbd>).
+- In the **Sandpost** menu, select **Quit and Stop Server** (<Kbd>⌥⌘Q</Kbd>).
 - If the app is already closed, use **Stop Running in Background** in the Dock.
 
 If you always want to stop everything when you quit, turn off **Keep running in the background** in [Settings](../guides/settings.md).
@@ -125,9 +125,11 @@ If you run both at the same time with separate folders, give them different port
 
 ## Inspect the HTML of an email
 
-The app has developer tools for emails, like those of a browser. Open a message with HTML and select **Inspect** in the preview. You can look at the elements and the CSS of the email next to the message, and drag the divider to change the size. Select **Close inspector** to close it.
+The app has developer tools for emails, like those of a browser. Open a message with HTML and select **Inspect** in the preview. The inspector opens in its own window, where you can look at the elements and the CSS of the email.
 
-If you see **Scroll the preview fully into view to use the inspector.**, scroll until the whole preview is visible. The inspector is not available in a browser.
+To keep it below the email instead, select **Dock inspector below the email**, next to **Inspect**. Drag the divider to change its height, and select **Inspect** again to close it. Sandpost remembers your choice.
+
+The inspector is not available in a browser.
 
 ## Get help
 
@@ -135,7 +137,11 @@ The **Help** menu opens the release notes and the page to report a problem. **Co
 
 ## Upgrade
 
-The app does not update itself. Quit it, download the new version and install it over the old one. Your data stays. Sandpost is a prerelease, so make a copy of the data folder first.
+The app does not update itself. To upgrade:
+
+1. Quit the app. On macOS, use **Quit and Stop Server**.
+2. Make a copy of the [data folder](#data-and-settings). Sandpost is a prerelease, so do not skip this step.
+3. Download the new version and install it over the old one. Your data stays.
 
 ## Uninstall
 

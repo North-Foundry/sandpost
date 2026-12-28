@@ -5,7 +5,7 @@ description: How Sandpost reads its settings from environment variables, a TOML 
 
 # Configuration overview
 
-This page shows you how to change Sandpost's settings and which value wins when a setting appears in more than one place. Every setting has a default, so you can run Sandpost without any configuration.
+Every setting has a default, so you can run Sandpost without any configuration. You change a setting with an environment variable or in a TOML file.
 
 ## Change a setting
 
@@ -40,9 +40,7 @@ For each setting, Sandpost uses the first value it finds, in this order:
 2. The TOML file, such as `port` under `[smtp]`.
 3. The built-in default.
 
-Each setting is resolved on its own. You can keep most values in the file and change one port with an environment variable.
-
-One setting is different. The development [frontend proxy](./http.md#frontend-proxy) has a command-line option instead of an environment variable, and the option wins over the file.
+So you can keep most values in the file and change one port with an environment variable.
 
 ## Choose the configuration file
 
@@ -62,12 +60,11 @@ The [desktop app](../install/desktop.md) reads the same file and the same enviro
 
 Sandpost does not ignore a wrong setting. It stops and prints the reason. These are the main rules:
 
-- Unknown sections, unknown keys, wrong value types and invalid TOML are errors.
-- In TOML, choices such as `"auto"` and `"starttls"` must be lowercase strings. In environment variables, letter case does not matter for these choices.
-- `true` and `false` must be written exactly like this in environment variables. `yes` and `1` are errors.
-- Bind addresses must be IP addresses, such as `127.0.0.1` or `::1`. Write IPv6 addresses without brackets.
-- Two listeners cannot use the same address and port. The same port on two different interfaces is allowed.
-- A TLS setting that needs a certificate is an error when there is no certificate.
+- Unknown sections, unknown keys and wrong value types are errors.
+- In TOML, write choices such as `"auto"` in lowercase.
+- Write `true` and `false` exactly like this. `yes` and `1` are errors.
+- Addresses must be IP addresses, such as `127.0.0.1` or `::1`, not names.
+- Two listeners cannot use the same address and port.
 - Some [old variables](./reference.md#removed-variables) were removed. If one is still set, Sandpost stops and tells you what to use instead.
 
 For example, a misspelled key gives this error:
@@ -78,30 +75,11 @@ Error: File { path: "/etc/sandpost/config.toml", reason: "TOML parse error at li
 
 ## Let the system choose a port
 
-Set a port to `0` to get any free port. The startup summary shows the port in the **Listening** rows. This is useful in automated tests.
+Set a port to `0` to get any free port, for example in automated tests. The startup summary shows the port in the **Listening** rows.
 
 ```bash
 SANDPOST_HTTP_PORT=0 SANDPOST_SMTP_PORT=0 SANDPOST_IMAP_PORT=0 sandpost
 ```
-
-## Application settings
-
-The `[sandpost]` section holds settings that do not belong to one listener:
-
-```toml
-[sandpost]
-log_level = "info"
-max_scope_depth = 2
-```
-
-| Setting | Environment variable | Default | Meaning |
-| --- | --- | --- | --- |
-| `log_level` | `SANDPOST_LOG_LEVEL` | `info` | How much Sandpost logs, for example `warn`, `debug` or `info,sandpost_application=debug` |
-| `max_scope_depth` | `SANDPOST_MAX_SCOPE_DEPTH` | `2` | How deep the [scope](../guides/scopes.md) tree can be. A scope without a parent has depth `0` |
-
-If you set `max_scope_depth` lower than the depth of your existing scopes, Sandpost does not start. It does not change or delete any scope.
-
-Logs go to standard error, and to [files in the data directory](./reference.md#logging) that have their own level. Logs on standard error have colors only in a terminal, and only when `NO_COLOR` is not set. The startup summary goes to standard output and does not depend on the log level.
 
 ## Next steps
 

@@ -5,7 +5,7 @@ description: Find and fix common problems with Sandpost startup, sign-in, SMTP, 
 
 # Troubleshooting
 
-This page helps you find the cause of a problem. Start with the startup summary and the logs, then look for your symptom below.
+Start with the startup summary and the logs, then look for your symptom below.
 
 ## Read the startup summary and the logs
 
@@ -17,7 +17,7 @@ SANDPOST_LOG_LEVEL=debug sandpost
 
 Owners can also read the log files in **Administration → Logs**, and prepare a problem report there.
 
-With Docker, use `docker logs sandpost`. With systemd, use `journalctl --unit sandpost`.
+With Docker, use `docker logs sandpost`. With systemd, use `journalctl --unit sandpost`, with the name of your service in place of `sandpost`.
 
 ## Startup
 
@@ -94,7 +94,7 @@ Restart Sandpost. It prints a new key at each start until the first Owner exists
 
 ### The setup key is not accepted
 
-Use the key from the latest start. Older keys do not work. Copy the whole value under **Bootstrap secret**, including `SP-`.
+Use the key from the latest start. Older keys do not work. Copy the whole value under **Setup key**, including `SP-`.
 
 ### I was signed out
 
@@ -178,7 +178,7 @@ If `pending` stays above `0`, look at the logs. Then [rebuild the index](./cli.m
 
 ### Mail is not relayed or forwarded
 
-Open **SMTP Outbound** in **Administration** and look at the **Deliveries** tab. It shows each attempt and its error. If you see nothing there, no action was used for the message. See [Relay and forwarding](../guides/relay-and-forwarding.md).
+Open **Administration → SMTP → Outbound** and look at the **Deliveries** tab. It shows each attempt and its error. If you see nothing there, no action was used for the message. See [Relay and forwarding](../guides/relay-and-forwarding.md).
 
 This message means that the mail server is on your computer or in a private network:
 

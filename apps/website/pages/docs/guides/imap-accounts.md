@@ -13,7 +13,7 @@ An IMAP account belongs to one user. It never shows more mail than that user can
 
 Owners and Members can create IMAP accounts.
 
-1. Open **IMAP** (`/imap`).
+1. Open **Administration → IMAP** (`/imap`).
 2. Select **Create IMAP account**.
 3. Enter a **Name**, such as "Thunderbird on laptop". You can also choose a **Username**. If you leave it empty, Sandpost creates one from the name.
 4. Choose a mode. Keep **Mirror** if you want the client to match the web interface. See [Mirror and Independent](#mirror-and-independent).
@@ -23,7 +23,7 @@ Owners and Members can create IMAP accounts.
 If you lose it, generate a new one with **Regenerate password…**.
 :::
 
-You can have up to 25 accounts. Create one for each mail client. Nobody else can see or manage your accounts, not even an Owner.
+Each user can have up to 25 IMAP accounts, for example one for each mail client. Nobody else can see or manage your accounts, not even an Owner.
 
 Viewers cannot create or change accounts. If they already have one, they can still sign in and read.
 
@@ -125,6 +125,7 @@ Use the row menu on the **IMAP Accounts** page:
 
 ## Limits
 
+- All users together can have 64 IMAP connections open at the same time. One mail client can open more than one. To change this number, set [`SANDPOST_IMAP_MAX_CONNECTIONS`](../configuration/imap.md#settings).
 - Clients cannot save new messages to Sandpost, such as drafts or mail from another account. The server replies `NO [CANNOT]`.
 - When you send a message through Sandpost, the client also saves a copy. Sandpost accepts the copy but does not keep it, because it already captured the message. The sent folder stays empty.
 - You can add smart folders to an Independent account until it has 100 folders. Its normal folders count too.

@@ -5,7 +5,7 @@ description: Run a shared Sandpost instance for your team, with HTTPS, SMTP auth
 
 # Deployment
 
-This page shows you how to run one Sandpost instance for a whole team. If you use Sandpost only on your own computer, the defaults are enough and you can skip this page.
+This page is about one Sandpost instance for a whole team. If you use Sandpost only on your own computer, the defaults are enough.
 
 Sandpost is made for development and staging mail. Do not use it as a production mail server.
 
@@ -108,13 +108,9 @@ server {
 
 :::
 
-Sandpost sends a small signal on the live connection every 15 seconds, so the proxy does not see it as idle.
-
 ::: warning Do not forget `public_url`
-Without it, sign-in works, but after you reload the page every change fails with `403` and `same_origin_required`. The session cookie is also not marked as `Secure`. [HTTP and web interface](../configuration/http.md#public-url) explains why.
+Without it, sign-in works, but after you reload the page every change fails with `403` and `same_origin_required`. See [HTTP and web interface](../configuration/http.md#public-url).
 :::
-
-After you start Sandpost, check the **Public URL** row in the startup summary.
 
 Also send visitors from HTTP to HTTPS in the proxy, so that nobody signs in over clear text.
 
@@ -137,7 +133,7 @@ docker run --detach --name sandpost \
   ghcr.io/north-foundry/sandpost:%VERSION%
 ```
 
-The container runs as user `65532`, not as root. This user must be able to read the certificate files. The image has no shell.
+The container runs as user `65532`, not as root. This user must be able to read the certificate files.
 
 IMAP is off in the image. [Install with Docker](../install/docker.md) shows how to turn it on.
 
@@ -152,11 +148,11 @@ On a shared instance, decide who has the Owner role with this in mind.
 - Run one Sandpost process for each data directory. You cannot run several copies on the same data.
 - SMTP accepts 32 connections at the same time. IMAP accepts 64, and you can [change this number](../configuration/imap.md#settings).
 - A message can be up to 10 MiB. Messages and attachments are stored in the database, so plan disk space for them.
-- Deleting a message, also permanently, removes it only for the user who deletes it. The message leaves the database only when every user has deleted it permanently, including users who cannot read it, and no IMAP account keeps it. An IMAP account in Mirror mode can also keep a message in the database after you delete it.
+- Deleting a message removes it only for the user who deletes it. It leaves the database only when every user has deleted it permanently, including users who cannot read it, and no IMAP account or public link keeps it.
 
 ## Monitoring
 
-- `GET /api/v1/health` needs no sign-in. It checks the database and the search index, and answers `{"status":"ok","mode":"local-development"}`.
+- `GET /api/v1/health` needs no sign-in. It checks the database and the search index.
 - [`sandpost search status`](./cli.md#search-status) shows if the search index is behind.
 - Failed SMTP sign-ins are in the logs at level `info`, with the username.
 
@@ -166,8 +162,6 @@ On a shared instance, decide who has the Owner role with this in mind.
 2. Stop Sandpost and [back up the data directory](../configuration/storage.md#backups).
 3. Replace the program or the image.
 4. Start Sandpost. It updates the database by itself.
-
-If the update of the database fails, Sandpost does not start and the database stays as it was.
 
 An older version cannot open an upgraded database. To go back, restore the backup and start the old version.
 

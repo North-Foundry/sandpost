@@ -5,14 +5,14 @@ description: What Sandpost protects by default, what you must protect yourself, 
 
 # Security
 
-This page explains how Sandpost protects captured mail and what you should do on a shared instance. Development mail often contains password reset links, test data and internal addresses, so protect Sandpost as you protect the systems that send mail to it.
+Development mail often contains password reset links, test data and internal addresses, so protect Sandpost as you protect the systems that send mail to it.
 
 ## Checklist for a shared instance
 
 - Put [HTTPS](./deployment.md#put-https-in-front) in front of the web interface and set `public_url`.
 - Use [certificates](../configuration/smtp.md#tls) for SMTP and IMAP.
 - Open only the ports you need, and only to the networks that need them.
-- Create one [SMTP access](../guides/smtp-access.md) for each application. Turn on **TLS only** when you can.
+- Create one [SMTP access](../guides/smtp-access.md) for each application. Require TLS when you can.
 - Give people the lowest role that works, and **Scoped** mail access when they do not need all mail.
 - Keep the number of Owners small. Owners manage users and can set up [delivery to real addresses](#mail-that-leaves-sandpost).
 - Keep the three `allow_internal_addresses` settings off. See [below](#requests-that-sandpost-makes).
@@ -29,11 +29,10 @@ This page explains how Sandpost protects captured mail and what you should do on
 
 ## Encryption of connections
 
-| Listener | TLS | Without TLS |
-| --- | --- | --- |
-| HTTP | Only with a [reverse proxy](./deployment.md#put-https-in-front) | Passwords and session tokens travel in clear text |
-| SMTP | STARTTLS or implicit TLS | SMTP passwords and mail travel in clear text |
-| IMAP | STARTTLS or implicit TLS | IMAP passwords and mail travel in clear text. Allowed only on loopback, or with `tls = "off"` |
+Without TLS, passwords and mail travel in clear text.
+
+- **HTTP** has no TLS of its own. Use a [reverse proxy](./deployment.md#put-https-in-front).
+- **SMTP** and **IMAP** support STARTTLS and implicit TLS, with your certificate. See [SMTP](../configuration/smtp.md#tls) and [IMAP](../configuration/imap.md#tls).
 
 ## Mail that leaves Sandpost
 
@@ -48,48 +47,30 @@ Each SMTP Outbound has a list of allowed recipients. An empty list allows nobody
 
 In normal use, Sandpost connects to other servers only for these features:
 
-| Feature | When | Setting for internal addresses |
-| --- | --- | --- |
-| [Link checks](../guides/link-checks.md) | A user starts a check on a message they can read | `link_check.allow_internal_addresses` |
-| [Personas](../guides/personas.md) | A message matches a Persona and its script loads images or opens links | `personas.allow_internal_addresses` |
-| [SMTP Outbounds](../guides/relay-and-forwarding.md) | An Owner tests a connection, or a scope relays or forwards a message | `outbound.allow_internal_addresses` |
-| Spam engines | At startup, Sandpost reads the list of engines from GitHub. An Owner's click downloads one | None. [Turn the list off](../configuration/reference.md#spam-check) with `spam_check.catalog_updates` |
+- **[Link checks](../guides/link-checks.md):** when a user starts a check.
+- **[Personas](../guides/personas.md):** when an email arrives for a Persona and its script loads images or opens links.
+- **[SMTP outbounds](../guides/relay-and-forwarding.md):** when an Owner tests a connection, or a scope relays or forwards a message.
+- **[Spam engines](../guides/spam-checks.md):** at startup, Sandpost reads the list of engines from GitHub. You can [turn this off](../configuration/reference.md#spam-check).
 
-By default, the first three features cannot contact loopback, private, link-local or other non-public addresses. This includes the metadata services of cloud providers. The rule also applies after a redirect and to names that resolve to such an address.
-
-If you turn on one of these settings, users of that feature can make Sandpost contact servers in your internal network. Do this only on an instance where you trust every user.
-
-Link checks and Personas do not send cookies or passwords. Remember that opening a link can have an effect, such as confirming an account.
+By default, the first three cannot contact private or local addresses, also after a redirect. Each has a setting `allow_internal_addresses` that removes this protection. Turn it on only on an instance where you trust every user and every sender of mail.
 
 ## Passwords and keys
 
 - Passwords of users, SMTP accesses and IMAP accounts are stored only as Argon2id hashes. Nobody can read them back.
-- Sandpost creates the passwords of SMTP accesses and IMAP accounts and shows them once. If you lose one, generate a new one. The old one stops working at once.
-- User passwords must have 12 to 1024 bytes.
-- Passwords of SMTP Outbounds must be sent to the other server, so they are encrypted and not hashed. The key is in the file `outbound-secret.key`, outside the database. Someone who has both can read them.
-
-## Sessions
-
-- A session without **Remember me** ends after 24 hours or when Sandpost restarts.
-- A session with **Remember me** survives a restart. It ends when the user signs out or when an Owner saves a change to the account.
-- The browser keeps the session in a cookie that page scripts cannot read. With an `https://` [`public_url`](../configuration/http.md#public-url), the cookie is sent only over HTTPS.
-- Changes that use this cookie must come from a page of Sandpost itself.
-
-To end all sessions of a person, save a new password for them.
+- Passwords of SMTP outbounds are encrypted. The key is in the file `outbound-secret.key`, outside the database. Someone who has both can read them.
+- To end all [sessions](../configuration/http.md#sessions) of a person, save a new password for them.
 
 ## Who can read mail
 
 - A role decides what a user can manage. [Mail access and scopes](../guides/scopes.md) decide which messages they can read. An Owner with **Scoped** access does not see all mail.
 - Owners and Members can share an email with a public link. Anyone with the link can read the whole email without an account, until the link is revoked or its owner can no longer read that email. The **Shared** page lists the links, and Owners see everyone's.
-- Sandpost checks access for every list, search, message, attachment, live update and IMAP command. A change to a role or scope works from the next request.
-- Smart Folders and IMAP accounts never give access to more mail.
-- Everyone who can read a message can see the results of its link checks.
+- A change to a role or scope works from the next request.
 
 ## Captured HTML
 
 HTML mail is shown in an isolated frame. Scripts, remote images, forms and popups are blocked. The HTML itself is not cleaned, so the frame is what protects you.
 
-In the desktop app, links in the preview do not open. In a browser, a link that you select can open inside the frame, so the other website receives a request from your browser.
+Links in the preview do not open. Only links to another place in the same email work.
 
 Attachments and original messages are always sent as downloads. Sandpost does not scan them for viruses.
 
@@ -97,7 +78,7 @@ Attachments and original messages are always sent as downloads. Sandpost does no
 
 Users can create access tokens for AI agents. A token works only on the [MCP endpoint](../guides/mcp.md) and never reads more mail than its user can. A new password for the user makes all their tokens invalid.
 
-Captured mail can contain text that tries to give orders to an agent. Prefer tokens that can only read, and set an expiry date.
+Prefer tokens that can only read, and set an expiry date. An email can contain text that tries to give orders to an agent.
 
 ## Report a vulnerability
 

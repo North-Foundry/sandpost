@@ -29,6 +29,7 @@ Sandpost works for one developer on one computer, and for a team that shares one
 | Find and organize mail | [Address inboxes, Smart Folders, folders and search](./guides/views-and-search.md), with a [query language](./guides/query-language.md) |
 | Check HTML | [HTML compatibility](./guides/html-compatibility.md) shows which HTML and CSS each email client supports |
 | Check links | [Link checks](./guides/link-checks.md) find broken links in a message |
+| Check for spam | [Spam checks](./guides/spam-checks.md) show how SpamAssassin and Rspamd score a message, and which rules it triggers. |
 | Simulate recipients | [Personas](./guides/personas.md) are virtual recipients that open emails and click links by themselves |
 | Share with a team | [Users and roles](./guides/users-and-roles.md) and [scopes](./guides/scopes.md) |
 | Use a mail client | Personal [IMAP accounts](./guides/imap-accounts.md) |

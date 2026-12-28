@@ -62,7 +62,7 @@ allow_internal_addresses = false
 [spam_check]
 catalog_updates = true
 # catalog = "/path/to/catalog.json"
-# rules_directory = "/path/to/rules"
+# rules_directory = "/path/to/rules" # ~/.sandpost by default
 
 [personas]
 allow_internal_addresses = false
@@ -83,133 +83,110 @@ Unknown sections and fields stop startup. Do not use a file written for a newer 
 
 ## Configuration file and application
 
-| Variable | TOML field | Default | Meaning |
-| --- | --- | --- | --- |
-| `SANDPOST_CONFIG` | none | `~/.sandpost/config.toml` | The file to read. A file that you name here must exist |
-| `SANDPOST_LOG_LEVEL` | `sandpost.log_level` | `info` | Filter for the logs on standard error, such as `warn` or `info,sandpost_application=debug` |
-| `SANDPOST_MAX_SCOPE_DEPTH` | `sandpost.max_scope_depth` | `2` | Deepest level of the [scope](../guides/scopes.md) tree. The first level is `0` |
+- `SANDPOST_CONFIG`. Default: `~/.sandpost/config.toml`. The file to read. A file that you name here must exist.
+- `sandpost.log_level` or `SANDPOST_LOG_LEVEL`. Default: `info`. Filter for the logs on standard error, such as `warn` or `info,sandpost_application=debug`.
+- `sandpost.max_scope_depth` or `SANDPOST_MAX_SCOPE_DEPTH`. Default: `2`. Deepest level of the [scope](../guides/scopes.md) tree. The first level is `0`.
 
 ## Log files {#logging}
 
 Sandpost writes one log file per hour in the `logs` folder of the [data directory](./storage.md). Owners can read them in **Administration → Logs**. These settings do not change the logs on standard error.
 
-| Variable | TOML field | Default | Meaning |
-| --- | --- | --- | --- |
-| `SANDPOST_LOG_FILE_LEVEL` | `logging.file_level` | `info` | `error`, `warn`, `info`, `debug`, `trace` or a filter. `off` writes no files and turns off crash detection |
-| `SANDPOST_LOG_RETENTION_DAYS` | `logging.retention_days` | `14` | Days to keep, today included, 1 to 3650 |
-| `SANDPOST_LOG_MAXIMUM_MEGABYTES` | `logging.maximum_megabytes` | `200` | Space for all log files, 50 to 100000 |
+- `logging.file_level` or `SANDPOST_LOG_FILE_LEVEL`. Default: `info`. `error`, `warn`, `info`, `debug`, `trace` or a filter. `off` writes no files and turns off crash detection.
+- `logging.retention_days` or `SANDPOST_LOG_RETENTION_DAYS`. Default: `14`. Days to keep, today included, 1 to 3650.
+- `logging.maximum_megabytes` or `SANDPOST_LOG_MAXIMUM_MEGABYTES`. Default: `200`. Space for all log files, 50 to 100000.
 
 ## HTTP
 
 See [HTTP and web interface](./http.md).
 
-| Variable | TOML field | Default | Meaning |
-| --- | --- | --- | --- |
-| `SANDPOST_HTTP_BIND_ADDRESS` | `http.bind_address` | `127.0.0.1` | IPv4 or IPv6 address |
-| `SANDPOST_HTTP_PORT` | `http.port` | `8025` | 0 to 65535. `0` lets the system choose |
-| `SANDPOST_HTTP_PUBLIC_URL` | `http.public_url` | none | Address that browsers use behind a [reverse proxy](./http.md#public-url). `http://` or `https://`, without a path |
-| none | `frontend.proxy_url` | none | Web server for frontend development. The option `--frontend-proxy-url` wins over the file |
+- `http.bind_address` or `SANDPOST_HTTP_BIND_ADDRESS`. Default: `127.0.0.1`. IPv4 or IPv6 address.
+- `http.port` or `SANDPOST_HTTP_PORT`. Default: `8025`. 0 to 65535. `0` lets the system choose.
+- `http.public_url` or `SANDPOST_HTTP_PUBLIC_URL`. Address that browsers use behind a [reverse proxy](./http.md#public-url). `http://` or `https://`, without a path.
+- `frontend.proxy_url`. Web server for frontend development. The option `--frontend-proxy-url` wins over the file.
 
 ## SMTP
 
 See [SMTP listener](./smtp.md).
 
-| Variable | TOML field | Default | Meaning |
-| --- | --- | --- | --- |
-| `SANDPOST_SMTP_BIND_ADDRESS` | `smtp.bind_address` | `127.0.0.1` | IPv4 or IPv6 address |
-| `SANDPOST_SMTP_PORT` | `smtp.port` | `1025` | 0 to 65535. `0` lets the system choose |
-| `SANDPOST_SMTP_AUTH` | `smtp.auth` | `auto` | `auto`, `required` or `optional` |
-| `SANDPOST_SMTP_TLS` | `smtp.tls` | `auto` | `auto`, `required` or `off` |
-| `SANDPOST_SMTP_TLS_MODE` | `smtp.tls_mode` | `starttls` | `starttls` or `implicit` |
-| `SANDPOST_SMTP_TLS_CERTIFICATE` | `smtp.tls_certificate` | none | PEM certificate chain. Set it together with the key |
-| `SANDPOST_SMTP_TLS_PRIVATE_KEY` | `smtp.tls_private_key` | none | PEM private key |
+- `smtp.bind_address` or `SANDPOST_SMTP_BIND_ADDRESS`. Default: `127.0.0.1`. IPv4 or IPv6 address.
+- `smtp.port` or `SANDPOST_SMTP_PORT`. Default: `1025`. 0 to 65535. `0` lets the system choose.
+- `smtp.auth` or `SANDPOST_SMTP_AUTH`. Default: `auto`. One of `auto`, `required` or `optional`.
+- `smtp.tls` or `SANDPOST_SMTP_TLS`. Default: `auto`. One of `auto`, `required` or `off`.
+- `smtp.tls_mode` or `SANDPOST_SMTP_TLS_MODE`. Default: `starttls`. One of `starttls` or `implicit`.
+- `smtp.tls_certificate` or `SANDPOST_SMTP_TLS_CERTIFICATE`. PEM certificate chain. Set it together with the key.
+- `smtp.tls_private_key` or `SANDPOST_SMTP_TLS_PRIVATE_KEY`. PEM private key.
 
 ## IMAP
 
 See [IMAP listener](./imap.md).
 
-| Variable | TOML field | Default | Meaning |
-| --- | --- | --- | --- |
-| `SANDPOST_IMAP_ENABLED` | `imap.enabled` | `true` | `true` or `false` |
-| `SANDPOST_IMAP_BIND_ADDRESS` | `imap.bind_address` | `127.0.0.1` | IPv4 or IPv6 address |
-| `SANDPOST_IMAP_PORT` | `imap.port` | `1143` | 0 to 65535. `0` lets the system choose |
-| `SANDPOST_IMAP_TLS` | `imap.tls` | `auto` | `auto`, `required` or `off` |
-| `SANDPOST_IMAP_TLS_MODE` | `imap.tls_mode` | `implicit` | `implicit` or `starttls` |
-| `SANDPOST_IMAP_TLS_CERTIFICATE` | `imap.tls_certificate` | SMTP certificate | PEM certificate chain. Set it together with the key |
-| `SANDPOST_IMAP_TLS_PRIVATE_KEY` | `imap.tls_private_key` | SMTP private key | PEM private key |
-| `SANDPOST_IMAP_HOST` | `imap.host` | Address of the listener | Host name in the connection instructions |
-| `SANDPOST_IMAP_MAX_CONNECTIONS` | `imap.max_connections` | `64` | Connections at the same time, 1 to 10000 |
+- `imap.enabled` or `SANDPOST_IMAP_ENABLED`. Default: `true`. Turns IMAP on or off.
+- `imap.bind_address` or `SANDPOST_IMAP_BIND_ADDRESS`. Default: `127.0.0.1`. IPv4 or IPv6 address.
+- `imap.port` or `SANDPOST_IMAP_PORT`. Default: `1143`. 0 to 65535. `0` lets the system choose.
+- `imap.tls` or `SANDPOST_IMAP_TLS`. Default: `auto`. One of `auto`, `required` or `off`.
+- `imap.tls_mode` or `SANDPOST_IMAP_TLS_MODE`. Default: `implicit`. One of `implicit` or `starttls`.
+- `imap.tls_certificate` or `SANDPOST_IMAP_TLS_CERTIFICATE`. Default: the SMTP certificate. PEM certificate chain. Set it together with the key.
+- `imap.tls_private_key` or `SANDPOST_IMAP_TLS_PRIVATE_KEY`. Default: the SMTP private key. PEM private key.
+- `imap.host` or `SANDPOST_IMAP_HOST`. Default: the address of the listener. Host name in the connection instructions.
+- `imap.max_connections` or `SANDPOST_IMAP_MAX_CONNECTIONS`. Default: `64`. Connections at the same time, 1 to 10000.
 
 ## Storage
 
 See [Storage](./storage.md).
 
-| Variable | TOML field | Default | Meaning |
-| --- | --- | --- | --- |
-| `SANDPOST_DATA_DIRECTORY` | `storage.data_directory` | [Depends on the platform](./storage.md#find-the-data-directory) | Data directory |
-| `SANDPOST_DATABASE_PATH` | `storage.database_path` | `sandpost.sqlite3` | Database file. A relative path starts from the data directory |
+- `storage.data_directory` or `SANDPOST_DATA_DIRECTORY`. Default: [depends on the platform](./storage.md#find-the-data-directory). Data directory.
+- `storage.database_path` or `SANDPOST_DATABASE_PATH`. Default: `sandpost.sqlite3`. Database file. A relative path starts from the data directory.
 
 ## Link checks
 
 See [Link checks](../guides/link-checks.md).
 
-| Variable | TOML field | Default | Meaning |
-| --- | --- | --- | --- |
-| `SANDPOST_LINK_CHECK_ALLOW_INTERNAL_ADDRESSES` | `link_check.allow_internal_addresses` | `false` | `true` lets link checks contact loopback, private and other non-public addresses |
+- `link_check.allow_internal_addresses` or `SANDPOST_LINK_CHECK_ALLOW_INTERNAL_ADDRESSES`. Default: `false`. `true` lets link checks contact loopback, private and other non-public addresses.
 
 ## Spam checks {#spam-check}
 
+See [Spam checks](../guides/spam-checks.md).
+
 Owners download and choose the spam engines in **Administration → Spam**. These settings only decide where engines and rules come from.
 
-| Variable | TOML field | Default | Meaning |
-| --- | --- | --- | --- |
-| `SANDPOST_SPAM_CHECK_CATALOG_UPDATES` | `spam_check.catalog_updates` | `true` | At startup, look on GitHub for new engine versions. Nothing is installed without an Owner. `false` makes no request |
-| `SANDPOST_SPAM_CHECK_CATALOG` | `spam_check.catalog` | none | A local catalog file to use instead. Sandpost runs the programs it lists, so use only one that you trust |
-| `SANDPOST_SPAM_CHECK_RULES_DIRECTORY` | `spam_check.rules_directory` | none | Another folder for your own rules. Rules can run code, so limit who can write there |
+- `spam_check.catalog_updates` or `SANDPOST_SPAM_CHECK_CATALOG_UPDATES`. Default: `true`. At startup, look on GitHub for new engine versions. Nothing is installed without an Owner. `false` makes no request.
+- `spam_check.catalog` or `SANDPOST_SPAM_CHECK_CATALOG`. A local catalog file to use instead. Sandpost runs the programs it lists, so use only one that you trust.
+- `spam_check.rules_directory` or `SANDPOST_SPAM_CHECK_RULES_DIRECTORY`. Default: `~/.sandpost`. The folder with your own rules, with one subfolder for each engine. Rules can run code, so limit who can write there.
 
 ## Personas
 
 See [Personas](../guides/personas.md).
 
-| Variable | TOML field | Default | Meaning |
-| --- | --- | --- | --- |
-| `SANDPOST_PERSONAS_ALLOW_INTERNAL_ADDRESSES` | `personas.allow_internal_addresses` | `false` | `true` lets Personas contact loopback, private and other non-public addresses |
-| `SANDPOST_PERSONAS_MAXIMUM_WAIT_SECONDS` | `personas.maximum_wait_seconds` | `600` | Longest single `wait` in a script. At least 1, and at most three quarters of the execution timeout |
-| `SANDPOST_PERSONAS_EXECUTION_TIMEOUT_SECONDS` | `personas.execution_timeout_seconds` | `1800` | Longest run of a Persona, 4 to 86400 |
-| `SANDPOST_PERSONAS_CONCURRENT_EXECUTIONS` | `personas.concurrent_executions` | `64` | Runs at the same time, including the ones that wait, 1 to 1024 |
-| `SANDPOST_PERSONAS_CONCURRENT_REQUESTS` | `personas.concurrent_requests` | `8` | HTTP requests at the same time, 1 to 256 |
+- `personas.allow_internal_addresses` or `SANDPOST_PERSONAS_ALLOW_INTERNAL_ADDRESSES`. Default: `false`. `true` lets Personas contact loopback, private and other non-public addresses.
+- `personas.maximum_wait_seconds` or `SANDPOST_PERSONAS_MAXIMUM_WAIT_SECONDS`. Default: `600`. Longest single `wait` in a script. At least 1, and at most three quarters of the execution timeout.
+- `personas.execution_timeout_seconds` or `SANDPOST_PERSONAS_EXECUTION_TIMEOUT_SECONDS`. Default: `1800`. Longest run of a Persona, 4 to 86400.
+- `personas.concurrent_executions` or `SANDPOST_PERSONAS_CONCURRENT_EXECUTIONS`. Default: `64`. Runs at the same time, including the ones that wait, 1 to 1024.
+- `personas.concurrent_requests` or `SANDPOST_PERSONAS_CONCURRENT_REQUESTS`. Default: `8`. HTTP requests at the same time, 1 to 256.
 
 ## Relay and forwarding {#outbound}
 
 See [Relay and forwarding](../guides/relay-and-forwarding.md). These settings are limits. They do not turn delivery on: an Owner does that in the web interface.
 
-| Variable | TOML field | Default | Meaning |
-| --- | --- | --- | --- |
-| `SANDPOST_OUTBOUND_ALLOW_INTERNAL_ADDRESSES` | `outbound.allow_internal_addresses` | `false` | `true` lets SMTP Outbounds connect to loopback, private and other non-public addresses |
-| `SANDPOST_OUTBOUND_CONCURRENT_DELIVERIES` | `outbound.concurrent_deliveries` | `4` | Delivery attempts at the same time, 1 to 64 |
-| `SANDPOST_OUTBOUND_MAXIMUM_ATTEMPTS` | `outbound.maximum_attempts` | `8` | Attempts before Sandpost gives up, 1 to 100 |
-| `SANDPOST_OUTBOUND_RETRY_DELAY_SECONDS` | `outbound.retry_delay_seconds` | `60` | Wait before the second attempt, 1 to 86400. It doubles after each attempt, up to one hour |
-| `SANDPOST_OUTBOUND_SECRET_KEY_FILE` | `outbound.secret_key_file` | `outbound-secret.key` | [Key file](./storage.md#move-the-key-file) for stored passwords. A relative path starts from the data directory |
+- `outbound.allow_internal_addresses` or `SANDPOST_OUTBOUND_ALLOW_INTERNAL_ADDRESSES`. Default: `false`. `true` lets SMTP Outbounds connect to loopback, private and other non-public addresses.
+- `outbound.concurrent_deliveries` or `SANDPOST_OUTBOUND_CONCURRENT_DELIVERIES`. Default: `4`. Delivery attempts at the same time, 1 to 64.
+- `outbound.maximum_attempts` or `SANDPOST_OUTBOUND_MAXIMUM_ATTEMPTS`. Default: `8`. Attempts before Sandpost gives up, 1 to 100.
+- `outbound.retry_delay_seconds` or `SANDPOST_OUTBOUND_RETRY_DELAY_SECONDS`. Default: `60`. Wait before the second attempt, 1 to 86400. It doubles after each attempt, up to one hour.
+- `outbound.secret_key_file` or `SANDPOST_OUTBOUND_SECRET_KEY_FILE`. Default: `outbound-secret.key`. [Key file](./storage.md#move-the-key-file) for stored passwords. A relative path starts from the data directory.
 
 ## MCP {#mcp}
 
 See [MCP](../guides/mcp.md).
 
-| Variable | TOML field | Default | Meaning |
-| --- | --- | --- | --- |
-| `SANDPOST_MCP_ENABLED` | `mcp.enabled` | `true` | `false` turns the `/mcp` endpoint off |
+- `mcp.enabled` or `SANDPOST_MCP_ENABLED`. Default: `true`. `false` turns the `/mcp` endpoint off.
 
 ## Rules for paths and empty values
 
-| Setting | Relative path in TOML starts from | Relative path in a variable starts from |
-| --- | --- | --- |
-| Data directory | Directory of the TOML file | Working directory |
-| Certificates and private keys | Directory of the TOML file | Working directory |
-| Database file and outbound key file | Data directory | Data directory |
+- **Data directory, certificates and private keys:** in TOML, from the directory of the TOML file. In a variable, from the directory where you run Sandpost.
+- **Database file, outbound key file, spam catalog and spam rules:** always from the data directory.
 
 An empty variable is not always the same as a missing one:
 
-- For `SANDPOST_DATA_DIRECTORY`, `SANDPOST_DATABASE_PATH` and `SANDPOST_OUTBOUND_SECRET_KEY_FILE`, an empty value is ignored. The TOML file or the default is used.
+- For the paths of data, database, outbound key file, spam catalog and spam rules, an empty value is ignored. The TOML file or the default is used.
 - For `SANDPOST_HTTP_PUBLIC_URL` and `SANDPOST_IMAP_HOST`, an empty value removes the value from the TOML file.
 - For ports, addresses, numbers, choices, `true`/`false` settings, certificate files and `SANDPOST_CONFIG`, an empty value is an error.
 
@@ -217,15 +194,13 @@ An empty variable is not always the same as a missing one:
 
 The container image sets these variables:
 
-| Variable | Value |
-| --- | --- |
-| `HOME` | `/data` |
-| `SANDPOST_DATA_DIRECTORY` | `/data` |
-| `SANDPOST_HTTP_BIND_ADDRESS` | `0.0.0.0` |
-| `SANDPOST_HTTP_PORT` | `8025` |
-| `SANDPOST_SMTP_BIND_ADDRESS` | `0.0.0.0` |
-| `SANDPOST_SMTP_PORT` | `1025` |
-| `SANDPOST_IMAP_ENABLED` | `false` |
+- `HOME=/data`
+- `SANDPOST_DATA_DIRECTORY=/data`
+- `SANDPOST_HTTP_BIND_ADDRESS=0.0.0.0`
+- `SANDPOST_HTTP_PORT=8025`
+- `SANDPOST_SMTP_BIND_ADDRESS=0.0.0.0`
+- `SANDPOST_SMTP_PORT=1025`
+- `SANDPOST_IMAP_ENABLED=false`
 
 Variables win over the TOML file. If you mount a TOML file in the container, these settings in the file have no effect. Change them with `--env`.
 
@@ -233,12 +208,10 @@ Variables win over the TOML file. If you mount a TOML file in the container, the
 
 If one of these variables is set, Sandpost does not start and prints a message:
 
-| Variable | Use instead |
-| --- | --- |
-| `SANDPOST_HTTP_LISTEN` | `SANDPOST_HTTP_BIND_ADDRESS` and `SANDPOST_HTTP_PORT` |
-| `SANDPOST_SMTP_LISTEN` | `SANDPOST_SMTP_BIND_ADDRESS` and `SANDPOST_SMTP_PORT` |
-| `SANDPOST_IMAP_LISTEN` | `SANDPOST_IMAP_BIND_ADDRESS` and `SANDPOST_IMAP_PORT`, or `SANDPOST_IMAP_ENABLED=false` to turn IMAP off |
-| `SANDPOST_SMTP_ENDPOINT`, `SANDPOST_SMTP_ENDPOINTS` | Nothing. There is one SMTP server, and applications sign in with [SMTP accesses](../guides/smtp-access.md) |
+- `SANDPOST_HTTP_LISTEN`: use `SANDPOST_HTTP_BIND_ADDRESS` and `SANDPOST_HTTP_PORT`.
+- `SANDPOST_SMTP_LISTEN`: use `SANDPOST_SMTP_BIND_ADDRESS` and `SANDPOST_SMTP_PORT`.
+- `SANDPOST_IMAP_LISTEN`: use `SANDPOST_IMAP_BIND_ADDRESS` and `SANDPOST_IMAP_PORT`, or `SANDPOST_IMAP_ENABLED=false` to turn IMAP off.
+- `SANDPOST_SMTP_ENDPOINT`, `SANDPOST_SMTP_ENDPOINTS`: remove them. There is one SMTP server, and applications sign in with [SMTP accesses](../guides/smtp-access.md).
 
 ## What you cannot configure
 
