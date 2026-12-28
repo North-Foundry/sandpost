@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { documentationTheme, type ThemeConfig } from '@north-foundry/vitepress-theme/config'
@@ -7,6 +8,7 @@ import { liveLibrary } from '../../frontend/liveLibrary.ts'
 import { links } from '../src/data/links.ts'
 import { loadRelease } from '../src/data/loadRelease.ts'
 import { menu } from '../src/data/menu.ts'
+import { structuredData } from '../src/data/structuredData.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
@@ -25,6 +27,11 @@ const siteUrl = (process.env.WEBSITE_URL?.trim() || 'https://sandpost.northfound
  * Path prefix for deployments below a domain root, such as `/sandpost/`.
  */
 const basePath = normalizeBasePath(process.env.WEBSITE_BASE)
+
+/**
+ * Full public address of the home page.
+ */
+const homeUrl = `${siteUrl}${basePath}`
 
 const siteDescription = 'An open-source SMTP server for testing and inspecting email in development.'
 
@@ -94,7 +101,10 @@ export default defineConfig<ThemeConfig>({
     ['meta', { name: 'theme-color', content: '#1d4fa8' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'Sandpost' }],
-    ['meta', { property: 'og:image', content: `${siteUrl}${basePath}social-preview.png` }],
+    ['meta', { property: 'og:image', content: `${homeUrl}social-preview.png` }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
+    ['meta', { property: 'og:image:alt', content: 'Sandpost: send emails, deliver none' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
   themeConfig: {
@@ -113,7 +123,7 @@ export default defineConfig<ThemeConfig>({
       renderDiagrams(markdown)
     },
   },
-  sitemap: { hostname: `${siteUrl}${basePath}` },
+  sitemap: { hostname: homeUrl },
   vite: {
     // Mermaid is split into chunks that only pages with diagrams load.
     build: { chunkSizeWarningLimit: 1600 },
@@ -135,15 +145,25 @@ export default defineConfig<ThemeConfig>({
       : marked
   },
   /**
-   * Add the canonical address and the social preview of each page.
+   * Write what search engines look for beside the pages.
+   */
+  async buildEnd(site) {
+    await documentation.buildEnd?.(site)
+    writeFileSync(path.join(site.outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${homeUrl}sitemap.xml\n`)
+  },
+  /**
+   * Add the canonical address, the social preview and the description for search engines of each page.
    */
   transformPageData(pageData) {
-    const url = `${siteUrl}${basePath}${publicPath(pageData.relativePath)}`
+    const url = `${homeUrl}${publicPath(pageData.relativePath)}`
+    const description = pageData.description || siteDescription
+    const home = pageData.relativePath === 'index.md'
     const pageHead: HeadConfig[] = [
       ['link', { rel: 'canonical', href: url }],
       ['meta', { property: 'og:url', content: url }],
       ['meta', { property: 'og:title', content: pageData.title }],
-      ['meta', { property: 'og:description', content: pageData.description || siteDescription }],
+      ['meta', { property: 'og:description', content: description }],
+      ['script', { type: 'application/ld+json' }, structuredData({ site: homeUrl, url, title: pageData.title, description, home })],
     ]
     pageData.frontmatter.head = [...(pageData.frontmatter.head ?? []), ...pageHead]
   },
