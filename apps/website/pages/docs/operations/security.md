@@ -23,7 +23,7 @@ Development mail often contains password reset links, test data and internal add
 
 - HTTP, SMTP and IMAP listen on `127.0.0.1`. Other computers cannot connect until you change this. The container image listens on every interface inside the container, so what you publish decides who can connect.
 - On any other address, SMTP needs a sign-in.
-- On any other address, IMAP needs a certificate.
+- On any other address, IMAP without a certificate works in clear text, and Sandpost logs a warning. Set `SANDPOST_IMAP_TLS=required` to refuse to start without one.
 - To create the first account, you need the one-time setup key that Sandpost prints when it starts. Limit who can read this output until the first Owner exists.
 - No mail is delivered.
 

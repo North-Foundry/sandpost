@@ -14,7 +14,7 @@ Sandpost is made for development and staging mail. Do not use it as a production
 1. **Put HTTPS in front of the web interface.** Sandpost has no TLS for HTTP. See [below](#put-https-in-front).
 2. **Require SMTP sign-in.** This is the default on every address that is not loopback. Create one [SMTP access](../guides/smtp-access.md) for each application.
 3. **Add a certificate for SMTP**, so that passwords and mail are encrypted.
-4. **Use TLS for IMAP**, or turn IMAP off with `SANDPOST_IMAP_ENABLED=false`.
+4. **Use TLS for IMAP**, or turn IMAP off with `SANDPOST_IMAP_ENABLED=false`. Without a certificate, IMAP works in clear text.
 5. **Keep the data directory on permanent storage**, and [back it up](../configuration/storage.md#backups).
 6. **Limit network access.** Use a firewall or a private network, so that only the right computers can reach the ports.
 7. **Give each person only the access they need**, with [roles](../guides/users-and-roles.md) and [scopes](../guides/scopes.md).
@@ -135,7 +135,7 @@ docker run --detach --name sandpost \
 
 The container runs as user `65532`, not as root. This user must be able to read the certificate files.
 
-IMAP is off in the image. [Install with Docker](../install/docker.md) shows how to turn it on.
+IMAP is on in the image and uses the same certificate, but this command does not publish its port. To use it, see [IMAP](../install/docker.md#imap).
 
 ## Delivery to real addresses
 

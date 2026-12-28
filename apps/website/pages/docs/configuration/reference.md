@@ -200,7 +200,8 @@ The container image sets these variables:
 - `SANDPOST_HTTP_PORT=8025`
 - `SANDPOST_SMTP_BIND_ADDRESS=0.0.0.0`
 - `SANDPOST_SMTP_PORT=1025`
-- `SANDPOST_IMAP_ENABLED=false`
+- `SANDPOST_IMAP_BIND_ADDRESS=0.0.0.0`
+- `SANDPOST_IMAP_PORT=1143`
 
 Variables win over the TOML file. If you mount a TOML file in the container, these settings in the file have no effect. Change them with `--env`.
 

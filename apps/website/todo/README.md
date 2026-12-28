@@ -5,8 +5,6 @@ Work on the website and its documentation that waits for something else. Each fi
 | Task | When |
 | --- | --- |
 | [Remove the prerelease notes](./remove-prerelease-notes.md) | The first stable version is released |
-| [Remove the notes on 0.6.0-beta.3](./publish-with-next-release.md) | The first release after 0.6.0-beta.3 |
-| [Document IMAP without a certificate](./imap-without-tls.md) | The first release after 0.6.0-beta.3 |
 | [Publish the site after each release](./publish-after-release.md) | After the review of the documentation |
 | [Highlight queries in the code blocks](./query-highlighting.md) | After the review of the documentation |
 | [Document the command line on Windows](./windows-command-line.md) | A release includes it |

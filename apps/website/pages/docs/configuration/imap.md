@@ -7,7 +7,7 @@ description: Turn the Sandpost IMAP listener on or off, change its address and s
 
 This server lets people read captured mail in a mail client, such as Thunderbird or Apple Mail. Each user creates their own [IMAP accounts](../guides/imap-accounts.md) in the web interface.
 
-IMAP is on by default and listens only on the same computer. In the container image it is off by default.
+IMAP is on by default and listens only on the same computer. In the container image it listens on every interface, and the ports that you publish decide who can connect.
 
 ## Settings
 
@@ -51,7 +51,7 @@ host = "mail.example.test"
 
 Set `host` to the name that mail clients use. The certificate must be valid for this name.
 
-On a network that you trust, such as a VPN or a test environment, you can work without a certificate. Set `tls = "off"`: without a certificate and without this setting, Sandpost does not start. Passwords and mail then travel in clear text.
+On a network that you trust, such as a VPN or a test environment, you can work without a certificate. Passwords and mail then travel in clear text, and Sandpost logs a warning when it starts.
 
 ## TLS
 
@@ -62,9 +62,9 @@ On a network that you trust, such as a VPN or a test environment, you can work w
 
 `tls` decides when encryption is used:
 
-- `auto`: with a certificate, IMAP uses TLS. In `starttls` mode, clients on the network must use it and clients on loopback can choose. Without a certificate, IMAP works in clear text and only on loopback.
-- `required`: every client must use TLS. A certificate is needed.
-- `off`: there is no TLS on any address.
+- `auto`: with a certificate, IMAP uses TLS. In `starttls` mode, clients on the network must use it and clients on loopback can choose. Without a certificate, IMAP works in clear text on every address.
+- `required`: every client must use TLS. Without a certificate, Sandpost does not start.
+- `off`: there is no TLS, even with a certificate.
 
 ### Certificates
 

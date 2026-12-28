@@ -13,12 +13,13 @@ This page shows how to run Sandpost in a container and keep its data when you re
 docker run --detach --name sandpost \
   --publish 127.0.0.1:8025:8025 \
   --publish 127.0.0.1:1025:1025 \
+  --publish 127.0.0.1:1143:1143 \
   --mount type=volume,source=sandpost-data,target=/data \
   --read-only \
   ghcr.io/north-foundry/sandpost:%VERSION%
 ```
 
-- `--publish 127.0.0.1:…` opens the ports only to your own computer. Before you remove `127.0.0.1:`, read [Deployment](../operations/deployment.md).
+- `--publish 127.0.0.1:…` opens the ports of the web interface, SMTP and IMAP only to your own computer. Before you remove `127.0.0.1:`, read [Deployment](../operations/deployment.md).
 - `--mount` keeps all data in a Docker volume named `sandpost-data`.
 - `--read-only` protects the rest of the container file system. Sandpost writes its data only to `/data`.
 
@@ -69,6 +70,7 @@ services:
     ports:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
+      - "127.0.0.1:1143:1143"
     volumes:
       - sandpost-data:/data
 
@@ -96,6 +98,7 @@ Pass any setting from the [configuration reference](../configuration/reference.m
 docker run --detach --name sandpost \
   --publish 127.0.0.1:8025:8025 \
   --publish 127.0.0.1:1025:1025 \
+  --publish 127.0.0.1:1143:1143 \
   --mount type=volume,source=sandpost-data,target=/data \
   --env SANDPOST_LOG_LEVEL=info,sandpost_application=debug \
   --env SANDPOST_MAX_SCOPE_DEPTH=3 \
@@ -116,6 +119,7 @@ TOML
 docker run --detach --name sandpost \
   --publish 127.0.0.1:8025:8025 \
   --publish 127.0.0.1:1025:1025 \
+  --publish 127.0.0.1:1143:1143 \
   --mount type=volume,source=sandpost-data,target=/data \
   --mount type=bind,source="$(pwd)/config/config.toml",target=/etc/sandpost/config.toml,readonly \
   --env SANDPOST_CONFIG=/etc/sandpost/config.toml \
@@ -147,13 +151,18 @@ The output of `docker logs` stays in UTC.
 | `SANDPOST_HTTP_PORT` | `8025` | Port of the web interface and the API |
 | `SANDPOST_SMTP_BIND_ADDRESS` | `0.0.0.0` | SMTP accepts connections from outside the container, so it requires a password |
 | `SANDPOST_SMTP_PORT` | `1025` | SMTP port |
-| `SANDPOST_IMAP_ENABLED` | `false` | IMAP is off |
+| `SANDPOST_IMAP_BIND_ADDRESS` | `0.0.0.0` | IMAP accepts connections from outside the container |
+| `SANDPOST_IMAP_PORT` | `1143` | IMAP port |
 
-## Enable IMAP
+## IMAP
 
-The image starts with IMAP off. You can turn it on with a TLS certificate or, on a network you trust, without one.
+IMAP is on, so people can read captured mail in a [mail client](../guides/imap-accounts.md). The commands on this page open its port, 1143, only to your own computer.
 
-### With a certificate
+Without a certificate, passwords and mail travel without encryption between the mail client and Sandpost, and Sandpost logs a warning. This is suitable on your own computer, in a VPN or in a test environment.
+
+To reach IMAP from other computers, replace `127.0.0.1` in `--publish` with the address of the server, and set `SANDPOST_IMAP_HOST` to the name that mail clients use.
+
+### Use a certificate
 
 Put the certificate chain and the private key, in PEM format, in a `certs` folder:
 
@@ -164,8 +173,6 @@ docker run --detach --name sandpost \
   --publish 127.0.0.1:1143:1143 \
   --mount type=volume,source=sandpost-data,target=/data \
   --mount type=bind,source="$(pwd)/certs",target=/etc/sandpost/certs,readonly \
-  --env SANDPOST_IMAP_ENABLED=true \
-  --env SANDPOST_IMAP_BIND_ADDRESS=0.0.0.0 \
   --env SANDPOST_IMAP_TLS_CERTIFICATE=/etc/sandpost/certs/chain.pem \
   --env SANDPOST_IMAP_TLS_PRIVATE_KEY=/etc/sandpost/certs/key.pem \
   --env SANDPOST_IMAP_HOST=localhost \
@@ -177,27 +184,9 @@ docker run --detach --name sandpost \
 - `SANDPOST_IMAP_HOST` is the host name that Sandpost shows to users. Use a name that is in the certificate.
 - Mail clients must connect with SSL/TLS, not STARTTLS.
 
-### Without a certificate
+### Turn IMAP off
 
-On your own computer, in a VPN or in a test environment, you can turn TLS off:
-
-```bash
-docker run --detach --name sandpost \
-  --publish 127.0.0.1:8025:8025 \
-  --publish 127.0.0.1:1025:1025 \
-  --publish 127.0.0.1:1143:1143 \
-  --mount type=volume,source=sandpost-data,target=/data \
-  --env SANDPOST_IMAP_ENABLED=true \
-  --env SANDPOST_IMAP_BIND_ADDRESS=0.0.0.0 \
-  --env SANDPOST_IMAP_TLS=off \
-  --env SANDPOST_IMAP_HOST=localhost \
-  --read-only \
-  ghcr.io/north-foundry/sandpost:%VERSION%
-```
-
-- `SANDPOST_IMAP_TLS=off` is necessary. Without it and without a certificate, Sandpost does not start.
-- Passwords and mail travel without encryption between the mail client and Sandpost.
-- On a server, replace `127.0.0.1` in `--publish` with the address of the server in your private network, and `localhost` with its name.
+Add `--env SANDPOST_IMAP_ENABLED=false` to `docker run`.
 
 See [IMAP listener](../configuration/imap.md) for all the settings.
 

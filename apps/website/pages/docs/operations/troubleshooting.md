@@ -58,15 +58,6 @@ The [desktop app](../install/desktop.md) starts even when a port is in use. It o
 
 Another Sandpost process uses the same data directory. It can be a server, the desktop app or a maintenance command. Stop it, or use another [data directory](../configuration/storage.md#change-the-location).
 
-### `IMAP on a non-loopback address needs a TLS certificate`
-
-You changed the IMAP address, but there is no certificate. Choose one:
-
-- [set a certificate](../configuration/imap.md#use-imap-from-other-computers);
-- keep IMAP on `127.0.0.1`;
-- turn IMAP off with `SANDPOST_IMAP_ENABLED=false`;
-- on a network you trust, accept clear text with `SANDPOST_IMAP_TLS=off`.
-
 ### Certificate errors
 
 Check that both files are set, that Sandpost can read them, that they are PEM files and that the key matches the certificate. In Docker, user `65532` must be able to read them.
