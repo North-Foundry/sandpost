@@ -54,12 +54,11 @@ async function applyTheme(theme: Theme, accent: ThemeAccent | undefined, current
 /**
  * Shares the appearance saved on this device: the light or dark mode, which follows the system by
  * default, the theme and the accent picked for each theme that has any. The document carries what
- * the shared library reads: the class `paper` or `dark`, `data-theme` and `data-accent`.
+ * the shared library reads: the class `light` or `dark`, `data-theme` and `data-accent`.
  */
 export const useTheme = createSharedComposable(() => {
   const { store, state } = useColorMode({
     attribute: 'class',
-    modes: { light: 'paper', dark: 'dark' },
     storageKey: 'sandpost.theme'
   })
   const storedTheme = useStorage<string>('sandpost.themeName', '')

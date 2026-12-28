@@ -9,7 +9,7 @@
     "test": "node --test test/*.test.ts"
   },
   "devDependencies": {
-    "@north-foundry/web-ui": "^0.9.1",
+    "@north-foundry/web-ui": "^1.0.0",
     "@sandpost/typescript-config": "workspace:*",
     "@types/node": "^24.19.5",
     "nodemailer": "^11.3.0",

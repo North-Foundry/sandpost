@@ -1048,6 +1048,51 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@north-foundry/web-ui@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "@north-foundry/web-ui@npm:1.0.0"
+  dependencies:
+    "@internationalized/date": "npm:^3.12.4"
+    "@lucide/vue": "npm:^1.95.0"
+    "@vueuse/core": "npm:^15.1.0"
+    class-variance-authority: "npm:^0.7.1"
+    clsx: "npm:^2.1.1"
+    reka-ui: "npm:^2.12.0"
+    tailwind-merge: "npm:^3.7.0"
+    tw-animate-css: "npm:^1.4.0"
+    vue-sonner: "npm:^2.1.0"
+  peerDependencies:
+    "@codemirror/autocomplete": ^6.20.4
+    "@codemirror/commands": ^6.11.2
+    "@codemirror/language": ^6.13.1
+    "@codemirror/lint": ^6.9.8
+    "@codemirror/state": ^6.7.6
+    "@codemirror/view": ^6.44.5
+    "@lezer/highlight": ^1.2.5
+    tailwindcss: ^4.3.5
+    vue: ^3.5.48
+  dependenciesMeta:
+    esbuild:
+      built: true
+  peerDependenciesMeta:
+    "@codemirror/autocomplete":
+      optional: true
+    "@codemirror/commands":
+      optional: true
+    "@codemirror/language":
+      optional: true
+    "@codemirror/lint":
+      optional: true
+    "@codemirror/state":
+      optional: true
+    "@codemirror/view":
+      optional: true
+    "@lezer/highlight":
+      optional: true
+  checksum: 10c0/87908aa0bec904da5c352a66a5c0a6a427b352da22ad6fe8784cc594a0bc64cc08573ae70cf53a591f759182b9155ab1051f01f82ba087d8f27327e28367b9fc
+  languageName: node
+  linkType: hard
+
 "@oxc-project/types@npm:0.164.0, @oxc-project/types@npm:=0.164.0":
   version: 0.164.0
   resolution: "@oxc-project/types@npm:0.164.0"
@@ -1256,7 +1301,7 @@ __metadata:
     "@lucide/vue": "npm:^1.96.0"
     "@north-foundry/eslint-config": "npm:^0.1.2"
     "@north-foundry/typescript-config": "npm:^0.1.0"
-    "@north-foundry/web-ui": "npm:^0.9.1"
+    "@north-foundry/web-ui": "npm:^1.0.0"
     "@sandpost/vite-plugin-hot-file": "workspace:*"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@types/node": "npm:^24.19.5"
@@ -1281,7 +1326,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@sandpost/marketing@workspace:apps/marketing"
   dependencies:
-    "@north-foundry/web-ui": "npm:^0.9.1"
+    "@north-foundry/web-ui": "npm:^1.0.0"
     "@sandpost/typescript-config": "workspace:*"
     "@types/node": "npm:^24.19.5"
     nodemailer: "npm:^11.3.0"

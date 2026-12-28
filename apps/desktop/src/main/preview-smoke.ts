@@ -79,7 +79,7 @@ async function setAppTheme(window: BrowserWindow, theme: 'light' | 'dark'): Prom
     const item = [...document.querySelectorAll('[role="menuitemradio"]')].find(item => item.textContent.trim() === ${JSON.stringify(theme === 'dark' ? 'Dark' : 'Light')});
     if (!item) return false; item.click(); return true;
   })()`), 'Appearance menu did not expose the theme action')
-  await waitFor(() => window.webContents.executeJavaScript(`document.documentElement.classList.contains(${JSON.stringify(theme === 'dark' ? 'dark' : 'paper')})`), 'App appearance did not change')
+  await waitFor(() => window.webContents.executeJavaScript(`document.documentElement.classList.contains(${JSON.stringify(theme)})`), 'App appearance did not change')
   await waitFor(() => window.webContents.executeJavaScript(`getComputedStyle(document.body).pointerEvents !== 'none' && ![...document.querySelectorAll('[role="menu"]')].some(menu => menu.getClientRects().length > 0)`), 'Appearance menu did not finish closing')
 }
 

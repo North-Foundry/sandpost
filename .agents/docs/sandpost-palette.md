@@ -109,10 +109,10 @@ The library's `sandpost` theme does not come from these values: it follows the i
 ## Porting to `@north-foundry/web-ui`
 
 The library names a theme with `data-theme="<name>"` on `<html>` and its schemes with
-`.paper` (light) and `.dark`. In a theme file:
+`.light` (light) and `.dark`. In a theme file:
 
-- the light values go under `[data-theme='sandpost'].paper` and `[data-theme='sandpost'] .paper`, the dark
-  values under `[data-theme='sandpost']` and its `.dark` descendants;
+- the light values go under `[data-theme='sandpost']` and its `.light` descendants, the dark values under
+  `[data-theme='sandpost'].dark` and `[data-theme='sandpost'] .dark`;
 - each colour becomes a `--nf-*` primitive first, because theme files may only refer to primitives;
 - a primitive only this theme reads is declared at the top of its file;
 - tokens with the same name map one to one: `background`, `foreground`, `card`, `popover`, `primary`,
