@@ -5,7 +5,7 @@ description: Write queries that find mail by sender, recipient, subject, headers
 
 # Query language
 
-This page shows you how to write a query, and lists every field and operator. You use the same language in the search box, smart folders, [scopes](./scopes.md) and the API.
+This page shows you how to write a query, and lists every field and operator. You use the same language in the search box, smart folders, [scopes](./scopes.md), personal filters, [Personas](./personas.md) and the API.
 
 A query compares a **field** with a **value**:
 
@@ -19,50 +19,12 @@ Combine comparisons with `and`, `or` and `not`:
 from.domain == "shop.test" and subject contains "Reset your password"
 ```
 
-## Examples
-
-Mail to one customer about passwords:
-
-```text
-envelope.to.address == "customer@example.test" and subject contains "password"
-```
-
-Large messages with attachments:
-
-```text
-has_attachments == true and size > 5000000
-```
-
-Mail that your application marked with a header:
-
-```text
-header["X-App"] == "billing"
-```
-
-Mail received since 1 October 2026, 00:00 UTC:
-
-```text
-received_at >= 1790812800
-```
-
-Mail that is not from your main domain:
-
-```text
-not (from.domain == "example.test")
-```
-
-Some text anywhere in the message, including the headers:
-
-```text
-content contains "order-4711"
-```
-
 ## Syntax
 
 - Put text in double or single quotes: `"billing"` or `'billing'`.
 - Inside quotes, `\n`, `\r` and `\t` mean new line, carriage return and tab. Before any other character, the backslash is removed, so `\"` gives a quote.
 - Write numbers as whole numbers, without units or separators: `5000000`, not `5MB`.
-- `true` and `false` are values for `has_attachments`. They are also complete queries. An empty query matches everything.
+- `true` and `false` are values for `has_attachments`. They are also complete queries, except in the search box, which looks for the word instead. An empty query matches everything.
 - Field names and words such as `and` or `contains` can be upper or lower case.
 - There are no comments.
 
@@ -78,61 +40,295 @@ from.domain == "a.test" or from.domain == "b.test" and has_attachments == true
 
 The first matches all mail from `a.test`. The second needs an attachment in every case.
 
-## Fields
+## Addresses
 
-| Field | Type | What it contains |
-| --- | --- | --- |
-| `envelope.from.address`, `envelope.from.domain` | Text, can be missing | The sender given to the SMTP server |
-| `envelope.to.address`, `envelope.to.domain` | List of text | The recipients given to the SMTP server |
-| `from.address`, `from.domain` | List of text | The `From` header |
-| `to.address`, `to.domain` | List of text | The `To` header |
-| `cc.address`, `cc.domain` | List of text | The `Cc` header |
-| `subject` | Text | The subject |
-| `text` | Text | The plain-text body |
-| `html` | Text | The HTML source of the body |
-| `content` | List of text | Subject, text, HTML, all addresses, `Message-ID`, and header names and values |
-| `message_id` | Text, can be missing | The `Message-ID` header, without `<` and `>` |
-| `header["name"]` | List of text | Every value of one header. The name can be upper or lower case |
-| `received_at` | Number | When Sandpost received the message, in Unix seconds (UTC) |
-| `size` | Number | Message size in bytes |
-| `attachment_count` | Number | Number of attachments |
-| `has_attachments` | True or false | Whether the message has attachments |
+Address fields ignore upper and lower case. Each one also has a `.domain`, such as `from.domain` or `envelope.to.domain`. The full name also works: `from.address` is the same as `from`.
 
-You can leave out `.address`: `from == "dev@example.test"` is the same as `from.address == "dev@example.test"`. This works for `envelope.from`, `envelope.to`, `from`, `to` and `cc`.
+<ReferenceEntry type="List of text">
+<template #title>
 
-If a message has only a plain-text body or only an HTML body, Sandpost creates the other one from it. So `text` and `html` both have a value.
+### `from`
 
-You cannot search for attachment file names.
+</template>
+
+The `From` header.
+
+```text
+from == "dev@shop.test"
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="List of text">
+<template #title>
+
+### `to, cc`
+
+</template>
+
+The `To` and `Cc` headers.
+
+```text
+to.domain == "example.test"
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="Text, can be missing">
+<template #title>
+
+### `envelope.from`
+
+</template>
+
+The sender given to the SMTP server.
+
+```text
+envelope.from == "bounce@shop.test"
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="List of text">
+<template #title>
+
+### `envelope.to`
+
+</template>
+
+The recipients given to the SMTP server. This includes Bcc recipients.
+
+```text
+envelope.to == "customer@example.test"
+```
+
+</ReferenceEntry>
 
 ### Envelope or header?
 
 The **envelope** is what the application tells the SMTP server. The **headers** are part of the message. They are often the same, but not always.
 
-Use `envelope.to` to find who a message was really sent to. This includes Bcc recipients, which do not appear in `to` or `cc`. There is no `bcc` field.
+Use `envelope.to` to find who a message was really sent to. Bcc recipients do not appear in `to` or `cc`, and there is no `bcc` field.
+
+## Message content
+
+<ReferenceEntry type="List of text">
+<template #title>
+
+### `content`
+
+</template>
+
+The subject, the body, all addresses, the `Message-ID`, and header names and values, together. Upper and lower case do not matter. Attachment file names are not included.
+
+```text
+content contains "order-4711"
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="Text">
+<template #title>
+
+### `subject`
+
+</template>
+
+The subject. Upper and lower case matter: `subject contains "reset"` does not find "Reset your password". To ignore case, use `content`.
+
+```text
+subject contains "password"
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="Text">
+<template #title>
+
+### `text, html`
+
+</template>
+
+The plain-text body, and the source of the HTML body. Upper and lower case matter. If a message has only one of the two, Sandpost creates the other from it.
+
+```text
+text contains "Hello Ada"
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="List of text">
+<template #title>
+
+### `header["name"]` {#header}
+
+</template>
+
+Every value of one header. Upper and lower case matter in the value, but not in the name.
+
+```text
+header["X-App"] == "billing"
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="Text, can be missing">
+<template #title>
+
+### `message_id`
+
+</template>
+
+The `Message-ID` header, without `<` and `>`. Upper and lower case matter.
+
+```text
+message_id == "4711@shop.test"
+```
+
+</ReferenceEntry>
+
+Where case does not matter, this is true only for the letters A to Z: `é` and `É` are always different.
+
+## Date, size and attachments
+
+<ReferenceEntry type="Number">
+<template #title>
+
+### `received_at`
+
+</template>
+
+When Sandpost received the message, in Unix seconds (UTC). This example finds mail since 1 October 2026.
+
+```text
+received_at >= 1790812800
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="Number">
+<template #title>
+
+### `size`
+
+</template>
+
+The size of the message in bytes.
+
+```text
+size > 5000000
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="Number">
+<template #title>
+
+### `attachment_count`
+
+</template>
+
+The number of attachments.
+
+```text
+attachment_count >= 2
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="True or false">
+<template #title>
+
+### `has_attachments`
+
+</template>
+
+Whether the message has attachments. It always needs a comparison.
+
+```text
+has_attachments == true
+```
+
+</ReferenceEntry>
 
 ## Operators
 
-| Operator | Works with | Meaning |
-| --- | --- | --- |
-| `==`, `!=` | All fields | Equal, not equal |
-| `contains` | Text | The value appears somewhere in the text |
-| `starts_with`, `ends_with` | Text | The text starts or ends with the value |
-| `matches` | Text | The whole text matches a [pattern](#patterns) |
-| `>`, `>=`, `<`, `<=` | Numbers, and text except addresses and domains | Greater or less than. Text is compared in character order |
+<ReferenceEntry type="All fields">
+<template #title>
 
-`has_attachments` needs a comparison: write `has_attachments == true`, not `has_attachments` alone.
+### `==, !=` {#equal}
 
-### Upper and lower case
+</template>
 
-| Field | Does case matter? |
-| --- | --- |
-| Addresses and domains | No |
-| `content` | No |
-| `subject`, `text`, `html`, `message_id` and header values | **Yes** |
+Equal, and not equal. With `!=`, read [Exclude a value from a list](#exclude-a-value-from-a-list) first.
 
-So `subject contains "reset"` does not find "Reset your password". To ignore case, search in `content`. Only the letters A to Z ignore case: `é` and `É` are always different.
+```text
+subject == "Reset your password"
+```
 
-### Patterns
+</ReferenceEntry>
+
+<ReferenceEntry type="Text">
+<template #title>
+
+### `contains`
+
+</template>
+
+The value appears somewhere in the text.
+
+```text
+subject contains "password"
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="Text">
+<template #title>
+
+### `starts_with, ends_with`
+
+</template>
+
+The text starts or ends with the value.
+
+```text
+subject starts_with "Reset"
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="Text">
+<template #title>
+
+### `matches`
+
+</template>
+
+The whole text matches a [pattern](#patterns).
+
+```text
+to matches "*@example.test"
+```
+
+</ReferenceEntry>
+
+<ReferenceEntry type="Numbers, and text except addresses">
+<template #title>
+
+### `>, >=, <, <=` {#order}
+
+</template>
+
+Greater or less than. Text is compared in character order.
+
+```text
+size <= 1024
+```
+
+</ReferenceEntry>
+
+## Patterns
 
 With `matches`, `*` stands for any number of characters and `?` for exactly one:
 
@@ -191,14 +387,14 @@ The response says what is wrong and where:
 
 `position` counts bytes from the start of the query, beginning at 0.
 
-| Message | Common cause |
-| --- | --- |
-| `unknown field` | A typing error, or a field that does not exist, such as `bcc` |
-| `expected comparison operator` | `has_attachments` without `== true` |
-| `operator and literal type do not match this field` | A date in quotes for `received_at`, or `>` on an address |
-| `unexpected token` | A unit after a number, such as `5MB` |
-| `unexpected character` | A single `=`, or a comment |
-| `unterminated string` | A missing closing quote |
+### Common errors
+
+- **Text without quotes:** write `subject == "Reset"`, not `subject == Reset`.
+- **A single equal sign:** write `subject == "Reset"`, not `subject = "Reset"`.
+- **A number with a unit:** write `size > 5000000`, not `size > 5MB`.
+- **A field without a comparison:** write `has_attachments == true`, not `has_attachments`.
+- **A date in quotes:** write `received_at > 1790812800`, not `received_at > "2026-10-01"`.
+- **A field that does not exist:** there is no `bcc`. Use `envelope.to`.
 
 ## Limits
 
