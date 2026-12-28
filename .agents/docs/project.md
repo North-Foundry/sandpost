@@ -211,6 +211,8 @@ Git ignores: keep the scripts, not the images.
 - **Spam**: `5-spam.ts` shows the real verdict of SpamAssassin, which the temporary Sandpost installs from its
   compiled catalog, downloading about 8 MB each time. `SANDPOST_SPAM_CHECK_CATALOG` names a local catalog instead,
   such as `dist/catalog.json` of `sandpost-spam-engine`. The user's own rules are never read.
+- **GitHub preview**: `github-sandpost.ts` draws the social preview of this repository, 2400 × 1200 pixels. GitHub has no
+  API for it: upload it in the repository's **Settings → General → Social preview**. `sandpost-spam-engine` draws its own.
 - **Sample data**: `src/sampleData.ts` holds every message, user, scope and Persona on screen. Keep them invented.
 - **Tour**: `yarn workspace @sandpost/marketing tour` records the product tour of the site, in its wide and phone cuts,
   with one chapter each for Inspect, Personas, Spam, Users, MCP and Themes. `videos/tour.ts` holds what happens on

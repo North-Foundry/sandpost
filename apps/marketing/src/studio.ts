@@ -28,13 +28,13 @@ export class Studio {
   #server: Promise<DemoServer> | undefined
 
   /**
-   * Draw a card from the HTML of its content, as a 2400 × 1350 PNG.
+   * Draw a card from the HTML of its content, as a PNG 1.5 times its size.
    */
-  async card(content: string): Promise<Buffer> {
+  async card(content: string, size = CARD_SIZE): Promise<Buffer> {
     const browser = await this.#startBrowser()
-    const page = await browser.newPage({ viewport: CARD_SIZE, deviceScaleFactor: 1.5 })
+    const page = await browser.newPage({ viewport: size, deviceScaleFactor: 1.5 })
     try {
-      await page.setContent(cardDocument(content))
+      await page.setContent(cardDocument(content, size))
       await page.evaluate(() => document.fonts.ready)
       return await page.screenshot()
     } finally {

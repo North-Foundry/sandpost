@@ -6,6 +6,11 @@ import { fileDataUrl, fontStylesheet, marketingRoot, repositoryRoot } from './fi
  */
 export const CARD_SIZE = { width: 1600, height: 900 }
 
+/**
+ * Size of the preview GitHub shows for a repository, twice as wide as tall. It is saved as 2400 × 1200.
+ */
+export const REPOSITORY_SIZE = { width: 1600, height: 800 }
+
 export const COLORS = {
   sky: '#1d4fa8',
   skyLine: '#3f74cf',
@@ -45,13 +50,13 @@ const dune = fileDataUrl(join(marketingRoot, 'assets/dune-with-mailbox.png'))
 /**
  * Wrap the content of a card in a page with the shared fonts, colors and classes.
  */
-export function cardDocument(content: string): string {
+export function cardDocument(content: string, size = CARD_SIZE): string {
   return `<!doctype html><html lang="en"><meta charset="utf-8"><style>
 ${fontStylesheet('sandpost/redaction-35')}
 ${fontStylesheet('north-foundry/instrument-sans')}
 ${fontStylesheet('north-foundry/ibm-plex-mono')}
 *{box-sizing:border-box;margin:0}
-body{position:relative;width:${CARD_SIZE.width}px;height:${CARD_SIZE.height}px;overflow:hidden;background:${COLORS.sky};color:#fff;font-family:'Instrument Sans',sans-serif}
+body{position:relative;width:${size.width}px;height:${size.height}px;overflow:hidden;background:${COLORS.sky};color:#fff;font-family:'Instrument Sans',sans-serif}
 .dune{position:absolute;image-rendering:pixelated}
 .brand{position:absolute;left:64px;top:44px;display:flex;gap:14px;align-items:center;font:700 ${titleSize(34)}px 'Redaction 35'}
 .brand img{height:42px}
@@ -68,6 +73,13 @@ p{position:absolute;left:68px;font-size:33px;line-height:1.35}
  */
 export function brand(): string {
   return `<div class="brand"><img src="${fileDataUrl(join(repositoryRoot, 'assets/brand/sandpost-favicon.svg'))}" alt="">Sandpost</div>`
+}
+
+/**
+ * The envelope of the logo turning to sand, enlarged square by square.
+ */
+export function logoEnvelope(placement: Placement): string {
+  return `<img src="${fileDataUrl(join(repositoryRoot, 'assets/brand/sandpost-logo.svg'))}" alt="" style="position:absolute;${placementStyle(placement)}">`
 }
 
 /**
