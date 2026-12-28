@@ -83,6 +83,14 @@ export function mountScenes(signal: AbortSignal): void {
   let request = 0
 
   /**
+   * Draw a scene as it is now.
+   */
+  function paint(scene: MountedScene): void {
+    scene.renderer.draw({ time: sceneTime(scene.time, motionPreference.matches), framing: scene.framing })
+    scene.stale = false
+  }
+
+  /**
    * Draw what is due, then ask for another frame only while something is moving.
    */
   function tick(now: number): void {
@@ -102,8 +110,7 @@ export function mountScenes(signal: AbortSignal): void {
       if (animated) scene.time += elapsed
       moving ||= animated
       if (!scene.visible || !(animated || scene.stale)) continue
-      scene.renderer.draw({ time: sceneTime(scene.time, motionPreference.matches), framing: scene.framing })
-      scene.stale = false
+      paint(scene)
     }
     previous = moving ? now : 0
     if (moving) schedule()
@@ -133,7 +140,13 @@ export function mountScenes(signal: AbortSignal): void {
     const scene: MountedScene = { root, canvas, renderer, framing: { focus: [0.5, 0.5], zoom: 1, dust: [0, 0, 0] }, visible: false, stale: true, time: 0 }
     scenes.push(scene)
     canvas.addEventListener('webglcontextlost', () => showFallback(root), { signal })
-    const size = new ResizeObserver(() => { fit(scene); schedule() })
+    const size = new ResizeObserver(() => {
+      fit(scene)
+      // A canvas loses its picture when its size changes: drawing before the browser shows the page keeps
+      // it from blinking, while waiting for the next frame would not.
+      if (scene.visible) paint(scene)
+      else schedule()
+    })
     size.observe(root)
     const visibility = new IntersectionObserver(([entry]) => {
       scene.visible = entry?.isIntersecting ?? false
