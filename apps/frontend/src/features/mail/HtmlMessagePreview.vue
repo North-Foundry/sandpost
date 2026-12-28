@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import type { LinkCheckResult } from '@/api/contracts'
 import type { SandpostEmailPreviewBridge } from '@/api/desktop'
 import { useTheme } from '@/composables/useTheme'
+import { passKeysToPage } from '@/runtime/shortcuts'
 import { formatFullDate } from '@/utils/format'
 import LinkCheckHoverCard from './LinkCheckHoverCard.vue'
 import { describeLinkResult, normalizeLinkHref } from './linkCheck'
@@ -141,6 +142,13 @@ function keepEmail(event: Event): void {
 }
 
 /**
+ * Let the shortcuts of the page work after a click inside the email too.
+ */
+function passEmailKeys(event: KeyboardEvent): void {
+  if (frame.value) passKeysToPage(event, frame.value)
+}
+
+/**
  * Measure each loaded email, and again when its content or the width of its frame changes.
  */
 function followEmail(): void {
@@ -148,6 +156,7 @@ function followEmail(): void {
   const email = frame.value?.contentDocument?.documentElement
   if (!frame.value || !email) return
   email.ownerDocument.addEventListener('click', keepEmail)
+  email.ownerDocument.addEventListener('keydown', passEmailKeys)
   emailObserver = new ResizeObserver(() => { void measureEmail() })
   emailObserver.observe(frame.value)
   if (email.ownerDocument.body) emailObserver.observe(email.ownerDocument.body)

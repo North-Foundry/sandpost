@@ -7,6 +7,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Kbd } from '@north-foundry/web-ui/kbd'
 import { Spinner } from '@north-foundry/web-ui/spinner'
 import type { MailFolder } from '@/features/shell/workspace'
+import { usesCommandKey } from '@/runtime/shortcuts'
 import MoveToMenu from './MoveToMenu.vue'
 import MessageFlagsMenu from './MessageFlagsMenu.vue'
 
@@ -82,7 +83,7 @@ const emit = defineEmits<{
 /**
  * The modifier for toggling one message: Command on macOS, Control elsewhere.
  */
-const toggleModifier = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
+const toggleModifier = usesCommandKey() ? '⌘' : 'Ctrl'
 const { t } = useI18n()
 </script>
 

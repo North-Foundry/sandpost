@@ -24,6 +24,7 @@ import { extendSelection, orderedSelection, settleSwipe, toggleSelection, type M
 import { acceptsMessages } from './messageDrop'
 import MoveToMenu from './MoveToMenu.vue'
 import { useCopy } from '@/composables/useCopy'
+import { holdsShortcutKey, isOverlayOpen, isShortcut, isTypingTarget } from '@/runtime/shortcuts'
 
 /**
  * Start fetching the next page while this many pixels of rows remain below the viewport.
@@ -325,11 +326,11 @@ function onRowClick(event: MouseEvent, id: string): void {
   if (suppressNextClick) { suppressNextClick = false; return }
   if (swipe.id) { closeSwipe(); return }
   if (event.shiftKey) {
-    emit('update:selection', extendSelection(rowOrder.value, props.selection, selectionAnchor.value ?? props.selectedId, id, event.metaKey || event.ctrlKey))
+    emit('update:selection', extendSelection(rowOrder.value, props.selection, selectionAnchor.value ?? props.selectedId, id, holdsShortcutKey(event)))
     return
   }
   selectionAnchor.value = id
-  if (event.metaKey || event.ctrlKey) {
+  if (holdsShortcutKey(event)) {
     emit('update:selection', toggleSelection(props.selection, id, props.selectedId))
     return
   }
@@ -375,13 +376,11 @@ function loadMoreIfNear(): void {
 }
 
 /**
- * List keyboard commands: arrows or j/k move the open message, Shift+arrows extend the bulk selection,
- * Cmd/Ctrl+A selects every loaded row, Delete/Backspace deletes the selection (to Trash, or permanently inside
- * Trash), and Escape closes a swiped row or clears the selection.
+ * Commands for a focused list only: Cmd+A or Ctrl+A selects every loaded row, elsewhere it selects text, and
+ * Delete/Backspace deletes the selection, to Trash or permanently inside Trash, which must not happen by accident.
  */
-function onKeydown(event: KeyboardEvent): void {
-  const command = event.metaKey || event.ctrlKey
-  if (command && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'a') {
+function onListKeydown(event: KeyboardEvent): void {
+  if (isShortcut(event, 'a')) {
     event.preventDefault()
     selectAll()
     return
@@ -392,15 +391,25 @@ function onKeydown(event: KeyboardEvent): void {
     event.preventDefault()
     focusAfterDelete = { removed: new Set(ids), next: rowAfterDeletion(ids) }
     emit('delete', ids)
-    return
   }
+}
+
+/**
+ * Commands for the whole page: arrows or j/k move the open message, Shift+arrows extend the bulk selection, and
+ * Escape closes a swiped row or clears the selection. They wait while the user types or an overlay is open. The
+ * arrows also stay with any other focused element, such as the tabs or the email, which they scroll.
+ */
+function onPageKeydown(event: KeyboardEvent): void {
+  if (event.defaultPrevented || isTypingTarget(event.target) || isOverlayOpen()) return
   if (event.key === 'Escape' && (swipe.id || props.selection.size)) {
     event.preventDefault()
     if (swipe.id) closeSwipe()
     else emit('update:selection', new Set())
     return
   }
-  if (command || event.altKey) return
+  if (event.metaKey || event.ctrlKey || event.altKey) return
+  const target = event.target as Node | null
+  if (event.key.startsWith('Arrow') && target !== document.body && !scroller.value?.contains(target)) return
   const step = event.key === 'ArrowDown' || event.key === 'j' ? 1 : event.key === 'ArrowUp' || event.key === 'k' ? -1 : 0
   if (!step || !rows.value.length) return
   event.preventDefault()
@@ -422,6 +431,8 @@ function onKeydown(event: KeyboardEvent): void {
   }
   focusRow(next.id)
 }
+
+useEventListener(window, 'keydown', onPageKeydown)
 
 /**
  * Moves the swiped row to `offset` pixels left of rest, clamped to the row's width.
@@ -942,7 +953,7 @@ watch(() => props.folder?.id, resetCopy)
       role="list"
       :aria-label="t('mail.list.list')"
       :aria-busy="props.refreshing || props.loadingOlder"
-      @keydown="onKeydown"
+      @keydown="onListKeydown"
     >
       <Draggable
         v-for="row in rows"

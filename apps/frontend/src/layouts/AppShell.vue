@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { useEventListener } from '@vueuse/core'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import type { MessageSummary } from '@/api/contracts'
 import { useSandpostClient } from '@/runtime/client'
 import { useMenuCommands } from '@/runtime/menuCommands'
 import { createMailNotifier } from '@/runtime/notifications'
+import { reserveSidebarShortcut } from '@/runtime/shortcuts'
 import { SidebarInset, SidebarProvider } from '@north-foundry/web-ui/sidebar'
 import { adminContextKey, createAdminContext } from '@/features/admin/context'
 import CrashNotice from '@/features/logs/CrashNotice.vue'
@@ -118,6 +120,7 @@ const notifier = createMailNotifier(client, {
     : { name: 'mail' })
 })
 workspace.onMailEvent((event) => notifier.receive(event))
+useEventListener(window, 'keydown', reserveSidebarShortcut, { capture: true })
 
 onMounted(start)
 onBeforeUnmount(() => { notifier.stop(); stop() })

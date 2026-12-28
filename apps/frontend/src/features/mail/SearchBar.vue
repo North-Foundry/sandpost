@@ -7,6 +7,7 @@ import type { MessageSummary, QueryDiagnostic } from '@/api/contracts'
 import { characterIndexForByteOffset } from '@/api/admin'
 import { useSandpostClient } from '@/runtime/client'
 import { useMenuCommands } from '@/runtime/menuCommands'
+import { isShortcut, isTypingTarget, shortcutLabel } from '@/runtime/shortcuts'
 import { asSentence, describeError } from '@/utils/errors'
 import { formatListDate, sendersLabel } from '@/utils/format'
 import { cn } from '@/lib/utils'
@@ -49,7 +50,7 @@ const results = ref<MessageSummary[]>([])
 const loading = ref(false)
 const error = ref('')
 const diagnostic = ref<QueryDiagnostic | null>(null)
-const shortcutLabel = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
+const searchShortcut = shortcutLabel('K')
 let timer: ReturnType<typeof setTimeout> | null = null
 let request = 0
 
@@ -197,10 +198,8 @@ function focusSearch(): void {
 
 useMenuCommands(() => ({ 'search': focusSearch }))
 useEventListener(window, 'keydown', (event: KeyboardEvent) => {
-  const target = event.target as HTMLElement | null
-  const editing = target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '')
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); focusSearch() }
-  else if (event.key === '/' && !editing && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); focusSearch() }
+  if (isShortcut(event, 'k')) { event.preventDefault(); focusSearch() }
+  else if (event.key === '/' && !isTypingTarget(event.target) && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); focusSearch() }
 })
 onClickOutside(container, () => { open.value = false })
 useEventListener(document, 'focusin', (event: FocusEvent) => {
@@ -263,7 +262,7 @@ defineExpose({ focus: focusSearch })
         <Kbd
           v-else
           class="max-sm:hidden"
-        >{{ shortcutLabel }}</Kbd>
+        >{{ searchShortcut }}</Kbd>
       </InputGroupAddon>
     </InputGroup>
 

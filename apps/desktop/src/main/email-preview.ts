@@ -337,6 +337,8 @@ export class EmailPreview {
       webPreferences: {
         session: this.popoverSession, nodeIntegration: false, contextIsolation: true,
         sandbox: true, webSecurity: true,
+        // It appears under the pointer, while the keys stay with the page.
+        focusOnNavigation: false,
       },
     })
     this.popoverView = view
@@ -392,6 +394,8 @@ export class EmailPreview {
       webPreferences: {
         session: this.previewSession, nodeIntegration: false, contextIsolation: true,
         sandbox: true, webSecurity: true,
+        // It loads with every message, hidden: with the focus it would take the keys from the page.
+        focusOnNavigation: false,
       },
     })
     const record: ActivePreview = {
