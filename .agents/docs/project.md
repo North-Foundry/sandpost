@@ -537,7 +537,7 @@ SMTP is a bounded capture server with selected RFC behavior, not universal compl
 
 Limits: 10 MiB/message, 100 recipients/transaction, 32 concurrent sessions (excess gets 421), 3 failed AUTH attempts/session, 300-second network read/write, 60-second handler, 30-second TLS handshake, and 15-minute session. Lines: ordinary commands 512 bytes including CRLF; extended MAIL 1,038; AUTH continuations 12,288; unstuffed DATA 1,000; replies 512. EHLO is required for AUTH/ESMTP parameters and HELO/EHLO before MAIL. Envelope paths are strict ASCII; local-part case is preserved and domain lowercased. Bare Postmaster resolves to `Postmaster@<server_name>` (default `sandpost.localhost`). Duplicate/malformed parameters, AUTH base64, and AUTH xtext fail. SIZE applies before trace fields; capture prepends `Return-Path`/`Received`, removes earlier Return-Path fields, and preserves body/attachments.
 
-Accept errors retry. Shutdown releases the port and bounds async draining, but blocking MIME parsing can retain a session lease past shutdown. Handler cancellation/timeout cannot undo side effects or guarantee exactly-once effects. External delivery is opt-in through SMTP Outbounds; omitted extensions include SMTPUTF8, CHUNKING/BDAT, DSN, EXPN, TURN, ETRN, ATRN, BURL, and client-certificate authentication.
+Accept errors retry. Shutdown releases the port and bounds async draining, but blocking MIME parsing can retain a session lease past shutdown. Handler cancellation/timeout cannot undo side effects or guarantee exactly-once effects. External delivery happens only through Owner-configured SMTP Outbounds and scope routing actions ([outbound.md](outbound.md)); omitted capture extensions include SMTPUTF8, CHUNKING/BDAT, DSN, EXPN, TURN, ETRN, ATRN, BURL, and client-certificate authentication.
 
 #### SMTP TLS and access credentials
 
@@ -619,6 +619,12 @@ Roles serialize as `owner`, `member`, or `viewer`. Viewer mutation requests are 
 | `GET /api/v1/message-shares/server` | Whether messages can be shared, and the configured public address: `{ enabled, public_url }` |
 | `GET /api/v1/shared/<token>`, `…/raw`, `…/attachments/<index>` | **Public, no session.** The shared message, its original source and its attachments; 404 for every link that does not work, whatever the reason |
 | `GET/POST /api/v1/scopes` | List assigned definitions for Members/Viewers, all definitions for Owners; only Owners create or update |
+| `GET /api/v1/outbound/policy` | Owners: `{ allow_internal_addresses, maximum_attempts, retry_delay_seconds, credentials_available }` |
+| `GET/POST /api/v1/smtp/outbounds` | Owners: list SMTP Outbounds (never passwords; `password_configured`, `routing_action_count`) or create one (201; disabled unless `enabled`; 409 duplicate name) |
+| `GET/PUT/DELETE /api/v1/smtp/outbounds/<id>` | Owners: read, replace (an omitted password keeps the stored one) or delete (409 while routing actions reference it) |
+| `PUT /api/v1/smtp/outbounds/<id>/enabled`, `POST /api/v1/smtp/outbounds/<id>/test`, `POST /api/v1/smtp/outbounds/test` | Owners: enable/disable; test the saved or an unsaved configuration (connect, TLS, AUTH, no mail) |
+| `GET/POST /api/v1/scopes/<id>/routing-actions`, `PUT/DELETE /api/v1/routing-actions/<id>` | Owners: relay/forward actions of a scope `{ smtp_outbound_id, action_type, forward_recipients?, enabled? }` |
+| `GET /api/v1/outbound/deliveries?status&before&limit`, `GET /api/v1/outbound/deliveries/<id>`, `POST …/<id>/retry`, `GET /api/v1/messages/<id>/deliveries` | Owners: delivery jobs with per-recipient status and attempt history, bounded by the Owner's own mail visibility; retry failed jobs |
 | `POST /api/v1/scopes/preview` | Sample the newest mail an unsaved scope filter would select, with inherited filters and the caller's visibility |
 | `POST /api/v1/query/validate` | Report the first DSL compilation error and its UTF-8 byte position without running the query |
 | `PUT/DELETE /api/v1/scopes/<id>` | Owners: update/delete a scope |

@@ -237,7 +237,8 @@ required elsewhere; with a certificate, TLS requires STARTTLS off loopback.
 unchanged credentials before every delivery. Read/write timeout is 300 s.
 Envelope local-part spelling/case survives, domains fold; MIME address normalization
 is separate. Blocking MIME work retains its connection lease until completion;
-cancellation does not guarantee exactly-once external effects. External delivery is opt-in through SMTP Outbounds ([outbound.md](outbound.md));
+cancellation does not guarantee exactly-once external effects. External delivery is opt-in
+through SMTP Outbounds ([outbound.md](outbound.md));
 without TLS, credentials are clear text. Configuration: [project.md](project.md).
 
 One IMAP listener serves personal accounts. `ImapService` authenticates/throttles,
