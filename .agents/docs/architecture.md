@@ -213,10 +213,10 @@ for the complete TOML example and environment variable reference.
 
 Setup is available iff SQLite has no Owner, regardless of non-owner accounts or
 `instance.json`. Atomic owner creation preserves accounts/unique email, creates no
-session. Browser `/api/v1/setup/authorize` exchanges a boot key for in-memory
+session. Browser `/api/v1/setup/authorize` exchanges the setup key for in-memory
 setup authorization (10 minutes, maximum 64/oldest eviction, cleared on restart/
-initialization); legacy `bootstrapSecret` accepts either. Trusted Electron injects
-the boot key via origin-checked IPC without exposing it to Vue. Separate metadata
+initialization); `setupKey` accepts either. Trusted Electron injects
+the setup key via origin-checked IPC without exposing it to Vue. Separate metadata
 is written after owner commit, never controls setup, and missing/malformed metadata
 does not block initialized instances. Publication failure leaves setup locked.
 

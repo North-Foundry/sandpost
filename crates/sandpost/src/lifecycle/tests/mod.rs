@@ -83,14 +83,14 @@ async fn embedded_runtime_is_ready_and_bounds_shutdown_with_active_events() {
     let secret = running
         .application
         .instance()
-        .bootstrap_secret_for_startup()
+        .setup_key_for_startup()
         .unwrap()
         .unwrap();
     running
         .application
         .instance()
         .setup(sandpost_application::SetupRequest {
-            bootstrap_secret: secret,
+            setup_key: secret,
             name: "Runtime Owner".into(),
             email: "owner@example.test".into(),
             password: "runtime test password".into(),

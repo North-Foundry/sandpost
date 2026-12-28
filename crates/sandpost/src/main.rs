@@ -52,10 +52,7 @@ async fn main() -> Result<(), RuntimeError> {
  */
 async fn serve(configuration: Configuration) -> Result<(), RuntimeError> {
     let mut running = SandpostRuntime::start(configuration.clone()).await?;
-    let bootstrap_secret = running
-        .application
-        .instance()
-        .bootstrap_secret_for_startup()?;
+    let setup_key = running.application.instance().setup_key_for_startup()?;
     let output_result = {
         let mut output = std::io::stdout().lock();
         write!(
@@ -68,13 +65,13 @@ async fn serve(configuration: Configuration) -> Result<(), RuntimeError> {
                 mail_encryption: running.mail_encryption,
                 web_listen_address: running.web_listen_address,
                 imap: running.imap.as_ref(),
-                bootstrap_secret: bootstrap_secret.as_deref(),
+                setup_key: setup_key.as_deref(),
                 listener_problems: &running.listener_problems,
             }
         )
         .and_then(|()| output.flush())
     };
-    drop(bootstrap_secret);
+    drop(setup_key);
     if let Err(error) = output_result {
         let _ = running.shutdown().await;
         return Err(error.into());

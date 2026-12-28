@@ -17,7 +17,7 @@ const { t } = useI18n()
 const screen = ref<'loading' | 'unavailable' | 'key' | 'owner' | 'leaving'>('loading')
 const setupKey = ref('')
 const authorization = ref('')
-const owner = ref<Omit<SetupInput, 'bootstrapSecret'> & { confirmation: string }>({
+const owner = ref<Omit<SetupInput, 'setupKey'> & { confirmation: string }>({
   name: '', email: '', password: '', confirmation: ''
 })
 const error = ref('')
@@ -105,7 +105,7 @@ async function handleFailure(failure: unknown): Promise<void> {
   if (!active) return
   if (status.initialized) return leaveSetup()
 
-  if (code === 'authentication_failed' || metadata?.status === 401 || /authentication required|Invalid bootstrap secret/i.test(message)) {
+  if (code === 'authentication_failed' || metadata?.status === 401 || /authentication required|Invalid setup key/i.test(message)) {
     authorization.value = ''
     setupKey.value = ''
     if (status.setupKeyRequired !== false) {
@@ -133,7 +133,7 @@ async function handleFailure(failure: unknown): Promise<void> {
 }
 
 /**
- * Exchange the boot key for temporary authorization and immediately clear the key.
+ * Exchange the setup key for temporary authorization and immediately clear the key.
  */
 async function submitKey(): Promise<void> {
   if (submitting.value) return
@@ -177,7 +177,7 @@ async function submitOwner(): Promise<void> {
   submitting.value = true
   try {
     await client.setup({
-      bootstrapSecret: authorization.value,
+      setupKey: authorization.value,
       name: owner.value.name.trim(), email: owner.value.email.trim(), password: owner.value.password
     })
     await leaveSetup()

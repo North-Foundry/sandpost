@@ -45,10 +45,10 @@ async fn authenticated_test_host() -> (
     let instance = Instance::open(storage.clone(), directory.0.clone())
         .await
         .unwrap();
-    let bootstrap_secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+    let setup_key = instance.setup_key_for_startup().unwrap().unwrap();
     instance
         .setup(SetupRequest {
-            bootstrap_secret,
+            setup_key,
             name: "Smoke Owner".into(),
             email: "smoke-owner@example.test".into(),
             password: "smoke-owner-password".into(),
@@ -136,7 +136,7 @@ fn preserves_application_wire_event_fields() {
 
 /// Let the trusted native host supply setup credentials without returning them to JavaScript.
 #[tokio::test]
-async fn native_setup_uses_host_bootstrap_secret_and_reports_trusted_status() {
+async fn native_setup_uses_host_setup_key_and_reports_trusted_status() {
     let directory = TestDirectory(
         std::env::temp_dir().join(format!("sandpost-node-setup-{}", uuid::Uuid::new_v4())),
     );
@@ -177,7 +177,7 @@ async fn native_setup_uses_host_bootstrap_secret_and_reports_trusted_status() {
     );
     runtime
         .setup(json!({
-            "bootstrapSecret": "renderer-value-is-ignored",
+            "setupKey": "renderer-value-is-ignored",
             "name": "Native Owner",
             "email": "native-owner@example.test",
             "password": "native owner password",
@@ -190,7 +190,7 @@ async fn native_setup_uses_host_bootstrap_secret_and_reports_trusted_status() {
     );
     let error = runtime
         .setup(json!({
-            "bootstrapSecret": "",
+            "setupKey": "",
             "name": "Other Owner",
             "email": "other-owner@example.test",
             "password": "another owner password",

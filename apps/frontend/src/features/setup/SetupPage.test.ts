@@ -375,9 +375,9 @@ describe('setup page', () => {
     await ownerForm.props.onSubmit({ preventDefault: vi.fn() })
     await settle()
     expect(harness.client.setup).toHaveBeenCalledWith({
-      bootstrapSecret: 'opaque-setup-token', name: 'Owner', email: 'owner@example.test', password: 'correct horse battery'
+      setupKey: 'opaque-setup-token', name: 'Owner', email: 'owner@example.test', password: 'correct horse battery'
     })
-    expect(harness.client.setup.mock.calls[0][0].bootstrapSecret).not.toBe('mock key copied')
+    expect(harness.client.setup.mock.calls[0][0].setupKey).not.toBe('mock key copied')
     expect(harness.router.replace).toHaveBeenCalledWith({ name: 'login' })
     app.unmount()
   })
@@ -425,7 +425,7 @@ describe('setup page', () => {
     await input(root, 'owner-confirmation', 'new correct horse battery')
     await findNode(root.children, (node) => node.type === 'form')!.props.onSubmit({ preventDefault: vi.fn() })
     await settle()
-    expect(harness.client.setup.mock.calls.at(-1)?.[0].bootstrapSecret).toBe('fresh-opaque-token')
+    expect(harness.client.setup.mock.calls.at(-1)?.[0].setupKey).toBe('fresh-opaque-token')
     app.unmount()
   })
 

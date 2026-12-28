@@ -9,12 +9,12 @@ describe('mock client', () => {
     await expect(client.login({ email: 'owner@example.test', password: 'password12345' })).rejects.toThrow('incorrect')
     await expect(client.authorizeSetup({ setupKey: 'wrong' })).rejects.toThrow('setup key')
     await expect(client.setup({
-      bootstrapSecret: 'wrong', name: 'Owner', email: 'owner@example.test', password: 'password12345'
-    })).rejects.toThrow('bootstrap secret')
+      setupKey: 'wrong', name: 'Owner', email: 'owner@example.test', password: 'password12345'
+    })).rejects.toThrow('setup key')
     const { authorization } = await client.authorizeSetup({ setupKey: 'sandpost-test-secret' })
     expect(authorization).not.toBe('sandpost-test-secret')
     await client.setup({
-      bootstrapSecret: authorization, name: 'Owner', email: 'owner@example.test', password: 'password12345'
+      setupKey: authorization, name: 'Owner', email: 'owner@example.test', password: 'password12345'
     })
     expect(await client.instanceStatus()).toEqual({ initialized: true, setupKeyRequired: false })
     expect(await client.session()).toBeNull()
@@ -27,10 +27,10 @@ describe('mock client', () => {
   it('retains startup-key setup compatibility and enforces the backend password byte minimum', async () => {
     const client = createMockClient()
     await expect(client.setup({
-      bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'short'
+      setupKey: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'short'
     })).rejects.toThrow('password must contain 12 to 1024 bytes')
     await client.setup({
-      bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345'
+      setupKey: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345'
     })
     expect(await client.instanceStatus()).toEqual({ initialized: true, setupKeyRequired: false })
   })
@@ -138,7 +138,7 @@ describe('mock client', () => {
       const messages = await client.messages.list()
       const linked = messages.find((message) => message.subject === 'Weekly product update')!
       await expect(client.messages.linkCheck(linked.id)).rejects.toThrow('authentication required')
-      await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
+      await client.setup({ setupKey: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
       expect(await client.login({ email: 'owner@example.test', password: 'password12345' })).toMatchObject({ role: 'owner' })
       expect(await client.messages.linkCheck(linked.id)).toMatchObject({ checkedAt: null, running: false, links: [] })
       expect(await client.messages.startLinkCheck(linked.id)).toMatchObject({ running: true, checkedAt: null })
@@ -156,7 +156,7 @@ describe('mock client', () => {
 
   it('keeps IMAP accounts per owner, issues passwords once, and plans mailboxes from Smart Folders', async () => {
     const client = createMockClient()
-    await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
+    await client.setup({ setupKey: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
     await expect(client.imap.list()).rejects.toThrow('authentication required')
     const owner = await client.login({ email: 'owner@example.test', password: 'password12345' })
     expect(await client.imap.server()).toMatchObject({ enabled: true, port: 1143, security: 'none' })
@@ -208,7 +208,7 @@ describe('mock client', () => {
 
   it('snapshots Independent folders while Mirror follows all Web folders and renames', async () => {
     const client = createMockClient()
-    await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
+    await client.setup({ setupKey: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
     await client.login({ email: 'owner@example.test', password: 'password12345' })
     const original = await client.folders.create({ name: 'Original' })
     const mirror = (await client.imap.create({ name: 'Mirror' })).account
@@ -231,7 +231,7 @@ describe('mock client', () => {
   it('shares Seen across primary lists, search, folders and Trash and emits only committed changes', async () => {
     const client = createMockClient()
     const other = createMockClient()
-    await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
+    await client.setup({ setupKey: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
     await client.login({ email: 'owner@example.test', password: 'password12345' })
     const folder = await client.folders.create({ name: 'Seen Folder' })
     const message = (await client.messages.list())[0]
@@ -257,7 +257,7 @@ describe('mock client', () => {
 
   it('keeps manual folder placement, search visibility, and two-stage folder deletion consistent', async () => {
     const client = createMockClient()
-    await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
+    await client.setup({ setupKey: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
     await client.login({ email: 'owner@example.test', password: 'password12345' })
     const account = await client.imap.create({ name: 'Thunderbird' })
     const folder = await client.folders.create({ name: 'To Review' })
@@ -283,7 +283,7 @@ describe('mock client', () => {
 
   it('copies primary memberships and mutates supported flags without changing Deleted', async () => {
     const client = createMockClient()
-    await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
+    await client.setup({ setupKey: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
     await client.login({ email: 'owner@example.test', password: 'password12345' })
     const folder = await client.folders.create({ name: 'Receipts' })
     const message = (await client.messages.list({ limit: 1 }))[0]
@@ -307,7 +307,7 @@ describe('mock client', () => {
 
   it('hides trashed mail everywhere but Trash, restores it by placement, and empties Trash permanently', async () => {
     const client = createMockClient()
-    await client.setup({ bootstrapSecret: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
+    await client.setup({ setupKey: 'sandpost-test-secret', name: 'Owner', email: 'owner@example.test', password: 'password12345' })
     await client.login({ email: 'owner@example.test', password: 'password12345' })
     const folder = await client.folders.create({ name: 'Review' })
     const [first, second, third] = await client.messages.list({ limit: 3 })

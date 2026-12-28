@@ -108,9 +108,9 @@ impl NativeRuntime {
             .await
             .map_err(native_error)?;
         let application = running.application.clone();
-        let bootstrap_secret = application
+        let setup_key = application
             .instance()
-            .bootstrap_secret_for_startup()
+            .setup_key_for_startup()
             .map_err(instance_error)?;
         let startup = StartupSummary {
             configuration: &configuration,
@@ -119,7 +119,7 @@ impl NativeRuntime {
             mail_encryption: running.mail_encryption,
             web_listen_address: running.web_listen_address,
             imap: running.imap.as_ref(),
-            bootstrap_secret: bootstrap_secret.as_deref(),
+            setup_key: setup_key.as_deref(),
             listener_problems: &running.listener_problems,
         };
         let mut stdout = std::io::stdout().lock();

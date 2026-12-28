@@ -13,7 +13,7 @@ defineProps<{
   error: string,
   fieldErrors: Partial<Record<'name' | 'email' | 'password' | 'confirmation', string>>
 }>()
-const owner = defineModel<Omit<SetupInput, 'bootstrapSecret'> & { confirmation: string }>({ required: true })
+const owner = defineModel<Omit<SetupInput, 'setupKey'> & { confirmation: string }>({ required: true })
 const { t } = useI18n()
 const emit = defineEmits<{
   /**

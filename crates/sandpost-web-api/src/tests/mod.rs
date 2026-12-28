@@ -45,10 +45,10 @@ async fn initialized_state(
     let instance = sandpost_application::Instance::open(storage.clone(), directory)
         .await
         .unwrap();
-    let bootstrap_secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+    let setup_key = instance.setup_key_for_startup().unwrap().unwrap();
     instance
         .setup(SetupRequest {
-            bootstrap_secret,
+            setup_key,
             name: "Test Owner".into(),
             email: TEST_EMAIL.into(),
             password: TEST_PASSWORD.into(),

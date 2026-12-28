@@ -187,7 +187,7 @@ describe('Electron bridge adapter', () => {
   it('forwards lifecycle calls through preload without exposing a token', async () => {
     const bridge = makeBridge()
     const client = createElectronClient(bridge)
-    const setup = { bootstrapSecret: 'secret', name: 'Owner', email: 'owner@example.test', password: 'password' }
+    const setup = { setupKey: 'secret', name: 'Owner', email: 'owner@example.test', password: 'password' }
     expect(await client.instanceStatus()).toEqual({ initialized: true, setupKeyRequired: false })
     await expect(client.authorizeSetup({ setupKey: 'unused' })).rejects.toThrow('Setup key authorization is not required')
     await client.setup(setup)

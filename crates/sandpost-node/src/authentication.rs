@@ -9,7 +9,7 @@ use serde_json::Value;
 
 #[napi]
 impl NativeRuntime {
-    /// Report installation state without exposing the bootstrap secret.
+    /// Report installation state without exposing the setup key.
     #[napi]
     pub fn instance_status(&self) -> Result<Value> {
         let status = self
@@ -23,16 +23,16 @@ impl NativeRuntime {
         }))
     }
 
-    /// Initialize the owner account with the bootstrap secret held by this trusted host.
+    /// Initialize the owner account with the setup key held by this trusted host.
     #[napi]
     pub async fn setup(&self, input: Value) -> Result<()> {
         self.ensure_running()?;
         let mut request: SetupRequest = serde_json::from_value(input)
             .map_err(|_| Error::new(Status::InvalidArg, "invalid setup input"))?;
-        request.bootstrap_secret = self
+        request.setup_key = self
             .application
             .instance()
-            .bootstrap_secret_for_startup()
+            .setup_key_for_startup()
             .map_err(instance_error)?
             .ok_or_else(|| instance_error(InstanceError::AlreadyInitialized))?;
         self.application

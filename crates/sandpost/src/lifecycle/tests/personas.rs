@@ -94,10 +94,10 @@ async fn captured_mail_triggers_personas_end_to_end() {
         }
     );
     let instance = running.application.instance();
-    let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+    let secret = instance.setup_key_for_startup().unwrap().unwrap();
     instance
         .setup(sandpost_application::SetupRequest {
-            bootstrap_secret: secret,
+            setup_key: secret,
             name: "Owner".into(),
             email: "owner@example.test".into(),
             password: "runtime test password".into(),

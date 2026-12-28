@@ -68,11 +68,11 @@ The CLI stores data in `$HOME/.sandpost` by default: SQLite is `sandpost.sqlite3
 
 After storage/listener initialization, stdout prints a plain-text connection summary; tracing goes to stderr, colors require a TTY and no `NO_COLOR`. It reports the Web UI URL when the frontend is embedded, the `Frontend proxy` URL when configured, actual API/bind addresses, SMTP host/port and encryption/AUTH state, SQLite path, the configuration file when one was read, and IMAP connection/security or disabled status. Wildcard binds map client instructions to the matching loopback family while `Listening` shows the actual bind; port 0 reports the allocated port. In the CLI a bind failure of any listener stops startup. The SMTP listener is configured only through environment variables, TOML, and defaults; its address, status, and security settings are read-only in the interface and require a restart to change.
 
-When no Owner exists, each startup prints a fresh 256-bit setup key and local `/setup` URL. `GET /api/v1/instance` reports `{ initialized, setupKeyRequired }`; the browser verifies the key at `POST /api/v1/setup/authorize`, then submits Owner fields with the temporary authorization in `bootstrapSecret` to `POST /api/v1/setup`. Authorizations expire in 10 minutes, at most 64 are kept (oldest evicted), and restart or successful setup invalidates them. The legacy field also accepts the boot key. Setup creates no session; login follows. The key is never exposed by HTTP or persisted in frontend storage. Setup remains available whenever storage has no Owner, even if non-Owner accounts or `instance.json` exist; Owner creation is atomic, preserves those accounts, and honors unique email. Metadata is written after Owner creation; a metadata-write failure locks setup for that process, while restart recognizes the committed Owner.
+When no Owner exists, each startup prints a fresh 256-bit setup key and local `/setup` URL. `GET /api/v1/instance` reports `{ initialized, setupKeyRequired }`; the browser verifies the key at `POST /api/v1/setup/authorize`, then submits Owner fields with the temporary authorization in `setupKey` to `POST /api/v1/setup`. Authorizations expire in 10 minutes, at most 64 are kept (oldest evicted), and restart or successful setup invalidates them. That field also accepts the setup key itself, and its former name `bootstrapSecret`. Setup creates no session; login follows. The key is never exposed by HTTP or persisted in frontend storage. Setup remains available whenever storage has no Owner, even if non-Owner accounts or `instance.json` exist; Owner creation is atomic, preserves those accounts, and honors unique email. Metadata is written after Owner creation; a metadata-write failure locks setup for that process, while restart recognizes the committed Owner.
 
 Setup validation/server errors appear inline. If another client initializes the instance, setup exits to login or the authenticated app; refresh rereads status without persisting the key or authorization.
 
-Electron is trusted: native status says no setup key is required, and `NativeRuntime::setup` injects the boot key through origin-checked IPC; the renderer supplies only Owner fields. The mock uses `sandpost-test-secret`, the same authorization flow, and a 12-byte minimum password.
+Electron is trusted: native status says no setup key is required, and `NativeRuntime::setup` injects the setup key through origin-checked IPC; the renderer supplies only Owner fields. The mock uses `sandpost-test-secret`, the same authorization flow, and a 12-byte minimum password.
 
 ### Container image
 
@@ -582,9 +582,9 @@ Roles serialize as `owner`, `member`, or `viewer`. Viewer mutation requests are 
 | Method and path | Result |
 | --- | --- |
 | `GET /api/v1/health` | Readiness including database and active index probes |
-| `GET /api/v1/instance` | Public status `{ initialized, setupKeyRequired }`; never reveals the bootstrap secret |
+| `GET /api/v1/instance` | Public status `{ initialized, setupKeyRequired }`; never reveals the setup key |
 | `POST /api/v1/setup/authorize` | Verify `{ setupKey }` and return a temporary `{ authorization }`; creates no Owner |
-| `POST /api/v1/setup` | Complete first-owner setup using the boot key or temporary authorization in `bootstrapSecret` |
+| `POST /api/v1/setup` | Complete first-owner setup using the setup key or temporary authorization in `setupKey`; the former name `bootstrapSecret` is still accepted |
 | `POST /api/v1/login` | Verify credentials and issue a session |
 | `GET /api/v1/session`, `POST /api/v1/logout` | Inspect/revoke the current session |
 | `GET /api/v1/smtp/server` | Owners: read the configuration-owned SMTP listener address, runtime status, and AUTH/TLS state; no write operation is available |

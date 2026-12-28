@@ -93,9 +93,9 @@ export interface SessionUser {
 
 export interface SetupInput {
   /**
-   * Legacy wire field accepting the setup key or its temporary authorization.
+   * The setup key or its temporary authorization.
    */
-  bootstrapSecret: string,
+  setupKey: string,
   name: string,
   email: string,
   password: string

@@ -13,7 +13,7 @@ fn frontend_proxy_reports_the_same_origin_web_url() {
         web_listen_address: "127.0.0.1:8025".parse().unwrap(),
         configuration: &configuration,
         imap: None,
-        bootstrap_secret: Some("development-setup-secret"),
+        setup_key: Some("development-setup-secret"),
     }
     .to_string();
     assert_eq!(row_value(&output, "Web UI"), "http://127.0.0.1:8025");
@@ -39,7 +39,7 @@ fn public_url_is_reported_with_the_local_address() {
         web_listen_address: "127.0.0.1:8025".parse().unwrap(),
         configuration: &configuration,
         imap: None,
-        bootstrap_secret: None,
+        setup_key: None,
     }
     .to_string();
     assert_eq!(
@@ -74,7 +74,7 @@ fn default_configuration_reports_current_transport_and_storage_capabilities() {
         web_listen_address: configuration.web_listen_address,
         configuration: &configuration,
         imap: None,
-        bootstrap_secret: None,
+        setup_key: None,
     }
     .to_string();
     assert!(output.contains("Sandpost"));
@@ -132,7 +132,7 @@ fn storage_section_reports_the_configuration_file() {
         web_listen_address: configuration.web_listen_address,
         configuration: &configuration,
         imap: None,
-        bootstrap_secret: None,
+        setup_key: None,
     }
     .to_string();
     assert_eq!(
@@ -160,7 +160,7 @@ fn imap_section_reports_connection_details() {
         web_listen_address: configuration.web_listen_address,
         configuration: &configuration,
         imap: Some(&imap),
-        bootstrap_secret: None,
+        setup_key: None,
     }
     .to_string();
     let imap_section = output.split("\nIMAP\n").nth(1).unwrap();
@@ -192,7 +192,7 @@ fn environment_overrides_are_reflected_without_printing_unrelated_settings() {
         web_listen_address: configuration.web_listen_address,
         configuration: &configuration,
         imap: None,
-        bootstrap_secret: None,
+        setup_key: None,
     }
     .to_string();
     assert_eq!(row_value(&output, "Host"), "192.0.2.10");
@@ -226,7 +226,7 @@ fn bound_listener_addresses_take_precedence_over_requested_addresses() {
         listener_problems: &[],
         configuration: &configuration,
         imap: None,
-        bootstrap_secret: None,
+        setup_key: None,
         mail_listen_address: "127.0.0.1:34567".parse().unwrap(),
         mail_authentication_required: false,
         mail_encryption: MailListenerEncryption::None,
@@ -272,7 +272,7 @@ fn wildcard_and_specific_ipv6_addresses_have_usable_client_representations() {
             listener_problems: &[],
             configuration: &configuration,
             imap: None,
-            bootstrap_secret: None,
+            setup_key: None,
             mail_listen_address: listen_address.parse().unwrap(),
             mail_authentication_required: true,
             mail_encryption: MailListenerEncryption::None,
@@ -309,7 +309,7 @@ fn bootstrap_summary_prints_secret_once_and_labels_local_setup_url() {
         mail_encryption: MailListenerEncryption::None,
         web_listen_address: configuration.web_listen_address,
         imap: None,
-        bootstrap_secret: Some("SP-STARTUP-SECRET"),
+        setup_key: Some("SP-STARTUP-SECRET"),
     }
     .to_string();
     assert_eq!(output.matches("SP-STARTUP-SECRET").count(), 1);
@@ -331,7 +331,7 @@ fn smtp_listener_is_always_reported() {
         mail_encryption: MailListenerEncryption::None,
         web_listen_address: configuration.web_listen_address,
         imap: None,
-        bootstrap_secret: None,
+        setup_key: None,
     }
     .to_string();
     assert_eq!(row_value(&output, "Port"), "12345");
@@ -354,7 +354,7 @@ fn configured_path_controls_are_escaped_in_plain_text_output() {
         web_listen_address: configuration.web_listen_address,
         configuration: &configuration,
         imap: None,
-        bootstrap_secret: None,
+        setup_key: None,
     }
     .to_string();
     assert!(!output.contains('\u{1b}'));
@@ -392,7 +392,7 @@ fn encryption_row_names_the_transport_protection() {
             web_listen_address: configuration.web_listen_address,
             configuration: &configuration,
             imap: None,
-            bootstrap_secret: None,
+            setup_key: None,
         }
         .to_string();
         assert_eq!(row_value(&output, "Encryption"), expected);
@@ -417,7 +417,7 @@ fn waiting_services_are_reported_instead_of_their_address() {
         web_listen_address: configuration.web_listen_address,
         configuration: &configuration,
         imap: None,
-        bootstrap_secret: None,
+        setup_key: None,
     }
     .to_string();
     assert_eq!(

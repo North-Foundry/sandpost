@@ -33,8 +33,10 @@ struct InstanceMetadata {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SetupRequest {
-    /// Legacy transport field accepting the boot key or a temporary setup authorization.
-    pub bootstrap_secret: String,
+    /// The setup key or a temporary setup authorization. Up to 0.6.0-beta.3 the field was called
+    /// `bootstrapSecret`, which is still accepted.
+    #[serde(alias = "bootstrapSecret")]
+    pub setup_key: String,
     pub name: String,
     pub email: String,
     pub password: String,
@@ -161,7 +163,7 @@ impl Instance {
             .map_err(|_| InstanceError::RecoveryRequired)
     }
 
-    /// Report the authoritative in-memory mode without disclosing the bootstrap secret.
+    /// Report the authoritative in-memory mode without disclosing the setup key.
     pub fn status(&self) -> Result<InstanceStatus, InstanceError> {
         match &*self.state()? {
             InstanceState::Bootstrap { .. } => Ok(InstanceStatus { initialized: false }),
@@ -171,7 +173,7 @@ impl Instance {
     }
 
     /// Supply the key to the startup banner or trusted native host; no transport exposes it.
-    pub fn bootstrap_secret_for_startup(&self) -> Result<Option<String>, InstanceError> {
+    pub fn setup_key_for_startup(&self) -> Result<Option<String>, InstanceError> {
         match &*self.state()? {
             InstanceState::Bootstrap { secret, .. } => Ok(Some(secret.clone())),
             InstanceState::Initialized => Ok(None),
@@ -179,7 +181,7 @@ impl Instance {
         }
     }
 
-    /// Verify only the current boot key without creating an Owner or persisting credentials.
+    /// Verify only the current setup key without creating an Owner or persisting credentials.
     /// Authorizations expire after ten minutes; at most 64 are retained, evicting the oldest.
     /// Leaving Bootstrap or restarting invalidates every issued authorization.
     pub fn authorize_setup(&self, setup_key: &str) -> Result<String, InstanceError> {
@@ -206,7 +208,7 @@ impl Instance {
     }
 
     /// Run serialized setup, committing the first Owner and publishing installation metadata.
-    /// The legacy bootstrapSecret field accepts the boot key or a live setup authorization.
+    /// The setupKey field accepts the setup key or a live setup authorization.
     pub async fn setup(&self, request: SetupRequest) -> Result<InstanceStatus, InstanceError> {
         let _gate = self.setup_gate.lock().await;
         {
@@ -222,14 +224,10 @@ impl Instance {
             let now = Instant::now();
             authorizations.retain(|(_, expires)| *expires > now);
             let authorized = authorizations.iter().fold(
-                bool::from(secret.as_bytes().ct_eq(request.bootstrap_secret.as_bytes())),
+                bool::from(secret.as_bytes().ct_eq(request.setup_key.as_bytes())),
                 |authorized, (authorization, _)| {
                     authorized
-                        | bool::from(
-                            authorization
-                                .as_bytes()
-                                .ct_eq(request.bootstrap_secret.as_bytes()),
-                        )
+                        | bool::from(authorization.as_bytes().ct_eq(request.setup_key.as_bytes()))
                 },
             );
             if !authorized {
@@ -597,7 +595,7 @@ mod tests {
             )
         }
 
-        /// Check every persisted file, including SQLite journals, for leaked bootstrap secrets.
+        /// Check every persisted file, including SQLite journals, for leaked setup keys.
         fn assert_secrets_absent(&self, secrets: &[String]) {
             for entry in fs::read_dir(&self.0).unwrap() {
                 let path = entry.unwrap().path();
@@ -608,7 +606,7 @@ mod tests {
                         !contents
                             .windows(secret.len())
                             .any(|window| window == secret.as_bytes()),
-                        "bootstrap secret persisted in {path:?}"
+                        "setup key persisted in {path:?}"
                     );
                 }
             }
@@ -625,10 +623,22 @@ mod tests {
     /// Supply valid owner details so secret rejection cannot be caused by invalid setup input.
     fn setup_request(secret: &str) -> SetupRequest {
         SetupRequest {
-            bootstrap_secret: secret.into(),
+            setup_key: secret.into(),
             name: "Test Owner".into(),
             email: "owner@example.test".into(),
             password: "correct horse battery staple".into(),
+        }
+    }
+
+    /// Setup accepts the field under its present name and the one it had before.
+    #[test]
+    fn setup_request_accepts_the_former_field_name() {
+        for field in ["setupKey", "bootstrapSecret"] {
+            let request: SetupRequest = serde_json::from_value(serde_json::json!({
+                field: "key", "name": "Owner", "email": "owner@example.test", "password": "password",
+            }))
+            .unwrap();
+            assert_eq!(request.setup_key, "key", "{field}");
         }
     }
 
@@ -642,7 +652,7 @@ mod tests {
         let instance = Instance::open(storage.clone(), directory.0.clone())
             .await
             .unwrap();
-        let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+        let secret = instance.setup_key_for_startup().unwrap().unwrap();
         instance.setup(setup_request(&secret)).await.unwrap();
         let remembered = instance
             .login(LoginRequest {
@@ -696,7 +706,7 @@ mod tests {
         let instance = Instance::open(storage.clone(), directory.0.clone())
             .await
             .unwrap();
-        let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+        let secret = instance.setup_key_for_startup().unwrap().unwrap();
         instance.setup(setup_request(&secret)).await.unwrap();
         let login = instance
             .login(LoginRequest {
@@ -753,11 +763,11 @@ mod tests {
             let instance = Instance::open(storage.clone(), directory.0.clone())
                 .await
                 .unwrap();
-            let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+            let secret = instance.setup_key_for_startup().unwrap().unwrap();
             assert!(!instance.status().unwrap().initialized);
             assert!(!previous_secrets.contains(&secret));
             assert_eq!(
-                instance.bootstrap_secret_for_startup().unwrap().as_deref(),
+                instance.setup_key_for_startup().unwrap().as_deref(),
                 Some(secret.as_str()),
                 "the key must remain stable within one startup"
             );
@@ -801,7 +811,7 @@ mod tests {
         let instance = Instance::open(storage.clone(), directory.0.clone())
             .await
             .unwrap();
-        let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+        let secret = instance.setup_key_for_startup().unwrap().unwrap();
         assert!(
             instance
                 .setup(setup_request(&secret))
@@ -816,7 +826,7 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(owner.global_role, GlobalRole::Owner);
-        assert!(instance.bootstrap_secret_for_startup().unwrap().is_none());
+        assert!(instance.setup_key_for_startup().unwrap().is_none());
         for submitted_secret in [&secret, "wrong-secret"] {
             assert!(matches!(
                 instance.setup(setup_request(submitted_secret)).await,
@@ -841,7 +851,7 @@ mod tests {
             .await
             .unwrap();
         assert!(restarted.status().unwrap().initialized);
-        assert!(restarted.bootstrap_secret_for_startup().unwrap().is_none());
+        assert!(restarted.setup_key_for_startup().unwrap().is_none());
         for submitted_secret in [&secret, "wrong-secret"] {
             assert!(matches!(
                 restarted.setup(setup_request(submitted_secret)).await,
@@ -860,7 +870,7 @@ mod tests {
         let instance = Instance::open(storage.clone(), directory.0.clone())
             .await
             .unwrap();
-        let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+        let secret = instance.setup_key_for_startup().unwrap().unwrap();
         let authorization = instance.authorize_setup(&secret).unwrap();
         let unused_authorization = instance.authorize_setup(&secret).unwrap();
         assert_ne!(authorization, secret);
@@ -918,7 +928,7 @@ mod tests {
         directory.assert_secrets_absent(&credentials);
     }
 
-    /// Invalid, expired, and evicted authorizations cannot create an owner; the boot key survives.
+    /// Invalid, expired, and evicted authorizations cannot create an owner; the setup key survives.
     #[tokio::test]
     async fn setup_authorizations_are_bounded_and_expire() {
         let directory = Directory::new();
@@ -926,7 +936,7 @@ mod tests {
         let instance = Instance::open(storage.clone(), directory.0.clone())
             .await
             .unwrap();
-        let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+        let secret = instance.setup_key_for_startup().unwrap().unwrap();
         let expired_authorization = instance.authorize_setup(&secret).unwrap();
         {
             let mut state = instance.state().unwrap();
@@ -962,10 +972,7 @@ mod tests {
             Err(InstanceError::Authentication)
         ));
         assert_eq!(storage.count_users().await.unwrap(), 0);
-        assert_eq!(
-            instance.bootstrap_secret_for_startup().unwrap().unwrap(),
-            secret
-        );
+        assert_eq!(instance.setup_key_for_startup().unwrap().unwrap(), secret);
         assert!(
             instance
                 .setup(setup_request(&newest_authorization))
@@ -983,7 +990,7 @@ mod tests {
         let instance = Instance::open(storage.clone(), directory.0.clone())
             .await
             .unwrap();
-        let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+        let secret = instance.setup_key_for_startup().unwrap().unwrap();
         let authorization = instance.authorize_setup(&secret).unwrap();
         let competing_instance = instance.clone();
         let verification_instance = instance.clone();
@@ -1058,9 +1065,9 @@ mod tests {
                     role == Some(GlobalRole::Owner)
                 );
                 if role == Some(GlobalRole::Owner) {
-                    assert!(instance.bootstrap_secret_for_startup().unwrap().is_none());
+                    assert!(instance.setup_key_for_startup().unwrap().is_none());
                 } else {
-                    let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+                    let secret = instance.setup_key_for_startup().unwrap().unwrap();
                     assert!(
                         instance
                             .setup(setup_request(&secret))
@@ -1094,8 +1101,8 @@ mod tests {
         let second = Instance::open(storage.clone(), directory.0.clone())
             .await
             .unwrap();
-        let first_secret = first.bootstrap_secret_for_startup().unwrap().unwrap();
-        let second_secret = second.bootstrap_secret_for_startup().unwrap().unwrap();
+        let first_secret = first.setup_key_for_startup().unwrap().unwrap();
+        let second_secret = second.setup_key_for_startup().unwrap().unwrap();
         let (first_result, second_result) = tokio::join!(
             first.setup(setup_request(&first_secret)),
             second.setup(setup_request(&second_secret)),
@@ -1116,8 +1123,8 @@ mod tests {
         assert_eq!(storage.count_users().await.unwrap(), 1);
         assert!(first.status().unwrap().initialized);
         assert!(second.status().unwrap().initialized);
-        assert!(first.bootstrap_secret_for_startup().unwrap().is_none());
-        assert!(second.bootstrap_secret_for_startup().unwrap().is_none());
+        assert!(first.setup_key_for_startup().unwrap().is_none());
+        assert!(second.setup_key_for_startup().unwrap().is_none());
     }
 
     /// A committed Owner closes setup and permits restart even without installation metadata.
@@ -1128,7 +1135,7 @@ mod tests {
         let instance = Instance::open(storage.clone(), directory.0.clone())
             .await
             .unwrap();
-        let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+        let secret = instance.setup_key_for_startup().unwrap().unwrap();
         let authorization = instance.authorize_setup(&secret).unwrap();
         storage
             .create_first_owner(&NewUser {
@@ -1145,7 +1152,7 @@ mod tests {
             instance.setup(setup_request(&authorization)).await,
             Err(InstanceError::AlreadyInitialized)
         ));
-        assert!(instance.bootstrap_secret_for_startup().unwrap().is_none());
+        assert!(instance.setup_key_for_startup().unwrap().is_none());
         assert!(matches!(
             instance.authorize_setup(&secret),
             Err(InstanceError::AlreadyInitialized)
@@ -1165,7 +1172,7 @@ mod tests {
             .await
             .unwrap();
         assert!(restarted.status().unwrap().initialized);
-        assert!(restarted.bootstrap_secret_for_startup().unwrap().is_none());
+        assert!(restarted.setup_key_for_startup().unwrap().is_none());
         assert!(!directory.0.join("instance.json").exists());
         directory.assert_secrets_absent(std::slice::from_ref(&secret));
         directory.assert_secrets_absent(std::slice::from_ref(&authorization));

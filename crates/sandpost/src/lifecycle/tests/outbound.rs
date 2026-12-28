@@ -55,10 +55,10 @@ async fn captured_mail_is_relayed_through_an_smtp_outbound() {
         "the password key is created beside the database"
     );
     let instance = running.application.instance();
-    let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+    let secret = instance.setup_key_for_startup().unwrap().unwrap();
     instance
         .setup(sandpost_application::SetupRequest {
-            bootstrap_secret: secret,
+            setup_key: secret,
             name: "Owner".into(),
             email: "owner@example.test".into(),
             password: "runtime test password".into(),

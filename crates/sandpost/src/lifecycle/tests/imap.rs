@@ -25,7 +25,7 @@ async fn owner_session(running: &RunningSandpost) -> sandpost_application::Sessi
     let instance = running.application.instance();
     instance
         .setup(sandpost_application::SetupRequest {
-            bootstrap_secret: instance.bootstrap_secret_for_startup().unwrap().unwrap(),
+            setup_key: instance.setup_key_for_startup().unwrap().unwrap(),
             name: "Runtime Owner".into(),
             email: "owner@example.test".into(),
             password: "runtime test password".into(),

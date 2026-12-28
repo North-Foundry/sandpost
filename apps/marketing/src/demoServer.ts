@@ -125,7 +125,7 @@ async function startSampleSite(): Promise<Server> {
 async function signUpOwner(url: string, setupKey: string, password: string): Promise<ApiCall> {
   const call = createApiCall(url)
   const { authorization } = (await call('POST', 'setup/authorize', { setupKey })) as { authorization: string }
-  await call('POST', 'setup', { bootstrapSecret: authorization, ...OWNER, password })
+  await call('POST', 'setup', { setupKey: authorization, ...OWNER, password })
   const { token } = (await call('POST', 'login', { email: OWNER.email, password })) as { token: string }
   return createApiCall(url, token)
 }
@@ -266,7 +266,7 @@ export async function startDemoServer(): Promise<DemoServer> {
 
     const setupKey = await waitFor('Sandpost to start', 30, () => {
       if (failure) throw failure
-      return log.includes('Ready to receive') ? /Bootstrap secret:\s+(\S+)/.exec(log)?.[1] : undefined
+      return log.includes('Ready to receive') ? /Setup key:\s+(\S+)/.exec(log)?.[1] : undefined
     })
     const url = `http://127.0.0.1:${httpPort}`
     const call = await signUpOwner(url, setupKey, password)

@@ -73,7 +73,7 @@ test('preload exposes narrow immutable APIs and orders ready after subscribe ack
   assert.equal(api.firstWindow, false)
   assert.equal((await loadPreload(['--sandpost-first-window'])).api.firstWindow, true)
   await api.instanceStatus()
-  await api.setup({ bootstrapSecret: 'secret', name: 'Owner', email: 'owner@example.test', password: 'pass' })
+  await api.setup({ setupKey: 'secret', name: 'Owner', email: 'owner@example.test', password: 'pass' })
   await api.login({ email: 'owner@example.test', password: 'pass' })
   await api.session()
   await api.logout()

@@ -57,18 +57,18 @@ export async function sendSmtpMessage(address: string, source: Buffer, recipient
 }
 
 /**
- * Wait for the bootstrap secret that the smoke script reads from the startup output and leaves in the
+ * Wait for the setup key that the smoke script reads from the startup output and leaves in the
  * temporary user data folder. A packaged Windows app has no usable standard input to receive it from.
  */
-export async function readBootstrapSecret(): Promise<string> {
-  const file = join(app.getPath('userData'), 'bootstrap-secret')
+export async function readSetupKey(): Promise<string> {
+  const file = join(app.getPath('userData'), 'setup-key')
   const deadline = Date.now() + 15000
   while (Date.now() < deadline) {
     const secret = await readFile(file, 'utf8').catch(() => '')
     if (secret.trim()) return secret.trim()
     await new Promise((resolve) => setTimeout(resolve, 40))
   }
-  throw new Error('Bootstrap secret was not captured from startup stdout')
+  throw new Error('Setup key was not captured from startup stdout')
 }
 
 /**
@@ -92,7 +92,7 @@ export async function runDesktopSmoke(
     blockedHttpRequests.push(details.url)
     callback({ cancel: true })
   })
-  const bootstrapSecret = await readBootstrapSecret()
+  const setupKey = await readSetupKey()
   await window.webContents.executeJavaScript(`(async () => {
     const api = window.sandpost;
     if (api?.runtime !== 'electron' || typeof process !== 'undefined') throw Error('isolated desktop bridge unavailable');

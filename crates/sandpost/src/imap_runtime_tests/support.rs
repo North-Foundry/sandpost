@@ -43,10 +43,10 @@ pub(super) fn configuration() -> (Configuration, TestDirectory) {
 /// Complete setup and return the Owner's session identity.
 pub(super) async fn owner(running: &RunningSandpost) -> SessionUser {
     let instance = running.application.instance();
-    if let Some(secret) = instance.bootstrap_secret_for_startup().unwrap() {
+    if let Some(secret) = instance.setup_key_for_startup().unwrap() {
         instance
             .setup(SetupRequest {
-                bootstrap_secret: secret,
+                setup_key: secret,
                 name: "Owner".into(),
                 email: "owner@example.test".into(),
                 password: "runtime test password".into(),

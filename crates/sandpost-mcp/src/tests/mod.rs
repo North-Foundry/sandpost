@@ -69,10 +69,10 @@ impl Fixture {
         let instance = Instance::open(storage.clone(), directory.clone())
             .await
             .unwrap();
-        let bootstrap_secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+        let setup_key = instance.setup_key_for_startup().unwrap().unwrap();
         instance
             .setup(SetupRequest {
-                bootstrap_secret,
+                setup_key,
                 name: "Owner".into(),
                 email: "owner@example.test".into(),
                 password: PASSWORD.into(),

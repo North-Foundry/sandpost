@@ -22,7 +22,7 @@ pub struct StartupSummary<'configuration> {
     pub web_listen_address: SocketAddr,
     /// The IMAP service's connection details, or `None` when IMAP is disabled.
     pub imap: Option<&'configuration ImapServerDetails>,
-    pub bootstrap_secret: Option<&'configuration str>,
+    pub setup_key: Option<&'configuration str>,
     /// Services still waiting for their address.
     pub listener_problems: &'configuration [ListenerProblem],
 }
@@ -161,14 +161,14 @@ impl Display for StartupSummary<'_> {
                 ("Attachments", "in original messages (SQLite)".into()),
             ],
         )?;
-        if let Some(secret) = self.bootstrap_secret {
+        if let Some(secret) = self.setup_key {
             writeln!(
                 formatter,
                 "\nINSTANCE NOT INITIALIZED\n\nComplete the initial setup using the web interface."
             )?;
             writeln!(
                 formatter,
-                "Local setup URL: {web_url}/setup\n\nBootstrap secret:\n{secret}"
+                "Local setup URL: {web_url}/setup\n\nSetup key:\n{secret}"
             )?;
         }
         if self.problem(ListenerService::Smtp).is_some() {

@@ -117,8 +117,8 @@ export function createMockClient(): SandpostClient {
      */
     async setup(input: SetupInput) {
       if (initialized) throw Object.assign(new Error('This instance is already initialized.'), { code: 'already_initialized' })
-      if (input.bootstrapSecret !== 'sandpost-test-secret' && (setupAuthorizations.get(input.bootstrapSecret) ?? 0) <= Date.now()) {
-        throw Object.assign(new Error('Invalid bootstrap secret.'), { code: 'authentication_failed' })
+      if (input.setupKey !== 'sandpost-test-secret' && (setupAuthorizations.get(input.setupKey) ?? 0) <= Date.now()) {
+        throw Object.assign(new Error('Invalid setup key.'), { code: 'authentication_failed' })
       }
       if (!input.name.trim() || Array.from(input.name.trim()).length > 100 || /[\u0000-\u001f\u007f]/.test(input.name)) {
         throw new Error('name must contain 1 to 100 printable characters')

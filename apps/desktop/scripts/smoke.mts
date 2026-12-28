@@ -29,7 +29,7 @@ function run(executable: string, args: string[]): Promise<void> {
 }
 
 /**
- * Run the smoke test in Electron, handing it the bootstrap secret it prints, for a minute at most.
+ * Run the smoke test in Electron, handing it the setup key it prints, for a minute at most.
  */
 function runElectron(executable: string, args: string[], environment: NodeJS.ProcessEnv): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -40,17 +40,17 @@ function runElectron(executable: string, args: string[], environment: NodeJS.Pro
     let secretCaptured = false
     let forcedStop: NodeJS.Timeout | undefined
     /**
-     * Keep and show the output, and leave the bootstrap secret in the user data folder once, whole.
+     * Keep and show the output, and leave the setup key in the user data folder once, whole.
      */
     const append = (chunk: Buffer): void => {
       const text = chunk.toString()
       output += text
       process.stdout.write(text)
       if (!secretCaptured) {
-        const match = /Bootstrap secret:\s*\r?\n([A-Z0-9-]{20,})/.exec(output)
+        const match = /Setup key:\s*\r?\n([A-Z0-9-]{20,})/.exec(output)
         if (match) {
           secretCaptured = true
-          const secretFile = path.join(userDataDirectory, 'bootstrap-secret')
+          const secretFile = path.join(userDataDirectory, 'setup-key')
           writeFileSync(`${secretFile}.partial`, match[1])
           renameSync(`${secretFile}.partial`, secretFile)
         }
@@ -89,7 +89,7 @@ function runElectron(executable: string, args: string[], environment: NodeJS.Pro
 async function checkLogs(directory: string): Promise<void> {
   const files = (await readdir(directory, { recursive: true })).filter((name) => name.endsWith('.log'))
   const texts = await Promise.all(files.map((name) => readFile(path.join(directory, name), 'utf8')))
-  const secret = await readFile(path.join(userDataDirectory, 'bootstrap-secret'), 'utf8').catch(() => undefined)
+  const secret = await readFile(path.join(userDataDirectory, 'setup-key'), 'utf8').catch(() => undefined)
   for (const [source, expected] of [['runtime', ['runtime ready', 'runtime stopped']], ['app', ['app starting', 'runtime connected', 'window opened', '[ipc] call', 'app stopped']]] as const) {
     const text = texts.filter((_text, index) => new RegExp(`^\\d{4}.\\d\\d.\\d\\d.\\d\\d-${source}\\.log$`).test(files[index])).join('')
     for (const entry of expected) if (!text.includes(entry)) throw new Error(`The ${source} log misses "${entry}":\n${text}`)

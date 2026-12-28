@@ -2,7 +2,7 @@ import { app, BaseWindow, BrowserWindow, Menu, screen, WebContentsView } from 'e
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { readBootstrapSecret, sendSmtpMessage } from './smoke'
+import { readSetupKey, sendSmtpMessage } from './smoke'
 
 /**
  * Await an observable condition without relying on a fixed rendering delay.
@@ -465,9 +465,9 @@ async function verifyPlacement(window: BrowserWindow, preview: WebContentsView):
 export async function runEmailPreviewSmoke(window: BrowserWindow, runtime: { smtpAddress: string | null }, developmentUrl?: string): Promise<void> {
   if (!runtime.smtpAddress) throw new Error('SMTP is not bound')
   window.show()
-  const bootstrapSecret = await readBootstrapSecret()
+  const setupKey = await readSetupKey()
   await window.webContents.executeJavaScript(`(async () => {
-    await window.sandpost.setup({ bootstrapSecret: ${JSON.stringify(bootstrapSecret)}, name: 'Preview Owner', email: 'preview@example.test', password: 'preview-smoke-password' });
+    await window.sandpost.setup({ setupKey: ${JSON.stringify(setupKey)}, name: 'Preview Owner', email: 'preview@example.test', password: 'preview-smoke-password' });
     await window.sandpost.login({ email: 'preview@example.test', password: 'preview-smoke-password' });
   })()`)
   await window.loadURL(new URL('/mail', developmentUrl ?? 'sandpost://app/').href)

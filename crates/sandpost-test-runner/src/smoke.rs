@@ -52,12 +52,12 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
     );
     let output = configuration.stdout()?;
     let secret = output
-        .split_once("Bootstrap secret:")
-        .ok_or("startup omitted bootstrap secret")?
+        .split_once("Setup key:")
+        .ok_or("startup omitted setup key")?
         .1
         .split_whitespace()
         .next()
-        .ok_or("empty bootstrap secret")?;
+        .ok_or("empty setup key")?;
     assert!(secret.starts_with("SP-"));
     let authorization = client.post_json("/api/v1/setup/authorize", json!({"setupKey": secret}))?;
     assert_ne!(authorization["authorization"], secret);
@@ -67,7 +67,7 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
     );
     let credentials =
         json!({"email": "owner@example.test", "password": "smoke test owner password"});
-    client.post_json("/api/v1/setup", json!({"bootstrapSecret": authorization["authorization"], "name": "Smoke Owner", "email": credentials["email"], "password": credentials["password"]}))?;
+    client.post_json("/api/v1/setup", json!({"setupKey": authorization["authorization"], "name": "Smoke Owner", "email": credentials["email"], "password": credentials["password"]}))?;
     assert_eq!(
         client.get_json("/api/v1/instance")?,
         json!({"initialized": true, "setupKeyRequired": false})
@@ -257,10 +257,7 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
         client.get_json("/api/v1/instance")?,
         json!({"initialized": true, "setupKeyRequired": false})
     );
-    assert_eq!(
-        configuration.stdout()?.matches("Bootstrap secret:").count(),
-        1
-    );
+    assert_eq!(configuration.stdout()?.matches("Setup key:").count(), 1);
     client.session_token = Some(text(
         &client.post_json("/api/v1/login", credentials)?,
         "token",
@@ -312,7 +309,7 @@ pub async fn run(binary: &Path, frontend: Option<&Path>) -> Result<()> {
         status.success() && output.contains("pending=0"),
         "{output}{errors}"
     );
-    assert!(!output.contains("Bootstrap secret:"));
+    assert!(!output.contains("Setup key:"));
     check_persisted_database(
         &configuration.database_path(),
         &message_identifier,

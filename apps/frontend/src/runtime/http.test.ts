@@ -86,7 +86,7 @@ describe('HTTP adapter', () => {
     vi.stubGlobal('fetch', fetchMock)
     const client = createHttpClient()
     expect(await client.instanceStatus()).toEqual({ initialized: false, setupKeyRequired: true })
-    await client.setup({ bootstrapSecret: 'secret', name: 'Owner', email: user.email, password: 'password' })
+    await client.setup({ setupKey: 'secret', name: 'Owner', email: user.email, password: 'password' })
     expect(await client.login({ email: user.email, password: 'password' })).toEqual(user)
     expect(await client.session()).toEqual(user)
     await client.logout()

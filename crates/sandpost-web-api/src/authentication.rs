@@ -182,7 +182,7 @@ pub fn allowed_origin(
         || (!names(header::HOST, public_origin.authority()) && same_origin(headers, direct_secure))
 }
 
-/// Report setup completion without exposing the bootstrap secret or other metadata.
+/// Report setup completion without exposing the setup key or other metadata.
 pub(super) async fn instance_status(
     State(state): State<ApplicationState>,
 ) -> Result<Json<Initialized>, HttpError> {
@@ -207,13 +207,13 @@ pub(super) struct SetupAuthorizationRequest {
     setup_key: String,
 }
 
-/// Temporary credential for completing setup through the legacy bootstrapSecret field.
+/// Temporary credential for completing setup through the setupKey field.
 #[derive(Serialize)]
 struct SetupAuthorizationResponse {
     authorization: String,
 }
 
-/// Verify the boot key without creating an Owner and return a temporary setup authorization.
+/// Verify the setup key without creating an Owner and return a temporary setup authorization.
 pub(super) async fn authorize_setup(
     State(state): State<ApplicationState>,
     Json(request): Json<SetupAuthorizationRequest>,

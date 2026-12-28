@@ -14,7 +14,7 @@ async fn setup_authorization_endpoint_verifies_keys_without_creating_an_owner() 
     let instance = sandpost_application::Instance::open(storage.clone(), directory.clone())
         .await
         .unwrap();
-    let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+    let secret = instance.setup_key_for_startup().unwrap().unwrap();
     let state = ApplicationState::with_instance(
         storage.clone(),
         tokio::sync::broadcast::channel(16).0,
@@ -88,7 +88,7 @@ async fn setup_authorization_endpoint_verifies_keys_without_creating_an_owner() 
                     .header(header::CONTENT_TYPE, "application/json")
                     .body(Body::from(
                         serde_json::json!({
-                            "bootstrapSecret": credential,
+                            "setupKey": credential,
                             "name": "Test Owner",
                             "email": TEST_EMAIL,
                             "password": TEST_PASSWORD
@@ -130,7 +130,7 @@ async fn setup_authorization_endpoint_verifies_keys_without_creating_an_owner() 
     );
     assert!(!String::from_utf8_lossy(&body).contains(&secret));
     assert!(!String::from_utf8_lossy(&body).contains(authorization));
-    assert!(instance.bootstrap_secret_for_startup().unwrap().is_none());
+    assert!(instance.setup_key_for_startup().unwrap().is_none());
     let _ = std::fs::remove_dir_all(directory);
 }
 
@@ -148,7 +148,7 @@ async fn bootstrap_and_session_endpoints_protect_the_http_api() {
     let instance = sandpost_application::Instance::open(storage.clone(), directory)
         .await
         .unwrap();
-    let secret = instance.bootstrap_secret_for_startup().unwrap().unwrap();
+    let secret = instance.setup_key_for_startup().unwrap().unwrap();
     let application = router(
         ApplicationState::with_instance(storage, tokio::sync::broadcast::channel(16).0, instance)
             .await
@@ -219,9 +219,9 @@ async fn bootstrap_and_session_endpoints_protect_the_http_api() {
         .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
 
-    let setup_body = |bootstrap_secret: &str| {
+    let setup_body = |setup_key: &str| {
         serde_json::json!({
-            "bootstrapSecret": bootstrap_secret,
+            "setupKey": setup_key,
             "name": "Test Owner",
             "email": TEST_EMAIL,
             "password": TEST_PASSWORD
