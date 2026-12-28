@@ -13,6 +13,7 @@
     ".vitepress/config.mts",
     "../frontend/liveLibrary.ts",
     "src/data/*.ts",
+    "src/llms/*.ts",
     "src/header/slideOffset.ts",
     "src/scenes/playback.ts",
     "src/envelopes/envelopeScenes.ts",

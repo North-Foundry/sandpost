@@ -9,6 +9,7 @@ import { links } from '../src/data/links.ts'
 import { loadRelease } from '../src/data/loadRelease.ts'
 import { menu } from '../src/data/menu.ts'
 import { structuredData } from '../src/data/structuredData.ts'
+import { pageFile, writeLlmsFiles } from '../src/llms/writeLlmsFiles.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 
@@ -145,11 +146,19 @@ export default defineConfig<ThemeConfig>({
       : marked
   },
   /**
-   * Write what search engines look for beside the pages.
+   * Write what search engines and language models look for beside the pages.
    */
   async buildEnd(site) {
     await documentation.buildEnd?.(site)
     writeFileSync(path.join(site.outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${homeUrl}sitemap.xml\n`)
+    writeLlmsFiles({
+      pagesDirectory: site.srcDir,
+      outputDirectory: site.outDir,
+      site: homeUrl,
+      description: siteDescription,
+      version,
+      menu,
+    })
   },
   /**
    * Add the canonical address, the social preview and the description for search engines of each page.
@@ -165,6 +174,10 @@ export default defineConfig<ThemeConfig>({
       ['meta', { property: 'og:description', content: description }],
       ['script', { type: 'application/ld+json' }, structuredData({ site: homeUrl, url, title: pageData.title, description, home })],
     ]
+    const markdown = pageData.relativePath
+    if (menu.some((group) => group.pages.some((page) => pageFile(page.link) === markdown))) {
+      pageHead.push(['link', { rel: 'alternate', type: 'text/markdown', href: `${homeUrl}${markdown}` }])
+    }
     pageData.frontmatter.head = [...(pageData.frontmatter.head ?? []), ...pageHead]
   },
 })
